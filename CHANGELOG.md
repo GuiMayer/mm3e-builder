@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.23.1] - 2026-12-08
+
+### Changed
+
+- Use compact, aligned fields for Variable and other configurable effects in the Power Builder, including Affliction conditions and attack skill, and for choices in the Power Library.
+- Standardize supporting text for configurable dropdowns, Concealment options, and the vehicle editor's size and movement guidance.
+
 ## [1.23.0] - 2026-12-08
 
 ### Added
@@ -939,7 +946,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.0...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.1...HEAD
+[1.23.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.0...v1.23.1
 [1.23.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.4...v1.23.0
 [1.22.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.3...v1.22.4
 [1.22.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.2...v1.22.3

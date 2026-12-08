@@ -1,0 +1,64 @@
+.compact-field-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-sm) var(--s-md);
+}
+
+.compact-field-group > .configurable-field {
+  display: grid;
+  align-content: start;
+  flex: 1 1 min(100%, 10rem);
+  min-width: 0;
+  gap: var(--s-xs);
+}
+
+.compact-field-group > [data-field="variable_scope"] {
+  flex-grow: 2;
+}
+
+.compact-field-group .build-label,
+.compact-field > span {
+  color: var(--c-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.3;
+  text-transform: none;
+}
+
+.compact-field-group :is(.field-text-input, .field-dropdown),
+.compact-field :is(.app-input, .app-select) {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 2rem;
+  padding: 0.25rem var(--s-sm);
+  font-size: max(0.8125rem, 13px);
+  line-height: 1.25;
+}
+
+@media (pointer: coarse) {
+  .compact-field-group :is(.field-text-input, .field-dropdown),
+  .compact-field :is(.app-input, .app-select) {
+    min-height: 2.25rem;
+    font-size: 1rem;
+  }
+}
+
+.field-multiselect {
+  display: grid;
+  gap: var(--s-sm);
+}
+
+.multiselect-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 var(--s-sm);
+}
+
+.multiselect-option .field-description {
+  grid-column: 2;
+}
+
+.compact-field { display: grid; gap: var(--s-xs); min-width: 0; }
+.compact-field-group > [data-field]:has(.field-multiselect) { flex-basis: 100%; }

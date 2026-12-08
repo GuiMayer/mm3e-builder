@@ -40,7 +40,8 @@
 .resource-editor label,.resource-card__system label{color:var(--c-text-secondary);display:flex;flex-direction:column;font-size:.82rem;gap:var(--s-xs);margin:var(--s-xs) 0;min-width:0}
 .resource-editor input,.resource-editor textarea,.resource-editor select,.resource-card select{background:var(--c-surface-elevated);border:1px solid var(--c-border);border-radius:var(--r-sm);color:var(--c-text);font:inherit;max-width:100%;padding:var(--s-sm);width:100%;min-width:0}
 .resource-editor fieldset{border:1px solid var(--c-border);border-radius:var(--r-sm);display:flex;flex-direction:column;gap:var(--s-sm);margin:0;padding:var(--s-md);min-width:0}
-.resource-editor p{color:var(--c-text-muted);font-size:.82rem;margin:0}
+.resource-editor p{margin:0}
+.resource-editor p:not(.field-description){color:var(--c-text-muted);font-size:.82rem}
 .resource-fields__numbers{display:grid;gap:var(--s-sm);grid-template-columns:repeat(3,minmax(0,1fr))}
 .resource-editor__actions{display:flex;gap:var(--s-sm);justify-content:flex-end}
 .resource-feature__row{display:grid;gap:var(--s-sm);grid-template-columns:minmax(0,1fr) 125px 36px;align-items:end}

@@ -1,6 +1,8 @@
 import type { IConfigurableField } from '../../../entities/types';
 import type { TFunction } from 'i18next';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import './configurableFields.css';
 
 /* ================================================
    ConfigurableFieldSelector Component
@@ -22,6 +24,7 @@ export function ConfigurableFieldSelector({
   t,
 }: ConfigurableFieldSelectorProps) {
   const { i18n } = useTranslation();
+  const instanceId = useId();
   const language = i18n.resolvedLanguage ?? i18n.language;
 
   if (!fields || fields.length === 0) {
@@ -29,16 +32,25 @@ export function ConfigurableFieldSelector({
   }
 
   return (
-    <div className="configurable-fields">
-      {fields.map((field) => (
-        <div key={field.id} className="configurable-field">
-          <label className="build-label">
+    <div className="configurable-fields compact-field-group">
+      {fields.map((field) => {
+        const id = `${instanceId}-${field.id}`;
+        const multiple = field.control === 'multi-select' || field.control === 'multiselect';
+        const selectedOption = field.control === 'dropdown'
+          ? field.options?.find(option => option.value === values[field.id])
+          : undefined;
+        const description = selectedOption?.i18n?.[language]?.description ?? selectedOption?.description;
+        return (
+        <div key={field.id} className="configurable-field" data-field={field.id}>
+          <label className="build-label" id={`${id}-label`} htmlFor={multiple ? undefined : id}>
             {field.i18n?.[language]?.label ?? field.label}
             {field.required && <span className="required-indicator"> *</span>}
           </label>
 
           {field.control === 'dropdown' && (
             <select
+              id={id}
+              aria-describedby={description ? `${id}-description` : undefined}
               value={(values[field.id] as string) || ''}
               onChange={(e) => onChange(field.id, e.target.value)}
               className="app-select field-dropdown"
@@ -56,6 +68,7 @@ export function ConfigurableFieldSelector({
 
           {field.control === 'text' && (
             <input
+              id={id}
               type="text"
               value={(values[field.id] as string) || ''}
               onChange={(e) => onChange(field.id, e.target.value)}
@@ -64,8 +77,8 @@ export function ConfigurableFieldSelector({
             />
           )}
 
-          {(field.control === 'multi-select' || field.control === 'multiselect') && (
-            <div className="field-multiselect">
+          {multiple && (
+            <div className="field-multiselect" role="group" aria-labelledby={`${id}-label`}>
               {field.options?.map((opt) => {
                 const selectedValues = (values[field.id] as string[]) || [];
                 const isChecked = selectedValues.includes(opt.value);
@@ -87,7 +100,7 @@ export function ConfigurableFieldSelector({
                       {opt.i18n?.[language]?.label ?? opt.label}
                     </span>
                     {opt.description && (
-                      <span className="option-description">
+                      <span className="field-description">
                         {opt.i18n?.[language]?.description ?? opt.description}
                       </span>
                     )}
@@ -97,17 +110,10 @@ export function ConfigurableFieldSelector({
             </div>
           )}
 
-          {/* Show option descriptions for dropdown */}
-          {field.control === 'dropdown' && values[field.id] && (
-            <div className="field-description">
-              {(() => {
-                const option = field.options?.find((opt) => opt.value === values[field.id]);
-                return option?.i18n?.[language]?.description ?? option?.description;
-              })()}
-            </div>
-          )}
+          {description && <div id={`${id}-description`} className="field-description">{description}</div>}
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
