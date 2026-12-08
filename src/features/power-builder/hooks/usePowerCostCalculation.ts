@@ -93,7 +93,7 @@ export function usePowerCostCalculation({
   };
 }
 
-function getPowerPLViolation({ validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride }: UsePowerCostCalculationProps) {
+export function getPowerPLViolation({ validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride }: UsePowerCostCalculationProps) {
   const activeRules = getActiveValidationRules(validationRules);
   if (!activeRules.enforcePLLimits) return null;
 

@@ -23,8 +23,7 @@ export function getBlockingPowerSaveIssues(
   power.components.filter(component => component.effectId !== '').forEach((component, index) => inspect(component, `components.${index}`));
   power.alternateEffects.forEach((alternate, index) => alternate.components
     .filter(component => component.effectId !== '').forEach((component, componentIndex) => inspect(component, `alternateEffects.${index}.components.${componentIndex}`)));
-  // Accurate's PL diagnostic also appears in the unmodified warning display.
-  return validatePowerForSave(power, { ...rules, enforceAccuratePLCap: false }, context)
+  return validatePowerForSave(power, rules, context)
     .filter(issue => issue.severity === 'error'
       && (!validModifierPaths.has(issue.path) || invalidModifierPaths.has(issue.path)));
 }

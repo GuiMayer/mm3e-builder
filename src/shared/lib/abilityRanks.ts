@@ -2,6 +2,7 @@ import type {
   Abilities,
   AbilityKey,
   ICharacterPowerComponent,
+  IDefenses,
 } from '../../entities/types';
 
 /**
@@ -17,6 +18,17 @@ export function getEffectiveAbilityRank(
   ability: AbilityKey
 ): number {
   return absentAbilities.includes(ability) ? 0 : (abilities[ability] ?? 0);
+}
+
+const unavailableDefenseAbilities: Record<keyof IDefenses, readonly AbilityKey[]> = {
+  dodge: ['agl', 'awe'],
+  parry: ['awe'],
+  fortitude: ['sta'],
+  will: ['int', 'awe', 'pre'],
+};
+
+export function getUnavailableDefenseAbility(defense: keyof IDefenses, absentAbilities: readonly AbilityKey[]): AbilityKey | undefined {
+  return unavailableDefenseAbilities[defense].find(ability => absentAbilities.includes(ability));
 }
 
 /** Explicit opt-in used by Damage; legacy components without the field remain unchanged. */

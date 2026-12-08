@@ -185,12 +185,12 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
               />
               </span>
               {/* Other bonus — optional situational modifier (F-11) */}
-              {((skill.otherBonus ?? 0) !== 0 || addedBonuses.has(bonusKey)) && <span className="skill-other-group">
+              {((natural?.otherBonus ?? 0) !== 0 || addedBonuses.has(bonusKey)) && <span className="skill-other-group">
               <span className="skill-other-label">±</span>
               <NumberInput
                 variant="small"
                 className="skill-input skill-input--other"
-                value={skill.otherBonus ?? 0}
+                value={natural?.otherBonus ?? 0}
                 onChange={(value) => updateOtherBonus(i, value)}
                 title={t('skills.otherBonus')}
               />

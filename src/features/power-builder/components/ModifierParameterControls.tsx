@@ -8,6 +8,7 @@ import {
 } from '../../../shared/lib/mathEngine';
 import { getAffectedRanks } from '../../../shared/lib/componentRanks';
 import { NumberInput } from '../../../shared/ui/NumberInput';
+import { useAppStore } from '../../../store/appStore';
 
 interface ModifierParameterControlsProps {
   applied: IAppliedModifier;
@@ -33,7 +34,8 @@ export function ModifierParameterControls({
   const applicationLabel = `${definition.name}${applicationNumber ? ` (#${applicationNumber})` : ''}`;
   const subtypeId = getSelectedModifierSubtypeId(applied, definition);
   const durationSteps = definition.id === 'increased_duration';
-  const overLimit = definition.maxRanks !== undefined && applied.ranks > definition.maxRanks;
+  const showRankLimits = useAppStore(state => state.validationRules?.enforceModifierMaxRanks ?? true);
+  const maxRanks = showRankLimits ? definition.maxRanks : undefined;
   const cost = definition.costType === 'per_rank'
     ? getPerRankModifierCost(applied, definition, effectAction)
     : calcModifierCost(applied, definition);
@@ -114,8 +116,8 @@ export function ModifierParameterControls({
           : `${cost > 0 ? '+' : ''}${cost}pp`}
       </span>
 
-      {overLimit && (
-        <span className="applied-mod-overlimit" title={t('builder.plWarning')}>
+      {maxRanks !== undefined && applied.ranks > maxRanks && (
+        <span className="applied-mod-overlimit" title={t('diagnostic.maxRanks', { modifier: definition.name, ranks: applied.ranks, max: maxRanks })}>
           ⚠️
         </span>
       )}

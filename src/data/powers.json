@@ -1740,10 +1740,11 @@
     "i18n": {
       "pt-BR": {
         "name": "Ilusão",
+        "longDescription": "Ilusão cria falsas impressões em um ou mais tipos de sentido escolhidos na aquisição. Quando um observador interage com a ilusão, ele pode fazer um teste de Intuição (CD 10 + graduação do efeito) para reconhecê-la. Ilusões não têm substância. Uma contradição evidente, como atravessar uma parede ilusória, revela a ilusão sem teste. Ilusões visuais contam como dois tipos de sentido para calcular o custo.",
         "description": "Permite criar falsas impressões sensoriais. Custo varia: 1 pp/rank para um tipo de sentido, 2 para dois, 3 para três, 4 para quatro, 5 para todos (visual conta como dois). Seu rank determina a CD do teste de resistência de Intuição (CD 10 + rank). Volume da ilusão igual ao rank do efeito. Ilusões não têm substância. Manter uma ilusão ativa é ação padrão; estática é ação livre."
       }
     },
-    "longDescription": "Illusion creates sensory phenomena that are not real. Each rank covers one sense. You choose which senses at acquisition. The observer suspects the illusion and makes a Will check (DC 10 + rank). Success means they recognize it as fake; failure means they believe it. Illusions have no substance—physical interaction reveals them unless Believable is applied. Visual illusions (sight) cost double ranks.",
+    "longDescription": "Illusion creates false impressions in one or more sense types chosen when you buy the effect. When an observer interacts with the illusion, they can make an Insight check (DC 10 + effect rank) to recognize it as false. Illusions have no substance. An obvious contradiction, such as an object passing through an illusory wall, reveals the illusion without a check. Visual illusions count as two sense types for cost.",
     "enhancesDefense": null,
     "extras": [
       {
@@ -1988,13 +1989,13 @@
         "costType": "per_rank",
         "costValue": -1,
         "description": "Immunity provides only half protection (resistance rather than immunity).",
-        "longDescription": "With Half Effect, the Immunity only reduces the effect rather than granting complete protection. For damage, this means -half the rank in Toughness bonus; for conditions, a +5 bonus to resistance checks.",
+        "longDescription": "Against environmental effects, make resistance checks half as often. Against other effects, halve the incoming effect's rank (round down) before determining the resistance DC. This also applies when comparing against Impervious.",
         "incompatibleWith": [],
         "i18n": {
           "pt-BR": {
             "name": "Metade do Efeito",
             "description": "A Imunidade fornece apenas metade da proteção (resistência em vez de imunidade).",
-            "longDescription": "Com Metade do Efeito, a Imunidade apenas reduz o efeito. Para dano, bônus de Resistência = metade do rank; para condições, +5 nos testes de resistência."
+            "longDescription": "Contra efeitos ambientais, faça os testes de resistência com metade da frequência. Contra outros efeitos, reduza à metade a graduação do efeito recebido, arredondando para baixo antes de determinar a CD de resistência. Isso também vale ao comparar com Impenetrável."
           }
         }
       }

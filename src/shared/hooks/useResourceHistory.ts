@@ -7,8 +7,25 @@ export function useResourceHistory(enabled: boolean) {
   const future = useResourcesStore((state) => state.future);
   const undoStore = useResourcesStore((state) => state.undo);
   const redoStore = useResourcesStore((state) => state.redo);
+  const canUndo = enabled && past.length > 0;
+  const canRedo = enabled && future.length > 0;
   const undo = useCallback(() => { if (enabled) undoStore(); }, [enabled, undoStore]);
   const redo = useCallback(() => { if (enabled) redoStore(); }, [enabled, redoStore]);
-  useEffect(() => { const onKey = (event: KeyboardEvent) => { const key = getHistoryShortcut(event); if (key === 'undo' && past.length) { event.preventDefault(); undo(); } if (key === 'redo' && future.length) { event.preventDefault(); redo(); } }; document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey); }, [future.length, past.length, redo, undo]);
-  return { canUndo: enabled && past.length > 0, canRedo: enabled && future.length > 0, undo, redo };
+  useEffect(() => {
+    if (!canUndo && !canRedo) return;
+    const onKey = (event: KeyboardEvent) => {
+      const shortcut = getHistoryShortcut(event);
+      if (shortcut === 'undo' && canUndo) {
+        event.preventDefault();
+        undo();
+      }
+      if (shortcut === 'redo' && canRedo) {
+        event.preventDefault();
+        redo();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [canUndo, canRedo, redo, undo]);
+  return { canUndo, canRedo, undo, redo };
 }

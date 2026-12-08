@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ICharacterPower, IModifierDef, IPowerEffect } from '../entities/types';
 import { validatePowerForSave } from '../shared/lib/semanticValidation';
 import { DEFAULT_VALIDATION_RULES } from '../shared/lib/validationRules';
+import { MODIFIER_DEFS as ALL_MODIFIERS, POWER_DEFS } from '../entities/gameDataLoaders';
 
 const DAMAGE_EFFECT: IPowerEffect = {
   id: 'damage',
@@ -50,6 +51,20 @@ function makePower(alternateEffectNames: string[]): ICharacterPower {
 }
 
 describe('validatePowerForSave', () => {
+  it('reports mismatched ranges within linked components when compatibility checks are enabled', () => {
+    const power = makePower(['Alternate']);
+    power.components.push({ id: 'flight', effectId: 'flight', ranks: 5, modifiers: [] });
+    const context = { powerDefs: POWER_DEFS, modifierDefs: ALL_MODIFIERS };
+    const rangeIssues = (rules = DEFAULT_VALIDATION_RULES) =>
+      validatePowerForSave(power, rules, context).filter(issue => issue.messageKey === 'diagnostic.linkedRange');
+    expect(rangeIssues()).toMatchObject([{ path: 'components', severity: 'warning' }]);
+    expect(rangeIssues({ ...DEFAULT_VALIDATION_RULES, enforceIncompatibleModifiers: false })).toEqual([]);
+
+    power.components[1].modifiers = [{ modifierId: 'affects_others', ranks: 1 }];
+    expect(rangeIssues()).toEqual([]);
+    power.alternateEffects[0].components.push({ ...power.components[1], id: 'alternate-flight', modifiers: [] });
+    expect(rangeIssues()).toMatchObject([{ path: 'alternateEffects.0.components', severity: 'warning' }]);
+  });
   it('rejects a Dynamic base without a Dynamic Alternate Effect', () => {
     const power = { ...makePower([]), baseDynamic: true };
     const issues = validatePowerForSave(power, DEFAULT_VALIDATION_RULES, {

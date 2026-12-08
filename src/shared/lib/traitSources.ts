@@ -52,7 +52,8 @@ function calculateEntries(character: ICharacter, resources: readonly IResource[]
       else if (destination.kind === 'skill' && (!SKILL_DEFS.some(def => def.id === destination.skillId) || (SKILL_DEFS.find(def => def.id === destination.skillId)?.subtyped && !destination.subtype?.trim()))) status = 'invalid';
       else if (!active) {
         const selected = powerBranches(source.power).find(item => item.id === selection.branchId || (!selection.branchId && item.id === 'base'));
-        if (!selected) status = 'invalid';
+        if (source.alternateEquipmentActive === false) status = 'alternate';
+        else if (!selected) status = 'invalid';
         else if (branch.id !== selected.id && !(selected.dynamic && branch.dynamic && selection.allocations)) status = 'alternate';
         else if (selection.enabled === false) status = 'disabled';
         else status = 'unallocated';

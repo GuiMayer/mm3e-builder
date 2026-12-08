@@ -5,7 +5,6 @@
         "category":  "extra",
         "costType":  "flat_ranked",
         "costValue":  1,
-        "maxRanks":  5,
         "description":  "+2 to attack checks per rank of this modifier.",
         "longDescription":  "Each rank of Accurate gives you a +2 bonus to attack checks made with that effect. Since Accurate is a flat modifier, its cost is 1 point per rank of the modifier itself, regardless of the power\u0027s rank. Your total attack bonus is still limited by Power Level.",
         "incompatibleWith":  [
@@ -65,7 +64,7 @@
         "costType":  "per_rank",
         "costValue":  0,
         "description":  "Effect works on objects as well as (or instead of) people.",
-        "longDescription":  "A +0 modifier if the effect works on both characters and objects. A +1/rank modifier if it works only on objects (replacing the normal subjects). Useful for effects like Weaken used to corrode metal.",
+        "longDescription":  "A +0 modifier if the effect works only on objects. A +1 per rank modifier if it works on both living beings and objects. For example, Weaken can affect only objects to corrode metal.",
         "incompatibleWith":  [
 
                              ],
@@ -73,7 +72,7 @@
                      "pt-BR":  {
                                    "name":  "Afeta Objetos",
                                    "description":  "O efeito funciona em objetos além de (ou ao invés de) pessoas.",
-                                   "longDescription":  "+0 se o efeito funciona em personagens e objetos. +1/rank se funciona apenas em objetos. Útil para efeitos como Enfraquecer para corroer metal."
+                                   "longDescription":  "+0 se o efeito funciona apenas em objetos. +1 por graduação se funciona em seres vivos e objetos. Por exemplo, Enfraquecer pode afetar apenas objetos para corroer metal."
                                }
                  }
     },

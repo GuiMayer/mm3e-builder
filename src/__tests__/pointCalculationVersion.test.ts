@@ -41,8 +41,8 @@ const resource: IResource = {
 };
 
 describe('point calculation revision notice', () => {
-  it('uses revision 5 for Strength-based modifier pricing', () => {
-    expect(POINT_CALCULATION_REVISION).toBe('6');
+  it('uses revision 7 for partial fixed-package modifier pricing', () => {
+    expect(POINT_CALCULATION_REVISION).toBe('7');
   });
 
   it('does not bother a first-time user with an empty draft', () => {
@@ -83,7 +83,7 @@ describe('point calculation revision notice', () => {
     })).toBe(true);
     expect(shouldShowPointCalculationNotice({
       ...state,
-      storedRevision: '2',
+      storedRevision: '6',
     })).toBe(true);
     expect(shouldShowPointCalculationNotice({
       ...state,

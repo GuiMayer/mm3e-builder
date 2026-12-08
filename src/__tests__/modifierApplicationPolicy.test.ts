@@ -78,6 +78,7 @@ describe('Player-controlled modifier application', () => {
       { modifierId: 'triggered', ranks: 1, isPowerSpecific: false },
       { modifierId: 'accurate', ranks: 100, isPowerSpecific: false },
       { modifierId: 'inaccurate', ranks: 1, isPowerSpecific: false },
+      { modifierId: 'subtle', ranks: 3, isPowerSpecific: false },
     ] });
     const character = createDefaultCharacter({ powers: [value] });
     const options = { ...context, character };
@@ -86,7 +87,7 @@ describe('Player-controlled modifier application', () => {
     expect(diagnostics.some(issue => issue.message.includes('triggering circumstance'))).toBe(true);
     expect(diagnostics.some(issue => issue.message.includes('incompatible'))).toBe(true);
     expect(diagnostics.some(issue => issue.message.includes('maximum ranks'))).toBe(true);
-    expect(diagnostics.some(issue => issue.path === 'components' && issue.severity === 'error')).toBe(true);
+    expect(diagnostics).toContainEqual(expect.objectContaining({ messageKey: 'diagnostic.attackCap', severity: 'warning' }));
     expect(getBlockingPowerSaveIssues(value, DEFAULT_VALIDATION_RULES, options)).toEqual([]);
     expect(validatePowerForSave(value, DEFAULT_VALIDATION_RULES, options)).toEqual(diagnostics);
   });

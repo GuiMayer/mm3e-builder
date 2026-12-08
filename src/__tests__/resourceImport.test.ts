@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDefaultCharacter } from '../entities/characterDefaults';
 import type { IResource } from '../entities/types';
 import { findResourceImportConflicts, prepareResourceImport } from '../shared/lib/resourceImport';
+import { getPowerSources, resolvePowerUsage } from '../shared/lib/powerUsage';
 import { preserveResourceImportBackup, RESOURCE_IMPORT_BACKUP_KEY } from '../services/storage/resourceImportBackup';
 import { parseResourceAppendix, saveResourceLibrary } from '../services/storage/resourceLibraryStorage';
 import { parseResourceLibrary, serializeResourceLibrary } from '../services/draftTransfer';
@@ -31,6 +32,28 @@ describe('Resource import conflicts and reference safety', () => {
     expect(copy.character.resourceLinks![0]).toEqual({ ...character.resourceLinks![0], resourceId: copy.resources[0].id });
     expect(copy.resources[0]).toEqual({ ...incoming, id: copy.resources[0].id });
     expect(JSON.stringify({ character, local, incoming })).toBe(before);
+  });
+  it('keeps a disabled array disabled when copying a conflicting resource', () => {
+    const flight = {
+      ...incoming,
+      power: {
+        ...incoming.power,
+        alternateEffects: [{
+          id: 'flight', name: 'Flight', notes: '', dynamic: true,
+          components: [{ id: 'movement', effectId: 'flight', ranks: 5, modifiers: [] }],
+        }],
+      },
+    };
+    const oldKey = `resource:${flight.id}:${flight.power.id}`;
+    const selection = { enabled: false, branchId: 'flight', allocations: { movement: 5 }, recipient: 'character' as const };
+    const original = { ...character, powerUsage: { [oldKey]: selection, 'power:independent': { enabled: false } } };
+    const copy = prepareResourceImport(original, [flight], [local], 'copy');
+    const [source] = getPowerSources(copy.character, [...copy.resources, local]);
+
+    expect(source.key).not.toBe(oldKey);
+    expect(copy.character.powerUsage).toEqual({ [source.key]: selection, 'power:independent': { enabled: false } });
+    expect(resolvePowerUsage(source, copy.character.powerUsage?.[source.key]).components).toEqual([]);
+    expect(original.powerUsage[oldKey]).toBe(selection);
   });
   it('rejects missing references and duplicate UUIDs before any durable write', () => {
     expect(() => prepareResourceImport(character, [], [], 'keep')).toThrow();

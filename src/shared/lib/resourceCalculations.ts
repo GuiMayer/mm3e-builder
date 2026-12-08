@@ -107,6 +107,32 @@ export interface LinkedResourceCharge {
   alternate: boolean;
 }
 
+function getAlternateEquipmentSetId(link: ICharacterResourceLink, resource: IResource): string | undefined {
+  if (link.isFree || isDeviceResource(resource) || (resource.type === 'headquarters' && link.contributionEP !== undefined)) return;
+  return link.alternateSetId || undefined;
+}
+
+export function getAlternateEquipmentSets(
+  links: readonly ICharacterResourceLink[] | undefined,
+  resources: readonly IResource[],
+): Map<string, ICharacterResourceLink[]> {
+  const library = new Map(resources.map(resource => [resource.id, resource]));
+  const groups = new Map<string, ICharacterResourceLink[]>();
+  for (const link of links ?? []) {
+    const resource = library.get(link.resourceId);
+    const id = resource && getAlternateEquipmentSetId(link, resource);
+    if (!id) continue;
+    const group = groups.get(id) ?? [];
+    group.push(link);
+    groups.set(id, group);
+  }
+  return groups;
+}
+
+export function getActiveAlternateEquipmentLink(group: readonly ICharacterResourceLink[]): ICharacterResourceLink | undefined {
+  return group.find(link => link.alternateActive) ?? group[0];
+}
+
 /** One authoritative allocation for UI, budgets, PDF and Excel. Shared HQs stay separate. */
 export function getLinkedResourceCharges(character: ICharacter, resources: IResource[], powerDefs: IPowerEffect[] = POWER_DEFS, modifierDefs: IModifierDef[] = MODIFIER_DEFS): LinkedResourceCharge[] {
   const library = new Map(resources.map((resource) => [resource.id, resource]));
@@ -119,10 +145,11 @@ export function getLinkedResourceCharges(character: ICharacter, resources: IReso
   });
   const groups = new Map<string, LinkedResourceCharge[]>();
   for (const charge of charges) {
-    if (!charge.link.alternateSetId || charge.link.isFree || charge.unit !== 'EP'
-      || (charge.resource.type === 'headquarters' && charge.link.contributionEP !== undefined)) continue;
-    const group = groups.get(charge.link.alternateSetId) ?? [];
-    group.push(charge); groups.set(charge.link.alternateSetId, group);
+    const id = getAlternateEquipmentSetId(charge.link, charge.resource);
+    if (!id) continue;
+    const group = groups.get(id) ?? [];
+    group.push(charge);
+    groups.set(id, group);
   }
   for (const group of groups.values()) {
     if (group.length < 2) continue;

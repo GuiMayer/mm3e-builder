@@ -41,7 +41,7 @@ describe('rules audit regressions', () => {
     character.header.powerLevel = 20;
     expect(validatePowerForSave(value, DEFAULT_VALIDATION_RULES, { ...context, character })).toEqual([]);
     character.header.powerLevel = 10;
-    expect(validatePowerForSave(value, DEFAULT_VALIDATION_RULES, { ...context, character })).toContainEqual(expect.objectContaining({ severity: 'error' }));
+    expect(validatePowerForSave(value, DEFAULT_VALIDATION_RULES, { ...context, character })).toContainEqual(expect.objectContaining({ messageKey: 'diagnostic.attackCap', severity: 'warning' }));
   });
 
   it('includes ability and combat skill bonuses when validating Accurate saves', () => {
@@ -50,9 +50,18 @@ describe('rules audit regressions', () => {
     character.abilities.fgt = 5;
     character.skills = [{ skillId: 'close_combat', ranks: 4, otherBonus: 2, subtype: 'Blast' }];
     expect(profiles(character)[0].bonusValue).toBe(13);
-    expect(validatePowerForSave(value, DEFAULT_VALIDATION_RULES, { ...context, character })).toContainEqual(expect.objectContaining({ severity: 'error' }));
+    expect(validatePowerForSave(value, DEFAULT_VALIDATION_RULES, { ...context, character })).toContainEqual(expect.objectContaining({ messageKey: 'diagnostic.attackCap', severity: 'warning' }));
     expect(validatePowerForSave(value, { ...DEFAULT_VALIDATION_RULES, plTradeOffsAsErrors: false }, { ...context, character })).toContainEqual(expect.objectContaining({ severity: 'warning' }));
     expect(validatePowerForSave(value, { ...DEFAULT_VALIDATION_RULES, enforcePLLimits: false }, { ...context, character })).toEqual([]);
+    expect(validatePowerForSave(value, { ...DEFAULT_VALIDATION_RULES, enforceAccuratePLCap: false }, { ...context, character })).toEqual([]);
+  });
+
+  it('accepts the Handbook Ranged Damage 8, Accurate 6 example at NP 10', () => {
+    const value = power(component({ ranks: 8, modifiers: [{ modifierId: 'increased_range', ranks: 1 }, { modifierId: 'accurate', ranks: 6 }] }));
+    const character = characterWith(value);
+    expect(profiles(character)[0]).toMatchObject({ bonusValue: 12, effectRank: 8 });
+    expect(calculatePowerPricing(value, POWER_DEFS, MODIFIER_DEFS).total).toBe(22);
+    expect(validatePowerForSave(value, DEFAULT_VALIDATION_RULES, { ...context, character })).toEqual([]);
   });
 
   it('does not invent PL 10 when validating a power without character context', () => {

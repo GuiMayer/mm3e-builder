@@ -2,24 +2,40 @@ import type { ICharacter, ICharacterPower, ICharacterPowerComponent, IResource, 
 import { MODIFIER_DEFS, POWER_DEFS } from '../../entities/gameDataLoaders';
 import { calculateComponentPricing, calculatePowerPricing } from './mathEngine';
 import { getResourcePowers } from './resourcePowers';
-import { isDeviceResource } from './resourceCalculations';
+import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets, isDeviceResource } from './resourceCalculations';
 import { resolveEffectiveDuration } from './effectParameters';
 import { getCharacterStrength } from './componentRanks';
 import { pricingStrengthForSources, type PricingStrength } from './strengthContributions';
+import { equipmentPowerUsageKey, resourcePowerUsageKey } from './powerUsageKeys';
 
 export type UsageCharacter = Pick<ICharacter, 'powers' | 'equipment' | 'resourceLinks' | 'powerUsage' | 'abilities' | 'absentAbilities'>;
 export interface PowerSource {
   key: string; power: ICharacterPower; name: string; equipment: boolean;
   personal: boolean; resource?: IResource;
+  alternateEquipmentActive?: boolean;
   pricingStrength?: PricingStrength;
 }
 export function getPowerSources(character: UsageCharacter, resources: readonly IResource[] = []): PowerSource[] {
   const linkedIds = new Set(character.resourceLinks?.map(link => link.resourceId));
+  const groupedLinks = new Set<NonNullable<UsageCharacter['resourceLinks']>[number]>();
+  const alternateEquipment = new Map<string, boolean>();
+  for (const group of getAlternateEquipmentSets(character.resourceLinks, resources).values()) {
+    if (group.length < 2) continue;
+    const active = getActiveAlternateEquipmentLink(group);
+    for (const link of group) {
+      groupedLinks.add(link);
+      alternateEquipment.set(link.resourceId, link === active || alternateEquipment.get(link.resourceId) === true);
+    }
+  }
+  for (const link of character.resourceLinks ?? []) {
+    if (!groupedLinks.has(link) && alternateEquipment.has(link.resourceId)) alternateEquipment.set(link.resourceId, true);
+  }
   const sources: PowerSource[] = [
     ...character.powers.map(power => ({ key: `power:${power.id}`, power, name: power.name, equipment: false, personal: true })),
-    ...(character.equipment ?? []).map(power => ({ key: `equipment:${power.id}`, power, name: power.name, equipment: true, personal: true })),
+    ...(character.equipment ?? []).map(power => ({ key: equipmentPowerUsageKey(power.id), power, name: power.name, equipment: true, personal: true })),
     ...resources.filter(resource => linkedIds.has(resource.id)).flatMap(resource => getResourcePowers(resource).map(({ power }) => ({
-      key: `resource:${resource.id}:${power.id}`, power, resource, name: `${resource.name} · ${power.name}`,
+      key: resourcePowerUsageKey(resource.id, power.id), power, resource, name: `${resource.name} · ${power.name}`,
+      alternateEquipmentActive: alternateEquipment.get(resource.id),
       equipment: !isDeviceResource(resource), personal: resource.type !== 'vehicle' && resource.type !== 'headquarters',
     }))),
   ];
@@ -48,40 +64,59 @@ export function resolvePowerUsage(source: PowerSource, usage: IPowerUsage = {}) 
   if (!branch) warnings.push({ key: 'traits.invalidBranch', params: { name: source.name } });
   const personal = usage.recipient ? usage.recipient === 'character' : source.personal;
   let components: ICharacterPowerComponent[] = [];
-  if (branch) {
-    if (branch.dynamic && usage.allocations) {
-      components = branches.filter(item => item.dynamic).flatMap(item => item.components.flatMap(component => {
-        const requested = usage.allocations?.[component.id] ?? 0;
+  let requestedCost: number | undefined;
+  if (branch && source.alternateEquipmentActive !== false) {
+    if (branch.dynamic) {
+      // Allocate the selected branch first, then spend the remaining pool on other branches.
+      const dynamicBranches = usage.allocations ? [branch, ...branches.filter(item => item.dynamic && item !== branch)] : [branch];
+      components = dynamicBranches.flatMap(item => item.components.flatMap(component => {
+        const requested = usage.allocations ? usage.allocations[component.id] ?? 0 : component.ranks;
         if (requested > component.ranks) warnings.push({ key: 'traits.rankAllocation', params: { name: source.name } });
         const ranks = Math.min(component.ranks, Math.max(0, requested));
         return ranks > 0 ? [{ ...component, ranks }] : [];
       }));
-      const strength = allocationStrength(source, components);
-      const cost = components.reduce((sum, component) => {
-        const effect = POWER_DEFS.find(def => def.id === component.effectId);
-        return sum + (effect ? calculateComponentPricing(component, effect, MODIFIER_DEFS, strength).total : 0);
-      }, 0);
+      requestedCost = allocationCost(source, components);
       const budget = calculatePowerPricing(source.power, POWER_DEFS, MODIFIER_DEFS, source.pricingStrength).mainCost;
-      if (cost > budget) warnings.push({ key: 'traits.arrayBudget', params: { name: source.name, cost, budget } });
+      if (requestedCost > budget) {
+        warnings.push({ key: 'traits.arrayBudget', params: { name: source.name, cost: requestedCost, budget } });
+        components = fitAllocationToBudget(source, components, budget);
+      }
     } else components = branch.components;
   }
   if (usage.enabled === false) components = components.filter(isPermanentComponent);
-  return { components, personal, warnings, branchId: branch?.id ?? 'base' };
+  return { components, personal, warnings, branchId: branch?.id ?? 'base', requestedCost };
 }
 
 /** Allocation preview uses the same component prices and base pool as the rules resolver. */
 export function powerAllocationSummary(source: PowerSource, usage: IPowerUsage = {}) {
-  const allocation = resolvePowerUsage(source, { ...usage, enabled: true });
-  const strength = allocationStrength(source, allocation.components);
+  const allocation = resolvePowerUsage({ ...source, alternateEquipmentActive: true }, { ...usage, enabled: true });
   return {
-    cost: allocation.components.reduce((sum, component) => {
-      const effect = POWER_DEFS.find(def => def.id === component.effectId);
-      return sum + (effect ? calculateComponentPricing(component, effect, MODIFIER_DEFS, strength).total : 0);
-    }, 0),
+    cost: allocation.requestedCost ?? allocationCost(source, allocation.components),
     budget: calculatePowerPricing(source.power, POWER_DEFS, MODIFIER_DEFS, source.pricingStrength).mainCost,
   };
 }
 
-function allocationStrength(source: PowerSource, components: ICharacterPowerComponent[]): number {
-  return typeof source.pricingStrength === 'function' ? source.pricingStrength(source.power, components) : source.pricingStrength ?? 0;
+function allocationCost(source: PowerSource, components: ICharacterPowerComponent[]): number {
+  const strength = typeof source.pricingStrength === 'function'
+    ? source.pricingStrength(source.power, components)
+    : source.pricingStrength ?? 0;
+  return components.reduce((sum, component) => {
+    const effect = POWER_DEFS.find(definition => definition.id === component.effectId);
+    return sum + (effect ? calculateComponentPricing(component, effect, MODIFIER_DEFS, strength).total : 0);
+  }, 0);
+}
+
+function fitAllocationToBudget(source: PowerSource, requested: ICharacterPowerComponent[], budget: number): ICharacterPowerComponent[] {
+  const accepted: ICharacterPowerComponent[] = [];
+  for (const component of requested) {
+    let affordable = 0;
+    let upper = component.ranks;
+    while (affordable < upper) {
+      const ranks = affordable + Math.ceil((upper - affordable) / 2);
+      if (allocationCost(source, [...accepted, { ...component, ranks }]) <= budget) affordable = ranks;
+      else upper = ranks - 1;
+    }
+    if (affordable > 0) accepted.push({ ...component, ranks: affordable });
+  }
+  return accepted;
 }

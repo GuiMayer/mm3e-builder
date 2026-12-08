@@ -157,7 +157,7 @@ export function validateAccuratePLCap(
       params: { attack: totalAttackBonus, rank: effectRank, total, limit, pl: powerLevel },
       modifierId: 'accurate',
       message: `Accurate causes PL violation: attack ${totalAttackBonus} + effect ${effectRank} = ${total} > ${limit} (PL ${powerLevel})`,
-      severity: 'error',
+      severity: 'warning',
       reference: 'Hero\'s Handbook p.24, p.137',
     });
   }
@@ -251,7 +251,7 @@ export function validateComponentModifiers(
   }
 
   // Check Accurate PL cap
-  if (validationRules.enforceAccuratePLCap) {
+  if (validationRules.enforcePLLimits && validationRules.enforceAccuratePLCap) {
     violations.push(
       ...validateAccuratePLCap(component, effectDef, baseAttackBonus, powerLevel)
     );

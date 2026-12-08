@@ -20,7 +20,7 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
   const absentAbilities = character.absentAbilities;
   const defenses = character.defenses;
 
-  const { toughnessBonus, toughnessTotal, toughnessBreakdown, initiativeTotal, initiativeBreakdown } =
+  const { toughnessBonus, toughnessTotal, toughnessBreakdown, initiativeTotal, initiativeBreakdown, dodgeTotal, parryTotal, fortitudeTotal, willTotal } =
     useDerivedDefenses();
 
   const [detail, setDetail] = useState<null | 'toughness' | 'initiative'>(null);
@@ -31,10 +31,10 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
   const awareness = getEffectiveAbilityRank(abilities, absentAbilities, 'awe');
 
   const purchasedRows = [
-    { key: 'dodge'     as const, base: agility, baseLabel: 'AGL' },
-    { key: 'parry'     as const, base: fighting, baseLabel: 'FGT' },
-    { key: 'fortitude' as const, base: stamina, baseLabel: 'STA' },
-    { key: 'will'      as const, base: awareness, baseLabel: 'AWE' },
+    { key: 'dodge'     as const, base: agility, baseLabel: 'AGL', total: dodgeTotal },
+    { key: 'parry'     as const, base: fighting, baseLabel: 'FGT', total: parryTotal },
+    { key: 'fortitude' as const, base: stamina, baseLabel: 'STA', total: fortitudeTotal },
+    { key: 'will'      as const, base: awareness, baseLabel: 'AWE', total: willTotal },
   ];
 
   return (
@@ -70,7 +70,10 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
         <div className="defense-divider" />
 
         {/* Purchased defense rows */}
-        {purchasedRows.map((r) => (
+        {purchasedRows.map((r) => {
+          const activeAdjustment = circumstanceBonus(character, { kind: 'defense', key: r.key }, 'active-defense');
+          const checkAdjustment = circumstanceBonus(character, { kind: 'defense', key: r.key });
+          return (
           <div key={r.key} className="defense-row">
             <div className="defense-heading">
               <span className="defense-name">{t(`defenses.${r.key}`)}</span>
@@ -88,11 +91,12 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
             />
             </div>
             <span className="sheet-check-result">
-              <span className="defense-total">{r.base + effective.defenses[r.key] + circumstanceBonus(character, { kind: 'defense', key: r.key }, 'active-defense')}</span>
-              <span className="sheet-roll-slot"><RollButton bonus={r.base + effective.defenses[r.key] + circumstanceBonus(character, { kind: 'defense', key: r.key })} label={t(`defenses.${r.key}`)} section={t('defenses.title')} breakdown={[`${r.baseLabel} ${r.base}`, `${t('common.ranks')} ${effective.defenses[r.key]}`, ...(circumstanceBonus(character, { kind: 'defense', key: r.key }) ? [`${t('traits.circumstance')} ${circumstanceBonus(character, { kind: 'defense', key: r.key })}`] : [])]} /></span>
+              <span className="defense-total">{r.total === null ? '—' : r.total + activeAdjustment}</span>
+              {r.total !== null && <span className="sheet-roll-slot"><RollButton bonus={r.total + checkAdjustment} label={t(`defenses.${r.key}`)} section={t('defenses.title')} breakdown={[`${r.baseLabel} ${r.base}`, `${t('common.ranks')} ${effective.defenses[r.key]}`, ...(checkAdjustment ? [`${t('traits.circumstance')} ${checkAdjustment}`] : [])]} /></span>}
             </span>
           </div>
-        ))}
+          );
+        })}
 
         {/* Toughness — read-only, derived, with breakdown tooltip */}
         <div

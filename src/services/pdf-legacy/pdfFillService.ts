@@ -14,7 +14,7 @@ import { effectiveTraitCharacter } from '../../shared/lib/traitValues';
 
 import { loadPDFTemplate } from './pdfTemplateLoader';
 import { sliceWithOverflow } from './helpers';
-import { PDF_LIMITS } from './overflowCollector';
+import { checkPDFOverflow, PDF_LIMITS } from './overflowCollector';
 import { sanitizeFileName } from '../downloadHelper';
 
 import { fillHeader }     from './sections/headerSection';
@@ -32,6 +32,14 @@ import { fillPowerPointTotals } from './sections/powerPointTotalsSection';
 export { checkPDFOverflow } from './overflowCollector';
 export type { PDFOverflowReport } from './overflowCollector';
 
+function getLegacyPDFOffense(character: ICharacter, resources: IResource[]): IOffenseEntry[] {
+  return buildOffenseSummary(character, POWER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS, MODIFIER_DEFS, undefined, resources);
+}
+
+export function getLegacyPDFOverflow(character: ICharacter, resources: IResource[] = []) {
+  return checkPDFOverflow(effectiveTraitCharacter(character, resources), getLegacyPDFOffense(character, resources), resources);
+}
+
 /**
  * Fill the official M&M 3e PDF character sheet and trigger a browser download.
  * Pre-flight overflow check should be done separately via checkPDFOverflow()
@@ -42,15 +50,7 @@ export type { PDFOverflowReport } from './overflowCollector';
 export async function fillAndDownloadPDF(character: ICharacter, resources: IResource[] = []): Promise<void> {
   const effective = effectiveTraitCharacter(character, resources);
   // ── 1. Derive offense entries (pure function, no React) ───────
-  const offenseEntries: IOffenseEntry[] = buildOffenseSummary(
-    character,
-    POWER_DEFS,
-    SKILL_DEFS,
-    ADVANTAGE_DEFS,
-    MODIFIER_DEFS,
-    undefined,
-    resources
-  );
+  const offenseEntries = getLegacyPDFOffense(character, resources);
 
   // ── 2. Load fresh template ────────────────────────────────────
   const pdfDoc = await loadPDFTemplate();
@@ -94,14 +94,13 @@ export async function fillAndDownloadPDF(character: ICharacter, resources: IReso
     { defensesCost }
   );
 
-  fillOffense(form, { offenseEntries, character, attackOverflow });
+  const equipmentOverflow = fillEquipment(form, character, resources);
+  fillOffense(form, { offenseEntries, character, attackOverflow, equipmentOverflow });
 
   // ── Phase 2: Page 2 sections ──────────────────────────────
   fillSkills(form, effective, SKILL_DEFS);
 
   const { overflowLines: advantageOverflow } = fillAdvantages(form, character, ADVANTAGE_DEFS);
-
-  fillEquipment(form, character, resources);
 
   // ── Phase 3: Complications, Notes ────────────────────────
   fillComplications(form, character);

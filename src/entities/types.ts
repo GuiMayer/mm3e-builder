@@ -340,6 +340,8 @@ export interface ICharacterResourceLink {
   contributionEP?: number;
   /** Resources in the same set use Alternate Equipment pricing. */
   alternateSetId?: string;
+  /** The selected item in its Alternate Equipment set. */
+  alternateActive?: boolean;
 }
 
 export interface IResourceAppendix {
@@ -465,7 +467,7 @@ export interface ICharacterFile {
 // Allows GMs and players to toggle specific rules on/off
 export interface IValidationRules {
   // Core limits (NEW - can disable fundamental rules)
-  enforcePLLimits: boolean;                   // Enforce ALL PL trade-off limits (attack+damage, dodge+toughness, etc.)
+  enforcePLLimits: boolean;                   // Warn about Power Level limits
   enforcePPBudget: boolean;                   // Enforce PP spending limit (prevent overspending)
   enforceMinimumAbilityScore: boolean;        // Enforce minimum ability score of -5
   enforceAlternateEffectCap: boolean;         // Alternate Effects cannot exceed base power cost
@@ -475,15 +477,15 @@ export interface IValidationRules {
   enforceIncompatibleModifiers: boolean;      // Prevent incompatible modifier combinations
   enforceDuplicateModifiers: boolean;         // Show advisory warnings for repeated modifier applications
   enforceModifierMaxRanks: boolean;           // Enforce maxRanks limits on modifiers
-  enforceAccuratePLCap: boolean;              // Accurate modifier capped at PL
+  enforceAccuratePLCap: boolean;              // Show the Accurate-specific PL warning
   enforcePowerSpecificModifiers: boolean;     // Only allow modifiers valid for the power
   
   // Power validations
   enforceAfflictionProgression: boolean;      // Validate Affliction condition degrees
   enforceAbsentAbilityRestrictions: boolean;  // Warn about powers requiring absent abilities
   
-  // PL trade-offs (always enforced in strict mode, but can be warnings)
-  plTradeOffsAsErrors: boolean;               // true = errors, false = warnings
+  /** Retained for persisted preferences. PL violations are advisory. */
+  plTradeOffsAsErrors: boolean;
   
   // Skill validations
   enforceTrainedOnlySkills: boolean;          // Prevent untrained use of trained-only skills

@@ -4,7 +4,7 @@
    Mantido para compatibilidade opcional.
    ================================================ */
 
-export { fillAndDownloadPDF } from './pdfFillService';
+export { fillAndDownloadPDF, getLegacyPDFOverflow } from './pdfFillService';
 export { checkPDFOverflow } from './overflowCollector';
 export type { PDFOverflowReport } from './overflowCollector';
 export { prefetchPDFTemplate } from './pdfTemplateLoader';

@@ -14,7 +14,7 @@ import type {
   ICharacterPowerComponent,
   IPowerEffect,
 } from '../../entities/types';
-import { getCharacterStrength, getComponentEffectRanks } from '../../shared/lib/componentRanks';
+import { getCharacterStrength, getComponentEffectRanks, getFixedPackageRanks } from '../../shared/lib/componentRanks';
 import { SKILL_DEFS, POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { EffectPalette } from './EffectPalette';
 import { AltEffectCard } from './AltEffectCard';
@@ -209,8 +209,8 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
   // Detect modifier incompatibilities for all components
   const modifierIncompatibilities = useMemo(
-    () => findModifierIncompatibilities(power, powerDefs, modifierDefs),
-    [power, powerDefs, modifierDefs]
+    () => validationRules.enforceIncompatibleModifiers ? findModifierIncompatibilities(power, powerDefs, modifierDefs) : {},
+    [power, powerDefs, modifierDefs, validationRules.enforceIncompatibleModifiers]
   );
 
   // Use cost calculation hook
@@ -247,7 +247,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     }).filter((validationIssue) => validationIssue.severity === 'warning'),
     [modifierDefs, power, powerDefs, validationRules, character, i18n.language]
   );
-  const resourceWarnings = resourceContext ? getResourcePowerWarnings(resourceContext.resource, power, character, powerDefs, allModDefs) : [];
+  const resourceWarnings = resourceContext ? getResourcePowerWarnings(resourceContext.resource, power, character, powerDefs, allModDefs, validationRules) : [];
 
   // Palette context: when an AE is expanded, palette serves that AE's active component
   const paletteContext = useMemo(
@@ -664,6 +664,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
               {power.components.map((comp, idx) => {
                 const effectDef = powerDefs.find((d) => d.id === comp.effectId);
+                const packageRanks = getFixedPackageRanks(effectDef, comp.variableCostOption);
                 const costInfo = componentCosts[idx];
                 const isActive = comp.id === activeComponentId;
 
@@ -721,7 +722,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                             <NumberInput
                               variant="small"
                               className="build-input build-input--small"
-                              value={comp.ranks}
+                              value={packageRanks ?? comp.ranks}
                               onChange={(value) =>
                                 updateComponent(comp.id, {
                                   ranks: Math.max(1, value),
@@ -799,7 +800,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                                     applied={applied}
                                     definition={def}
                                     applicationNumber={applicationNumber}
-                                    effectRanks={Math.max(1, getComponentEffectRanks(comp, getCharacterStrength(character)))}
+                                    effectRanks={Math.max(1, packageRanks ?? getComponentEffectRanks(comp, getCharacterStrength(character)))}
                                     effectAction={effectDef?.action}
                                     onRanksChange={(value) => updateModifierRanks(comp.id, modifierInstanceKey(applied, modifierIndex), value)}
                                     onOptionsChange={(options) => updateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), options)}

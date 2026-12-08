@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useActiveCharacter } from './useActiveCharacter';
 import { useAppStore } from '../../store/appStore';
 import type { PDFOverflowReport } from '../../services/pdf-legacy';
-import { buildOffenseSummary } from '../lib/offenseSummary';
 import { POWER_DEFS, MODIFIER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS } from '../../entities/gameDataLoaders';
 import type { ISkillDef, IAdvantageDef } from '../../entities/types';
 import { downloadBlob, sanitizeFileName } from '../../services/downloadHelper';
@@ -43,16 +42,8 @@ export function usePDFExport() {
     const useLegacy = useAppStore.getState().useLegacyPdfExporter;
     // Legacy mode: check overflow and export directly
     if (useLegacy) {
-      const { checkPDFOverflow } = await import('../../services/pdf-legacy');
-      const offenseEntries = buildOffenseSummary(
-        character,
-        POWER_DEFS,
-        SKILL_DEFS,
-        ADVANTAGE_DEFS,
-        MODIFIER_DEFS
-      );
-      
-      const overflowReport = checkPDFOverflow(character, offenseEntries);
+      const { getLegacyPDFOverflow } = await import('../../services/pdf-legacy');
+      const overflowReport = getLegacyPDFOverflow(character, resources);
       
       if (overflowReport.length > 0) {
         setPdfOverflow(overflowReport);

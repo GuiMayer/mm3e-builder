@@ -232,6 +232,22 @@ function validateArrayRules(power: ICharacterPower): SemanticValidationIssue[] {
   return issues;
 }
 
+function validateLinkedRanges(power: ICharacterPower, context: GameDataContext): SemanticValidationIssue[] {
+  const branches = [{ components: power.components, path: 'components' }, ...power.alternateEffects.map((alternate, index) => ({
+    components: alternate.components,
+    path: `alternateEffects.${index}.components`,
+  }))];
+  return branches.flatMap(({ components, path }) => {
+    const ranges = components.flatMap(component => {
+      const effect = context.powerDefs.find(definition => definition.id === component.effectId);
+      return effect ? [resolveEffectiveRange(effect.range, component, { effect, modifierDefs: context.modifierDefs }).value] : [];
+    });
+    return new Set(ranges).size > 1
+      ? [issue(path, 'Linked effects must have the same range.', 'warning', 'diagnostic.linkedRange')]
+      : [];
+  });
+}
+
 export function validatePowerForSave(
   power: ICharacterPower,
   rules: IValidationRules,
@@ -248,7 +264,7 @@ export function validatePowerForSave(
     const profiles = buildTargetedEffectProfiles(
       { ...character, powers: [...character.powers.filter(item => item.id !== power.id), power], manualOffenseRows: [] },
       context.powerDefs, context.skillDefs ?? [], context.advantageDefs ?? [], context.modifierDefs, undefined, [], false,
-    ).filter((profile) => profile.sourceType === 'power' && profile.requiresAttackCheck
+    ).filter((profile) => profile.sourceType === 'power' && profile.id.startsWith(`power:${power.id}:`) && profile.requiresAttackCheck
       && profile.effectRank !== null && accurateComponents.has(profile.componentId ?? ''));
     for (const profile of profiles) {
       const rank = profile.effectRank!;
@@ -256,7 +272,7 @@ export function validatePowerForSave(
       if (violation) issues.push(issue(
         'components',
         `${profile.name}: attack ${profile.bonusValue ?? 0} + effect ${rank} exceeds ${pl * 2} (PL ${pl}).`,
-        rules.plTradeOffsAsErrors ? 'error' : 'warning', 'diagnostic.attackCap', { name: profile.name, attack: profile.bonusValue ?? 0, rank, limit: pl * 2, pl },
+        'warning', 'diagnostic.attackCap', { name: profile.name, attack: profile.bonusValue ?? 0, rank, limit: pl * 2, pl },
       ));
     }
   }
@@ -305,6 +321,7 @@ export function validatePowerForSave(
   });
 
   issues.push(...validateArrayRules(power));
+  if (rules.enforceIncompatibleModifiers) issues.push(...validateLinkedRanges(power, context));
 
   return issues;
 }

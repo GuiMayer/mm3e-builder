@@ -8,8 +8,6 @@ import type { IResource } from '../../entities/types';
 import { useAppDialog } from '../ui/appDialogContext';
 import { captureDraftStorageSnapshot, serializeDraftStorageSnapshot } from '../../services/storage/draftUpdateBackup';
 
-const INSTANCE_KEY = 'mm3e-app-instance-active';
-
 /** A recovered draft may intentionally contain no character tabs. */
 export function isRecoveredCharacterDraft(
   draft: ReturnType<typeof loadDraftMulti>
@@ -37,16 +35,7 @@ export function migrateDraftResources(
   };
 }
 
-/**
- * Hook that auto-loads character tabs from localStorage on app mount.
- * 
- * Features:
- * - Auto-loads all tabs on first mount
- * - Detects if another instance is already open (skips loading)
- * - Handles corrupted drafts gracefully
- * - Manages instance heartbeat to prevent conflicts
- * - Returns metadata for UI notification (tab count, last modified)
- */
+/** Loads the durable draft once startup migration is allowed. */
 export function useAutoLoadDraftMulti(enabled = true) {
   const dialog = useAppDialog();
   const hasRunRef = useRef(false);
@@ -61,23 +50,6 @@ export function useAutoLoadDraftMulti(enabled = true) {
       return;
     }
     hasRunRef.current = true;
-
-    const instanceActive = localStorage.getItem(INSTANCE_KEY);
-    const now = Date.now();
-    
-    if (instanceActive) {
-      const timestamp = parseInt(instanceActive, 10);
-      const timeDiff = now - timestamp;
-      // The marker is advisory: skipping initialization here leaves this tab
-      // with autosave disabled forever. Loading the latest durable draft is
-      // safe and lets each tab work normally.
-      if (timeDiff < 2000) {
-        console.log('[useAutoLoadDraftMulti] Another instance detected, loading the latest saved draft');
-      }
-    }
-
-    // Mark this instance as active
-    localStorage.setItem(INSTANCE_KEY, now.toString());
 
     // Try to load draft tabs
     void (async () => { try {
@@ -118,28 +90,6 @@ export function useAutoLoadDraftMulti(enabled = true) {
       // saved; normal write failures remain visible through the save dialog.
     } })();
 
-    // Set up heartbeat to keep instance marker fresh
-    const heartbeatInterval = setInterval(() => {
-      localStorage.setItem(INSTANCE_KEY, Date.now().toString());
-    }, 2000);
-
-    // Clean up instance marker on unload
-    const cleanup = () => {
-      const currentTimestamp = localStorage.getItem(INSTANCE_KEY);
-      // Only remove if we're the current instance
-      if (currentTimestamp === now.toString() || 
-          (currentTimestamp && Date.now() - parseInt(currentTimestamp, 10) < 3000)) {
-        localStorage.removeItem(INSTANCE_KEY);
-      }
-    };
-    window.addEventListener('beforeunload', cleanup);
-
-    // Cleanup function
-    return () => {
-      clearInterval(heartbeatInterval);
-      window.removeEventListener('beforeunload', cleanup);
-      cleanup();
-    };
   }, [enabled, loadTabs, setDraftHydrated, setDraftLoadError, dialog]);
 
   // This hook has no return value - it's a side-effect only

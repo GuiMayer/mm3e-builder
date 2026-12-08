@@ -29,13 +29,12 @@ const findMod = (id: string): IModifierDef => {
 // ─────────────────────────────────────────────────────────
 
 describe('modifiers.json — Extras RAW validation', () => {
-  it('Accurate: flat_ranked, +1/rank, maxRanks defined', () => {
+  it('Accurate: flat_ranked, +1/rank, no fixed maximum', () => {
     const mod = findMod('accurate');
     expect(mod.category).toBe('extra');
     expect(mod.costType).toBe('flat_ranked');
     expect(mod.costValue).toBe(1);
-    expect(mod.maxRanks).toBeDefined();
-    expect(mod.maxRanks).toBeGreaterThan(0);
+    expect(mod.maxRanks).toBeUndefined();
   });
 
   it('Affects Corporeal: flat_ranked, +1/rank', () => {

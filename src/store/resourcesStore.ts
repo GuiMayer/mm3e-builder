@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { IResource } from '../entities/types';
 import { readResourceLibrary, saveResourceLibrary, migrateResourceMetadata, preserveResourceSource } from '../services/storage/resourceLibraryStorage';
+import { useCharactersStore } from './charactersStore';
 
 interface ResourcesStoreState {
   resources: IResource[]; past: IResource[][]; future: IResource[][];
@@ -36,6 +37,18 @@ export const useResourcesStore = create<ResourcesStoreState>()((set, get) => {
     const state = get();
     return write(resources, { past: [...state.past, structuredClone(state.resources)].slice(-50), future: [] });
   };
+  const restoreHistory = (snapshot: IResource[], history: { past: IResource[][]; future: IResource[][] }): boolean => {
+    const restoredIds = new Set(snapshot.map(resource => resource.id));
+    const removedIds = new Set(get().resources.filter(resource => !restoredIds.has(resource.id)).map(resource => resource.id));
+    const removesLinkedResource = removedIds.size > 0 && useCharactersStore.getState().tabs.some(tab =>
+      tab.character.resourceLinks?.some(link => removedIds.has(link.resourceId)),
+    );
+    if (removesLinkedResource) {
+      set({ storageError: 'resources.error.historyLinked' });
+      return false;
+    }
+    return write(structuredClone(snapshot), history);
+  };
   return {
     resources: loaded.resources, past: [], future: [], loadError: loaded.error,
     quarantined: loaded.quarantined, source: loaded.source, lastSavedSource: loaded.source, storageError: null,
@@ -50,7 +63,21 @@ export const useResourcesStore = create<ResourcesStoreState>()((set, get) => {
     replaceResources: (resources) => write(resources.map(migrateResourceMetadata), { past: [...get().past, structuredClone(get().resources)].slice(-50), future: [] }, true),
     resetResources: () => set({ resources: [] }),
     getResource: (id) => get().resources.find((resource) => resource.id === id),
-    undo: () => { const state = get(), previous = state.past.at(-1); return !!previous && write(structuredClone(previous), { past: state.past.slice(0, -1), future: [...state.future, structuredClone(state.resources)].slice(-50) }); },
-    redo: () => { const state = get(), next = state.future.at(-1); return !!next && write(structuredClone(next), { past: [...state.past, structuredClone(state.resources)].slice(-50), future: state.future.slice(0, -1) }); },
+    undo: () => {
+      const state = get();
+      const previous = state.past.at(-1);
+      return !!previous && restoreHistory(previous, {
+        past: state.past.slice(0, -1),
+        future: [...state.future, structuredClone(state.resources)].slice(-50),
+      });
+    },
+    redo: () => {
+      const state = get();
+      const next = state.future.at(-1);
+      return !!next && restoreHistory(next, {
+        past: [...state.past, structuredClone(state.resources)].slice(-50),
+        future: state.future.slice(0, -1),
+      });
+    },
   };
 });

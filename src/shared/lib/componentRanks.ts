@@ -1,4 +1,4 @@
-import type { IAppliedModifier, ICharacter, ICharacterPowerComponent } from '../../entities/types';
+import type { IAppliedModifier, ICharacter, ICharacterPowerComponent, IPowerEffect } from '../../entities/types';
 import { getEffectiveAbilityRank, isStrengthBasedDamage } from './abilityRanks';
 
 export function getAffectedRanks(modifier: IAppliedModifier): number | undefined {
@@ -12,6 +12,13 @@ export function getCharacterStrength(character: Pick<ICharacter, 'abilities' | '
 
 export function getComponentEffectRanks(component: ICharacterPowerComponent, strength = 0): number {
   return component.ranks + (isStrengthBasedDamage(component) ? strength : 0);
+}
+
+/** Fixed packages represent the selected option's ranks even in sheets saved with ranks: 1. */
+export function getFixedPackageRanks(effect: IPowerEffect | undefined, optionName: string | undefined): number | undefined {
+  if (effect?.variableCost?.costType !== 'flat') return undefined;
+  const option = effect.variableCost.options.find(item => item.name === optionName);
+  return option ? option.cost / (effect.baseCost > 0 ? effect.baseCost : 1) : undefined;
 }
 
 /** Boundaries of prefix modifiers, shared by prices and mechanical profiles. */

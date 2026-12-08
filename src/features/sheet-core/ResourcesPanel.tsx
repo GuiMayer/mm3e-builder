@@ -7,12 +7,13 @@ import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
 import { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
 import { useResourcesStore } from '../../store/resourcesStore';
 import { POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
-import { getLinkedResourceCharges, isDeviceResource } from '../../shared/lib/resourceCalculations';
+import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets, getLinkedResourceCharges, isDeviceResource } from '../../shared/lib/resourceCalculations';
 import { createId } from '../../shared/lib/identity';
 import { Button } from '../../shared/ui/Button';
 import { NumberInput } from '../../shared/ui/NumberInput';
 import { useCharactersStore } from '../../store/charactersStore';
 import { getResourcePowers, type ResourceEditTarget } from '../../shared/lib/resourcePowers';
+import { resourcePowerUsageKey } from '../../shared/lib/powerUsageKeys';
 import { ResourcePowerSummary } from '../resources/ResourcePowerSummary';
 import { Tooltip } from '../../shared/ui/Tooltip';
 
@@ -38,6 +39,7 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const links = character.resourceLinks ?? EMPTY_RESOURCE_LINKS;
   const charges = useMemo(() => getLinkedResourceCharges(character, resources, POWER_DEFS, MODIFIER_DEFS), [character, resources]);
+  const alternateSets = useMemo(() => getAlternateEquipmentSets(links, resources), [links, resources]);
 
   useEffect(() => {
     if (showSelector) searchRef.current?.focus();
@@ -63,6 +65,12 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
 
   function removeLink(id: string) {
     setResourceLinks(links.filter((link) => link.id !== id));
+  }
+
+  function selectAlternateEquipment(group: ICharacterResourceLink[], selected: ICharacterResourceLink) {
+    setResourceLinks(links.map(link => group.includes(link)
+      ? { ...link, alternateActive: link === selected ? true : undefined }
+      : link));
   }
 
   function toggleFilter(type: ResourceType) {
@@ -105,6 +113,8 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
           const resource = resources.find((item) => item.id === link.resourceId);
           if (!resource) return <div className="resources-panel__missing" key={link.id}>{t('resources.missing')}<button onClick={() => removeLink(link.id)} aria-label={t('common.remove')}><Trash2 size={14} /></button></div>;
           const charge = charges.find((item) => item.link.id === link.id)!;
+          const alternateSet = alternateSets.get(link.alternateSetId ?? '');
+          const hasAlternateSelection = alternateSet && alternateSet.length > 1 && alternateSet.includes(link);
           const localPaid = tabs.flatMap((tab) => getLinkedResourceCharges(tab.character, resources)).filter((item) => item.resource.id === resource.id && item.unit === 'EP').reduce((sum, item) => sum + item.charged, 0);
           return (
             <article className="resources-panel__item" key={link.id}>
@@ -115,13 +125,19 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
                 <Tooltip content={t('resources.editInLibrary')}><button className="resources-panel__edit" onClick={() => onEditResource({ resourceId: resource.id, kind: 'traits' })} aria-label={t('resources.editResourceNamed', { name: resource.name || t('resources.unnamed') })}><Edit3 size={14}/></button></Tooltip>
                 <button className="resources-panel__remove" onClick={() => removeLink(link.id)} title={t('common.remove')} aria-label={t('common.remove')}><Trash2 size={14} /></button>
               </div>
-              <div className="resources-panel__powers">{getResourcePowers(resource).map(({ power, target }) => <ResourcePowerSummary key={`${characterId}:${power.id}`} usageSourceKey={`resource:${resource.id}:${power.id}`} power={power} label={target.kind === 'movement' ? t('resources.movement') : undefined} onEdit={() => onEditResource(target)}/>)}</div>
+              {hasAlternateSelection && <label className="resources-panel__ownership">
+                <input type="radio" name={`alternate-equipment-${characterId}-${link.alternateSetId}`}
+                  checked={getActiveAlternateEquipmentLink(alternateSet) === link}
+                  aria-label={t('resources.selectAlternateEquipmentNamed', { name: resource.name || t('resources.unnamed') })}
+                  onChange={() => selectAlternateEquipment(alternateSet, link)} /> {t('resources.selectAlternateEquipment')}
+              </label>}
+              <div className="resources-panel__powers">{getResourcePowers(resource).map(({ power, target }) => <ResourcePowerSummary key={`${characterId}:${power.id}`} usageSourceKey={resourcePowerUsageKey(resource.id, power.id)} power={power} label={target.kind === 'movement' ? t('resources.movement') : undefined} onEdit={() => onEditResource(target)}/>)}</div>
               <details className="resources-panel__ownership"><summary>{t('resources.ownership')}</summary>
                 <p>{t('resources.fullCost', { cost: charge.total, unit: charge.unit })}{charge.alternate ? ` · ${t('resources.alternatePrice')}` : ''}</p>
                 {!isDeviceResource(resource) && <>
                   <label><input type="checkbox" className="app-checkbox" checked={link.contributionEP !== undefined} onChange={(event) => updateLink(link.id, { contributionEP: event.target.checked ? charge.total : undefined, ...(resource.type === 'headquarters' && event.target.checked ? { alternateSetId: undefined } : {}) })}/> {t('resources.shared')}</label>
                   {link.contributionEP !== undefined && <><label>{t('resources.contribution')}<NumberInput value={link.contributionEP} min={0} variant="compact" onChange={(contributionEP) => updateLink(link.id, { contributionEP })}/></label><p>{t('resources.localContributions', { paid: localPaid, cost: charge.total })}</p></>}
-                  {!(resource.type === 'headquarters' && link.contributionEP !== undefined) && <><label>{t('resources.alternateGroup')}<input type="text" value={link.alternateSetId ?? ''} placeholder={t('resources.alternateGroupPlaceholder')} onChange={(event) => updateLink(link.id, { alternateSetId: event.target.value || undefined })}/></label><p>{t('resources.alternateGroupHint')}</p></>}
+                  {!(resource.type === 'headquarters' && link.contributionEP !== undefined) && <><label>{t('resources.alternateGroup')}<input type="text" value={link.alternateSetId ?? ''} placeholder={t('resources.alternateGroupPlaceholder')} onChange={(event) => updateLink(link.id, { alternateSetId: event.target.value || undefined, alternateActive: undefined })}/></label><p>{t('resources.alternateGroupHint')}</p></>}
                   {(resource.type === 'vehicle' || resource.type === 'headquarters') && <p>{t('resources.sharedHint')}</p>}
                 </>}
               </details>

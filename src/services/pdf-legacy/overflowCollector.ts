@@ -4,8 +4,9 @@
    PDF section that has a fixed slot limit.
    ================================================ */
 
-import type { ICharacter } from '../../entities/types';
+import type { ICharacter, IResource } from '../../entities/types';
 import type { IOffenseEntry } from '../../shared/lib/offenseSummary';
+import { getLinkedResourceCharges } from '../../shared/lib/resourceCalculations';
 
 /** Lightweight split used internally — avoids circular dependency with helpers.ts. */
 function split<T>(arr: T[], max: number): { kept: T[]; overflow: T[] } {
@@ -34,13 +35,24 @@ export const PDF_LIMITS = {
   notes:          7,   // Notes 1-7 (p.2)
 } as const;
 
+export function getLegacyEquipmentLines(character: ICharacter, resources: IResource[]): string[] {
+  const notes = (character.equipmentNotes ?? '').split('\n').map(line => line.trim()).filter(Boolean);
+  const linked = getLinkedResourceCharges(character, resources).map(({ resource, link, charged, unit, alternate }) => {
+    const status = link.isFree ? ' (Free)' : alternate ? ' (Alternate)'
+      : unit === 'EP' && link.contributionEP !== undefined ? ' (Shared)' : '';
+    return `${resource.name || 'Unnamed resource'} — ${charged} ${unit}${status}`;
+  });
+  return [...notes, ...linked];
+}
+
 /**
  * Inspect the character and offense entries and return a list of
  * sections that exceed their PDF field limits.
  */
 export function checkPDFOverflow(
   character: ICharacter,
-  offenseEntries: IOffenseEntry[]
+  offenseEntries: IOffenseEntry[],
+  resources: IResource[] = [],
 ): PDFOverflowReport[] {
   const reports: PDFOverflowReport[] = [];
 
@@ -53,6 +65,17 @@ export function checkPDFOverflow(
       count:         offenseEntries.length,
       overflowItems: overflow.map((e) => e.name),
       destination:   '"Notes and Conditions" (page 1)',
+    });
+  }
+
+  const equipment = getLegacyEquipmentLines(character, resources);
+  if (equipment.length > PDF_LIMITS.equipment) {
+    reports.push({
+      section: 'Equipment',
+      limit: PDF_LIMITS.equipment,
+      count: equipment.length,
+      overflowItems: equipment.slice(PDF_LIMITS.equipment),
+      destination: '"Notes and Conditions" (page 1)',
     });
   }
 

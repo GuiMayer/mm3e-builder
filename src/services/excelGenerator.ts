@@ -419,7 +419,7 @@ function buildDefensesSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: Expo
     row.getCell(1).font = { bold: true };
     row.getCell(2).value = `${d.ability.toUpperCase()} ${d.abilityVal}`;
     row.getCell(3).value = d.bought;
-    row.getCell(4).value = values[`${d.key}Total` as 'dodgeTotal' | 'parryTotal' | 'fortitudeTotal' | 'willTotal'];
+    row.getCell(4).value = values[`${d.key}Total` as 'dodgeTotal' | 'parryTotal' | 'fortitudeTotal' | 'willTotal'] ?? '—';
     row.getCell(4).font = { bold: true };
     row.getCell(5).value = d.bought;
     row.getCell(5).numFmt = '0 "PP"';

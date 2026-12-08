@@ -7,6 +7,7 @@ import { englishPDFLabels, type PDFLabels } from '../pdfMessages';
 import type { ICharacter } from '../../../entities/types';
 import { escapeHtml } from './utils';
 import { getEffectiveAbilityRank } from '../../../shared/lib/abilityRanks';
+import { getPurchasedDefenseTotal } from '../../../shared/lib/derivedDefenses';
 
 export interface DefensesSectionData {
   labels?: PDFLabels;
@@ -33,25 +34,25 @@ export function renderDefensesSection(data: DefensesSectionData): string {
   const defenseList = [
     {
       name: 'Dodge',
-      total: aglValue + defenses.dodge,
+      total: getPurchasedDefenseTotal(character, 'dodge'),
       base: aglValue,
       bonus: defenses.dodge,
     },
     {
       name: 'Parry',
-      total: fgtValue + defenses.parry,
+      total: getPurchasedDefenseTotal(character, 'parry'),
       base: fgtValue,
       bonus: defenses.parry,
     },
     {
       name: 'Fortitude',
-      total: staValue + defenses.fortitude,
+      total: getPurchasedDefenseTotal(character, 'fortitude'),
       base: staValue,
       bonus: defenses.fortitude,
     },
     {
       name: 'Will',
-      total: aweValue + defenses.will,
+      total: getPurchasedDefenseTotal(character, 'will'),
       base: aweValue,
       bonus: defenses.will,
     },
@@ -89,17 +90,17 @@ export function renderDefensesSection(data: DefensesSectionData): string {
  */
 function renderDefenseBox(defense: {
   name: string;
-  total: number;
+  total: number | null;
   base: number;
   bonus: number;
 }, labels: PDFLabels): string {
   return `
     <div class="defense-box">
       <div class="defense-name">${escapeHtml(labels(defense.name))}</div>
-      <div class="defense-value">${defense.total}</div>
-      <div class="defense-breakdown">
+      <div class="defense-value">${defense.total ?? '—'}</div>
+      ${defense.total === null ? '' : `<div class="defense-breakdown">
         ${labels('Base')}: ${defense.base} + ${labels('Bonus')}: ${defense.bonus}
-      </div>
+      </div>`}
     </div>
   `;
 }

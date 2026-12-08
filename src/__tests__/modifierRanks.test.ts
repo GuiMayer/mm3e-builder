@@ -17,11 +17,10 @@ const findMod = (id: string): IModifierDef | undefined => {
 };
 
 describe('modifiers.json — maxRanks validation', () => {
-  it('Accurate has maxRanks defined (limited by PL)', () => {
+  it('Accurate uses the attack power level limit, with no fixed rank cap', () => {
     const mod = findMod('accurate');
     expect(mod).toBeDefined();
-    expect(mod!.maxRanks).toBeDefined();
-    expect(mod!.maxRanks).toBeGreaterThan(0);
+    expect(mod!.maxRanks).toBeUndefined();
   });
 
   it('Precise has maxRanks: 1', () => {

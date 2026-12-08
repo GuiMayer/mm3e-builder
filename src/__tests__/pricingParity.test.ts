@@ -124,6 +124,26 @@ describe('canonical pricing parity', () => {
     expect(calculateComponentPricing(value, immunity!, MODIFIER_DEFS).total).toBe(5);
   });
 
+  it('prices only four of ten Immunity ranks at half effect in legacy and explicit package representations', () => {
+    const immunity = POWER_DEFS.find(definition => definition.id === 'immunity')!;
+    const packageName = immunity.variableCost!.options.find(option => option.cost === 10)!.name;
+    for (const storedRanks of [1, 10]) {
+      const value = component('immunity', storedRanks, [{
+        modifierId: 'half_effect',
+        ranks: 1,
+        isPowerSpecific: true,
+        affectedRanks: 4,
+      }], packageName);
+      expect(calculateComponentPricing(value, immunity, MODIFIER_DEFS)).toMatchObject({
+        total: 8,
+        rankGroups: [
+          { fromRank: 1, toRank: 4, rankCount: 4, subtotal: 2 },
+          { fromRank: 5, toRank: 10, rankCount: 6, subtotal: 6 },
+        ],
+      });
+    }
+  });
+
   it('uses base Dynamic and Activation consistently for Equipment Points', () => {
     const alternate: IAlternateEffect = {
       id: 'alternate-id',

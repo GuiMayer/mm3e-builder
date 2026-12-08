@@ -4,6 +4,7 @@ const resistanceKeys: Record<string, string> = {
   will: 'defenses.will',
   dodge: 'defenses.dodge',
   parry: 'defenses.parry',
+  insight: 'targeted.insight',
   resistance: 'targeted.fact.resistance',
 };
 const phrases: Record<string, string> = {

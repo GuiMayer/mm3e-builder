@@ -5,7 +5,9 @@ import type {
   IValidationRules,
 } from '../../entities/types';
 import type { CharacterValidationNotice } from './validation';
-import { isStrengthBasedDamage } from './abilityRanks';
+import { MODIFIER_DEFS, POWER_DEFS } from '../../entities/gameDataLoaders';
+import { getUnavailableDefenseAbility, isStrengthBasedDamage } from './abilityRanks';
+import { componentRequiresFighting } from './offenseSummary';
 
 const DEFENSE_BASES: Array<{
   defense: keyof ICharacter['defenses'];
@@ -48,16 +50,17 @@ export function collectAbsentAbilityWarnings(
 
   if (rules.enforceAbsentAbilityRestrictions) {
     for (const { defense, ability } of DEFENSE_BASES) {
-      if (character.defenses[defense] <= 0 || !absent.has(ability)) continue;
+      const unavailableAbility = getUnavailableDefenseAbility(defense, character.absentAbilities) ?? (absent.has(ability) ? ability : undefined);
+      if (character.defenses[defense] <= 0 || !unavailableAbility) continue;
       warnings.push({
         rule: 'validation.absentAbility',
         formula: `validation.absentDefense.${defense}`,
-        params: { ability: ability.toUpperCase() },
+        params: { ability: unavailableAbility.toUpperCase() },
         severity: 'warning',
       });
     }
 
-    if (absent.has('str')) {
+    if (absent.has('str') || absent.has('fgt')) {
       for (const power of [...character.powers, ...(character.equipment ?? [])]) {
         const groups = [
           { name: power.name, components: power.components },
@@ -68,12 +71,22 @@ export function collectAbsentAbilityWarnings(
         ];
 
         for (const group of groups) {
-          for (const component of group.components) {
-            if (!isStrengthBasedDamage(component)) continue;
+          if (absent.has('str') && group.components.some(isStrengthBasedDamage)) {
             warnings.push({
               rule: 'validation.absentAbility',
               formula: 'validation.strengthBasedDamageUsesAbsentStrength',
               params: { power: group.name || 'Damage' },
+              severity: 'warning',
+            });
+          }
+          if (absent.has('fgt') && group.components.some(component => {
+            const effect = POWER_DEFS.find(definition => definition.id === component.effectId);
+            return effect && componentRequiresFighting(effect, component, MODIFIER_DEFS);
+          })) {
+            warnings.push({
+              rule: 'validation.absentAbility',
+              formula: 'validation.closeAttackUsesAbsentFighting',
+              params: { power: group.name || power.name },
               severity: 'warning',
             });
           }

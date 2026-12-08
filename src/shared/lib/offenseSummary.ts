@@ -10,14 +10,17 @@ import type {
   ISkillDef,
   IAdvantageDef,
   ICharacterPowerComponent,
+  ICharacterResourceLink,
   IResource,
 } from '../../entities/types';
 import { getEffectiveAbilityRank, isStrengthBasedDamage } from './abilityRanks';
-import { effectiveTraitCharacter, circumstanceBonus } from './traitValues';
+import { effectiveTraitCharacter, effectiveTraitsForPowerBranch, circumstanceBonus } from './traitValues';
 import { resolveEffectiveRange } from './effectParameters';
 import { getAffectedRanks, getCharacterStrength, getComponentEffectRanks, getRankBoundaries } from './componentRanks';
 import { getResourceCharacter, getResourceAttackBonus } from './resourceContext';
 import { resolveModifierDefinition } from './rulesCatalog';
+import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets } from './resourceCalculations';
+import { equipmentPowerUsageKey, resourcePowerUsageKey } from './powerUsageKeys';
 
 /**
  * A single row in the Offense panel table.
@@ -71,6 +74,11 @@ function nullifyResistanceLabel(rank: number, resistance: string): string {
 
 function hasModifier(comp: ICharacterPowerComponent, modifierId: string): boolean {
   return comp.modifiers.some((modifier) => modifier.modifierId === modifierId);
+}
+
+function attackNameKey(name: string | null | undefined): string {
+  const normalized = (name ?? '').trim().toLowerCase();
+  return ['unarmed attack', 'desarmado', 'ataque desarmado'].includes(normalized) ? 'unarmed' : normalized;
 }
 
 /** Check if a component has the Area extra (any variant) — makes it no-roll. */
@@ -177,6 +185,7 @@ export function calcAttackBonus(
   const parts: string[] = [];
 
   if (effectiveRange === 'close') {
+    if (absentAbilities.includes('fgt')) return { value: null, breakdown: '—', isNoRoll: true };
     const base = getEffectiveAbilityRank(abilities, absentAbilities, 'fgt');
     parts.push(`FGT ${base}`);
 
@@ -188,7 +197,7 @@ export function calcAttackBonus(
     // Close Combat skill with matching subtype
     const skillEntry = skills.find((s) => {
       const def = skillDefs.find((d) => d.id === s.skillId);
-      return def?.id === 'close_combat' && s.subtype?.toLowerCase() === attackSkill.toLowerCase();
+      return def?.id === 'close_combat' && attackNameKey(s.subtype) === attackNameKey(attackSkill);
     });
     const skillRanks = (skillEntry?.ranks ?? 0) + (skillEntry?.otherBonus ?? 0) + (skillEntry ? circumstanceBonus(character, { kind: 'skill', skillId: skillEntry.skillId, subtype: skillEntry.subtype }) : 0);
     if (skillRanks !== 0) parts.push(`Close Combat: ${attackSkill} ${skillRanks}`);
@@ -223,11 +232,18 @@ export function calcAttackBonus(
 }
 
 /** Extract notable modifier notes from a component (Crit, Multiattack, etc.). */
-function extractNotes(comp: ICharacterPowerComponent): string {
+function criticalNote(character: ICharacter, attackName: string, modifierRanks = 0): string {
+  const criticalRanks = character.advantages.reduce((sum, advantage) =>
+    advantage.advantageId === 'improved_critical' && !!advantage.subtype && attackNameKey(advantage.subtype) === attackNameKey(attackName)
+      ? sum + advantage.ranks : sum, modifierRanks);
+  return criticalRanks > 0 ? `Crit ${20 - Math.min(4, criticalRanks)}–20` : '';
+}
+
+function extractNotes(comp: ICharacterPowerComponent, critical: string): string {
   const flags: string[] = [];
+  if (critical) flags.push(critical);
   for (const mod of comp.modifiers) {
     if (mod.modifierId === 'multiattack')       flags.push('Multiattack');
-    if (mod.modifierId === 'improved_critical')  flags.push('Crit 19–20');
     if (mod.modifierId === 'penetrating')        flags.push(`Penetrating ${mod.ranks}`);
   }
   return flags.join(', ');
@@ -251,6 +267,8 @@ function getResistanceLabel(
   if (resistance) return `${capitalize(resistance)} DC ${(def.id === 'damage' ? 15 : 10) + effectRank}`;
 
   if (def.id === 'damage') return `Toughness DC ${15 + effectRank}`;
+  if (def.id === 'mind-reading') return `Will DC ${10 + effectRank}`;
+  if (def.id === 'illusion') return `Insight DC ${10 + effectRank}`;
   if (hasResistibleModifier(comp) || def.type === 'attack' || hasAttackExtra(comp)) return `Resistance DC ${10 + effectRank}`;
   return undefined;
 }
@@ -260,10 +278,11 @@ function getInteraction(
   comp: ICharacterPowerComponent,
   modifierDefs: IModifierDef[]
 ): { interaction: IOffenseEntry['interaction']; requiresAttackCheck: boolean; causesResistance: boolean; isNoRoll: boolean } | null {
-  const hasAttack = def.type === 'attack' || hasAttackExtra(comp);
   const hasArea = hasAreaExtra(comp, modifierDefs, def);
   const effectiveRange = resolveEffectiveRange(def.range, comp, { effect: def, modifierDefs }).value;
-  const causesResistance = hasAttack || hasResistibleModifier(comp);
+  const mindReadingNeedsContact = def.id === 'mind-reading' && (effectiveRange === 'close' || effectiveRange === 'ranged');
+  const hasAttack = def.type === 'attack' || hasAttackExtra(comp) || mindReadingNeedsContact;
+  const causesResistance = hasResistibleModifier(comp) || def.id === 'mind-reading' || def.id === 'illusion';
 
   if (hasAttack) {
     const isNoRoll = hasArea || effectiveRange === 'perception';
@@ -279,7 +298,7 @@ function getInteraction(
     return { interaction: 'resistance', requiresAttackCheck: false, causesResistance: true, isNoRoll: true };
   }
 
-  if (def.id === 'healing' && (effectiveRange !== 'close' || hasArea)) {
+  if (def.id === 'healing') {
     const requiresAttackCheck = effectiveRange === 'ranged' && !hasArea;
     return { interaction: 'targeted', requiresAttackCheck, causesResistance: false, isNoRoll: !requiresAttackCheck };
   }
@@ -289,6 +308,11 @@ function getInteraction(
   }
 
   return null;
+}
+
+export function componentRequiresFighting(def: IPowerEffect, component: ICharacterPowerComponent, modifierDefs: IModifierDef[]): boolean {
+  return resolveEffectiveRange(def.range, component, { effect: def, modifierDefs }).value === 'close'
+    && getInteraction(def, component, modifierDefs)?.interaction === 'attack';
 }
 
 function getTags(
@@ -323,6 +347,7 @@ function createComponentProfile(
   if (!interaction) return null;
 
   const effectiveRange = resolveEffectiveRange(def.range, comp, { effect: def, modifierDefs }).value;
+  if (effectiveRange === 'close' && character.absentAbilities.includes('fgt') && interaction.interaction === 'attack') return null;
   const strengthContribution = isStrengthBasedDamage(comp)
     ? getEffectiveAbilityRank(character.abilities, character.absentAbilities, 'str')
     : 0;
@@ -331,6 +356,9 @@ function createComponentProfile(
   const bonus = interaction.requiresAttackCheck
     ? calcAttackBonus(def.range, profileName, comp, character, skillDefs, modifierDefs, def)
     : { value: null, breakdown: interaction.causesResistance ? 'No attack check' : 'Targeted effect', isNoRoll: true };
+  const critical = interaction.interaction === 'attack'
+    ? criticalNote(character, profileName, comp.modifiers.filter(modifier => modifier.modifierId === 'improved_critical').reduce((sum, modifier) => sum + modifier.ranks, 0))
+    : '';
 
   return {
     id: `${source.type}:${source.id}:${relationship}:${comp.id}`,
@@ -340,7 +368,7 @@ function createComponentProfile(
     bonusBreakdown: bonus.breakdown,
     range: effectiveRange,
     effect: `${def.name} ${effectRank}`,
-    notes: extractNotes(comp),
+    notes: extractNotes(comp, critical),
     isAE: relationship !== 'base',
     isManual: false,
     isNoRoll: interaction.isNoRoll,
@@ -404,13 +432,14 @@ export function buildTargetedEffectProfiles(
   resources: IResource[] = [],
   includeCircumstances = true,
 ): IOffenseEntry[] {
-  character = effectiveTraitCharacter(character, resources);
-  if (!includeCircumstances) character = { ...character, traitModifiers: undefined };
+  const original = character;
+  const withCircumstances = (context: ICharacter) => includeCircumstances ? context : { ...context, traitModifiers: undefined };
+  character = withCircumstances(effectiveTraitCharacter(original, resources));
   const entries: IOffenseEntry[] = [];
   const { abilities, absentAbilities, skills } = character;
 
-  // ── 1. Unarmed attack (always first) ───────────────────────────
-  {
+  // Regular unarmed attacks require the ability to fight and exert force.
+  if (!absentAbilities.includes('fgt') && !absentAbilities.includes('str')) {
     const base = getEffectiveAbilityRank(abilities, absentAbilities, 'fgt');
     const strength = getEffectiveAbilityRank(abilities, absentAbilities, 'str');
     const closeAttackAdv = character.advantages.find((a) => a.advantageId === 'close_attack');
@@ -418,7 +447,7 @@ export function buildTargetedEffectProfiles(
 
     const unarmedSkill = skills.find((s) => {
       const def = skillDefs.find((d) => d.id === s.skillId);
-      return def?.id === 'close_combat' && s.subtype?.toLowerCase() === 'unarmed';
+      return def?.id === 'close_combat' && attackNameKey(s.subtype) === 'unarmed';
     });
     const unarmedSkillRanks = (unarmedSkill?.ranks ?? 0) + (unarmedSkill?.otherBonus ?? 0) + (unarmedSkill ? circumstanceBonus(character, { kind: 'skill', skillId: unarmedSkill.skillId, subtype: unarmedSkill.subtype }) : 0);
 
@@ -435,7 +464,7 @@ export function buildTargetedEffectProfiles(
       bonusBreakdown: parts.join(' + '),
       range: 'close',
       effect: `${translations?.damage ?? 'Damage'} ${strength}`,
-      notes: '',
+      notes: criticalNote(character, 'unarmed'),
       isAE: false,
       isManual: false,
       isNoRoll: false,
@@ -452,17 +481,42 @@ export function buildTargetedEffectProfiles(
     });
   }
 
-  const appendSourceProfiles = (sourcePowers: ICharacter['powers'], sourceType: SourceType, context = character, resource?: IResource) => {
+  const alternateEquipment = new Map<string, { selectedId: string; linkIds: ReadonlySet<string> }>();
+  for (const group of getAlternateEquipmentSets(character.resourceLinks, resources).values()) {
+    const active = getActiveAlternateEquipmentLink(group);
+    const linkIds = new Set(group.map(link => link.id));
+    for (const link of group) {
+      if (link.id !== active?.id) alternateEquipment.set(link.id, { selectedId: link.id, linkIds });
+    }
+  }
+
+  const appendSourceProfiles = (
+    sourcePowers: ICharacter['powers'],
+    sourceType: SourceType,
+    resource?: IResource,
+    link?: ICharacterResourceLink,
+  ) => {
     for (const sourcePower of sourcePowers) {
       const start = entries.length;
       const source = { id: resource ? `${resource.id}:${sourcePower.id}` : sourcePower.id, name: sourcePower.name, type: sourceType };
+      const sourceKey = resource ? resourcePowerUsageKey(resource.id, sourcePower.id)
+        : sourceType === 'equipment' ? equipmentPowerUsageKey(sourcePower.id) : `power:${sourcePower.id}`;
+      const alternateItem = link && alternateEquipment.get(link.id);
+      const branchContext = (branchId: string) => {
+        const context = sourcePower.alternateEffects?.length || alternateItem
+          ? withCircumstances(effectiveTraitsForPowerBranch(original, sourceKey, branchId, resources, alternateItem))
+          : character;
+        return resource ? getResourceCharacter(context, resource) : context;
+      };
+      const baseContext = branchContext('base');
       for (const comp of sourcePower.components) {
         const def = powerDefs.find((effect) => effect.id === comp.effectId);
         if (!def) continue;
-        entries.push(...createComponentProfiles(context, def, comp, skillDefs, modifierDefs, source, 'base'));
+        entries.push(...createComponentProfiles(baseContext, def, comp, skillDefs, modifierDefs, source, 'base'));
       }
       for (const ae of sourcePower.alternateEffects ?? []) {
         const relationship = ae.dynamic ? 'dynamic-alternate' : 'alternate';
+        const context = branchContext(ae.id);
         for (const comp of ae.components) {
           const def = powerDefs.find((effect) => effect.id === comp.effectId);
           if (!def) continue;
@@ -491,11 +545,12 @@ export function buildTargetedEffectProfiles(
       : resource.type === 'headquarters'
         ? resource.effects
         : [resource.power];
-    appendSourceProfiles(powers, 'resource', getResourceCharacter(character, resource), resource);
+    appendSourceProfiles(powers, 'resource', resource, link);
   }
 
   // ── 3. Manual offense rows (F-13) ──────────────────────────────
   for (const row of character.manualOffenseRows ?? []) {
+    const critical = row.range === 'perception' ? '' : criticalNote(character, row.name);
     entries.push({
       id: row.id,
       name: row.name,
@@ -504,7 +559,7 @@ export function buildTargetedEffectProfiles(
       bonusBreakdown: 'Custom',
       range: row.range,
       effect: row.effect,
-      notes: row.notes,
+      notes: [row.notes, critical].filter(Boolean).join(', '),
       isAE: false,
       isManual: true,
       isNoRoll: row.range === 'perception',

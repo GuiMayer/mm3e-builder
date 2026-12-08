@@ -5,7 +5,7 @@
    Notes and Conditions.
    ================================================ */
 
-import type { PDFForm } from 'pdf-lib';
+import { PDFTextField, type PDFForm } from 'pdf-lib';
 import type { IOffenseEntry } from '../../../shared/lib/offenseSummary';
 import type { ICharacter } from '../../../entities/types';
 import { setField, fmtOffenseEntry, sliceWithOverflow } from '../helpers';
@@ -16,10 +16,11 @@ interface OffenseSectionOptions {
   character: ICharacter;
   /** Extra lines to append to Notes and Conditions when attack overflow occurs. */
   attackOverflow: IOffenseEntry[];
+  equipmentOverflow?: string[];
 }
 
 export function fillOffense(form: PDFForm, opts: OffenseSectionOptions): void {
-  const { offenseEntries, character, attackOverflow } = opts;
+  const { offenseEntries, character, attackOverflow, equipmentOverflow = [] } = opts;
   const { kept } = sliceWithOverflow(offenseEntries, PDF_LIMITS.attacks);
 
   // ── Attack table (4 rows max) ──────────────────────────────
@@ -38,14 +39,15 @@ export function fillOffense(form: PDFForm, opts: OffenseSectionOptions): void {
   }
 
   // ── Free-text summary fields (page 1 compact view) ────────
-  fillFreeTextSummaries(form, character, attackOverflow);
+  fillFreeTextSummaries(form, character, attackOverflow, equipmentOverflow);
 }
 
 /** Fill the three large free-text blocks on page 1: Skills, Advantages, Powers. */
 function fillFreeTextSummaries(
   form: PDFForm,
   character: ICharacter,
-  attackOverflow: IOffenseEntry[]
+  attackOverflow: IOffenseEntry[],
+  equipmentOverflow: string[],
 ): void {
   // Skills — compact list: "Acrobatics +8, Deception +6, ..."
   const skillsSummary = character.skills
@@ -94,5 +96,11 @@ function fillFreeTextSummaries(
       notesLines.push(`${entry.name}: ${main}`);
     });
   }
-  setField(form, 'Notes and Conditions', notesLines.join('\n'));
+  if (equipmentOverflow.length) notesLines.push('--- Overflow Equipment ---', ...equipmentOverflow);
+  const notesField = form.getFieldMaybe('Notes and Conditions');
+  if (notesField instanceof PDFTextField) {
+    notesField.enableMultiline();
+    if (notesLines.length > 6) notesField.setFontSize(0);
+    notesField.setText(notesLines.join('\n'));
+  }
 }

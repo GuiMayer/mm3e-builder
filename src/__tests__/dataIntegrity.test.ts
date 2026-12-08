@@ -31,6 +31,26 @@ type PowerWithModifiers = IPowerEffect & {
 const modifiers = modifiersRaw as IModifierDef[];
 const powers = powersRaw as IPowerEffect[];
 
+describe('catalog rule references', () => {
+  it('describes the two Affects Objects prices in both languages', () => {
+    const effect = modifiers.find(modifier => modifier.id === 'affects_objects')!;
+    expect(effect.longDescription).toMatch(/\+0[^.]*only on objects.*\+1 per rank[^.]*both living beings and objects/);
+    expect(effect.i18n?.['pt-BR']?.longDescription).toMatch(/\+0[^.]*apenas em objetos.*\+1 por graduação[^.]*seres vivos e objetos/);
+  });
+
+  it('describes halving the environment check frequency and other incoming ranks before the DC', () => {
+    const halfEffect = powers.find(effect => effect.id === 'immunity')!.flaws!.find(modifier => modifier.id === 'half_effect')!;
+    expect(halfEffect.longDescription).toMatch(/half as often.*halve the incoming effect's rank.*before determining the resistance DC/);
+    expect(halfEffect.i18n?.['pt-BR']?.longDescription).toMatch(/metade da frequência.*metade a graduação.*antes de determinar a CD/);
+  });
+
+  it('describes Insight for identifying an illusion after interaction', () => {
+    const illusion = powers.find(effect => effect.id === 'illusion')!;
+    expect(illusion.longDescription).toMatch(/interacts.*Insight check/);
+    expect(illusion.i18n?.['pt-BR']?.longDescription).toMatch(/interage.*teste de Intuição/);
+  });
+});
+
 // ─────────────────────────────────────────────────────────
 //  modifiers.json
 // ─────────────────────────────────────────────────────────

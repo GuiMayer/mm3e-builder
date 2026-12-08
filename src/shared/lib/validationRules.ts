@@ -12,7 +12,7 @@ import type { IValidationRules } from '../../entities/types';
  */
 export const DEFAULT_VALIDATION_RULES: IValidationRules = {
   // Core limits (NEW - fundamental rules that can be disabled)
-  enforcePLLimits: true,                   // Enforce ALL PL trade-off limits
+  enforcePLLimits: true,                   // Show Power Level warnings
   enforcePPBudget: true,                   // Enforce PP spending limit
   enforceMinimumAbilityScore: true,        // Enforce minimum ability score of -5
   enforceAlternateEffectCap: true,         // Alternate Effects cannot exceed base power cost
@@ -21,16 +21,15 @@ export const DEFAULT_VALIDATION_RULES: IValidationRules = {
   // Modifier restrictions
   enforceIncompatibleModifiers: true,      // Prevent incompatible combinations (e.g., Ranged + Close)
   enforceDuplicateModifiers: true,         // Show warnings for repeated modifier applications
-  enforceModifierMaxRanks: true,           // Enforce maxRanks limits (e.g., Accurate max 5)
-  enforceAccuratePLCap: true,              // Accurate capped at PL (attack+effect ≤ 2×PL)
+  enforceModifierMaxRanks: true,           // Enforce each modifier's explicit rank limit
+  enforceAccuratePLCap: true,              // Show the Accurate-specific PL warning
   enforcePowerSpecificModifiers: false,    // Only allow modifiers valid for the power (optional - Phase 3)
   
   // Power validations
   enforceAfflictionProgression: false,     // Validate Affliction condition degrees (optional - GM discretion)
   enforceAbsentAbilityRestrictions: false, // Warn about powers requiring absent abilities (optional)
   
-  // PL trade-offs
-  plTradeOffsAsErrors: true,               // In strict mode: true = errors, false = warnings
+  plTradeOffsAsErrors: false,
   
   // Skill validations
   enforceTrainedOnlySkills: false,         // Warn about untrained use (optional - some GMs allow)
@@ -59,7 +58,7 @@ export const PERMISSIVE_VALIDATION_RULES: IValidationRules = {
   enforcePowerSpecificModifiers: false,
   enforceAfflictionProgression: false,
   enforceAbsentAbilityRestrictions: false,
-  plTradeOffsAsErrors: false,              // PL violations as warnings only
+  plTradeOffsAsErrors: false,
   enforceTrainedOnlySkills: false,
   enforceSkillAbilityRequirements: false,
   
@@ -85,7 +84,7 @@ export const STRICT_VALIDATION_RULES: IValidationRules = {
   enforcePowerSpecificModifiers: true,
   enforceAfflictionProgression: true,
   enforceAbsentAbilityRestrictions: true,
-  plTradeOffsAsErrors: true,
+  plTradeOffsAsErrors: false,
   enforceTrainedOnlySkills: true,
   enforceSkillAbilityRequirements: true,
   
@@ -148,7 +147,7 @@ export const VALIDATION_RULE_METADATA: ValidationRuleMetadata[] = [
   {
     id: 'enforcePLLimits',
     name: 'PL Trade-off Limits',
-    description: 'Enforces ALL PL trade-off limits (attack+damage, dodge+toughness, parry+toughness, fortitude+will ≤ 2×PL)',
+    description: 'Warns about Power Level limits for attacks, defenses, skills and advantages',
     category: 'pl',
     recommendedFor: 'all',
     disableWhen: 'Epic campaigns, characters above PL, or house rules that ignore PL balance',
@@ -204,7 +203,7 @@ export const VALIDATION_RULE_METADATA: ValidationRuleMetadata[] = [
   {
     id: 'enforceModifierMaxRanks',
     name: 'Modifier Rank Limits',
-    description: 'Enforces maximum ranks for modifiers (e.g., Accurate max 5 ranks)',
+    description: 'Enforces the rank limits specified by individual modifiers.',
     category: 'modifier',
     recommendedFor: 'all',
     disableWhen: 'Allowing higher-than-normal modifier ranks for epic campaigns',
@@ -212,10 +211,10 @@ export const VALIDATION_RULE_METADATA: ValidationRuleMetadata[] = [
   {
     id: 'enforceAccuratePLCap',
     name: 'Accurate PL Cap',
-    description: 'Ensures Accurate modifier respects PL limits (attack + effect ≤ 2×PL)',
+    description: 'Warns when Accurate contributes to an attack that exceeds the PL limit',
     category: 'modifier',
     recommendedFor: 'all',
-    disableWhen: 'Never - this is a core PL balance rule',
+    disableWhen: 'The general PL warning is sufficient',
   },
   {
     id: 'enforcePowerSpecificModifiers',
@@ -240,14 +239,6 @@ export const VALIDATION_RULE_METADATA: ValidationRuleMetadata[] = [
     category: 'power',
     recommendedFor: 'optional',
     disableWhen: 'Playing constructs/robots with creative power justifications',
-  },
-  {
-    id: 'plTradeOffsAsErrors',
-    name: 'PL Trade-offs as Errors',
-    description: 'Treats PL violations as errors (vs. warnings) in strict mode',
-    category: 'pl',
-    recommendedFor: 'strict',
-    disableWhen: 'Allowing temporary PL violations during character building',
   },
   {
     id: 'enforceTrainedOnlySkills',

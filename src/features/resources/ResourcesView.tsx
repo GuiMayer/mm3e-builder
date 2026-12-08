@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { ICharacter, ICharacterPower, IResource, IResourceFeature, IVehicleResource, IHeadquartersResource, ResourceType } from '../../entities/types';
 import { getResourcePricingStrength } from '../../shared/lib/pricingStrength';
 import { useResourcesStore } from '../../store/resourcesStore';
+import { useAppStore } from '../../store/appStore';
 import { useCharactersStore } from '../../store/charactersStore';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { useAppDialog } from '../../shared/ui/appDialogContext';
@@ -41,6 +42,7 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
   const { t, i18n } = useTranslation();
   const { character } = useActiveCharacter();
   const resources = useResourcesStore((state) => state.resources);
+  const validationRules = useAppStore((state) => state.validationRules);
   const saveError = useResourcesStore((state) => state.storageError);
   const [editing, setEditing] = useState<{ resource: IResource; isNew: boolean } | null>(() => {
     if (initialCreateType) return { resource: makeResource(initialCreateType, character.header.powerLevel), isNew: true };
@@ -126,7 +128,7 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
         }}><option value="effect">{t('resources.hq.effect')}</option><option value="defense-system">{t('resources.hq.defenseSystem')}</option></select></label><label>{t('resources.hq.target')}<select value={resource.effectSettings?.[power.id]?.target ?? 'resource'} onChange={(event) => {
           const current = useResourcesStore.getState().getResource(resource.id);
           if (current?.type === 'headquarters') useResourcesStore.getState().updateResource({ ...current, effectSettings: { ...current.effectSettings, [power.id]: { ...current.effectSettings?.[power.id], kind: current.effectSettings?.[power.id]?.kind ?? 'effect', target: event.target.value as 'resource' | 'occupants' | 'both' } } });
-        }}>{['resource', 'occupants', 'both'].map((target) => <option key={target} value={target}>{t(`resources.hq.target.${target}`)}</option>)}</select></label>{getResourcePowerWarnings(resource, power, character).map((warning) => <p className="resource-warning" key={warning.key}>{t(warning.key, warning.values)}</p>)}</>}</div>)}</>
+        }}>{['resource', 'occupants', 'both'].map((target) => <option key={target} value={target}>{t(`resources.hq.target.${target}`)}</option>)}</select></label>{getResourcePowerWarnings(resource, power, character, undefined, undefined, validationRules).map((warning) => <p className="resource-warning" key={warning.key}>{t(warning.key, warning.values)}</p>)}</>}</div>)}</>
           : <ResourcePowerSummary power={resource.power} onEdit={() => setPowerTarget({ resourceId: resource.id, kind: 'power', powerId: resource.power.id })}/>}
         <details className="resource-card__cost-details"><summary>{t('resources.totalCost')}</summary><dl>{getResourceCostDetails(resource, pricingStrength).map((part, index) => <div key={index}><dt>{part.key ? t(part.key) : part.name || t('resources.unnamedEffect')}</dt><dd>{part.cost} {cost.unit}</dd></div>)}</dl></details>
         <footer>{cost.total} {cost.unit}{needsResourceReview(resource) && <span> · {t('resources.review.required')}</span>}</footer>

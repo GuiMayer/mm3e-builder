@@ -3,13 +3,19 @@ import type { IResource, IPowerResource } from '../entities/types';
 import { parseResourceAppendix, readResourceLibrary, resourceLibraryStorageKeys, saveResourceLibrary } from '../services/storage/resourceLibraryStorage';
 import { parseResourceLibrary, serializeResourceLibrary } from '../services/draftTransfer';
 import { useResourcesStore } from '../store/resourcesStore';
+import { useCharactersStore } from '../store/charactersStore';
 
 const resource: IResource = { id: '00000000-0000-4000-8000-000000000001', type: 'gadget', name: 'Legacy device', notes: 'Keep', createdAt: 'old', updatedAt: 'old', power: { id: 'p', name: 'Power', components: [{ id: 'c', effectId: 'damage', ranks: 5, modifiers: [] }], notes: 'Power notes', alternateEffects: [] } };
 const values = new Map<string, string>();
 const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); }, removeItem: (key: string) => { values.delete(key); } };
 
 describe('Resource compatibility and durable writes', () => {
-  beforeEach(() => { values.clear(); vi.stubGlobal('localStorage', storage); useResourcesStore.setState({ resources: [], past: [], future: [], quarantined: [], storageError: null, loadError: null, lastSavedSource: null }); });
+  beforeEach(() => {
+    values.clear();
+    vi.stubGlobal('localStorage', storage);
+    useResourcesStore.setState({ resources: [], past: [], future: [], quarantined: [], storageError: null, loadError: null, lastSavedSource: null });
+    useCharactersStore.getState().loadTabs([], null);
+  });
   it('rejects incomplete nested powers in appendices and library files', () => {
     const broken = { ...resource, power: { id: 'p', name: 'Missing components' } } as IResource;
     expect(() => parseResourceAppendix({ version: 1, items: [broken] })).toThrow();
@@ -78,6 +84,30 @@ describe('Resource compatibility and durable writes', () => {
     expect(useResourcesStore.getState().resources).toEqual(before);
     expect(useResourcesStore.getState().past).toBe(history);
     expect(useResourcesStore.getState().storageError).toBe('resources.error.storageConflict');
+  });
+  it.each(['undo', 'redo'] as const)('keeps the resource and its history when %s would orphan a character link', (action) => {
+    const library = useResourcesStore.getState();
+    expect(library.addResource(resource)).toBe(true);
+    if (action === 'redo') {
+      expect(library.removeResource(resource.id)).toBe(true);
+      expect(library.undo()).toBe(true);
+    }
+    const characterStore = useCharactersStore.getState();
+    const tab = characterStore.addCharacter({ resourceLinks: [{ id: 'link', resourceId: resource.id, isFree: false }] });
+    const before = useResourcesStore.getState();
+    const raw = storage.getItem(resourceLibraryStorageKeys.library);
+
+    expect(library[action]()).toBe(false);
+    expect(useResourcesStore.getState().resources).toBe(before.resources);
+    expect(useResourcesStore.getState().past).toBe(before.past);
+    expect(useResourcesStore.getState().future).toBe(before.future);
+    expect(useResourcesStore.getState().storageError).toBe('resources.error.historyLinked');
+    expect(storage.getItem(resourceLibraryStorageKeys.library)).toBe(raw);
+
+    characterStore.updateCharacter(tab, { resourceLinks: [] });
+    expect(library[action]()).toBe(true);
+    expect(useResourcesStore.getState().resources).toEqual([]);
+    expect(useResourcesStore.getState().storageError).toBeNull();
   });
   it('backs up an imported v2 library before applying the reviewed acquisition', () => {
     expect(useResourcesStore.getState().addResource(resource)).toBe(true);

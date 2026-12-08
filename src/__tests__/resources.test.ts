@@ -3,6 +3,7 @@ import { createDefaultCharacter } from '../entities/characterDefaults';
 import type { IResource } from '../entities/types';
 import { getCharacterResourceEPUsed, getResourceEPCost, getVehicleBaseTraits } from '../shared/lib/resourceCalculations';
 import { migrateLegacyEquipmentToResources } from '../shared/lib/resourceMigration';
+import { getPowerSources, resolvePowerUsage } from '../shared/lib/powerUsage';
 import { buildTargetedEffectProfiles } from '../shared/lib/offenseSummary';
 
 const now = '2026-08-16T00:00:00.000Z';
@@ -44,6 +45,23 @@ describe('Resources domain', () => {
     expect(retry.resources[0].id).toBe(first.resources[0].id);
     expect(retry.resources[0].power.id).toBe(first.resources[0].power.id);
     expect(retry.character.resourceLinks?.[0].id).toBe(first.character.resourceLinks?.[0].id);
+  });
+
+  it('preserves an equipment power selection while moving it into the library', () => {
+    const equipment = {
+      ...gear.power, id: 'old-item',
+      components: [{ id: 'movement', effectId: 'flight', ranks: 5, modifiers: [] }],
+    };
+    const oldKey = `equipment:${equipment.id}`;
+    const selection = { enabled: false, recipient: 'character' as const };
+    const character = createDefaultCharacter({ equipment: [equipment], powerUsage: { [oldKey]: selection } });
+    const result = migrateLegacyEquipmentToResources(character);
+    const [source] = getPowerSources(result.character, result.resources);
+
+    expect(source.key).not.toBe(oldKey);
+    expect(result.character.powerUsage).toEqual({ [source.key]: selection });
+    expect(resolvePowerUsage(source, result.character.powerUsage?.[source.key]).components).toEqual([]);
+    expect(character.powerUsage).toEqual({ [oldKey]: selection });
   });
 
   it('includes linked resource effects in the shared Targeted Effects derivation', () => {

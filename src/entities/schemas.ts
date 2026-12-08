@@ -193,6 +193,7 @@ const CharacterResourceLinkSchema = z.object({
   isFree: z.boolean(),
   contributionEP: z.number().int().min(0).optional(),
   alternateSetId: z.string().optional(),
+  alternateActive: z.boolean().optional(),
 });
 
 // F-15: Equipment Item — now uses same schema as powers (ICharacterPower)

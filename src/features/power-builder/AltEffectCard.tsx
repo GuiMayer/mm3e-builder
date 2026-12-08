@@ -3,7 +3,7 @@ import { AfflictionConditionsEditor } from './components/AfflictionConditionsEdi
 import { EnhancedTargetEditor } from './components/EnhancedTargetEditor';
 import { AttackSkillEditor } from './components/AttackSkillEditor';
 import React from 'react';
-import { getComponentEffectRanks } from '../../shared/lib/componentRanks';
+import { getComponentEffectRanks, getFixedPackageRanks } from '../../shared/lib/componentRanks';
 import { X, Plus, AlertTriangle } from 'lucide-react';
 import { ModifierDropzone } from './components/ModifierDropzone';
 import { EffectCombobox } from '../../shared/ui/EffectCombobox';
@@ -132,6 +132,7 @@ export function AltEffectCard({
           {/* Component cards */}
           {ae.components.map((comp, cIdx) => {
             const effectDef = allEffects.find((d) => d.id === comp.effectId);
+            const packageRanks = getFixedPackageRanks(effectDef, comp.variableCostOption);
             const costBreakdown = effectDef
               ? getComponentCostBreakdown(comp, effectDef, genericModifierDefs, strength)
               : null;
@@ -187,7 +188,7 @@ export function AltEffectCard({
                           <NumberInput
                             variant="small"
                             className="build-input build-input--small"
-                            value={comp.ranks}
+                            value={packageRanks ?? comp.ranks}
                             onChange={(value) =>
                               onUpdateComponent(comp.id, { ranks: Math.max(1, value) })
                             }
@@ -281,7 +282,7 @@ export function AltEffectCard({
                                   applied={applied}
                                   definition={def}
                                   applicationNumber={applicationNumber}
-                                  effectRanks={Math.max(1, getComponentEffectRanks(comp, strength))}
+                                  effectRanks={Math.max(1, packageRanks ?? getComponentEffectRanks(comp, strength))}
                                   effectAction={effectDef?.action}
                                   onRanksChange={(value) => onUpdateModifierRanks(comp.id, modifierInstanceKey(applied, modifierIndex), value)}
                                   onOptionsChange={(options) => onUpdateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), options)}

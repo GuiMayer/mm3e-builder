@@ -18,12 +18,17 @@ function calculateTraitState(character: ICharacter, resources: readonly IResourc
   const contributions: TraitContribution[] = [];
   const advantages: { advantageId: string; subtype: string | null; ranks: number; equipment: boolean; sourceKey: string }[] = [];
   const warnings: { key: string; params?: Record<string, string | number> }[] = [];
+  let growth = 0;
+  let shrinking = 0;
   for (const source of getPowerSources(character, resources)) {
     const usage = resolvePowerUsage(source, character.powerUsage?.[source.key]);
     warnings.push(...usage.warnings);
     if (!usage.personal) continue;
     for (const component of usage.components) {
-      if (component.effectId !== 'enhanced-trait' || affectsOnlyOthers(component)) continue;
+      if (affectsOnlyOthers(component)) continue;
+      if (component.effectId === 'growth') growth = Math.max(growth, component.ranks);
+      if (component.effectId === 'shrinking') shrinking = Math.max(shrinking, component.ranks);
+      if (component.effectId !== 'enhanced-trait') continue;
       const advantage = enhancedAdvantage(component);
       if (advantage) { advantages.push({ ...advantage, ranks: component.ranks, equipment: source.equipment, sourceKey: source.key }); continue; }
       if (liftingOnly(component)) continue;
@@ -68,9 +73,25 @@ function calculateTraitState(character: ICharacter, resources: readonly IResourc
       else result.skills.push({ skillId: target.skillId, subtype: target.subtype ?? null, ranks: bonus });
     }
   }
+  if (growth || shrinking) {
+    if (!result.absentAbilities.includes('str')) result.abilities.str += growth - Math.floor(shrinking / 4);
+    if (!result.absentAbilities.includes('sta')) result.abilities.sta += growth;
+    const activeDefenseAdjustment = Math.floor(shrinking / 2) - Math.ceil(growth / 2);
+    result.defenses.dodge += activeDefenseAdjustment;
+    result.defenses.parry += activeDefenseAdjustment;
+    for (const [skillId, adjustment] of [
+      ['stealth', shrinking - growth],
+      ['intimidation', Math.floor(growth / 2) - Math.floor(shrinking / 2)],
+    ] as const) {
+      if (!adjustment) continue;
+      const skill = result.skills.find(entry => entry.skillId === skillId && !entry.subtype);
+      if (skill) skill.otherBonus = (skill.otherBonus ?? 0) + adjustment;
+      else result.skills.push({ skillId, subtype: null, ranks: 0, otherBonus: adjustment });
+    }
+  }
   projected.add(result);
   originals.set(result, character);
-  return { character: result, values, contributions, warnings };
+  return { character: result, values, contributions, warnings, growth };
 }
 /** Read-only projection. Purchased ranks and serialized character data stay unchanged. */
 export function resolveTraitState(character: ICharacter, resources: readonly IResource[] = emptyResources) {
@@ -84,6 +105,27 @@ export function resolveTraitState(character: ICharacter, resources: readonly IRe
 }
 export function effectiveTraitCharacter(character: ICharacter, resources: readonly IResource[] = emptyResources): ICharacter {
   return projected.has(character) ? character : resolveTraitState(character, resources).character;
+}
+
+/** Re-evaluate from purchased traits when previewing a different branch. */
+export function effectiveTraitsForPowerBranch(
+  character: ICharacter,
+  sourceKey: string,
+  branchId: string,
+  resources: readonly IResource[],
+  alternateEquipment?: { selectedId: string; linkIds: ReadonlySet<string> },
+): ICharacter {
+  const original = originals.get(character) ?? character;
+  const usage = original.powerUsage?.[sourceKey];
+  if (!alternateEquipment && !usage?.allocations && (usage?.branchId ?? 'base') === branchId) return effectiveTraitCharacter(character, resources);
+  return effectiveTraitCharacter({
+    ...original,
+    powerUsage: { ...original.powerUsage, [sourceKey]: { ...usage, branchId, allocations: undefined } },
+    resourceLinks: alternateEquipment
+      ? original.resourceLinks?.map(link => alternateEquipment.linkIds.has(link.id)
+        ? { ...link, alternateActive: link.id === alternateEquipment.selectedId } : link)
+      : original.resourceLinks,
+  }, resources);
 }
 export function circumstanceBonus(character: Pick<ICharacter, 'traitModifiers'>, target: ITraitTarget, scope: 'check' | 'active-defense' = 'check'): number {
   const key = traitTargetKey(target);

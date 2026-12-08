@@ -10,6 +10,19 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.22.4] - 2026-12-08
+
+### Fixed
+- Open saved drafts when local storage is full. Save pending edits before reload or exit and warn if the write fails.
+- Preserve power usage settings when copying conflicting resources during import or migrating legacy equipment. Protect linked resources when undoing or redoing library changes, and scope library shortcuts to its active view.
+- Use sheet skill totals in the official PDF, including the Other field. Count linked resources in the overflow check and retain excess equipment and attacks in Notes and Conditions.
+- Show Power Level violations as advisory notices on the sheet and in the Builder, honoring the selected validation rules and allowing users to save above the limit.
+- Evaluate Alternate Effects in their own branch context. Keep dynamic allocations within the base pool, with priority for the selected branch, and apply the benefits of one item per alternate equipment group.
+- Recognize Portuguese unarmed specializations and apply Improved Critical to the selected attack. Include Mind Reading, Illusion and close-range Healing in targeted effects, omit unavailable defenses and attacks, and derive the existing trait adjustments for Growth and Shrinking.
+- Warn when Linked effects have incompatible ranges. Apply the Power Level limit to Accurate without a fixed rank cap, price partial Immunity modifiers by affected rank, and correct the rules references for Half Effect, Illusion and Affects Objects.
+
+Point calculation revision 7 accounts for corrected costs in existing builds with partial Immunity modifiers.
+
 ## [1.22.3] - 2026-10-13
 
 ### Added
@@ -913,7 +926,9 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.4...HEAD
+[1.22.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.3...v1.22.4
+[1.22.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.2...v1.22.3
 [1.17.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.14.0...v1.15.0
