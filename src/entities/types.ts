@@ -430,6 +430,14 @@ export interface IPowerUsage {
   branchId?: string;
   allocations?: Record<string, number>;
   recipient?: 'character' | 'resource';
+  variable?: Record<string, IVariableReserve>;
+}
+
+export interface IVariableReserve {
+  configurations: ICharacterPower[];
+  activeId?: string;
+  appliedConfiguration?: ICharacterPower;
+  branchId?: string;
 }
 
 export interface ICharacter {

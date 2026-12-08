@@ -1,4 +1,4 @@
-import type { ICharacter } from './types';
+import type { ICharacter, ICharacterPower, IVariableReserve } from './types';
 import { createId } from '../shared/lib/identity';
 
 export function getDuplicateCharacterName(
@@ -20,6 +20,30 @@ export function getDuplicateCharacterName(
   return nextNumber === 1 ? `${base} (Copy)` : `${base} (Copy ${nextNumber})`;
 }
 
+function remapPowerIds(power: ICharacterPower, idFor: (previous: string) => string): void {
+  power.id = idFor(power.id);
+  for (const component of power.components ?? []) component.id = idFor(component.id);
+  for (const alternate of power.alternateEffects ?? []) {
+    alternate.id = idFor(alternate.id);
+    for (const component of alternate.components ?? []) component.id = idFor(component.id);
+  }
+}
+
+function remapVariableReserveIds(reserve: IVariableReserve): IVariableReserve {
+  const ids = new Map<string, string>();
+  const idFor = (id: string) => {
+    const updated = ids.get(id) ?? createId();
+    ids.set(id, updated);
+    return updated;
+  };
+  reserve.configurations.forEach(configuration => remapPowerIds(configuration, idFor));
+  if (reserve.appliedConfiguration) remapPowerIds(reserve.appliedConfiguration, idFor);
+  return { ...reserve,
+    activeId: reserve.activeId && ids.get(reserve.activeId),
+    branchId: reserve.branchId === 'base' ? 'base' : reserve.branchId && ids.get(reserve.branchId),
+  };
+}
+
 /** Deep-clones a character and regenerates every identity owned by the copy. */
 export function duplicateCharacterWithNewIds(
   character: ICharacter,
@@ -31,31 +55,7 @@ export function duplicateCharacterWithNewIds(
   const powerIds = new Map<string, string>();
   const newPowerId = (old: string) => { const id = createId(); powerIds.set(old, id); return id; };
 
-  for (const power of clone.powers ?? []) {
-    power.id = newPowerId(power.id);
-    for (const component of power.components ?? []) {
-      component.id = newPowerId(component.id);
-    }
-    for (const alternate of power.alternateEffects ?? []) {
-      alternate.id = newPowerId(alternate.id);
-      for (const component of alternate.components ?? []) {
-        component.id = newPowerId(component.id);
-      }
-    }
-  }
-
-  for (const item of clone.equipment ?? []) {
-    item.id = newPowerId(item.id);
-    for (const component of item.components ?? []) {
-      component.id = newPowerId(component.id);
-    }
-    for (const alternate of item.alternateEffects ?? []) {
-      alternate.id = newPowerId(alternate.id);
-      for (const component of alternate.components ?? []) {
-        component.id = newPowerId(component.id);
-      }
-    }
-  }
+  for (const power of [...(clone.powers ?? []), ...(clone.equipment ?? [])]) remapPowerIds(power, newPowerId);
 
   const alternateSetIds = new Map<string, string>();
   for (const link of clone.resourceLinks ?? []) {
@@ -83,7 +83,8 @@ export function duplicateCharacterWithNewIds(
   if (clone.powerUsage) clone.powerUsage = Object.fromEntries(Object.entries(clone.powerUsage).map(([key, usage]) => [
     key.split(':').map(part => powerIds.get(part) ?? part).join(':'),
     { ...usage, ...(usage.branchId ? { branchId: powerIds.get(usage.branchId) ?? usage.branchId } : {}),
-      ...(usage.allocations ? { allocations: Object.fromEntries(Object.entries(usage.allocations).map(([id, ranks]) => [powerIds.get(id) ?? id, ranks])) } : {}) },
+      ...(usage.allocations ? { allocations: Object.fromEntries(Object.entries(usage.allocations).map(([id, ranks]) => [powerIds.get(id) ?? id, ranks])) } : {}),
+      ...(usage.variable ? { variable: Object.fromEntries(Object.entries(usage.variable).map(([id, reserve]) => [powerIds.get(id) ?? id, remapVariableReserveIds(reserve)])) } : {}) },
   ]));
 
   return clone;

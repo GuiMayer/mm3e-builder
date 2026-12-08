@@ -15,6 +15,8 @@ import { useCharactersStore } from '../../store/charactersStore';
 import { getResourcePowers, type ResourceEditTarget } from '../../shared/lib/resourcePowers';
 import { resourcePowerUsageKey } from '../../shared/lib/powerUsageKeys';
 import { ResourcePowerSummary } from '../resources/ResourcePowerSummary';
+import { VariableReserveControls } from '../trait-modifiers/VariableReserveControls';
+import { containsVariable } from '../../shared/lib/powerUsage';
 import { Tooltip } from '../../shared/ui/Tooltip';
 
 const RESOURCE_TYPES: ResourceType[] = ['gadget', 'gear', 'vehicle', 'headquarters', 'custom'];
@@ -131,7 +133,13 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
                   aria-label={t('resources.selectAlternateEquipmentNamed', { name: resource.name || t('resources.unnamed') })}
                   onChange={() => selectAlternateEquipment(alternateSet, link)} /> {t('resources.selectAlternateEquipment')}
               </label>}
-              <div className="resources-panel__powers">{getResourcePowers(resource).map(({ power, target }) => <ResourcePowerSummary key={`${characterId}:${power.id}`} usageSourceKey={resourcePowerUsageKey(resource.id, power.id)} power={power} label={target.kind === 'movement' ? t('resources.movement') : undefined} onEdit={() => onEditResource(target)}/>)}</div>
+              <div className="resources-panel__powers">{getResourcePowers(resource).map(({ power, target }) => {
+                const sourceKey = resourcePowerUsageKey(resource.id, power.id);
+                return <div key={`${characterId}:${power.id}`}>
+                  <ResourcePowerSummary usageSourceKey={sourceKey} power={power} label={target.kind === 'movement' ? t('resources.movement') : undefined} onEdit={() => onEditResource(target)} />
+                  {containsVariable(power) && resource.type !== 'vehicle' && resource.type !== 'headquarters' && <VariableReserveControls sourceKey={sourceKey} />}
+                </div>;
+              })}</div>
               <details className="resources-panel__ownership"><summary>{t('resources.ownership')}</summary>
                 <p>{t('resources.fullCost', { cost: charge.total, unit: charge.unit })}{charge.alternate ? ` · ${t('resources.alternatePrice')}` : ''}</p>
                 {!isDeviceResource(resource) && <>

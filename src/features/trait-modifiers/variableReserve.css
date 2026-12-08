@@ -1,0 +1,31 @@
+.variable-reserves,
+.variable-reserve-dialog,
+.variable-configuration {
+  display: grid;
+  gap: var(--s-sm);
+  min-width: 0;
+}
+
+.variable-reserve,
+.variable-configuration__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-sm);
+}
+
+.variable-reserve {
+  padding: var(--s-sm) 0;
+  border-top: 1px solid var(--c-border);
+}
+
+.variable-configuration {
+  padding: var(--s-sm);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+}
+
+.variable-reserve small,
+.variable-configuration small {
+  color: var(--c-text-secondary);
+}

@@ -11,6 +11,7 @@ import { POWER_DEFS, MODIFIER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS } from '../../ent
 import { deriveCharacterDefenses } from '../../shared/lib/derivedDefenses';
 import { calculateCharacterPointSummary } from '../../shared/lib/pointSummary';
 import { effectiveTraitCharacter } from '../../shared/lib/traitValues';
+import { describeActiveVariableAllocations } from '../variableAllocationExport';
 
 import { loadPDFTemplate } from './pdfTemplateLoader';
 import { sliceWithOverflow } from './helpers';
@@ -95,7 +96,12 @@ export async function fillAndDownloadPDF(character: ICharacter, resources: IReso
   );
 
   const equipmentOverflow = fillEquipment(form, character, resources);
-  fillOffense(form, { offenseEntries, character, attackOverflow, equipmentOverflow });
+  const allocations = describeActiveVariableAllocations(character, resources, POWER_DEFS);
+  const exportCharacter = allocations.length ? { ...character, notes: [
+    character.notes, '--- Variable allocations ---',
+    ...allocations.map(item => `${item.source} · ${item.configuration} · ${item.allocation} · ${item.effects}`),
+  ].filter(Boolean).join('\n') } : character;
+  fillOffense(form, { offenseEntries, character: exportCharacter, attackOverflow, equipmentOverflow });
 
   // ── Phase 2: Page 2 sections ──────────────────────────────
   fillSkills(form, effective, SKILL_DEFS);

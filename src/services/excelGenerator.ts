@@ -43,6 +43,7 @@ import { getEffectiveAbilityRank } from '../shared/lib/abilityRanks';
 import { describeResource } from './resourceDescription';
 import { createPDFLabels, localizePDFPowers, localizePDFModifiers } from './pdf/pdfMessages';
 import { campaignInitialPP } from '../shared/lib/campaign';
+import { describeActiveVariableAllocations } from './variableAllocationExport';
 
 // ── Types for pre-localized labels ──
 
@@ -647,6 +648,17 @@ function buildPowersSheet(
   totalRow.getCell(7).value = pointSummary.powersCost;
   totalRow.getCell(7).font = { bold: true, size: 11 };
   totalRow.getCell(7).numFmt = '0 "PP"';
+
+  const allocationLabels = createPDFLabels(lang);
+  const allocations = describeActiveVariableAllocations(char, resources, localizePDFPowers(gameData.powerDefs, lang), allocationLabels);
+  if (allocations.length) {
+    const section = ws.getRow(rowIdx + 2);
+    section.getCell(1).value = allocationLabels('Variable allocations');
+    section.getCell(1).font = { bold: true };
+    allocations.forEach((item, index) => {
+      ws.getRow(rowIdx + 3 + index).values = [item.source, item.effects, '', '', '', `${item.configuration} · ${item.allocation}`];
+    });
+  }
 
   autoWidth(ws, 14, 40);
 }

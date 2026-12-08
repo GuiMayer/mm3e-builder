@@ -419,6 +419,15 @@ export function validateCharacterSemantics(
   (character.equipment ?? []).forEach((item, index) => {
     issues.push(...validatePowerReferences(item, `equipment.${index}`, context));
   });
+  for (const [source, usage] of Object.entries(character.powerUsage ?? {})) {
+    for (const [component, reserve] of Object.entries(usage.variable ?? {})) {
+      const path = `powerUsage.${source}.variable.${component}`;
+      reserve.configurations.forEach((configuration, index) => {
+        issues.push(...validatePowerReferences(configuration, `${path}.configurations.${index}`, context));
+      });
+      if (reserve.appliedConfiguration) issues.push(...validatePowerReferences(reserve.appliedConfiguration, `${path}.appliedConfiguration`, context));
+    }
+  }
 
   return issues;
 }

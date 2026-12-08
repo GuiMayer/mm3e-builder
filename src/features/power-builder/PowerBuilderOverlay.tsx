@@ -45,6 +45,8 @@ import { useAppStore } from '../../store/appStore';
 import { DEFAULT_VALIDATION_RULES } from '../../shared/lib/validationRules';
 import { EffectCombobox } from '../../shared/ui/EffectCombobox';
 import { VariableCostSelector } from './components/VariableCostSelector';
+import { containsVariable } from '../../shared/lib/powerUsage';
+import type { PricingStrength } from '../../shared/lib/strengthContributions';
 import { ConfigurableFieldSelector } from './components/ConfigurableFieldSelector';
 import { SenseTraitsEditor } from './components/SenseTraitsEditor';
 import { ModifierParameterControls } from './components/ModifierParameterControls';
@@ -83,11 +85,12 @@ interface Props {
   templateMode?: boolean;
   /** Isolated character context for creation recipes, without adding a temporary tab. */
   draftCharacter?: import('../../entities/types').ICharacter;
+  variableContext?: { name: string; scope?: string; budget: number; strength?: PricingStrength; onApply?: (power: ICharacterPower) => boolean };
 }
 
 const PowerLibraryDialog = lazy(() => import('../power-library/PowerLibraryDialog').then(module => ({ default: module.PowerLibraryDialog })));
 
-export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPower, sourceCharacterId, onSave, onClose, equipmentMode, resourceContext, saveError, templateMode, draftCharacter }: Props) {
+export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPower, sourceCharacterId, onSave, onClose, equipmentMode, resourceContext, saveError, templateMode, draftCharacter, variableContext }: Props) {
   const associationReviewIds = useMemo(() => {
     const components = !isNewPower && existingPower
       ? [...existingPower.components, ...existingPower.alternateEffects.flatMap(alternate => alternate.components)]
@@ -235,6 +238,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     validationRules,
     character,
     attackBonusOverride: resourceContext ? getResourceAttackBonus(resourceContext.resource, power) : undefined,
+    pricingStrengthOverride: variableContext?.strength,
   });
 
   const semanticWarnings = useMemo(
@@ -244,8 +248,9 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
       character,
       skillDefs: SKILL_DEFS,
       language: i18n.language,
-    }).filter((validationIssue) => validationIssue.severity === 'warning'),
-    [modifierDefs, power, powerDefs, validationRules, character, i18n.language]
+    }).filter((validationIssue) => validationIssue.severity === 'warning'
+      && !(variableContext && validationIssue.path === 'components' && validationIssue.messageKey === 'diagnostic.linkedRange')),
+    [modifierDefs, power, powerDefs, validationRules, character, i18n.language, variableContext]
   );
   const resourceWarnings = resourceContext ? getResourcePowerWarnings(resourceContext.resource, power, character, powerDefs, allModDefs, validationRules) : [];
 
@@ -442,7 +447,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     }));
   }
 
-  async function handleSave() {
+  async function handleSave(apply = false) {
     // Filter out empty components (components without an effect selected)
     const validComponents = power.components.filter((c) => c.effectId !== '');
 
@@ -466,6 +471,10 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
       components: validComponents,
       alternateEffects: cleanedAlternateEffects,
     };
+    if (apply && variableContext && containsVariable(cleanPower)) {
+      await dialog.alert({ title: t('variableReserve.title'), message: t('variableReserve.nested') });
+      return;
+    }
 
     const saveIssues = getBlockingPowerSaveIssues(cleanPower, validationRules, {
       powerDefs,
@@ -496,6 +505,12 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     }
 
     if (!templateMode && !resourceContext && !origin) return;
+    if (apply && variableContext?.onApply) {
+      if (!variableContext.onApply(cleanPower)) {
+        await dialog.alert({ title: t('variableReserve.title'), message: t('variableReserve.invalid') });
+      }
+      return;
+    }
     onSave(cleanPower);
   }
 
@@ -515,16 +530,20 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
         {/* Top Bar */}
         <div className="builder-topbar">
           <h2 id={titleId} className="builder-topbar-title">
-            <Zap size={18} /> {t('builder.title')}
+            <Zap size={18} /> {variableContext ? t('variableReserve.editTitle', { name: variableContext.name }) : t('builder.title')}
           </h2>
           <div className="builder-topbar-actions">
             <button
               className="builder-action-btn builder-save-btn"
-              onClick={handleSave}
+              onClick={() => void handleSave()}
               disabled={!hasEffect}
             >
               <Save size={14} /> {t('builder.save')}
             </button>
+            {variableContext?.onApply && <button type="button" className="builder-action-btn builder-save-btn"
+              onClick={() => void handleSave(true)} disabled={!hasEffect || totalCost > variableContext.budget}>
+              {t('variableReserve.saveAndApply')}
+            </button>}
             {!hasEffect && <span className="builder-save-hint">{t('builder.selectEffectToSave')}</span>}
             <button className="builder-action-btn builder-close-btn" onClick={onClose}>
               <X size={14} /> {t('builder.close')}
@@ -650,7 +669,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               <div className="build-section-header">
                 <label className="build-label">{t('builder.component')}</label>
                 <button className="build-add-comp-btn" onClick={addComponent}>
-                  <Plus size={12} /> {t('builder.addLinkedEffect')}
+                  <Plus size={12} /> {t(variableContext ? 'builder.addComponent' : 'builder.addLinkedEffect')}
                 </button>
               </div>
               {!hasEffect && (
@@ -658,7 +677,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                   <Info size={14} /> {t('builder.selectEffectToStart')}
                 </p>
               )}
-              {hasEffect && power.components.length === 1 && (
+              {!variableContext && hasEffect && power.components.length === 1 && (
                 <p className="builder-relationship-hint">{t('builder.linkedEffectHint')}</p>
               )}
 
@@ -682,6 +701,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                           : t('builder.linkedComponent', { n: idx + 1 })}
                       </span>
                       <PowerLibraryButton targetLabel={idx === 0 ? t('builder.baseEffect') : t('builder.linkedComponent', { n: idx + 1 })}
+                        label={variableContext && idx === 0 ? t('variableReserve.library') : undefined}
                         onClick={() => setLibraryTarget({ kind: 'component', componentId: comp.id })}/>
                       {costInfo.total > 0 && (
                         <span className="component-cost">{costInfo.total} {costUnit}</span>
@@ -1097,6 +1117,10 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               contextLabel={fabContextLabel}
             />
           </div>
+          {variableContext && <div className="pl-violation-banner resource-context-banner">
+            <Info size={13} />
+            <span>{t('traits.allocationPool', { cost: totalCost, budget: variableContext.budget })}{variableContext.scope ? ` · ${variableContext.scope}` : ''}</span>
+          </div>}
           {!templateMode && <BudgetPreview characterId={originId} target={budgetTarget} power={power} rules={validationRules} />}
           {saveError && <div role="alert" className="pl-violation-banner">{t(saveError)}</div>}
           {resourceContext && <div className="pl-violation-banner resource-context-banner">
@@ -1161,7 +1185,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
       {libraryTarget && <Suspense fallback={null}><PowerLibraryDialog
         power={power} target={libraryTarget} strength={getCharacterStrength(character)} costUnit={costUnit}
-        strengthForPower={recipe => getLibraryRecipeStrength(character, power, recipe, libraryTarget, resources)}
+        strengthForPower={recipe => variableContext?.strength ?? getLibraryRecipeStrength(character, power, recipe, libraryTarget, resources)}
         onClose={() => setLibraryTarget(null)}
         onApply={(recipe, useName) => {
           const next = applyPowerTemplate(power, recipe, libraryTarget, useName);

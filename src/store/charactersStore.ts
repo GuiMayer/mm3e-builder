@@ -17,6 +17,8 @@ import {
 import type { CharacterHistory, CharacterHistoryOptions } from '../entities/characterHistory';
 import type { CharacterTab } from '../entities/characterTab';
 import { createId } from '../shared/lib/identity';
+import { clearUnavailableVariableAllocations } from '../shared/lib/powerUsage';
+import { useResourcesStore } from './resourcesStore';
 export type { CharacterTab } from '../entities/characterTab';
 
 interface ClosedTabHistoryEntry {
@@ -206,7 +208,7 @@ export const useCharactersStore = create<CharactersStoreState>()(
           const tab = state.tabs.find((candidate) => candidate.id === id);
           if (!tab) return {};
 
-          const updatedCharacter = {
+          const mergedCharacter = {
             ...tab.character,
             ...updates,
             // Deep merge nested objects
@@ -220,6 +222,10 @@ export const useCharactersStore = create<CharactersStoreState>()(
               ? { ...tab.character.defenses, ...updates.defenses }
               : tab.character.defenses,
           };
+          const changedSources = updates.powerUsage || updates.powers || updates.equipment || updates.resourceLinks || updates.abilities || updates.absentAbilities;
+          const updatedCharacter = changedSources
+            ? clearUnavailableVariableAllocations(mergedCharacter, useResourcesStore.getState().resources)
+            : mergedCharacter;
 
           if (areCharactersEqual(tab.character, updatedCharacter)) return {};
 

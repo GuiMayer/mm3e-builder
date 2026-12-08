@@ -2,6 +2,8 @@ import type { IPowerEffect, IModifierDef } from '../../entities/types';
 export type PDFLabels = (label: string) => string;
 export const englishPDFLabels: PDFLabels = label => label;
 const portuguese: Record<string, string> = {
+  'Variable allocations': 'Alocações de Variável',
+  'Variable': 'Variável',
   'Nullify': 'Nulificar',
   'Opposed check': 'Teste oposto',
   'effect rank': 'graduação do efeito',

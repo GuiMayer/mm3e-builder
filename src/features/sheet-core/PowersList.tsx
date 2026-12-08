@@ -1,4 +1,6 @@
 import { PowerEnhancementsButton } from '../trait-modifiers/PowerEnhancementsButton';
+import { VariableReserveControls } from '../trait-modifiers/VariableReserveControls';
+import { containsVariable } from '../../shared/lib/powerUsage';
 import { useCharactersStore } from '../../store/charactersStore';
 import { replaceCharacterPower } from '../../shared/lib/powerEditing';
 import { lazy, Suspense, useState } from 'react';
@@ -152,6 +154,7 @@ export function PowersList() {
                 <p className="power-card-notes">{power.notes}</p>
               )}
 
+              {containsVariable(power) && <VariableReserveControls sourceKey={`power:${power.id}`} />}
               <div className="power-card-actions">
                 <PowerEnhancementsButton key={`${characterId}:${power.id}`} sourceKey={`power:${power.id}`} onEdit={() => openEdit(i)} />
                 <Tooltip content={t('powers.editTooltip')}>

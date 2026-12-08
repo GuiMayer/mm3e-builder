@@ -10,6 +10,19 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-08
+
+### Added
+
+- Give each Variable effect on a personal power or linked device an independent reserve of 5 PP per rank, with its own name, scope, and saved configurations.
+- Show the active configuration and reserve usage on the character sheet. Open a dialog to create, edit, apply, switch, or end a configuration for that reserve.
+- Edit Variable configurations in the standard Power Builder. Copy ready-made powers from the Power Library and preview their cost against the reserve before applying them.
+- Apply temporary effects to sheet totals and Power Level advisories. Count only the original Variable purchase toward the character's spent PP. Preserve configurations in character files and show active allocations in PDF and Excel exports.
+
+### Changed
+
+- Clarify how to link a newly created resource to the sheet and where to set Removal for devices bought with PP.
+
 ## [1.22.4] - 2026-12-08
 
 ### Fixed
@@ -926,7 +939,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.4...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.0...HEAD
+[1.23.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.4...v1.23.0
 [1.22.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.3...v1.22.4
 [1.22.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.2...v1.22.3
 [1.17.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.16.0...v1.17.0

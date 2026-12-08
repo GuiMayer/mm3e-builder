@@ -18,6 +18,7 @@ import { buildTargetedEffectProfiles } from '../../../shared/lib/offenseSummary'
 import { createPowerPricingSelector } from '../powerBuilderModel';
 import { SKILL_DEFS, MODIFIER_DEFS } from '../../../entities/gameDataLoaders';
 import { getPowerSources } from '../../../shared/lib/powerUsage';
+import type { PricingStrength } from '../../../shared/lib/strengthContributions';
 
 /* ================================================
    usePowerCostCalculation Hook
@@ -32,6 +33,7 @@ interface UsePowerCostCalculationProps {
   validationRules?: Partial<IValidationRules>;
   character: ICharacter;
   attackBonusOverride?: number;
+  pricingStrengthOverride?: PricingStrength;
 }
 
 interface ComponentCostResult {
@@ -47,10 +49,11 @@ export function usePowerCostCalculation({
   validationRules,
   character,
   attackBonusOverride,
+  pricingStrengthOverride,
 }: UsePowerCostCalculationProps) {
   const resources = useResourcesStore(state => state.resources);
-  const strength = useMemo(() => getPricingStrengthContext(getPowerSources(character, resources).some(source => source.power.id === power.id)
-    ? character : { ...character, powers: [...character.powers, power] }, resources), [character, power, resources]);
+  const strength = useMemo(() => pricingStrengthOverride ?? getPricingStrengthContext(getPowerSources(character, resources).some(source => source.power.id === power.id)
+    ? character : { ...character, powers: [...character.powers, power] }, resources), [character, power, resources, pricingStrengthOverride]);
   const selectPricing = useMemo(() => createPowerPricingSelector(powerDefs, modifierDefs, strength), [powerDefs, modifierDefs, strength]);
   const pricing = selectPricing(power);
   const componentCosts = pricing.components as ComponentCostResult[];

@@ -30,6 +30,7 @@ import { DEFAULT_CUSTOMIZATION } from './types';
 import { hasSkillContribution } from '../../shared/lib/skillVisibility';
 import { effectiveTraitCharacter } from '../../shared/lib/traitValues';
 import { renderTraitModifiersSection } from './components/TraitModifiersSection';
+import { describeActiveVariableAllocations } from '../variableAllocationExport';
 
 export interface PDFGeneratorOptions {
   character: ICharacter;
@@ -174,6 +175,11 @@ export async function generateCharacterPDF(options: PDFGeneratorOptions): Promis
       modifierDefs: displayModifierDefs,
       powersCost,
     }));
+    const allocations = describeActiveVariableAllocations(character, resources, displayPowerDefs, labels);
+    if (allocations.length) sections.push(`<div class="pdf-section">
+      <div class="pdf-section-title">${labels('Variable allocations')}</div>
+      ${allocations.map(item => `<p class="pdf-flow-line"><strong>${escapeHtml(item.source)} · ${escapeHtml(item.configuration)}</strong> · ${item.allocation} · ${escapeHtml(item.effects)}</p>`).join('')}
+    </div>`);
 
     // Equipment (optional based on customization)
     if (worksheet || customization.includeEquipment) {

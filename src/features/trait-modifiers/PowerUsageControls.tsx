@@ -8,7 +8,7 @@ import { NumberInput } from '../../shared/ui/NumberInput';
 import { POWER_DEFS } from '../../entities/gameDataLoaders';
 import './traitModifiers.css';
 
-export function PowerUsageControls({ source }: { source: PowerSource }) {
+export function PowerUsageControls({ source, enabledLabel }: { source: PowerSource; enabledLabel?: string }) {
   const { t, i18n } = useTranslation();
   const { original, characterId } = useTraitValues();
   const usage = original.powerUsage?.[source.key] ?? {};
@@ -24,7 +24,8 @@ export function PowerUsageControls({ source }: { source: PowerSource }) {
   }
   const defaultAllocations = Object.fromEntries(branch.components.map(component => [component.id, component.ranks]));
   const pool = branch.dynamic ? powerAllocationSummary(source, usage) : undefined;
-  return <div className="trait-usage__row"><label><input className="app-checkbox" type="checkbox" aria-label={`${t('traits.applyEnhancements')} · ${source.name}`} checked={permanent || usage.enabled !== false} disabled={permanent} onChange={event => update({ enabled: event.target.checked })} /> {t(permanent ? 'traits.permanent' : 'traits.applyEnhancements')}</label>
+  const enabled = enabledLabel ?? t('traits.applyEnhancements');
+  return <div className="trait-usage__row"><label><input className="app-checkbox" type="checkbox" aria-label={`${enabled} · ${source.name}`} checked={permanent || usage.enabled !== false} disabled={permanent} onChange={event => update({ enabled: event.target.checked })} /> {permanent ? t('traits.permanent') : enabled}</label>
     {source.resource && !source.personal && <label><input className="app-checkbox" type="checkbox" aria-label={`${t('traits.recipient')} · ${source.name}`} checked={usage.recipient === 'character'} onChange={event => update({ recipient: event.target.checked ? 'character' : 'resource' })} /> {t('traits.recipient')}</label>}
     {branches.length > 1 && <select aria-label={`${t('traits.branch')} · ${source.name}`}  value={usage.branchId ?? 'base'} onChange={event => update({ branchId: event.target.value, allocations: undefined })}>{usage.branchId && !branches.some(item => item.id === usage.branchId) && <option value={usage.branchId} disabled>{t('traits.status.invalid')}</option>}{branches.map(item => <option key={item.id} value={item.id}>{item.id === 'base' ? t('builder.baseEffect') : item.name || t('builder.alternateEffects')} {item.dynamic ? `· ${t('builder.dynamic')}` : ''}</option>)}</select>}
     {branch.dynamic && <button type="button" className="trait-control__add" onClick={() => setExpanded(value => !value)}>{t('traits.allocate')}</button>}

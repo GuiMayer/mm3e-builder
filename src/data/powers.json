@@ -4083,6 +4083,10 @@
   {
     "id": "variable",
     "name": "Variable",
+    "configurableFields": [
+      { "id": "variable_name", "label": "Reserve name", "control": "text", "required": false, "i18n": { "pt-BR": { "label": "Nome da reserva" } } },
+      { "id": "variable_scope", "label": "Scope and descriptors", "control": "text", "required": false, "i18n": { "pt-BR": { "label": "Escopo e descritores" } } }
+    ],
     "type": "general",
     "baseCost": 7,
     "action": "standard",

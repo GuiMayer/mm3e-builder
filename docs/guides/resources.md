@@ -55,6 +55,26 @@ somente as fichas abertas; outros integrantes da campanha podem estar ausentes.
 
 ## Custos e contexto do Builder
 
+### Configurações de Variável
+
+Na ficha, cada efeito Variável de um poder pessoal ou de um recurso equipado
+tem sua própria reserva de 5 PP por graduação. O Builder permite nomear a
+reserva e registrar seu escopo. O cartão mostra a configuração ativa e o uso
+da reserva. Use **Configurar Variável** ou **Trocar configuração** para abrir
+a lista completa e criar, editar, aplicar ou encerrar uma configuração.
+
+Ao editar, **Usar da biblioteca** copia efeitos e modificadores para o mesmo
+Builder dos poderes comuns. O custo da configuração consome a reserva apenas
+quando aplicada. O total de compra continua contando o efeito Variável e os
+demais efeitos comprados no poder ou dispositivo. Uma configuração acima da
+reserva pode ser salva para revisão. Os avisos de NP da ficha seguem as
+preferências de validação.
+
+O jogador decide quando reconfigurar e quando encerrar a manutenção conforme
+a ação e duração exibidas. Ao desvincular o recurso ou sair do ramo que
+oferece aquela fonte, a configuração deixa de contribuir e continua salva.
+O acompanhamento manual está disponível deixando a reserva sem alocação.
+
 | Recurso | Cobrança e comportamento |
 |---|---|
 | Dispositivo | Custo do poder em PP, com a opção Removível/Facilmente removível. Entra uma única vez no total de PP; não consome a reserva de EP. |

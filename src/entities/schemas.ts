@@ -65,20 +65,22 @@ const AlternateEffectSchema = z.union([
   }),
 ]);
 
+const PowerCompositionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  descriptors: z.array(z.string()).optional(),
+  components: z.array(CharacterPowerComponentSchema),
+  notes: z.string(),
+  alternateEffects: z.array(AlternateEffectSchema),
+  baseDynamic: z.boolean().optional(),
+  activation: z.enum(['move', 'standard']).optional(),
+  removable: z.enum(['none', 'removable', 'easily_removable']).optional(),
+});
+const VariableConfigurationSchema = PowerCompositionSchema.extend({ alternateEffects: z.array(AlternateEffectSchema.options[0]) });
+
 // Accept both old (effectId at top level) and new (components[]) formats
 export const CharacterPowerSchema = z.union([
-  // New format
-  z.object({
-    id: z.string(),
-    name: z.string(),
-    descriptors: z.array(z.string()).optional(),
-    components: z.array(CharacterPowerComponentSchema),
-    notes: z.string(),
-    alternateEffects: z.array(AlternateEffectSchema),
-    baseDynamic: z.boolean().optional(),
-    activation: z.enum(['move', 'standard']).optional(),
-    removable: z.enum(['none', 'removable', 'easily_removable']).optional(),
-  }),
+  PowerCompositionSchema,
   // Legacy format (will be migrated at load time)
   z.object({
     id: z.string(),
@@ -214,7 +216,18 @@ const EquipmentItemSchema = z.union([
 
 export const CharacterSchema = z.object({
   traitModifiers: z.array(z.object({ id: z.string(), target: TraitTargetSchema, value: z.number().int(), source: z.string(), scope: z.enum(['check', 'active-defense']), active: z.boolean() })).optional(),
-  powerUsage: z.record(z.string(), z.object({ enabled: z.boolean().optional(), branchId: z.string().optional(), allocations: z.record(z.string(), z.number().int().min(0)).optional(), recipient: z.enum(['character', 'resource']).optional() })).optional(),
+  powerUsage: z.record(z.string(), z.object({
+    enabled: z.boolean().optional(),
+    branchId: z.string().optional(),
+    allocations: z.record(z.string(), z.number().int().min(0)).optional(),
+    recipient: z.enum(['character', 'resource']).optional(),
+    variable: z.record(z.string(), z.object({
+      configurations: z.array(VariableConfigurationSchema),
+      activeId: z.string().optional(),
+      appliedConfiguration: VariableConfigurationSchema.optional(),
+      branchId: z.string().optional(),
+    })).optional(),
+  })).optional(),
   characterId: z.string().uuid().optional(),  // Unique immutable ID for cross-device sync
   header: CharacterHeaderSchema,
   abilities: AbilitiesSchema,

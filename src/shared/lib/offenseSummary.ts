@@ -21,6 +21,7 @@ import { getResourceCharacter, getResourceAttackBonus } from './resourceContext'
 import { resolveModifierDefinition } from './rulesCatalog';
 import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets } from './resourceCalculations';
 import { equipmentPowerUsageKey, resourcePowerUsageKey } from './powerUsageKeys';
+import { getActiveVariableAllocations } from './powerUsage';
 
 /**
  * A single row in the Offense panel table.
@@ -546,6 +547,16 @@ export function buildTargetedEffectProfiles(
         ? resource.effects
         : [resource.power];
     appendSourceProfiles(powers, 'resource', resource, link);
+  }
+
+  for (const reserve of getActiveVariableAllocations(original, resources)) {
+    const { source } = reserve;
+    const grant = { id: `${source.key}:${reserve.component.id}:${reserve.active.id}`, name: reserve.active.name,
+      type: source.resource ? 'resource' as const : source.equipment ? 'equipment' as const : 'power' as const };
+    for (const component of reserve.components) {
+      const definition = powerDefs.find(effect => effect.id === component.effectId);
+      if (definition) entries.push(...createComponentProfiles(character, definition, component, skillDefs, modifierDefs, grant, 'base'));
+    }
   }
 
   // ── 3. Manual offense rows (F-13) ──────────────────────────────
