@@ -3,6 +3,7 @@ import { CharacterFileSchema, CharacterSchema } from '../../entities/schemas';
 import type { ICharacter } from '../../entities/types';
 import type { CharacterTab } from '../../entities/characterTab';
 import { normalizeCharacter } from '../character-file/normalizeCharacter';
+import { encodeRollbackCompatibleCharacter } from '../character-file/rollbackCompatibility';
 import { createDefaultCharacter } from '../../entities/characterDefaults';
 import { createId } from '../../shared/lib/identity';
 
@@ -96,7 +97,7 @@ function quarantineUnreadableMultiDraft(): boolean {
 function toStoredCharacters(tabs: CharacterTab[]) {
   return tabs.map((tab) => ({
     id: tab.id,
-    character: tab.character,
+    character: encodeRollbackCompatibleCharacter(tab.character),
     label: tab.label,
     lastModified: tab.lastModified,
   }));
@@ -280,7 +281,8 @@ function parseMultiCharacterDraft(stored: string): ParsedMultiCharacterDraft | n
       lastModified: storedTab.lastModified,
     }))),
     savedActiveId: result.data.activeCharacterId,
-    needsRewrite: false,
+    needsRewrite: result.data.characters.some(({ character }) =>
+      encodeRollbackCompatibleCharacter(character as ICharacter) !== character),
   };
 }
 

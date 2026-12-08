@@ -10,6 +10,12 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.23.2] - 2026-12-08
+
+### Fixed
+
+- Preserve saved and active Variable configurations and alternate equipment selections when browser drafts, character JSON, or draft bundles are reopened and saved in the previous published build.
+
 ## [1.23.1] - 2026-12-08
 
 ### Changed
@@ -946,7 +952,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.1...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.2...HEAD
+[1.23.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.1...v1.23.2
 [1.23.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.0...v1.23.1
 [1.23.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.4...v1.23.0
 [1.22.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.3...v1.22.4

@@ -3,6 +3,7 @@ import { CharacterFileSchema } from '../../entities/schemas';
 import type { ICharacter, ICharacterFile } from '../../entities/types';
 import { exportCharacterJSON } from '../character-file/exportCharacter';
 import { normalizeCharacter } from '../character-file/normalizeCharacter';
+import { encodeRollbackCompatibleCharacter } from '../character-file/rollbackCompatibility';
 
 const DRAFT_KEY = 'mm3e-draft-character';
 let lastSavedJSON = '';
@@ -16,7 +17,7 @@ export function saveDraft(character: ICharacter): boolean {
     const file: ICharacterFile = {
       schemaVersion: SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
-      character,
+      character: encodeRollbackCompatibleCharacter(character),
     };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(file));
     localStorage.setItem(

@@ -4,6 +4,7 @@ import type { IResource } from '../entities/types';
 import { CharacterSchema } from '../entities/schemas';
 import { ResourceLibrarySchema, RESOURCE_LIBRARY_VERSION } from './storage/resourceLibraryStorage';
 import { normalizeCharacter } from './character-file/normalizeCharacter';
+import { encodeRollbackCompatibleCharacter } from './character-file/rollbackCompatibility';
 import { I18nError } from './character-file/errors';
 
 const MANIFEST = 'mm3e-draft';
@@ -16,7 +17,7 @@ export interface DraftBundle { tabs: CharacterTab[]; activeId: string | null; re
 
 export function serializeDraftBundle(tabs: CharacterTab[], activeId: string | null, resources: IResource[]): string {
   const lines = [JSON.stringify({ type: 'manifest', format: MANIFEST, version: 1, exportedAt: new Date().toISOString(), activeCharacterId: activeId })];
-  tabs.forEach(({ id, character, label, lastModified }) => lines.push(JSON.stringify({ type: 'character-tab', tab: { id, character, label, lastModified } })));
+  tabs.forEach(({ id, character, label, lastModified }) => lines.push(JSON.stringify({ type: 'character-tab', tab: { id, character: encodeRollbackCompatibleCharacter(character), label, lastModified } })));
   resources.forEach((resource) => lines.push(JSON.stringify({ type: 'resource', resource })));
   return `${lines.join('\n')}\n`;
 }

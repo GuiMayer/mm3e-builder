@@ -2,6 +2,7 @@ import { SCHEMA_VERSION } from '../../entities/constants';
 import type { ICharacter, ICharacterFile, IResource } from '../../entities/types';
 import { downloadBlob, sanitizeFileName } from '../downloadHelper';
 import { sanitizeCharacterForExport } from './sanitizeCharacter';
+import { encodeRollbackCompatibleCharacter } from './rollbackCompatibility';
 import { RESOURCE_LIBRARY_VERSION } from '../storage/resourceLibraryStorage';
 
 export async function exportCharacterJSON(
@@ -26,7 +27,7 @@ export function serializeCharacterJSON(character: ICharacter, language = 'en', r
     schemaVersion: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     language,
-    character: sanitizeCharacterForExport(character),
+    character: encodeRollbackCompatibleCharacter(sanitizeCharacterForExport(character)),
     ...(resources.length > 0 ? { appendix: { resources: { version: RESOURCE_LIBRARY_VERSION, items: resources } } } : {}),
   };
   return new Blob([JSON.stringify(file, null, 2)], {

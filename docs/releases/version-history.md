@@ -75,6 +75,7 @@ são checkpoints de desenvolvimento, não versões de produto.
 | v1.22.4 | 2026-12-08 | `v1.22.3..v1.22.4` | 1 | Recuperação e autosave de fichas, avisos de NP, correções de regras e exportação para o PDF oficial |
 | v1.23.0 | 2026-12-08 | `v1.22.4..v1.23.0` | 1 | Reservas independentes de Variável, configurações na ficha e integração com a Biblioteca de Poderes |
 | v1.23.1 | 2026-12-08 | `v1.23.0..v1.23.1` | 1 | Campos compactos e textos de ajuda padronizados |
+| v1.23.2 | 2026-12-08 | `v1.23.1..v1.23.2` | 1 | Preservação de configurações de Variável e equipamento alternativo durante rollback |
 
 A v1.11.0 já possuía notas de versão; sua tag faltante aponta para `e00f847`.
 As tags v1.12.0 a v1.14.0 apontam para os commits finais indicados na tabela.

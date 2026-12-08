@@ -77,6 +77,12 @@ const PowerCompositionSchema = z.object({
   removable: z.enum(['none', 'removable', 'easily_removable']).optional(),
 });
 const VariableConfigurationSchema = PowerCompositionSchema.extend({ alternateEffects: z.array(AlternateEffectSchema.options[0]) });
+export const VariableReservesSchema = z.record(z.string(), z.object({
+  configurations: z.array(VariableConfigurationSchema),
+  activeId: z.string().optional(),
+  appliedConfiguration: VariableConfigurationSchema.optional(),
+  branchId: z.string().optional(),
+}));
 
 // Accept both old (effectId at top level) and new (components[]) formats
 export const CharacterPowerSchema = z.union([
@@ -221,12 +227,7 @@ export const CharacterSchema = z.object({
     branchId: z.string().optional(),
     allocations: z.record(z.string(), z.number().int().min(0)).optional(),
     recipient: z.enum(['character', 'resource']).optional(),
-    variable: z.record(z.string(), z.object({
-      configurations: z.array(VariableConfigurationSchema),
-      activeId: z.string().optional(),
-      appliedConfiguration: VariableConfigurationSchema.optional(),
-      branchId: z.string().optional(),
-    })).optional(),
+    variable: VariableReservesSchema.optional(),
   })).optional(),
   characterId: z.string().uuid().optional(),  // Unique immutable ID for cross-device sync
   header: CharacterHeaderSchema,
