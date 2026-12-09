@@ -11,3 +11,10 @@ export function FeedbackLink({ onClick }: { onClick?: () => void }) {
     {t('feedback.send')}
   </a>;
 }
+
+export function SettingsFeedbackFooter() {
+  return <footer className="settings-feedback-footer">
+    <span className="field-description">v{__APP_VERSION__}</span>
+    <FeedbackLink />
+  </footer>;
+}

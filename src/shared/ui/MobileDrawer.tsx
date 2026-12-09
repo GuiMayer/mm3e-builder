@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ThemeSelector } from './ThemeSelector';
 import { LanguageSelector } from './LanguageSelector';
 import { UsageStatisticsSettings } from '../../features/usage-statistics/UsageStatisticsSettings';
+import { SettingsFeedbackFooter } from './FeedbackLink';
 import type { IValidationRules } from '../../entities/types';
 
 interface MobileDrawerProps {
@@ -296,6 +297,7 @@ export function MobileDrawer({
           </div>
           <div className="mobile-drawer-divider" />
           <div className="mobile-drawer-section"><UsageStatisticsSettings /></div>
+          <SettingsFeedbackFooter />
         </div>
       </div>
 

@@ -10,6 +10,16 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.23.4] - 2026-12-09
+
+### Added
+
+- Show the app version and a Send Feedback link in the mobile side menu.
+
+### Changed
+
+- Use the redesigned Settings panel at intermediate widths where the toolbar gear is available.
+
 ## [1.23.3] - 2026-12-08
 
 ### Added
@@ -962,7 +972,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.3...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.4...HEAD
+[1.23.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.3...v1.23.4
 [1.23.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.2...v1.23.3
 [1.23.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.1...v1.23.2
 [1.23.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.0...v1.23.1

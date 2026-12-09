@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { UsageStatisticsSettings } from '../../features/usage-statistics/UsageStatisticsSettings';
 import { useAppStore } from '../../store/appStore';
 import { DEFAULT_VALIDATION_RULES } from '../lib/validationRules';
-import { FeedbackLink } from './FeedbackLink';
+import { SettingsFeedbackFooter } from './FeedbackLink';
 import './desktopSettingsPanel.css';
 
 const ruleKeys = [
@@ -107,9 +107,6 @@ export function DesktopSettingsPanel({
       <h3>{t('menu.settings.privacy')}</h3>
       <UsageStatisticsSettings description={t('menu.settings.analyticsDescription')} />
     </div>
-    <footer className="desktop-settings__footer">
-      <span className="field-description">v{__APP_VERSION__}</span>
-      <FeedbackLink />
-    </footer>
+    <SettingsFeedbackFooter />
   </section>;
 }

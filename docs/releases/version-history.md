@@ -77,6 +77,7 @@ são checkpoints de desenvolvimento, não versões de produto.
 | v1.23.1 | 2026-12-08 | `v1.23.0..v1.23.1` | 1 | Campos compactos e textos de ajuda padronizados |
 | v1.23.2 | 2026-12-08 | `v1.23.1..v1.23.2` | 1 | Preservação de configurações de Variável e equipamento alternativo durante rollback |
 | v1.23.3 | 2026-12-08 | `v1.23.2..v1.23.3` | 1 | Novo painel de Configurações no desktop, link de feedback e aviso único |
+| v1.23.4 | 2026-12-09 | `v1.23.3..v1.23.4` | 1 | Painel de Configurações no modo intermediário, versão e feedback no menu lateral |
 
 A v1.11.0 já possuía notas de versão; sua tag faltante aponta para `e00f847`.
 As tags v1.12.0 a v1.14.0 apontam para os commits finais indicados na tabela.

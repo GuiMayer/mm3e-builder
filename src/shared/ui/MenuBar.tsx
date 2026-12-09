@@ -16,7 +16,6 @@ import { useExcelExport } from '../hooks/useExcelExport';
 import { MobileDrawer } from './MobileDrawer';
 import { DesktopSettingsPanel } from './DesktopSettingsPanel';
 import { FeedbackNotice } from './FeedbackNotice';
-import { UsageStatisticsSettings } from '../../features/usage-statistics/UsageStatisticsSettings';
 import { CharacterImportConflictDialog } from './CharacterImportConflictDialog';
 import { ResourceImportConflictDialog } from './ResourceImportConflictDialog';
 import { preserveResourceImportBackup } from '../../services/storage/resourceImportBackup';
@@ -24,7 +23,7 @@ import { ThemeSelector } from './ThemeSelector';
 import { PRESET_THEMES } from '../../features/themes/themeModel';
 import { LanguageSelector } from './LanguageSelector';
 import { ViewTabs } from './ViewTabs';
-import { Settings, Download, Upload, Eraser, Shield, ShieldOff, FileSpreadsheet, BookOpen, FileText, Loader2, Trash2, Menu, Undo2, Redo2 } from 'lucide-react';
+import { Settings, Download, Upload, Eraser, FileSpreadsheet, FileText, Loader2, Menu, Undo2, Redo2 } from 'lucide-react';
 import i18n from '../../locales';
 import { clearDraftMulti, I18nError, replaceDraftMulti, saveDraftMulti } from '../../services/fileService';
 import { useCharactersStore } from '../../store/charactersStore';
@@ -39,10 +38,10 @@ import { useAppDialog } from './appDialogContext';
 import { parseDraftStorageSnapshot, restoreDraftStorageSnapshot } from '../../services/storage/draftUpdateBackup';
 
 const IMPORT_BACKUP_KEY = 'mm3e-draft-import-backup-v1';
-const DESKTOP_SETTINGS_QUERY = '(min-width: 1101px) and (hover: hover) and (pointer: fine)';
+const FEEDBACK_NOTICE_QUERY = '(min-width: 1101px) and (hover: hover) and (pointer: fine)';
 
-function subscribeToDesktopSettings(callback: () => void) {
-  const query = window.matchMedia(DESKTOP_SETTINGS_QUERY);
+function subscribeToFeedbackNoticeViewport(callback: () => void) {
+  const query = window.matchMedia(FEEDBACK_NOTICE_QUERY);
   query.addEventListener('change', callback);
   return () => query.removeEventListener('change', callback);
 }
@@ -82,7 +81,6 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
   const validationRules = useAppStore((s) => s.validationRules);
   const setValidationRules = useAppStore((s) => s.setValidationRules);
   const useLegacyPdfExporter = useAppStore((s) => s.useLegacyPdfExporter);
-  const setUseLegacyPdfExporter = useAppStore((s) => s.setUseLegacyPdfExporter);
   const { character } = useActiveCharacter();
   const tabs = useCharactersStore((s) => s.tabs);
   const activeCharacterId = useCharactersStore((s) => s.activeCharacterId);
@@ -114,7 +112,7 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
 
   // Local state
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const desktopSettings = useSyncExternalStore(subscribeToDesktopSettings, () => window.matchMedia(DESKTOP_SETTINGS_QUERY).matches, () => false);
+  const showFeedbackNotice = useSyncExternalStore(subscribeToFeedbackNoticeViewport, () => window.matchMedia(FEEDBACK_NOTICE_QUERY).matches, () => false);
   const desktopSettingsId = useId();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [themeEditorOpen, setThemeEditorOpen] = useState(false);
@@ -316,7 +314,7 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
       />
       <ResourceImportConflictDialog conflicts={resourceConflicts} onChoose={resolveResourceConflict} />
 
-      {desktopSettings && <FeedbackNotice />}
+      {showFeedbackNotice && <FeedbackNotice />}
       <header className="menubar">
         <div className="menubar-left">
         {/* Compact actions menu */}
@@ -401,128 +399,18 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
             title={t('menu.settings')}
             aria-label={t('menu.settings')}
             aria-expanded={settingsOpen}
-            aria-controls={settingsOpen && desktopSettings ? desktopSettingsId : undefined}
+            aria-controls={settingsOpen ? desktopSettingsId : undefined}
           >
             <Settings size={18} />
           </button>
 
-          {settingsOpen && desktopSettings && (
+          {settingsOpen && (
             <DesktopSettingsPanel id={desktopSettingsId}
               themeControl={<ThemeSelector theme={theme} onThemeChange={handleThemeChange} themes={THEMES} onCustomize={openThemeEditor} />}
               languageControl={<LanguageSelector language={language} onLanguageChange={handleLanguageChange} languages={LANGUAGES} label={t('menu.language')} />}
               campaignMode={campaignMode} canChangeCampaign={Boolean(activeCharacterId)} onCampaign={handleCampaignModeToggle}
               onExportDraft={handleExportDraft} onImportDraft={() => draftInputRef.current?.click()} onClearDraft={handleClearDraft}
               onClose={() => { setSettingsOpen(false); settingsTriggerRef.current?.focus(); }} />
-          )}
-          {settingsOpen && !desktopSettings && (
-            <div className="menubar-dropdown">
-              <div className="dropdown-section">
-                <span className="dropdown-label">{t('menu.theme')}</span>
-                <ThemeSelector theme={theme} onThemeChange={handleThemeChange} themes={THEMES} onCustomize={openThemeEditor} />
-              </div>
-              <div className="dropdown-divider" />
-              <div className="dropdown-section">
-                <span className="dropdown-label">{t('menu.campaignMode')}</span>
-                <button
-                  className={`dropdown-item ${campaignMode ? 'active' : ''}`}
-                  onClick={handleCampaignModeToggle}
-                  title={t('menu.campaignMode.hint')}
-                >
-                  <BookOpen size={14} />
-                  {t('menu.campaignMode')}: <strong>{campaignMode ? t('menu.campaignMode.active') : t('menu.campaignMode.disabled')}</strong>
-                </button>
-                <span className="dropdown-hint">
-                  {t('menu.campaignMode.hint')}
-                </span>
-              </div>
-              <div className="dropdown-divider" />
-              <div className="dropdown-section">
-                <span className="dropdown-label">{t('menu.validationRules')}</span>
-                <button className="dropdown-item" onClick={() => setValidationRules({ enforcePLLimits: !(validationRules?.enforcePLLimits ?? true) })}>
-                  {(validationRules?.enforcePLLimits ?? true) ? <Shield size={14} /> : <ShieldOff size={14} />}
-                  {t('menu.validationRules.enforcePLLimits')}: <strong>{(validationRules?.enforcePLLimits ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-                </button>
-                <button className="dropdown-item" onClick={() => setValidationRules({ enforcePPBudget: !(validationRules?.enforcePPBudget ?? true) })}>
-                  {(validationRules?.enforcePPBudget ?? true) ? <Shield size={14} /> : <ShieldOff size={14} />}
-                  {t('menu.validationRules.enforcePPBudget')}: <strong>{(validationRules?.enforcePPBudget ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-                </button>
-                <button className="dropdown-item" onClick={() => setValidationRules({ enforceMinimumAbilityScore: !(validationRules?.enforceMinimumAbilityScore ?? true) })}>
-                  {(validationRules?.enforceMinimumAbilityScore ?? true) ? <Shield size={14} /> : <ShieldOff size={14} />}
-                  {t('menu.validationRules.enforceMinimumAbilityScore')}: <strong>{(validationRules?.enforceMinimumAbilityScore ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-                </button>
-                <button className="dropdown-item" onClick={() => setValidationRules({ enforceAlternateEffectCap: !(validationRules?.enforceAlternateEffectCap ?? true) })}>
-                  {(validationRules?.enforceAlternateEffectCap ?? true) ? <Shield size={14} /> : <ShieldOff size={14} />}
-                  {t('menu.validationRules.enforceAlternateEffectCap')}: <strong>{(validationRules?.enforceAlternateEffectCap ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-                </button>
-                <button className="dropdown-item" onClick={() => setValidationRules({ enforceEquipmentPPLimit: !(validationRules?.enforceEquipmentPPLimit ?? true) })}>
-                  {(validationRules?.enforceEquipmentPPLimit ?? true) ? <Shield size={14} /> : <ShieldOff size={14} />}
-                  {t('menu.validationRules.enforceEquipmentPPLimit')}: <strong>{(validationRules?.enforceEquipmentPPLimit ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-                </button>
-                <button className="dropdown-item" onClick={() => setValidationRules({ enforceDuplicateModifiers: !(validationRules?.enforceDuplicateModifiers ?? true) })}>
-                  {(validationRules?.enforceDuplicateModifiers ?? true) ? <Shield size={14} /> : <ShieldOff size={14} />}
-                  {t('menu.validationRules.enforceDuplicateModifiers')}: <strong>{(validationRules?.enforceDuplicateModifiers ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-                </button>
-                <button className="dropdown-item" title={t('menu.validationRules.trainingHint')} onClick={() => setValidationRules({ enforceTrainedOnlySkills: !(validationRules?.enforceTrainedOnlySkills ?? false) })}>
-                  {(validationRules?.enforceTrainedOnlySkills ?? false) ? <Shield size={14} /> : <ShieldOff size={14} />}
-                  {t('menu.validationRules.enforceTrainedOnlySkills')}: <strong>{(validationRules?.enforceTrainedOnlySkills ?? false) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-                </button>
-                <button className="dropdown-item" onClick={() => setValidationRules({ enforceAfflictionProgression: !(validationRules?.enforceAfflictionProgression ?? false) })}>
-                  {(validationRules?.enforceAfflictionProgression ?? false) ? <Shield size={14} /> : <ShieldOff size={14} />}
-                  {t('menu.validationRules.enforceAfflictionProgression')}: <strong>{(validationRules?.enforceAfflictionProgression ?? false) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-                </button>
-                <button
-                  className="dropdown-item"
-                  onClick={() => {
-                    const enabled = (validationRules?.enforceAbsentAbilityRestrictions ?? false)
-                      || (validationRules?.enforceSkillAbilityRequirements ?? false);
-                    setValidationRules({
-                      enforceAbsentAbilityRestrictions: !enabled,
-                      enforceSkillAbilityRequirements: !enabled,
-                    });
-                  }}
-                >
-                  {((validationRules?.enforceAbsentAbilityRestrictions ?? false)
-                    || (validationRules?.enforceSkillAbilityRequirements ?? false))
-                    ? <Shield size={14} />
-                    : <ShieldOff size={14} />}
-                  {t('menu.validationRules.absentAbilityWarnings')}: <strong>
-                    {((validationRules?.enforceAbsentAbilityRestrictions ?? false)
-                      || (validationRules?.enforceSkillAbilityRequirements ?? false))
-                      ? t('menu.strictMode.active')
-                      : t('menu.strictMode.disabled')}
-                  </strong>
-                </button>
-              </div>
-              <div className="dropdown-divider" />
-              <div className="dropdown-section">
-                <span className="dropdown-label">{t('menu.pdfExporter')}</span>
-                <button 
-                  className="dropdown-item" 
-                  onClick={() => setUseLegacyPdfExporter(!useLegacyPdfExporter)}
-                >
-                  {useLegacyPdfExporter ? <Shield size={14} /> : <ShieldOff size={14} />}
-                  {t('menu.useLegacyPdfExporter')}: <strong>{useLegacyPdfExporter ? t('menu.legacy') : t('menu.pdfExporter.new')}</strong>
-                </button>
-                <span className="dropdown-hint">
-                  {t('menu.pdfExporter.hint')}
-                </span>
-              </div>
-              <div className="dropdown-divider" />
-              <div className="dropdown-section">
-                <span className="dropdown-label">{t('menu.language')}</span>
-                <LanguageSelector language={language} onLanguageChange={handleLanguageChange} languages={LANGUAGES} />
-              </div>
-              <div className="dropdown-divider" />
-              <div className="dropdown-section">
-                <span className="dropdown-label">{t('draft.management')}</span>
-                <button className="dropdown-item" onClick={handleExportDraft}><Download size={14} /> {t('draft.export')}</button>
-                <button className="dropdown-item" onClick={() => draftInputRef.current?.click()}><Upload size={14} /> {t('draft.import')}</button>
-                <button className="dropdown-item dropdown-item--danger" onClick={handleClearDraft}><Trash2 size={14} /> {t('draft.clearAction')}</button>
-                <span className="dropdown-hint">{t('draft.managementHint')}</span>
-              </div>
-              <div className="dropdown-divider" />
-              <div className="dropdown-section"><UsageStatisticsSettings /></div>
-            </div>
           )}
         </div>
       </nav>
@@ -658,82 +546,6 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
         .menubar-dropdown-wrapper {
           position: relative;
         }
-        .menubar-dropdown {
-          position: absolute;
-          top: calc(100% + var(--s-xs));
-          right: 0;
-          width: max-content;
-          min-width: min(220px, calc(100vw - 32px));
-          max-width: calc(100vw - 32px);
-          max-height: calc(100dvh - 110px);
-          overflow-y: auto;
-          background: var(--c-surface-elevated);
-          border: 1px solid var(--c-border);
-          border-radius: var(--r-md);
-          box-shadow: var(--shadow-lg);
-          padding: var(--s-xs);
-          z-index: 1000;
-        }
-        .dropdown-section {
-          padding: var(--s-xs);
-        }
-        .dropdown-label {
-          display: block;
-          font-size: 0.7rem;
-          font-weight: 600;
-          color: var(--c-text-muted);
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          margin-bottom: var(--s-xs);
-        }
-        .dropdown-item {
-          display: flex;
-          align-items: center;
-          gap: var(--s-xs);
-          width: 100%;
-          padding: var(--s-xs) var(--s-sm);
-          background: transparent;
-          border: none;
-          border-radius: var(--r-sm);
-          color: var(--c-text);
-          font-family: var(--f-body);
-          font-size: 0.8rem;
-          text-align: left;
-          cursor: pointer;
-          transition: all var(--t-fast);
-        }
-        .dropdown-item:hover {
-          background: var(--c-primary-muted);
-        }
-        .dropdown-item.active {
-          background: var(--c-primary-muted);
-          color: var(--c-primary);
-        }
-        .dropdown-item.disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-        .dropdown-item.disabled:hover {
-          background: transparent;
-        }
-        .dropdown-item--danger {
-          color: var(--c-error);
-        }
-        .dropdown-item--danger:hover {
-          background: var(--c-error-muted);
-        }
-        .dropdown-hint {
-          display: block;
-          font-size: 0.7rem;
-          color: var(--c-text-muted);
-          margin-top: var(--s-xs);
-          line-height: 1.3;
-        }
-        .dropdown-divider {
-          height: 1px;
-          background: var(--c-border);
-          margin: var(--s-xs) 0;
-        }
         .menubar-setting {
           width: 100%;
         }
@@ -833,10 +645,6 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
             font-size: 0.75rem;
           }
           .menubar-tab svg { width: 12px; height: 12px; }
-          .dropdown-item {
-            min-height: var(--touch-target-min);
-            padding: var(--s-sm) var(--s-md);
-          }
         }
               @media (max-width: 480px) {
           .menubar-tab-label--full { display: none; }

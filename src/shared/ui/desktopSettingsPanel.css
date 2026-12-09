@@ -140,7 +140,7 @@
 .desktop-settings .analytics-settings-hint { margin-top: .125rem; color: var(--c-text-secondary); line-height: 1rem; }
 .desktop-settings :is(button, select, input, summary, a):focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
 
-.desktop-settings__footer {
+.settings-feedback-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -148,6 +148,10 @@
   padding: .625rem 1.25rem;
   border-top: 1px solid var(--c-border);
 }
+
+.mobile-drawer .settings-feedback-footer { padding-inline: 0; }
+.mobile-drawer .feedback-link { min-height: var(--touch-target-min); }
+.settings-feedback-footer a:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
 
 .feedback-link {
   display: inline-flex;
