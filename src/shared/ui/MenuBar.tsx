@@ -1,7 +1,7 @@
 import { snapshotReviewPayload, applySnapshotReview } from '../lib/modifierSourceRecovery';
 import { validateImportedReferences } from '../../services/character-file/validateImportedReferences';
 import { clearPortraits } from '../../services/storage/portraitStorage';
-import { lazy, Suspense, useState, useRef, useEffect, useCallback } from 'react';
+import { lazy, Suspense, useState, useRef, useEffect, useCallback, useId, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppView } from '../../app/App';
 
@@ -14,6 +14,8 @@ import { useResourceHistory } from '../hooks/useResourceHistory';
 import { useFileOperations } from '../hooks/useFileOperations';
 import { useExcelExport } from '../hooks/useExcelExport';
 import { MobileDrawer } from './MobileDrawer';
+import { DesktopSettingsPanel } from './DesktopSettingsPanel';
+import { FeedbackNotice } from './FeedbackNotice';
 import { UsageStatisticsSettings } from '../../features/usage-statistics/UsageStatisticsSettings';
 import { CharacterImportConflictDialog } from './CharacterImportConflictDialog';
 import { ResourceImportConflictDialog } from './ResourceImportConflictDialog';
@@ -37,6 +39,13 @@ import { useAppDialog } from './appDialogContext';
 import { parseDraftStorageSnapshot, restoreDraftStorageSnapshot } from '../../services/storage/draftUpdateBackup';
 
 const IMPORT_BACKUP_KEY = 'mm3e-draft-import-backup-v1';
+const DESKTOP_SETTINGS_QUERY = '(min-width: 1101px) and (hover: hover) and (pointer: fine)';
+
+function subscribeToDesktopSettings(callback: () => void) {
+  const query = window.matchMedia(DESKTOP_SETTINGS_QUERY);
+  query.addEventListener('change', callback);
+  return () => query.removeEventListener('change', callback);
+}
 
 const THEMES = [...PRESET_THEMES];
 const CustomThemeEditor = lazy(() => import('../../features/themes/CustomThemeEditor').then(module => ({ default: module.CustomThemeEditor })));
@@ -105,6 +114,8 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
 
   // Local state
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const desktopSettings = useSyncExternalStore(subscribeToDesktopSettings, () => window.matchMedia(DESKTOP_SETTINGS_QUERY).matches, () => false);
+  const desktopSettingsId = useId();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [themeEditorOpen, setThemeEditorOpen] = useState(false);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
@@ -305,6 +316,7 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
       />
       <ResourceImportConflictDialog conflicts={resourceConflicts} onChoose={resolveResourceConflict} />
 
+      {desktopSettings && <FeedbackNotice />}
       <header className="menubar">
         <div className="menubar-left">
         {/* Compact actions menu */}
@@ -389,11 +401,20 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
             title={t('menu.settings')}
             aria-label={t('menu.settings')}
             aria-expanded={settingsOpen}
+            aria-controls={settingsOpen && desktopSettings ? desktopSettingsId : undefined}
           >
             <Settings size={18} />
           </button>
 
-          {settingsOpen && (
+          {settingsOpen && desktopSettings && (
+            <DesktopSettingsPanel id={desktopSettingsId}
+              themeControl={<ThemeSelector theme={theme} onThemeChange={handleThemeChange} themes={THEMES} onCustomize={openThemeEditor} />}
+              languageControl={<LanguageSelector language={language} onLanguageChange={handleLanguageChange} languages={LANGUAGES} label={t('menu.language')} />}
+              campaignMode={campaignMode} canChangeCampaign={Boolean(activeCharacterId)} onCampaign={handleCampaignModeToggle}
+              onExportDraft={handleExportDraft} onImportDraft={() => draftInputRef.current?.click()} onClearDraft={handleClearDraft}
+              onClose={() => { setSettingsOpen(false); settingsTriggerRef.current?.focus(); }} />
+          )}
+          {settingsOpen && !desktopSettings && (
             <div className="menubar-dropdown">
               <div className="dropdown-section">
                 <span className="dropdown-label">{t('menu.theme')}</span>

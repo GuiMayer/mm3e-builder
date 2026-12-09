@@ -10,6 +10,16 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.23.3] - 2026-12-08
+
+### Added
+
+- Add a feedback email link to desktop Settings and announce it with a dismissible notice shown once per browser. The link pre-fills the subject and app version.
+
+### Changed
+
+- Reorganize desktop Settings into Appearance, Game, Export & Data, and Privacy. Keep validation rules collapsed by default with an active-rule count and align the switches when expanded.
+
 ## [1.23.2] - 2026-12-08
 
 ### Fixed
@@ -952,7 +962,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.2...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.3...HEAD
+[1.23.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.2...v1.23.3
 [1.23.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.1...v1.23.2
 [1.23.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.0...v1.23.1
 [1.23.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.4...v1.23.0
