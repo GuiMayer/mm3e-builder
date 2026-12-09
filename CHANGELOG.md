@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.23.5] - 2026-12-09
+
+### Changed
+
+- Compact the character sheet header on wide screens, align the identity fields, and group Power Level, Hero Points, and Power Points below them.
+- Show Secret and Public side by side in one identity control that alternates on each activation. Keep saved selections and display Secret by default when none is set.
+
 ## [1.23.4] - 2026-12-09
 
 ### Added
@@ -972,7 +979,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.4...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.5...HEAD
+[1.23.5]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.4...v1.23.5
 [1.23.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.3...v1.23.4
 [1.23.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.2...v1.23.3
 [1.23.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.1...v1.23.2

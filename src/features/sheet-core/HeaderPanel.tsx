@@ -1,20 +1,22 @@
 import { CharacterPortrait } from '../portraits/CharacterPortrait';
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import { useCharacterDetailsPreference } from '../../shared/hooks/useCharacterDetailsPreference';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useCharacterSelector } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
 import { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
-import { MapPin, Shield, Star, ChevronDown, ChevronRight } from 'lucide-react';
+import { MapPin, Shield, Star, ChevronDown, ChevronRight, Lock, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NumberInput } from '../../shared/ui/NumberInput';
 
 function HeaderPanelComponent() {
   const { t } = useTranslation();
+  const fieldId = useId();
   const character = useCharacterSelector(useShallow((value) => ({ header: value.header, characterId: value.characterId })));
   const { updateHeader } = useCharacterActions();
   const header = character.header;
+  const identityIsPublic = header.identityType === 'public';
   const pp = useCalculatedPP();
   const isOver = pp.isOverBudget;
   const pct = pp.totalAvailable > 0 ? Math.min(100, (pp.totalSpent / pp.totalAvailable) * 100) : 0;
@@ -32,6 +34,7 @@ function HeaderPanelComponent() {
               <div className="hero-name-field">
                 <input
                   className="hero-name-input"
+                  aria-label={t('header.heroName')}
                   value={header.name}
                   onChange={(e) => updateHeader({ name: e.target.value })}
                   placeholder={t('header.heroName')}
@@ -39,8 +42,9 @@ function HeaderPanelComponent() {
               </div>
               <div className="hero-meta-row">
                 <div className="hero-meta-field">
-                  <label>{t('header.player')}</label>
+                  <label htmlFor={`${fieldId}-player`}>{t('header.player')}</label>
                   <input
+                    id={`${fieldId}-player`}
                     value={header.player}
                     onChange={(e) => updateHeader({ player: e.target.value })}
                     placeholder={t('header.player')}
@@ -48,34 +52,36 @@ function HeaderPanelComponent() {
                 </div>
                 {/* F-03: Identity + Secret/Public toggle */}
                 <div className="hero-meta-field hero-meta-field--identity">
-                  <label>{t('header.identity')}</label>
+                  <label htmlFor={`${fieldId}-identity`}>{t('header.identity')}</label>
                   <div className="hero-identity-row">
                     <input
+                      id={`${fieldId}-identity`}
                       value={header.identity}
                       onChange={(e) => updateHeader({ identity: e.target.value })}
                       placeholder={t('header.identity')}
                     />
-                    <div className="identity-type-toggle" title={t('header.identityTypeHint')}>
-                      {(['secret', 'public'] as const).map((opt) => (
-                        <button
-                          key={opt}
-                          className={`identity-type-opt ${(header.identityType ?? '') === opt ? 'identity-type-opt--active' : ''}`}
-                          onClick={() =>
-                            updateHeader({
-                              identityType: header.identityType === opt ? undefined : opt,
-                            })
-                          }
-                          title={t(`header.identityType.${opt}`)}
-                        >
-                          {opt === 'secret' ? '🔒' : '🌐'} {t(`header.identityType.${opt}`)}
-                        </button>
-                      ))}
-                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-label={`${t('header.identity')} · ${t('header.identityType.public')}`}
+                      aria-checked={identityIsPublic}
+                      className="identity-type-toggle"
+                      title={t('header.identityTypeHint')}
+                      onClick={() => updateHeader({ identityType: identityIsPublic ? 'secret' : 'public' })}
+                    >
+                      <span className="identity-type-option" aria-hidden="true">
+                        <Lock size={12} /> {t('header.identityType.secret')}
+                      </span>
+                      <span className="identity-type-option" aria-hidden="true">
+                        <Globe size={12} /> {t('header.identityType.public')}
+                      </span>
+                    </button>
                   </div>
                 </div>
                 <div className="hero-meta-field">
-                  <label><MapPin size={12} /> {t('header.base')}</label>
+                  <label htmlFor={`${fieldId}-base`}><MapPin size={12} /> {t('header.base')}</label>
                   <input
+                    id={`${fieldId}-base`}
                     value={header.base}
                     onChange={(e) => updateHeader({ base: e.target.value })}
                     placeholder={t('header.base')}
@@ -309,31 +315,40 @@ function HeaderPanelComponent() {
           min-width: 100px;
         }
         .identity-type-toggle {
-          display: flex;
-          gap: 3px;
+          display: inline-flex;
+          align-items: center;
           flex-shrink: 0;
-        }
-        .identity-type-opt {
-          padding: 3px 8px;
-          border-radius: var(--r-full);
+          min-height: 32px;
+          padding: 2px;
           border: 1px solid var(--c-border);
-          background: transparent;
-          font-size: 0.7rem;
+          border-radius: var(--r-md);
+          background: var(--c-bg);
+          font: 400 .7rem var(--f-body);
           cursor: pointer;
-          font-family: var(--f-body);
-          color: var(--c-text-muted);
-          transition: all var(--t-fast);
+          color: var(--c-text-secondary);
           white-space: nowrap;
         }
-        .identity-type-opt:hover {
-          border-color: var(--c-border-active);
-          color: var(--c-text);
+        .identity-type-toggle:hover { border-color: var(--c-primary); color: var(--c-text); }
+        .identity-type-toggle:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+        .identity-type-option {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 4px;
+          min-height: 26px;
+          padding: 2px 7px;
+          border: 1px solid transparent;
+          border-radius: var(--r-sm);
         }
-        .identity-type-opt--active {
-          background: var(--c-primary-muted);
+        .identity-type-toggle[aria-checked="false"] .identity-type-option:first-child,
+        .identity-type-toggle[aria-checked="true"] .identity-type-option:last-child {
           border-color: var(--c-primary);
-          color: var(--c-primary);
+          background: var(--c-primary-muted);
+          color: var(--c-text);
           font-weight: 600;
+        }
+        @media (pointer: coarse) {
+          .identity-type-toggle { min-height: var(--touch-target-min); }
         }
 
         .hero-meta-field {
@@ -560,6 +575,40 @@ function HeaderPanelComponent() {
           .char-details-grid--wide {
             grid-template-columns: 1fr;
           }
+        }
+        /* Keep the counters grouped on their own row on wide screens. */
+        @media (min-width: 1150px) {
+          .header-panel { padding: 18px 20px 12px; }
+          .hero-overview { gap: 16px; }
+          .hero-summary { gap: 12px; }
+          .hero-fields { gap: 10px; min-width: 0; }
+          .hero-name-input { border-bottom-width: 1px; line-height: 1.2; padding: 4px 0 6px; }
+          .hero-meta-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1.15fr); gap: 10px; max-width: 44rem; }
+          .hero-meta-row .hero-meta-field { min-width: 0; gap: 4px; }
+          .hero-meta-row .hero-meta-field--identity { grid-column: auto; }
+          .hero-meta-row label, .hero-stat-label { color: var(--c-text-secondary); letter-spacing: 0; text-transform: none; font-size: .75rem; }
+          .hero-meta-row input { width: 100%; min-width: 0; min-height: 32px; padding: 4px 8px; }
+          .hero-identity-row { gap: 6px; }
+          .hero-identity-row input { flex-basis: 7rem; }
+          .hero-stats-row {
+            width: min(100%, 24rem);
+            grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.14fr);
+            gap: 0;
+            padding: 4px;
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-md);
+            background: var(--c-surface-elevated);
+          }
+          .hero-stat-card, .hero-stat-card:hover { padding: 8px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+          .hero-stat-card + .hero-stat-card { border-inline-start: 1px solid var(--c-border); }
+          .hero-stat-card > svg { display: none; }
+          .hero-stat-info { width: 100%; gap: 6px; }
+          .hero-stat-card--pp { justify-content: center; gap: 5px; }
+          .hero-stat-input { width: 2.2rem; min-width: 0; flex: 1; font-size: .95rem; }
+          .hero-stat-card .number-input-wrapper { display: flex; width: 100%; }
+          .hero-stat-card .number-input-btn { width: 24px; min-height: 26px; flex-shrink: 0; }
+          .hero-pp-display { font-size: 1rem; flex-wrap: wrap; gap: 2px; }
+          .char-details-accordion { padding-top: 4px; }
         }
       `}</style>
     </section>
