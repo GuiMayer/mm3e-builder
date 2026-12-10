@@ -10,6 +10,14 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.23.6] - 2026-12-09
+
+### Changed
+
+- Give Conditions and Background & Notes consistent collapsible headers with chevrons aligned to the right. Improve keyboard focus and touch targets, and show the active condition count in the header.
+- Keep Clear All in the Conditions body and disable it when no conditions are active. Expose the selected state of condition buttons to assistive technology.
+- Standardize character sheet section headings with a shared accent bar and text labels.
+
 ## [1.23.5] - 2026-12-09
 
 ### Changed
@@ -979,7 +987,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.5...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.6...HEAD
+[1.23.6]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.5...v1.23.6
 [1.23.5]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.4...v1.23.5
 [1.23.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.3...v1.23.4
 [1.23.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.2...v1.23.3

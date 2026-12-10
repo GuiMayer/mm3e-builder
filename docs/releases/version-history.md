@@ -79,6 +79,7 @@ são checkpoints de desenvolvimento, não versões de produto.
 | v1.23.3 | 2026-12-08 | `v1.23.2..v1.23.3` | 1 | Novo painel de Configurações no desktop, link de feedback e aviso único |
 | v1.23.4 | 2026-12-09 | `v1.23.3..v1.23.4` | 1 | Painel de Configurações no modo intermediário, versão e feedback no menu lateral |
 | v1.23.5 | 2026-12-09 | `v1.23.4..v1.23.5` | 1 | Cabeçalho compacto da ficha e seletor de identidade com dois estados |
+| v1.23.6 | 2026-12-09 | `v1.23.5..v1.23.6` | 1 | Usabilidade de Condições e Histórico e Notas, com títulos padronizados na ficha |
 
 A v1.11.0 já possuía notas de versão; sua tag faltante aponta para `e00f847`.
 As tags v1.12.0 a v1.14.0 apontam para os commits finais indicados na tabela.

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Crosshair, Plus, Trash2, Pencil, Check, X } from 'lucide-react';
+import { Plus, Trash2, Pencil, Check, X } from 'lucide-react';
 import { useOffenseSummary, type IOffenseEntry } from '../../shared/hooks/useOffenseSummary';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
@@ -100,10 +100,7 @@ export function OffensePanel() {
   return (
     <section className="panel targeted-effects-panel">
       <div className="panel-header">
-        <h2 className="panel-title">
-          <Crosshair size={15} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-          {t('targeted.title')}
-        </h2>
+        <h2 className="panel-title">{t('targeted.title')}</h2>
       </div>
 
       <p className="targeted-effects-description">{t('targeted.description')}</p>

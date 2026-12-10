@@ -84,10 +84,7 @@ export function EquipmentNotesPanel() {
   return (
     <section className="panel equipment-notes-panel">
       <div className="panel-header">
-        <h2 className="panel-title">
-          <Package size={15} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-          {t('equipment.title')}
-        </h2>
+        <h2 className="panel-title">{t('equipment.title')}</h2>
         <span className={`panel-cost ${isOverEquipmentLimit ? 'panel-cost--error' : ''}`}>{totalEPUsed} / {equipmentEPLimit} {t('equipment.ep')}</span>
       </div>
 

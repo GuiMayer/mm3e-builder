@@ -1,9 +1,10 @@
 import { Tooltip } from '../../shared/ui/Tooltip';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useSessionStore } from '../../store/sessionStore';
 import { useTranslation } from 'react-i18next';
 import { CONDITIONS, BASIC_CONDITIONS, COMBINED_CONDITIONS } from '../../data/conditions';
-import { Activity, ChevronDown, ChevronRight, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, X } from 'lucide-react';
+import './sheetDisclosure.css';
 
 /**
  * F-16: Active Conditions Tracker
@@ -17,44 +18,54 @@ export function ConditionsPanel() {
   const clearConditions = useSessionStore((s) => s.clearConditions);
 
   const [open, setOpen] = useState(true);
+  const bodyId = useId();
+  const titleId = `${bodyId}-title`;
+  const statusId = `${bodyId}-status`;
 
   // Only count non-'normal' active conditions
   const realActive = [...activeConditions].filter((id) => id !== 'normal').length;
 
   return (
     <section className="panel conditions-panel">
-      <div className="conditions-header">
-        <button
-          className="conditions-toggle"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-        >
-          {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-          <Activity size={14} />
-          {t('conditions.title')}
-          {realActive > 0 && (
-            <span className="conditions-badge conditions-badge--alert">
-              {t('conditions.activeCount', { count: realActive })}
+      <div className={`panel-header sheet-disclosure-header${open ? '' : ' sheet-disclosure-header--collapsed'}`}>
+        <h2 className="panel-title">
+          <button
+            type="button"
+            className="sheet-disclosure-toggle"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls={bodyId}
+            aria-labelledby={titleId}
+            aria-describedby={statusId}
+          >
+            <span className="sheet-disclosure-title" id={titleId}>
+              {t('conditions.title')}
             </span>
-          )}
-        </button>
-        {open && realActive > 0 && (
-          <button className="conditions-clear-btn" onClick={clearConditions} title={t('conditions.clearAll')}>
-            <X size={13} /> {t('conditions.clearAll')}
+            <span id={statusId} className={`sheet-disclosure-status${realActive > 0 ? ' conditions-badge--alert' : ''}`}>
+              {realActive > 0 ? t('conditions.activeCount', { count: realActive }) : t('conditions.normal')}
+            </span>
+            {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
           </button>
-        )}
+        </h2>
       </div>
 
-      {open && (
-        <div className="conditions-body">
+      <div id={bodyId} hidden={!open}>
+        {open && <div className="conditions-body">
           {/* Basic conditions */}
-          <div className="conditions-section-label">{t('conditions.basic')}</div>
+          <div className="conditions-section-heading">
+            <h3 className="conditions-section-label">{t('conditions.basic')}</h3>
+            <button type="button" className="conditions-clear-btn" onClick={clearConditions} disabled={realActive === 0}>
+              <X size={13} aria-hidden="true" /> {t('conditions.clearAll')}
+            </button>
+          </div>
           <div className="conditions-grid">
             {BASIC_CONDITIONS.filter((c) => c.id !== 'normal').map((cond) => {
               const isActive = activeConditions.has(cond.id);
               return (
                 <Tooltip key={cond.id} content={cond.description}><button
                   className={`condition-badge ${isActive ? 'condition-badge--active' : ''}`}
+                  type="button"
+                  aria-pressed={isActive}
                   onClick={() => toggleCondition(cond.id)}
                 >
                   {t(`conditions.${cond.id}`, { defaultValue: cond.name })}
@@ -64,13 +75,15 @@ export function ConditionsPanel() {
           </div>
 
           {/* Combined conditions */}
-          <div className="conditions-section-label">{t('conditions.combined')}</div>
+          <h3 className="conditions-section-label">{t('conditions.combined')}</h3>
           <div className="conditions-grid">
             {COMBINED_CONDITIONS.map((cond) => {
               const isActive = activeConditions.has(cond.id);
               return (
                 <Tooltip key={cond.id} content={`${cond.description}${cond.components ? `\n\n= ${cond.components.map((id) => t(`conditions.${id}`, { defaultValue: CONDITIONS.find((c) => c.id === id)?.name ?? id })).join(' + ')}` : ''}`}><button
                   className={`condition-badge condition-badge--combined ${isActive ? 'condition-badge--active' : ''}`}
+                  type="button"
+                  aria-pressed={isActive}
                   onClick={() => toggleCondition(cond.id)}
                 >
                   {t(`conditions.${cond.id}`, { defaultValue: cond.name })}
@@ -79,13 +92,8 @@ export function ConditionsPanel() {
             })}
           </div>
 
-          {realActive === 0 && (
-            <div className="conditions-normal-hint">
-              {t(`conditions.normal`, { defaultValue: 'Normal' })} — no active conditions
-            </div>
-          )}
-        </div>
-      )}
+        </div>}
+      </div>
 
       <style>{`
         .conditions-panel {
@@ -93,38 +101,6 @@ export function ConditionsPanel() {
           border: 1px solid var(--c-border);
           border-radius: var(--r-lg);
           overflow: hidden;
-        }
-        .conditions-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: var(--s-sm) var(--s-md);
-          background: var(--c-surface-elevated);
-          border-bottom: 1px solid var(--c-border);
-        }
-        .conditions-toggle {
-          display: flex;
-          align-items: center;
-          gap: var(--s-xs);
-          background: transparent;
-          border: none;
-          cursor: pointer;
-          color: var(--c-text-muted);
-          font-size: 0.72rem;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          font-family: var(--f-body);
-          padding: 0;
-          transition: color var(--t-fast);
-        }
-        .conditions-toggle:hover { color: var(--c-text); }
-        .conditions-badge {
-          margin-left: var(--s-xs);
-          padding: 2px 8px;
-          border-radius: var(--r-full);
-          font-size: 0.68rem;
-          font-weight: 700;
         }
         .conditions-badge--alert {
           background: rgba(var(--c-error-rgb, 239, 68, 68), 0.15);
@@ -142,27 +118,31 @@ export function ConditionsPanel() {
           color: var(--c-text-muted);
           font-family: var(--f-body);
           font-size: 0.72rem;
+          min-height: 28px;
           cursor: pointer;
           transition: all var(--t-fast);
+          flex-shrink: 0;
         }
-        .conditions-clear-btn:hover {
+        .conditions-clear-btn:disabled { opacity: .55; cursor: default; }
+        .conditions-panel button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+        .conditions-clear-btn:hover:not(:disabled) {
           color: var(--c-error);
           border-color: var(--c-error);
         }
 
         .conditions-body {
-          padding: var(--s-md);
           display: flex;
           flex-direction: column;
           gap: var(--s-sm);
         }
+        .conditions-section-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--s-sm); }
         .conditions-section-label {
           font-size: 0.68rem;
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.07em;
           color: var(--c-text-muted);
-          margin-bottom: 2px;
+          margin: 0;
         }
         .conditions-grid {
           display: flex;
@@ -203,12 +183,9 @@ export function ConditionsPanel() {
         .condition-badge--active:hover {
           background: rgba(var(--c-error-rgb, 239, 68, 68), 0.2);
         }
-        .conditions-normal-hint {
-          font-size: 0.78rem;
-          color: var(--c-text-muted);
-          font-style: italic;
-          text-align: center;
-          padding: var(--s-xs);
+        .conditions-grid:last-child { margin-bottom: 0; }
+        @media (pointer: coarse) {
+          .conditions-clear-btn, .condition-badge { min-height: var(--touch-target-min); }
         }
       `}</style>
     </section>

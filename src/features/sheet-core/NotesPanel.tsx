@@ -1,10 +1,11 @@
-import { memo, useState } from 'react';
+import { memo, useId, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useCharacterSelector } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
 import { useTranslation } from 'react-i18next';
-import { FileText, ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import './sheetDisclosure.css';
 
 /**
  * F-14: Background & Notes panel
@@ -16,26 +17,39 @@ function NotesPanelComponent() {
   const { setNotes } = useCharacterActions();
   const notes = character.notes ?? '';
   const [open, setOpen] = useState(false);
+  const bodyId = useId();
+  const titleId = `${bodyId}-title`;
+  const countId = `${bodyId}-count`;
 
   return (
     <section className="panel notes-panel">
-      <button
-        className="notes-toggle"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-      >
-        {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        <FileText size={14} />
-        <span className="notes-toggle-label">{t('notes.title')}</span>
-        {notes && !open && (
-          <span className="notes-pill">{t('notes.charCount', { count: notes.length })}</span>
-        )}
-      </button>
+      <div className={`panel-header sheet-disclosure-header${open ? '' : ' sheet-disclosure-header--collapsed'}`}>
+        <h2 className="panel-title">
+          <button
+            type="button"
+            className="sheet-disclosure-toggle"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls={bodyId}
+            aria-labelledby={titleId}
+            aria-describedby={notes && !open ? countId : undefined}
+          >
+            <span className="sheet-disclosure-title" id={titleId}>
+              {t('notes.title')}
+            </span>
+            {notes && !open && (
+              <span className="sheet-disclosure-status" id={countId}>{t('notes.charCount', { count: notes.length })}</span>
+            )}
+            {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+          </button>
+        </h2>
+      </div>
 
-      {open && (
-        <div className="notes-body">
+      <div id={bodyId} hidden={!open}>
+        {open && <>
           <textarea
             className="notes-textarea"
+            aria-labelledby={titleId}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={t('notes.placeholder')}
@@ -46,49 +60,10 @@ function NotesPanelComponent() {
               {t('notes.charCount', { count: notes.length })}
             </div>
           )}
-        </div>
-      )}
+        </>}
+      </div>
 
       <style>{`
-        .notes-panel {
-          background: var(--c-surface);
-          border: 1px solid var(--c-border);
-          border-radius: var(--r-lg);
-          overflow: hidden;
-        }
-        .notes-toggle {
-          display: flex;
-          align-items: center;
-          gap: var(--s-xs);
-          width: 100%;
-          background: var(--c-surface-elevated);
-          border: none;
-          border-bottom: 1px solid transparent;
-          padding: var(--s-sm) var(--s-md);
-          cursor: pointer;
-          color: var(--c-text-muted);
-          font-family: var(--f-body);
-          font-size: 0.72rem;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          text-align: left;
-          transition: all var(--t-fast);
-        }
-        .notes-toggle:hover { color: var(--c-text); }
-        .notes-toggle[aria-expanded="true"] { border-bottom-color: var(--c-border); }
-        .notes-toggle-label { flex: 1; }
-        .notes-pill {
-          font-size: 0.68rem;
-          color: var(--c-text-muted);
-          background: var(--c-bg);
-          border: 1px solid var(--c-border);
-          border-radius: var(--r-full);
-          padding: 0 8px;
-        }
-        .notes-body {
-          padding: var(--s-md);
-        }
         .notes-textarea {
           width: 100%;
           background: var(--c-bg);

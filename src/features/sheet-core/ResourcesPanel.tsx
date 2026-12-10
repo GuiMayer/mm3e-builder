@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Edit3, Package, PackagePlus, Plus, Search, Trash2, X } from 'lucide-react';
+import { Edit3, PackagePlus, Plus, Search, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ICharacterResourceLink, ResourceType } from '../../entities/types';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
@@ -103,7 +103,7 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
   return (
     <section className="panel resources-panel">
       <div className="panel-header">
-        <h2 className="panel-title"><Package size={15} /> {t('resources.characterTitle')}</h2>
+        <h2 className="panel-title">{t('resources.characterTitle')}</h2>
         <span className={`panel-cost ${isOverEquipmentLimit ? 'panel-cost--error' : ''}`}>{resourcePPUsed > 0 ? `${resourcePPUsed} PP · ` : ''}{totalEPUsed} / {equipmentEPLimit} EP</span>
       </div>
       <p className="resources-panel__hint">{t('resources.characterHint')}</p>
