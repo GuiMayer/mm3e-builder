@@ -1,0 +1,138 @@
+/* Shared by the sheet and the appearance editor samples. */
+[data-style="minimalist"] {
+  --f-heading: var(--f-body);
+  --r-lg: 10px;
+  --r-md: 7px;
+  --r-sm: 5px;
+  --material-canvas: none;
+  --material-face: var(--c-surface);
+  --material-edge: var(--c-border);
+  --material-control: none;
+  --material-shadow: none;
+}
+
+[data-style="minimalist"]:is(.material-sample, .theme-preview) :is(.sample-panel, .theme-preview-card) {
+  border-width: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-style="minimalist"] {
+  --shadow-glow: none;
+}
+
+:root[data-style="minimalist"] .menubar-title {
+  background: none;
+  color: var(--c-text);
+  -webkit-text-fill-color: currentColor;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+
+:root[data-style="minimalist"] :is(.menubar-tabs, .menubar, .character-tabs) {
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+:root[data-style="minimalist"] :is(.menubar-tabs, .character-tab, .targeted-filter) {
+  border-color: transparent;
+  background: transparent;
+}
+
+:root[data-style="minimalist"] :is(.menubar-tab--active, .character-tab--active, .targeted-filter--active) {
+  color: var(--c-primary);
+  background: var(--c-primary-muted);
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+:root[data-style="minimalist"] :is(.character-tab, .targeted-filter):hover {
+  background: var(--c-surface-elevated);
+  color: var(--c-text);
+}
+
+:root[data-style="minimalist"] :is(.modal-content, .desktop-settings, .mobile-drawer) {
+  box-shadow: var(--shadow-lg);
+}
+
+:root[data-style="minimalist"] .sheet :is(.header-panel, .panel) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+  padding-block: var(--s-sm);
+}
+
+:root[data-style="minimalist"] .sheet .panel {
+  border-top: 1px solid var(--c-border);
+  padding-top: var(--s-lg);
+}
+
+:root[data-style="minimalist"] .sheet .panel-header {
+  border: 0;
+  padding-bottom: 0;
+}
+
+:root[data-style="minimalist"] .sheet .panel-title {
+  letter-spacing: -.025em;
+  font-weight: 650;
+  font-size: 1.08rem;
+}
+
+:root[data-style="minimalist"] .panel-title::before {
+  display: none;
+}
+
+:root[data-style="minimalist"] .hero-name-input {
+  border-color: transparent;
+  letter-spacing: -.035em;
+  font-weight: 650;
+}
+
+:root[data-style="minimalist"] .hero-meta-field input:not(:focus):not(:hover) {
+  border-color: transparent;
+  background: var(--c-surface-elevated);
+}
+
+:root[data-style="minimalist"] :is(.hero-stats-row, .hero-stat-card) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-style="minimalist"] .ability-card:not(.absent) {
+  background: transparent;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: none;
+}
+
+@media (min-width: 768px) {
+  :root[data-style="minimalist"] .hero-stat-card + .hero-stat-card {
+    border-inline-start-color: var(--c-border);
+    border-radius: 0;
+  }
+}
+
+:root[data-style="minimalist"] .targeted-source {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-style="minimalist"] .targeted-source-header {
+  background: var(--c-surface-elevated);
+  border-radius: var(--r-sm);
+  border: none;
+}
+
+:root[data-style="minimalist"] :is(.targeted-source-type, .targeted-tag, .targeted-filter) {
+  border-radius: var(--r-sm);
+}
+
+:root[data-style="minimalist"] .targeted-source-type {
+  padding-inline: 0;
+  background: transparent;
+}

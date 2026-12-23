@@ -10,6 +10,16 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.25.1] - 2026-12-23
+
+### Added
+
+- Add the Minimalist style with Dark Minimalist and Light Minimalist presets, including subtle outlines around ability cards.
+
+### Changed
+
+- Improve Glass modal readability and blur the page behind dialogs, including in Firefox rendering environments where backdrop blur is unavailable.
+
 ## [1.25.0] - 2026-12-23
 
 ### Added

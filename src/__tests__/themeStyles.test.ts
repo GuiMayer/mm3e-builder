@@ -52,6 +52,7 @@ describe('Appearance', () => {
     const variables = new Map<string, string>();
     expect(PRESET_THEMES.map(item => item.label)).toEqual([
       'Dark Knight', 'Arc Reactor', 'Cyberpunk', 'Light Print', 'Dark Glass', 'Light Glass',
+      'Dark Minimalist', 'Light Minimalist',
     ]);
     for (const { id, style, scheme } of PRESET_THEMES) {
       const copy = presetPalette(id);
