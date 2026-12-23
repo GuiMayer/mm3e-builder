@@ -10,6 +10,12 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.24.1] - 2026-12-10
+
+### Changed
+
+- Improve character tab navigation with mouse-wheel scrolling and directional buttons that appear when more tabs are available.
+
 ## [1.24.0] - 2026-12-10
 
 ### Added

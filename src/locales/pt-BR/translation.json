@@ -1,4 +1,6 @@
 {
+  "tabs.scrollLeft": "Rolar personagens para a esquerda",
+  "tabs.scrollRight": "Rolar personagens para a direita",
   "transfer.none": "Nenhum",
   "transfer.title": "Dados e backup",
   "transfer.export": "Exportar dados",

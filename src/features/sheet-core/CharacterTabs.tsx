@@ -2,7 +2,7 @@ import { copyCharacterPortrait } from '../../services/portraits/portraitLifecycl
 import { useToast } from '../../shared/hooks/useToast';
 import { useTranslation } from 'react-i18next';
 import { useCharactersStore } from '../../store/charactersStore';
-import { Copy, Plus, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Plus, X } from 'lucide-react';
 import { lazy, Suspense, useState, useRef, useEffect } from 'react';
 import { useAppDialog } from '../../shared/ui/appDialogContext';
 
@@ -23,6 +23,28 @@ export function CharacterTabs() {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const tabsContainerRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const [hoverEdge, setHoverEdge] = useState<'left' | 'right' | null>(null);
+
+  useEffect(() => {
+    const container = tabsContainerRef.current;
+    if (!container) return;
+    const update = () => setEdges({ left: container.scrollLeft > 1, right: container.scrollLeft + container.clientWidth < container.scrollWidth - 1 });
+    const wheel = (event: WheelEvent) => {
+      if (container.scrollWidth <= container.clientWidth) return;
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if ((delta < 0 && container.scrollLeft <= 0) || (delta > 0 && container.scrollLeft + container.clientWidth >= container.scrollWidth - 1)) return;
+      event.preventDefault();
+      container.scrollLeft += delta;
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(container);
+    Array.from(container.children).forEach(child => observer.observe(child));
+    container.addEventListener('scroll', update, { passive: true });
+    container.addEventListener('wheel', wheel, { passive: false });
+    update();
+    return () => { observer.disconnect(); container.removeEventListener('scroll', update); container.removeEventListener('wheel', wheel); };
+  }, [tabs]);
 
   // Handle tab click
   const handleTabClick = (characterId: string) => {
@@ -99,6 +121,11 @@ export function CharacterTabs() {
 
   return (
     <div className="character-tabs">
+      <div className="character-tabs-viewport" onPointerMove={(event) => {
+        if (event.pointerType !== 'mouse') return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        setHoverEdge(event.clientX - rect.left < 64 ? 'left' : rect.right - event.clientX < 64 ? 'right' : null);
+      }} onPointerLeave={() => setHoverEdge(null)}>
       <div className="character-tabs-container" ref={tabsContainerRef}>
         {tabs.map((tab, index) => {
           const isActive = tab.id === activeCharacterId;
@@ -137,6 +164,13 @@ export function CharacterTabs() {
           );
         })}
       </div>
+      {(['left', 'right'] as const).map(direction => edges[direction] && <button key={direction} type="button"
+        className={`character-tabs-scroll character-tabs-scroll--${direction} ${hoverEdge === direction ? 'character-tabs-scroll--visible' : ''}`}
+        aria-label={t(direction === 'left' ? 'tabs.scrollLeft' : 'tabs.scrollRight')}
+        onClick={() => tabsContainerRef.current?.scrollBy({ left: (direction === 'left' ? -1 : 1) * (tabsContainerRef.current?.clientWidth ?? 200) * 0.7, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>
+        {direction === 'left' ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+      </button>)}
+      </div>
 
       <button
         className="character-tabs-action character-tabs-action--duplicate"
@@ -169,6 +203,7 @@ export function CharacterTabs() {
           overflow: hidden;
         }
 
+        .character-tabs-viewport { position: relative; flex: 1; min-width: 0; }
         .character-tabs-container {
           display: flex;
           gap: var(--s-xs);
@@ -177,24 +212,17 @@ export function CharacterTabs() {
           flex: 1;
           scroll-behavior: smooth;
           -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
         }
 
         .character-tabs-container::-webkit-scrollbar {
-          height: 4px;
+          display: none;
         }
-
-        .character-tabs-container::-webkit-scrollbar-track {
-          background: var(--c-surface);
-        }
-
-        .character-tabs-container::-webkit-scrollbar-thumb {
-          background: var(--c-border);
-          border-radius: var(--r-sm);
-        }
-
-        .character-tabs-container::-webkit-scrollbar-thumb:hover {
-          background: var(--c-text-muted);
-        }
+        .character-tabs-scroll { position: absolute; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--c-border); border-radius: var(--r-sm); background: var(--c-surface-elevated); color: var(--c-text); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity var(--t-fast); }
+        .character-tabs-scroll--left { left: 0; }
+        .character-tabs-scroll--right { right: 0; }
+        .character-tabs-scroll--visible, .character-tabs-scroll:focus-visible { opacity: 1; pointer-events: auto; }
+        @media (prefers-reduced-motion: reduce) { .character-tabs-container { scroll-behavior: auto; } .character-tabs-scroll { transition: none; } }
 
         .character-tab {
           display: flex;

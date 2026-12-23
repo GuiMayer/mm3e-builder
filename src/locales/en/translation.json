@@ -1,4 +1,6 @@
 {
+  "tabs.scrollLeft": "Scroll characters left",
+  "tabs.scrollRight": "Scroll characters right",
   "transfer.none": "None",
   "transfer.title": "Data & backup",
   "transfer.export": "Export data",
