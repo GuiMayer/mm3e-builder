@@ -32,6 +32,7 @@ interface MobileDrawerProps {
   validationRules: IValidationRules | undefined;
   onValidationRulesChange: (rules: Partial<IValidationRules>) => void;
   onClearDraft: () => void;
+  onBackup?: () => void;
   onExportDraft: () => void;
   onImportDraft: () => void;
   actionsDisabled: boolean;
@@ -64,7 +65,7 @@ export function MobileDrawer({
   validationRules,
   onValidationRulesChange,
   onClearDraft,
-  onExportDraft,
+  onBackup, onExportDraft,
   onImportDraft,
   actionsDisabled,
   canClear,
@@ -286,14 +287,15 @@ export function MobileDrawer({
 
           {/* Clear Draft Section */}
           <div className="mobile-drawer-section">
-            <span className="mobile-drawer-label">{t('draft.management')}</span>
-            <button className="mobile-drawer-item" onClick={() => handleAction(onExportDraft)}><Download size={20} /><span>{t('draft.export')}</span></button>
-            <button className="mobile-drawer-item" onClick={() => handleAction(onImportDraft)}><Upload size={20} /><span>{t('draft.import')}</span></button>
+            <span className="mobile-drawer-label">{t('transfer.title')}</span>
+            <button className="mobile-drawer-item" onClick={() => handleAction(onExportDraft)}><Download size={20} /><span>{t('transfer.export')}</span></button>
+            <button className="mobile-drawer-item" onClick={() => handleAction(onBackup ?? onExportDraft)}><Download size={20} /><span>{t('transfer.backup')}</span></button>
+            <button className="mobile-drawer-item" onClick={() => handleAction(onImportDraft)}><Upload size={20} /><span>{t('transfer.import')}</span></button>
             <button className="mobile-drawer-item mobile-drawer-item--danger" onClick={onClearDraft}>
               <Trash2 size={20} />
               <span>{t('draft.clearAction')}</span>
             </button>
-            <span className="mobile-drawer-hint">{t('draft.managementHint')}</span>
+            <span className="mobile-drawer-hint">{t('transfer.hint')}</span>
           </div>
           <div className="mobile-drawer-divider" />
           <div className="mobile-drawer-section"><UsageStatisticsSettings /></div>

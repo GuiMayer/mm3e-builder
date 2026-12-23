@@ -129,14 +129,20 @@ export async function clearPortraits(): Promise<void> {
 }
 
 /** One IDB transaction for all imported associations; old media stays available for rollback. */
-export async function applyLocalPortraitBatch(items: readonly { characterId: string; media: PortraitMedia }[]): Promise<() => Promise<void>> {
-  if (!items.length) return async () => {};
+export async function applyLocalPortraitBatch(items: readonly { characterId: string; media: PortraitMedia }[], clear: readonly string[] = []): Promise<() => Promise<void>> {
+  if (!items.length && !clear.length) return async () => {};
   if (items.some(item => !item.characterId || !validMedia(item.media)) || new Set(items.map(item => item.characterId)).size !== items.length) throw new Error('portrait.invalidImage');
   const db = await openDatabase();
   const tx = db.transaction(['media', 'local'], 'readwrite');
   const done = complete(tx);
   const previous: { id: string; key: unknown; newKey: string }[] = [];
   try {
+    for (const id of new Set(clear)) {
+      const key: unknown = await read(tx.objectStore('local').get(id));
+      if (typeof key !== 'string') continue;
+      previous.push({ id, key, newKey: '' });
+      tx.objectStore('local').delete(id);
+    }
     for (const item of items) {
       const key: unknown = await read(tx.objectStore('local').get(item.characterId));
       const newKey = crypto.randomUUID();
@@ -156,7 +162,7 @@ export async function applyLocalPortraitBatch(items: readonly { characterId: str
     const finished = complete(undo);
     for (const item of previous) {
       const current = await read(undo.objectStore('local').get(item.id));
-      if (current !== item.newKey) continue;
+      if (current !== (item.newKey || undefined)) continue;
       if (typeof item.key === 'string') undo.objectStore('local').put(item.key, item.id);
       else undo.objectStore('local').delete(item.id);
     }
@@ -164,7 +170,7 @@ export async function applyLocalPortraitBatch(items: readonly { characterId: str
       read(undo.objectStore('local').getAll()), read(undo.objectStore('remote').getAll()),
     ]);
     const used = new Set([...local, ...remote]);
-    previous.forEach(item => { if (!used.has(item.newKey)) undo.objectStore('media').delete(item.newKey); });
+    previous.forEach(item => { if (item.newKey && !used.has(item.newKey)) undo.objectStore('media').delete(item.newKey); });
     await finished;
     notify();
   };

@@ -10,6 +10,17 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-10
+
+### Added
+
+- Add a unified export and import center with selective character, resource, portrait, personal power model, and preference transfer, plus full backups.
+- Support selective imports, conflict resolution, shared resource links, and explicit confirmation before restoring a backup.
+
+### Changed
+
+- Keep existing character and draft formats available for import and protect local data when a transfer fails.
+
 ## [1.23.6] - 2026-12-09
 
 ### Changed

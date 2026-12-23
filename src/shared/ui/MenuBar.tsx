@@ -1,7 +1,7 @@
 import { snapshotReviewPayload, applySnapshotReview } from '../lib/modifierSourceRecovery';
 import { validateImportedReferences } from '../../services/character-file/validateImportedReferences';
 import { clearPortraits } from '../../services/storage/portraitStorage';
-import { lazy, Suspense, useState, useRef, useEffect, useCallback, useId, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useState, useRef, useEffect, useImperativeHandle, useId, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppView } from '../../app/App';
 
@@ -18,22 +18,14 @@ import { DesktopSettingsPanel } from './DesktopSettingsPanel';
 import { FeedbackNotice } from './FeedbackNotice';
 import { CharacterImportConflictDialog } from './CharacterImportConflictDialog';
 import { ResourceImportConflictDialog } from './ResourceImportConflictDialog';
-import { preserveResourceImportBackup } from '../../services/storage/resourceImportBackup';
 import { ThemeSelector } from './ThemeSelector';
 import { PRESET_THEMES } from '../../features/themes/themeModel';
 import { LanguageSelector } from './LanguageSelector';
 import { ViewTabs } from './ViewTabs';
 import { Settings, Download, Upload, Eraser, FileSpreadsheet, FileText, Loader2, Menu, Undo2, Redo2 } from 'lucide-react';
 import i18n from '../../locales';
-import { clearDraftMulti, I18nError, replaceDraftMulti, saveDraftMulti } from '../../services/fileService';
+import { clearDraftMulti, I18nError } from '../../services/fileService';
 import { useCharactersStore } from '../../store/charactersStore';
-import { useResourcesStore } from '../../store/resourcesStore';
-import { parseDraftBundle, parseResourceLibrary, serializeDraftBundle, serializeResourceLibrary } from '../../services/draftTransfer';
-import { downloadBlob } from '../../services/downloadHelper';
-import { exportWithPortraits } from '../../services/portraitBundleExport';
-import { readPortraitBundle, prepareBundlePortraits, withImportedPortraits } from '../../services/portraitBundle';
-import { captureDraftRollback } from '../../services/storage/characterDraftStorage';
-import { captureResourceRollback } from '../../services/storage/resourceRollback';
 import { useAppDialog } from './appDialogContext';
 import { parseDraftStorageSnapshot, restoreDraftStorageSnapshot } from '../../services/storage/draftUpdateBackup';
 
@@ -63,14 +55,17 @@ const LANGUAGES = Object.keys(i18n.options.resources ?? {}).map((id) => ({
   label: LANGUAGE_LABELS[id] ?? id, // fallback to language code if no label
 }));
 
+import type { Request, Preset } from './TransferCenter';
+const TransferCenter = lazy(() => import('./TransferCenter'));
 interface MenuBarProps {
+  transferRef?: React.Ref<{ open: (mode: 'models' | 'import') => void }>;
   activeView: AppView;
   onViewChange: (v: AppView) => void;
   onExportPDF: () => void;
   isGeneratingPreview: boolean;
 }
 
-export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPreview }: MenuBarProps) {
+export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, isGeneratingPreview }: MenuBarProps) {
   const { t, i18n: i18nInstance } = useTranslation();
   
   // Store
@@ -82,12 +77,7 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
   const setValidationRules = useAppStore((s) => s.setValidationRules);
   const useLegacyPdfExporter = useAppStore((s) => s.useLegacyPdfExporter);
   const { character } = useActiveCharacter();
-  const tabs = useCharactersStore((s) => s.tabs);
   const activeCharacterId = useCharactersStore((s) => s.activeCharacterId);
-  const loadTabs = useCharactersStore((s) => s.loadTabs);
-  const setDraftHydrated = useCharactersStore((s) => s.setDraftHydrated);
-  const resources = useResourcesStore((s) => s.resources);
-  const replaceResources = useResourcesStore((s) => s.replaceResources);
   const { setCampaignMode, resetCharacter } = useCharacterActions();
   const campaignMode = character.campaignMode ?? false;
   
@@ -97,8 +87,7 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
   const resourceHistory = useResourceHistory(activeView === 'resources');
   const history = activeView === 'resources' ? resourceHistory : characterHistory;
   const {
-    exportCharacter,
-    handleFileInput,
+    importCharacter,
     fileInputRef,
     pendingImport,
     isImporting,
@@ -119,8 +108,6 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const draftInputRef = useRef<HTMLInputElement>(null);
-  const resourceInputRef = useRef<HTMLInputElement>(null);
   const dialog = useAppDialog();
   function openThemeEditor() { setSettingsOpen(false); setDrawerOpen(false); setThemeEditorOpen(true); }
   function closeThemeEditor() {
@@ -138,13 +125,16 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
     }
   }, [language, i18nInstance]);
 
-  // Pre-fetch the legacy template only when that renderer is enabled.
-  const handleExportDraft = useCallback(async () => {
-    saveDraftMulti(tabs, activeCharacterId);
-    try {
-      await exportWithPortraits(new Blob([serializeDraftBundle(tabs, activeCharacterId, resources)], { type: 'application/x-ndjson' }), `mm3e-draft-${new Date().toISOString().slice(0, 10)}.jsonl`, 'draft', tabs.map(tab => tab.character), dialog, t);
-    } catch { await dialog.alert({ title: t('bundle.exportTitle'), message: t('bundle.exportError') }); }
-  }, [activeCharacterId, resources, tabs, dialog, t]);
+  const [transfer, setTransfer] = useState<Request | null>(null);
+  function openTransfer(mode: Preset | 'import') {
+    setSettingsOpen(false);
+    setDrawerOpen(false);
+    if (mode === 'import') fileInputRef.current?.click();
+    else setTransfer({ preset: mode });
+  }
+  useImperativeHandle(transferRef, () => ({ open: openTransfer }));
+  const exportHere = () => openTransfer(activeView === 'resources' ? 'resources' : activeView === 'power-library' ? 'models' : 'current');
+  const importHere = () => openTransfer('import');
 
   useEffect(() => {
     if (!useLegacyPdfExporter) return;
@@ -180,6 +170,11 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
   }
 
   async function handleClearDraft() {
+    const next = await dialog.choose({ title: t('draft.clearTitle'), message: t('transfer.beforeClear'), choices: [
+      { value: 'backup', label: t('transfer.backup') }, { value: 'clear', label: t('transfer.continue') },
+    ] });
+    if (next === 'backup') return openTransfer('full');
+    if (next !== 'clear') return;
     const confirmed = await dialog.confirm({ title: t('draft.clearTitle'), message: `${t('draft.clearMessage')}\n\n${t('portrait.clearNotice')}`, confirmLabel: t('draft.clearAction'), danger: true, requireAcknowledgement: true, acknowledgementLabel: t('draft.clearAcknowledgement') });
     if (!confirmed) return;
     try {
@@ -197,11 +192,20 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
     event.target.value = '';
     if (!file) return;
     try {
-      const archive = /\.zip$/i.test(file.name) ? await readPortraitBundle(file, 'draft') : undefined;
-      const text = await (archive?.data ?? file).text();
+      const { readTransfer } = await import('../../services/dataTransfer');
+      const parsed = await readTransfer(file);
+      if (parsed.type === 'character') return await importCharacter(file);
+      if (parsed.type === 'selection') {
+        const { tabs, activeId, resources } = parsed.data;
+        const reviewed = await dialog.reviewModifierSources({ tabs, activeId, resources }, parsed.text);
+        if (!reviewed) return;
+        validateImportedReferences(reviewed.tabs.map(tab => tab.character), reviewed.resources);
+        setTransfer({ incoming: { ...parsed.data, ...reviewed }, name: file.name, samePhotos: parsed.samePhotos });
+        return;
+      }
+      const text = parsed.text;
       const snapshot = parseDraftStorageSnapshot(text);
       if (snapshot) {
-        if (archive) throw new I18nError('bundle.invalid');
         const payload = snapshotReviewPayload(snapshot);
         const reviewed = await dialog.reviewModifierSources(payload, text);
         if (!reviewed) return;
@@ -212,55 +216,9 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
         window.location.reload();
         return;
       }
-      const bundle = await dialog.reviewModifierSources(parseDraftBundle(text), text);
-      if (!bundle) return;
-      validateImportedReferences(bundle.tabs.map(tab => tab.character), bundle.resources);
-      const portraits = archive ? await prepareBundlePortraits(archive, bundle.tabs.map(tab => tab.character)) : [];
-      const characters = t('draft.characterCount', { count: bundle.tabs.length });
-      const resourceCount = t('resources.count', { count: bundle.resources.length });
-      if (!await dialog.confirm({ title: t('draft.restoreTitle'), message: t('draft.restoreMessage', { characters, resources: resourceCount }), confirmLabel: t('draft.restoreAction'), danger: true })) return;
-      localStorage.setItem(IMPORT_BACKUP_KEY, JSON.stringify({ exportedAt: new Date().toISOString(), draft: localStorage.getItem('mm3e-draft-characters'), resources: localStorage.getItem('mm3e-resource-library') }));
-      await withImportedPortraits(portraits, () => {
-        const previous = useCharactersStore.getState();
-        const rollbackDraft = captureDraftRollback();
-        const resourceWrite = captureResourceRollback();
-        try {
-          if (!replaceResources(bundle.resources)) throw new I18nError('draft.error.storageWrite');
-          resourceWrite.markWritten();
-          if (!replaceDraftMulti(bundle.tabs, bundle.activeId)) throw new I18nError('draft.error.storageWrite');
-          loadTabs(bundle.tabs, bundle.activeId);
-          setDraftHydrated(true);
-        } catch (error) {
-          useCharactersStore.setState(previous);
-          try {
-            resourceWrite.rollback();
-          } finally { rollbackDraft(); }
-          throw error;
-        }
-      });
-    } catch (error) { await dialog.alert({ title: t('draft.importTitle'), message: error instanceof I18nError ? t(error.i18nKey, error.i18nParams) : t('draft.importFailed'), messageDiagnostic: error instanceof I18nError ? { message: error.message, messageKey: error.i18nKey, params: error.i18nParams, nested: error.diagnostic } : undefined }); }
-  }
-
-  async function handleExportResources() {
-    await downloadBlob(new Blob([serializeResourceLibrary(resources)], { type: 'application/x-ndjson' }), `mm3e-resources-${new Date().toISOString().slice(0, 10)}.jsonl`);
-  }
-
-  async function handleResourceImport(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]; event.target.value = '';
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const reviewed = await dialog.reviewModifierSources({ resources: parseResourceLibrary(text) }, text);
-      if (!reviewed) return;
-      const imported = reviewed.resources;
-      validateImportedReferences([], imported);
-      const importedIds = new Set(imported.map((resource) => resource.id));
-      const missingLinks = tabs.flatMap((tab) => tab.character.resourceLinks ?? []).filter((link) => !importedIds.has(link.resourceId)).length;
-      const warning = missingLinks ? t('resources.missingLinksWarning', { count: missingLinks }) : '';
-      if (!await dialog.confirm({ title: t('resources.restoreTitle'), message: t('resources.restoreMessage', { count: imported.length, warning }), confirmLabel: t('draft.restoreAction'), danger: true })) return;
-      if (!preserveResourceImportBackup()) throw new I18nError('resources.error.storageWrite');
-      if (!replaceResources(imported)) throw new I18nError('resources.error.storageWrite');
-    } catch (error) { await dialog.alert({ title: t('resources.importTitle'), message: error instanceof I18nError ? t(error.i18nKey, error.i18nParams) : t('resources.importFailed'), messageDiagnostic: error instanceof I18nError ? { message: error.message, messageKey: error.i18nKey, params: error.i18nParams, nested: error.diagnostic } : undefined }); }
+    } catch (error) {
+      await dialog.alert({ title: t('transfer.import'), message: error instanceof I18nError ? t(error.i18nKey, error.i18nParams) : t('transfer.importError') });
+    }
   }
 
   async function handleClearCharacter() {
@@ -271,6 +229,7 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
 
   return (
     <>
+      {transfer && <Suspense fallback={null}><TransferCenter request={transfer} close={() => setTransfer(null)} /></Suspense>}
       {themeEditorOpen && <Suspense fallback={null}><CustomThemeEditor onClose={closeThemeEditor} /></Suspense>}
       {/* Mobile Drawer - rendered outside header to avoid position conflicts */}
       <MobileDrawer
@@ -281,8 +240,8 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
         onRedo={history.redo}
         canUndo={history.canUndo}
         canRedo={history.canRedo}
-        onExport={activeView === 'resources' ? handleExportResources : exportCharacter}
-        onImport={() => activeView === 'resources' ? resourceInputRef.current?.click() : fileInputRef.current?.click()}
+        onExport={exportHere}
+        onImport={importHere}
         onExportExcel={exportExcel}
         onExportPDF={onExportPDF}
         isGeneratingPreview={isGeneratingPreview}
@@ -298,9 +257,9 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
         validationRules={validationRules}
         onValidationRulesChange={setValidationRules}
         onClearDraft={handleClearDraft}
-        onExportDraft={handleExportDraft}
-        onImportDraft={() => draftInputRef.current?.click()}
-        actionsDisabled={activeView !== 'sheet' && activeView !== 'resources'}
+        onBackup={() => openTransfer('full')} onExportDraft={() => openTransfer('custom')}
+        onImportDraft={importHere}
+        actionsDisabled={activeView === 'references'}
         canClear={activeView === 'sheet'}
         canExportDocuments={activeView === 'sheet'}
       />
@@ -358,7 +317,7 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
         <button className="menubar-btn" onClick={handleClearCharacter} disabled={activeView !== 'sheet'} title={t('menu.clear')} aria-label={t('menu.clear')}>
           <Eraser size={18} /> <span>{t('menu.clear')}</span>
         </button>
-        <button className="menubar-btn" onClick={activeView === 'resources' ? handleExportResources : exportCharacter} disabled={activeView !== 'sheet' && activeView !== 'resources'} title={t('menu.export')} aria-label={t('menu.export')}>
+        <button className="menubar-btn" onClick={exportHere} disabled={activeView === 'references'} title={t('menu.export')} aria-label={t('menu.export')}>
           <Download size={18} /> <span>{t('menu.export')}</span>
         </button>
         <button className="menubar-btn menubar-btn--excel" onClick={exportExcel} disabled={activeView !== 'sheet'} title={t('menu.exportExcel')} aria-label={t('menu.exportExcel')}>
@@ -377,18 +336,16 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
             : <FileText size={18} />}
           <span>{isGeneratingPreview ? t('pdf.generating') : t('menu.exportPdf')}</span>
         </button>
-        <button className="menubar-btn" onClick={() => activeView === 'resources' ? resourceInputRef.current?.click() : fileInputRef.current?.click()} disabled={activeView !== 'sheet' && activeView !== 'resources'} title={t('menu.import')} aria-label={t('menu.import')}>
+        <button className="menubar-btn" onClick={importHere} disabled={activeView === 'references'} title={t('menu.import')} aria-label={t('menu.import')}>
           <Upload size={18} /> <span>{t('menu.import')}</span>
         </button>
         <input
           ref={fileInputRef}
           type="file"
-          accept=".json,.zip,application/zip"
-          onChange={handleFileInput}
+          accept=".json,.jsonl,.zip,application/zip,application/json,application/x-ndjson"
+          onChange={handleDraftImport}
           style={{ display: 'none' }}
         />
-        <input ref={draftInputRef} type="file" accept=".jsonl,.zip,application/x-ndjson,application/zip" onChange={handleDraftImport} style={{ display: 'none' }} />
-        <input ref={resourceInputRef} type="file" accept=".jsonl,application/x-ndjson" onChange={handleResourceImport} style={{ display: 'none' }} />
 
         {/* Settings Dropdown */}
         <div className="menubar-dropdown-wrapper" ref={dropdownRef}>
@@ -409,7 +366,7 @@ export function MenuBar({ activeView, onViewChange, onExportPDF, isGeneratingPre
               themeControl={<ThemeSelector theme={theme} onThemeChange={handleThemeChange} themes={THEMES} onCustomize={openThemeEditor} />}
               languageControl={<LanguageSelector language={language} onLanguageChange={handleLanguageChange} languages={LANGUAGES} label={t('menu.language')} />}
               campaignMode={campaignMode} canChangeCampaign={Boolean(activeCharacterId)} onCampaign={handleCampaignModeToggle}
-              onExportDraft={handleExportDraft} onImportDraft={() => draftInputRef.current?.click()} onClearDraft={handleClearDraft}
+              onBackup={() => openTransfer('full')} onExportDraft={() => openTransfer('custom')} onImportDraft={importHere} onClearDraft={handleClearDraft}
               onClose={() => { setSettingsOpen(false); settingsTriggerRef.current?.focus(); }} />
           )}
         </div>

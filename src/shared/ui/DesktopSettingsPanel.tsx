@@ -28,13 +28,14 @@ function SettingsSwitch({ label, checked, onChange, hint, disabled }: {
 
 export function DesktopSettingsPanel({
   themeControl, languageControl, campaignMode, canChangeCampaign, onCampaign,
-  onExportDraft, onImportDraft, onClearDraft, onClose, id,
+  onBackup, onExportDraft, onImportDraft, onClearDraft, onClose, id,
 }: {
   themeControl: ReactNode;
   languageControl: ReactNode;
   campaignMode: boolean;
   canChangeCampaign: boolean;
   onCampaign: () => void;
+  onBackup?: () => void;
   onExportDraft: () => void;
   onImportDraft: () => void;
   onClearDraft: () => void;
@@ -96,10 +97,11 @@ export function DesktopSettingsPanel({
         </select>
       </label>
       <div className="desktop-settings__draft-actions">
-        <button type="button" onClick={onExportDraft}><Download size={15} />{t('draft.export')}</button>
-        <button type="button" onClick={onImportDraft}><Upload size={15} />{t('draft.import')}</button>
+        <button type="button" onClick={onExportDraft}><Download size={15} />{t('transfer.export')}</button>
+        <button type="button" onClick={onBackup ?? onExportDraft}><Download size={15} />{t('transfer.backup')}</button>
+        <button type="button" onClick={onImportDraft}><Upload size={15} />{t('transfer.import')}</button>
       </div>
-      <p className="field-description">{t('draft.managementHint')}</p>
+      <p className="field-description">{t('transfer.hint')}</p>
       <button className="desktop-settings__danger" type="button" onClick={onClearDraft}><Trash2 size={15} />{t('draft.clearAction')}</button>
     </div>
 

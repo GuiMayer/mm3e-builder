@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect } from 'react'
+import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MenuBar } from '../shared/ui/MenuBar'
 import { SheetView } from '../features/sheet-core/SheetView'
@@ -37,6 +37,7 @@ export type AppView = 'sheet' | 'resources' | 'power-library' | 'references';
 
 export function App() {
   const { t, i18n } = useTranslation()
+  const transfer = useRef<{ open: (mode: "models" | "import") => void }>(null);
   const [activeView, setActiveView] = useState<AppView>('sheet');
   const [resourceEditTarget, setResourceEditTarget] = useState<ResourceEditTarget>();
   const [resourceCreateType, setResourceCreateType] = useState<ResourceType>();
@@ -87,7 +88,7 @@ export function App() {
       <ResourceReviewController />
       <PointCalculationUpdateNotice />
       <div className="app-root">
-        <MenuBar 
+        <MenuBar transferRef={transfer}
           activeView={activeView} 
           onViewChange={(view) => { setResourceEditTarget(undefined); setResourceCreateType(undefined); setActiveView(view); }}
           onExportPDF={exportPDF}
@@ -111,7 +112,7 @@ export function App() {
               </Suspense>
             ) : activeView === 'power-library' ? (
               <Suspense fallback={<div className="panel">{t('common.loading')}</div>}>
-                <PowerLibraryView onOpenPower={edit => {
+                <PowerLibraryView onTransfer={mode => transfer.current?.open(mode)} onOpenPower={edit => {
                   const store = useCharactersStore.getState();
                   if (!store.tabs.some(tab => tab.id === edit.tabId)) return;
                   store.setActiveCharacter(edit.tabId); setPowerEditError(null); setPowerEdit(edit); setActiveView('sheet');

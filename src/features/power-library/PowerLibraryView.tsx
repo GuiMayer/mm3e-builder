@@ -1,4 +1,4 @@
-import { lazy, Suspense, useDeferredValue, useRef, useState } from 'react';
+import { lazy, Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Search } from 'lucide-react';
 import type { ICharacterPower } from '../../entities/types';
@@ -14,7 +14,7 @@ import { PowerCompositionPreview } from './PowerCompositionPreview';
 import { PersonalModelDetail } from './PersonalModelPicker';
 import { PersonalModelEditor } from './PersonalModelEditor';
 import { usePersonalLibraryStore } from './personalLibraryStore';
-import { createPersonalModel, duplicatePersonalModel, prepareModelImport, parsePersonalLibrary, serializePersonalLibrary, searchPersonalModels, updateModelComposition, PERSONAL_LIBRARY_MAX_BYTES, type PersonalPowerModel } from './personalPowerModel';
+import { createPersonalModel, duplicatePersonalModel, searchPersonalModels, updateModelComposition, type PersonalPowerModel } from './personalPowerModel';
 import { usePersonalLibrarySync } from './usePersonalLibrarySync';
 import { resolveLibraryPowerDestination, type LibraryPowerEdit } from './libraryCharacterEditing';
 import { getLibraryDestinationStrength } from './libraryPricing';
@@ -25,7 +25,7 @@ const CharacterCreationDialog = lazy(()=>import('../character-creation/Character
 
 const PowerBuilderOverlay = lazy(() => import('../power-builder/PowerBuilderOverlay').then(module => ({ default: module.PowerBuilderOverlay })));
 
-export function PowerLibraryView({ onOpenPower }: { onOpenPower: (edit: LibraryPowerEdit) => void }) {
+export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mode: 'models'|'import') => void; onOpenPower: (edit: LibraryPowerEdit) => void }) {
   const { t, i18n } = useTranslation(); const dialog = useAppDialog();
   const tabs = useCharactersStore(state => state.tabs);
   const resources = useResourcesStore(state => state.resources);
@@ -42,7 +42,6 @@ export function PowerLibraryView({ onOpenPower }: { onOpenPower: (edit: LibraryP
   const [compositionOpen, setCompositionOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const importRef = useRef<HTMLInputElement>(null);
   usePersonalLibrarySync();
   const strengthForPower = (power: ICharacterPower) => getLibraryDestinationStrength(power);
   const usePower = (draft: ICharacterPower) => {
@@ -69,44 +68,24 @@ export function PowerLibraryView({ onOpenPower }: { onOpenPower: (edit: LibraryP
     const model = { ...editor.draft, name, power: { ...editor.draft.power, name }, updatedAt: new Date().toISOString() };
     if (library.put(model, editor.original)) { setSelectedModel(model.id); setSection('models'); setEditor(null); setError(null); setMessage('personalLibrary.saved'); }
   };
-  const exportModels = async (original = false) => {
+  const exportOriginal = async () => {
     try {
-      const text = original ? library.source : serializePersonalLibrary(library.models);
-      if (text !== null) await downloadBlob(new Blob([text], { type: 'application/json' }), original ? 'power-models-original.json' : 'power-models.json');
+      const text = library.source;
+      if (text !== null) await downloadBlob(new Blob([text], { type: 'application/json' }), 'power-models-original.json');
     } catch { setError('bundle.exportError'); }
-  };
-  const importModels = async (file?: File) => {
-    if (!file) return;
-    setMessage(null); setError(null);
-    const source = usePersonalLibraryStore.getState().source;
-    try {
-      if (file.size > PERSONAL_LIBRARY_MAX_BYTES) throw new Error('personalLibrary.tooLarge');
-      let incoming = parsePersonalLibrary(await file.text());
-      const conflicts = incoming.some(model => usePersonalLibraryStore.getState().models.some(existing => existing.id === model.id));
-      let mode: 'copy' | 'keep' | 'replace' = 'keep';
-      if (conflicts) {
-        const choice = await dialog.choose({ title: t('personalLibrary.import'), message: t('personalLibrary.importConflict'), choices: ['copy', 'replace', 'keep'].map(value => ({ value, label: t(`personalLibrary.import${value[0].toUpperCase()}${value.slice(1)}`) })) });
-        if (!choice) return; mode = choice as 'copy' | 'keep' | 'replace';
-      }
-      const state = usePersonalLibraryStore.getState();
-      if (state.source !== source) throw new Error('personalLibrary.storageConflict');
-      incoming = prepareModelImport(state.models, incoming, mode, name => t('personalLibrary.copyName', { name: name.slice(0, 190) }));
-      if (state.merge(incoming, mode)) setMessage('personalLibrary.imported');
-    } catch (failure) { setError(failure instanceof Error && ['personalLibrary.tooLarge', 'personalLibrary.storageConflict'].includes(failure.message) ? failure.message : 'personalLibrary.invalidFile'); }
   };
   return <div className="personal-library">
     <h1>{t('personalLibrary.title')}</h1>
     <nav className="personal-library-tabs" aria-label={t('personalLibrary.sources')}>{(['profiles', 'characters', 'models'] as const).map(value => <button key={value} type="button" aria-pressed={section === value} onClick={() => { setSection(value); setQuery(''); setMessage(null); setError(null); }}>{t(`personalLibrary.${value}`)}</button>)}</nav>
-    {(error || library.error) && <div role="alert"><p>{t(error ?? library.error!)}</p>{library.error && <div className="personal-actions"><button onClick={() => { library.reload(); setError(null); }}>{t('personalLibrary.reload')}</button>{library.source !== null && <button onClick={() => void exportModels(true)}>{t('personalLibrary.exportOriginal')}</button>}</div>}</div>}
+    {(error || library.error) && <div role="alert"><p>{t(error ?? library.error!)}</p>{library.error && <div className="personal-actions"><button onClick={() => { library.reload(); setError(null); }}>{t('personalLibrary.reload')}</button>{library.source !== null && <button onClick={() => void exportOriginal()}>{t('personalLibrary.exportOriginal')}</button>}</div>}</div>}
     {message && <p role="status">{t(message)}</p>}
     {section === 'profiles' ? <PowerLibraryDialog embedded strength={0} strengthForPower={strengthForPower} costUnit="PP" onUse={usePower}/> : <div className="power-library-embedded">
       <div className={`power-library-dialog ${section === 'models' ? currentModel ? 'power-library-dialog--detail' : '' : currentPower ? 'power-library-dialog--detail' : ''}`}>
       <header><div><h2>{t(`personalLibrary.${section}`)}</h2><p>{t(section === 'models' ? 'personalLibrary.backupNotice' : 'personalLibrary.charactersHelp')}</p></div>
         {section === 'models' && <div className="personal-browser-actions">
           <button disabled={library.error === 'personalLibrary.readError'} onClick={() => { setEditor(null); setCompositionOpen(true); }}>{t('personalLibrary.create')}</button>
-          <button disabled={!library.models.length || library.error === 'personalLibrary.readError'} onClick={() => void exportModels()}>{t('personalLibrary.export')}</button>
-          <button disabled={library.error === 'personalLibrary.readError'} onClick={() => importRef.current?.click()}>{t('personalLibrary.import')}</button>
-          <input hidden ref={importRef} type="file" accept=".json,application/json" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void importModels(file); }}/>
+          <button disabled={!library.models.length || library.error === 'personalLibrary.readError'} onClick={() => onTransfer('models')}>{t('personalLibrary.export')}</button>
+          <button disabled={library.error === 'personalLibrary.readError'} onClick={() => onTransfer('import')}>{t('personalLibrary.import')}</button>
         </div>}
       </header>
       <div className="power-library-filters"><label className="power-library-search"><Search size={17}/><input value={query} onChange={event => setQuery(event.target.value)} aria-label={t(section === 'models' ? 'personalLibrary.searchModels' : 'personalLibrary.searchPowers')} placeholder={t(section === 'models' ? 'personalLibrary.searchModels' : 'personalLibrary.searchPowers')}/></label>

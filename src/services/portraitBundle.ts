@@ -11,9 +11,13 @@ const ManifestSchema = z.object({
   format: z.literal('mm3e-portrait-bundle'), version: z.literal(1), kind: z.enum(['character', 'draft']),
   dataFile: z.enum(['character.json', 'draft.jsonl']), portraits: z.array(PortraitSchema).min(1).max(BUNDLE_LIMITS.entries - 2),
 }).strict();
+const TransferManifest = z.object({
+  format: z.literal('mm3e-transfer'), version: z.literal(1), kind: z.literal('transfer'),
+  dataFile: z.literal('transfer.json'), portraits: z.array(PortraitSchema).max(BUNDLE_LIMITS.entries - 2),
+}).strict();
 export type BundleKind = 'character' | 'draft';
 export interface LocalPortrait { characterId: string; media: PortraitMedia }
-export interface PortraitBundle { data: File; manifest: z.infer<typeof ManifestSchema>; files: Map<string, Uint8Array<ArrayBuffer>> }
+export interface PortraitBundle { data: File; manifest: z.infer<typeof ManifestSchema> | z.infer<typeof TransferManifest>; files: Map<string, Uint8Array<ArrayBuffer>> }
 const invalid = () => new I18nError('bundle.invalid');
 const tooLarge = () => new I18nError('bundle.tooLarge');
 
@@ -30,10 +34,10 @@ export async function collectLocalPortraits(characters: readonly ICharacter[]): 
   return result;
 }
 
-export async function createPortraitBundle(data: Blob, kind: BundleKind, portraits: readonly LocalPortrait[]): Promise<Blob> {
+export async function createPortraitBundle(data: Blob, kind: BundleKind | 'transfer', portraits: readonly LocalPortrait[]): Promise<Blob> {
   const { zip, strToU8 } = await import('fflate');
-  if (!portraits.length || portraits.length + 2 > BUNDLE_LIMITS.entries || data.size > BUNDLE_LIMITS.data) throw tooLarge();
-  const dataFile = kind === 'character' ? 'character.json' : 'draft.jsonl';
+  if ((!portraits.length && kind !== 'transfer') || portraits.length + 2 > BUNDLE_LIMITS.entries || data.size > BUNDLE_LIMITS.data) throw tooLarge();
+  const dataFile = kind === 'transfer' ? 'transfer.json' : kind === 'character' ? 'character.json' : 'draft.jsonl';
   const entries: Record<string, [Uint8Array, { level: 0 | 6 }]> = { [dataFile]: [new Uint8Array(await data.arrayBuffer()), { level: 6 }] };
   let size = data.size;
   const metadata = [];
@@ -49,14 +53,15 @@ export async function createPortraitBundle(data: Blob, kind: BundleKind, portrai
     entries[path] = [new Uint8Array(await image.arrayBuffer()), { level: 0 }];
     metadata.push({ characterId: portrait.characterId, path, mime: image.type });
   }
-  entries['manifest.json'] = [strToU8(JSON.stringify({ format: 'mm3e-portrait-bundle', version: 1, kind, dataFile, portraits: metadata }, null, 2)), { level: 6 }];
+  entries['manifest.json'] = [strToU8(JSON.stringify({ format: kind === 'transfer' ? 'mm3e-transfer' : 'mm3e-portrait-bundle', version: 1, kind, dataFile, portraits: metadata }, null, 2)), { level: 6 }];
+  if (entries['manifest.json'][0].length > 1024 * 1024 || size + entries['manifest.json'][0].length > BUNDLE_LIMITS.expanded) throw tooLarge();
   const bytes = await new Promise<Uint8Array<ArrayBuffer>>((resolve, reject) => zip(entries, (error, value) => error ? reject(error) : resolve(new Uint8Array(value))));
   if (bytes.length > BUNDLE_LIMITS.archive) throw tooLarge();
   return new Blob([bytes], { type: 'application/zip' });
 }
 
 /** Stream decompression with limits before retaining bytes, including unknown header sizes. */
-export async function readPortraitBundle(file: File, expected: BundleKind): Promise<PortraitBundle> {
+export async function readPortraitBundle(file: File, expected?: BundleKind): Promise<PortraitBundle> {
   if (file.size > BUNDLE_LIMITS.archive) throw tooLarge();
   const tail = new Uint8Array(await file.slice(-65557).arrayBuffer());
   const view = new DataView(tail.buffer);
@@ -72,7 +77,7 @@ export async function readPortraitBundle(file: File, expected: BundleKind): Prom
   const names = new Set<string>();
   let expanded = 0;
   const unzip = new Unzip(entry => {
-    if (names.has(entry.name) || !/^(manifest\.json|character\.json|draft\.jsonl|portraits\/portrait-[1-9]\d*\.(png|jpg|webp))$/.test(entry.name)) throw invalid();
+    if (names.has(entry.name) || !/^(manifest\.json|transfer\.json|character\.json|draft\.jsonl|portraits\/portrait-[1-9]\d*\.(png|jpg|webp))$/.test(entry.name)) throw invalid();
     names.add(entry.name);
     if (names.size > BUNDLE_LIMITS.entries) throw tooLarge();
     const limit = entry.name === 'manifest.json' ? 1024 * 1024 : entry.name.startsWith('portraits/') ? MAX_PORTRAIT_BYTES : BUNDLE_LIMITS.data;
@@ -106,9 +111,9 @@ export async function readPortraitBundle(file: File, expected: BundleKind): Prom
     if (files.size !== names.size || names.size !== entryCount) throw invalid();
     const manifestBytes = files.get('manifest.json');
     if (!manifestBytes) throw invalid();
-    const manifest = ManifestSchema.parse(JSON.parse(strFromU8(manifestBytes)));
-    if (manifest.kind !== expected) throw new I18nError('bundle.wrongKind');
-    if (manifest.dataFile !== (expected === 'character' ? 'character.json' : 'draft.jsonl')) throw invalid();
+    const manifest = z.union([ManifestSchema, TransferManifest]).parse(JSON.parse(strFromU8(manifestBytes)));
+    if (expected && manifest.kind !== expected) throw new I18nError('bundle.wrongKind');
+    if (manifest.kind !== 'transfer' && manifest.dataFile !== (manifest.kind === 'character' ? 'character.json' : 'draft.jsonl')) throw invalid();
     const ids = new Set<string>(), paths = new Set<string>();
     for (const portrait of manifest.portraits) {
       if (!/^portraits\/portrait-[1-9]\d*\.(png|jpg|webp)$/.test(portrait.path) || ids.has(portrait.characterId) || paths.has(portrait.path) || !files.get(portrait.path)?.length || !portrait.path.endsWith(`.${mimeExtensions[portrait.mime]}`)) throw invalid();
@@ -140,8 +145,8 @@ export async function prepareBundlePortraits(bundle: PortraitBundle, characters:
 }
 
 /** Compensate IDB writes if the existing character/resource persistence rejects the import. */
-export async function withImportedPortraits<T>(portraits: readonly LocalPortrait[], commit: () => T | Promise<T>): Promise<T> {
-  const rollback = await applyLocalPortraitBatch(portraits);
+export async function withImportedPortraits<T>(portraits: readonly LocalPortrait[], commit: () => T | Promise<T>, clear: readonly string[] = []): Promise<T> {
+  const rollback = await applyLocalPortraitBatch(portraits, clear);
   try { return await commit(); }
   catch (error) { await rollback(); throw error; }
 }
