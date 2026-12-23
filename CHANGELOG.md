@@ -10,6 +10,18 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-23
+
+### Added
+
+- Add Solid, Glass, and Retro appearance styles and the Dark Glass and Light Glass preset themes.
+- Add a simplified color editor with light and dark modes, live previews, and support for multiple saved custom themes.
+
+### Changed
+
+- Keep preset themes fixed when customizing them and preserve existing custom palettes in the advanced editor and full backups.
+- Respect system preferences for reduced transparency and increased contrast in the Glass style.
+
 ## [1.24.1] - 2026-12-10
 
 ### Changed

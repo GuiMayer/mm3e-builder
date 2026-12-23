@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { useAppStore } from '../store/appStore';
 import { DEFAULT_VALIDATION_RULES } from '../shared/lib/validationRules';
 import { CUSTOM_THEME_KEY, readCustomTheme } from '../features/themes/themeStorage';
-import { validateCustomTheme, isPresetTheme } from '../features/themes/themeModel';
+import { validateCustomTheme, presetSelection } from '../features/themes/themeModel';
 import { REFERENCE_FAVORITES_KEY } from '../features/references/favoritePreferences';
 import { MEASUREMENT_SYSTEM_KEY, loadMeasurementSystem } from '../features/references/measurementPreferences';
 import { DICE_PREFERENCES_KEY, loadRollState } from '../features/dice-roller/rollStorage';
@@ -22,7 +22,7 @@ const rules = z
 const dice = z.object({ limit: z.number().refine(validRollLimit), keepHistory: z.boolean() }).strict();
 const schema = z
   .object({
-    theme: z.string().refine((v) => v === 'custom' || isPresetTheme(v)),
+    theme: z.string().refine((v) => v === 'custom' || !!presetSelection(v)),
     palette: z.unknown().transform((v, ctx) => {
       if (v === undefined || v === null) return v;
       const parsed = validateCustomTheme(v);

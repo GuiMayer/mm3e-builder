@@ -1,0 +1,121 @@
+/* Material tokens live on the document or on an isolated editor sample. */
+[data-style="solid"] {
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+}
+[data-style="glass"] {
+  --r-sm: 10px;
+  --r-md: 15px;
+  --r-lg: 22px;
+  --material-canvas:
+    radial-gradient(ellipse 50% 72% at 0% 25%, rgba(var(--c-primary-rgb), .56), transparent 92%),
+    radial-gradient(ellipse 46% 58% at 94% 45%, rgba(var(--c-accent-rgb), .49), transparent 94%),
+    radial-gradient(ellipse 55% 75% at 26% 116%, rgba(var(--c-accent-rgb), .4), transparent 92%),
+    radial-gradient(ellipse 34% 44% at 86% 100%, rgba(var(--c-primary-rgb), .35), transparent);
+  --material-face: linear-gradient(122deg, #ffffff0d, transparent 42%, #ffffff04),
+    color-mix(in srgb, var(--c-surface) 79%, transparent);
+  --material-edge: color-mix(in srgb, var(--c-border) 80%, #fff 20%);
+  --material-shadow: inset 0 1px 0 #ffffff24, inset 1px 0 0 #ffffff0d, 0 10px 32px #0002;
+  --material-control: linear-gradient(#ffffff25, transparent 70%);
+  --material-filter: blur(20px) saturate(135%);
+}
+[data-style="glass"][data-scheme="light"] {
+  --material-canvas:
+    radial-gradient(ellipse 60% 70% at 3% 23%, #77e2f5a3, transparent 85%),
+    radial-gradient(ellipse 65% 66% at 88% 6%, rgba(var(--c-primary-rgb), .27), transparent 89%),
+    radial-gradient(ellipse 58% 70% at 100% 78%, rgba(var(--c-accent-rgb), .32), transparent 92%),
+    radial-gradient(ellipse 55% 59% at 18% 98%, rgba(var(--c-primary-rgb), .24), transparent);
+  --material-face: linear-gradient(125deg, #ffffff40, transparent 65%), color-mix(in srgb, var(--c-surface) 66%, transparent);
+  --material-edge: #ffffffbf;
+  --material-shadow: inset 0 1px #ffffffa8, 0 10px 30px rgba(var(--c-primary-rgb), .1);
+  --material-control: linear-gradient(#ffffff12, transparent);
+}
+[data-style="retro"] {
+  --r-sm: 4px;
+  --r-md: 5px;
+  --r-lg: 7px;
+  --material-canvas: linear-gradient(rgba(var(--c-primary-rgb), .24), transparent 380px),
+    repeating-linear-gradient(135deg, #ffffff06 0 1px, transparent 1px 4px);
+  --material-face: linear-gradient(var(--c-surface-elevated), var(--c-surface) 90px);
+  --material-edge: color-mix(in srgb, var(--c-text) 24%, var(--c-surface));
+  --material-shadow: inset 0 1px 0 #ffffff2e, 0 1px 0 #ffffff18, 0 3px 6px #0005;
+  --material-control: linear-gradient(#ffffff38, #ffffff0e 48%, #0002 50%, #00000008);
+  --material-filter: none;
+  --f-heading: 'Trebuchet MS', Arial, sans-serif;
+}
+
+:root[data-style]:not([data-style="solid"]) body {
+  background-image: var(--material-canvas);
+  background-attachment: fixed;
+}
+:root[data-style]:not([data-style="solid"])
+  :is(.header-panel, .panel, .card, .modal-content, .desktop-settings, .mobile-drawer, .menubar, .character-tabs),
+:is(.material-sample, .theme-preview):not([data-style="solid"]) :is(.sample-panel, .theme-preview-card) {
+  background: var(--material-face);
+  border-color: var(--material-edge);
+  box-shadow: var(--material-shadow);
+}
+:root[data-style="glass"] :is(.menubar, .desktop-settings, .mobile-drawer, .modal-content) {
+  background: var(--c-surface-glass);
+  -webkit-backdrop-filter: var(--material-filter);
+  backdrop-filter: var(--material-filter);
+}
+:root[data-style="glass"] :is(.hero-stat-card, .ability-card, .character-tab:not(.character-tab--active)) {
+  background: color-mix(in srgb, var(--c-surface-elevated) 70%, transparent);
+  border-color: var(--material-edge);
+  box-shadow: inset 0 1px #ffffff12;
+}
+:root[data-style="glass"] :is(.character-tab--active, .panel-cost:not(.panel-cost--error)) {
+  background-image: var(--material-control);
+  box-shadow: inset 0 1px #ffffff30, 0 2px 12px rgba(var(--c-primary-rgb), .14);
+}
+:root[data-style="glass"] :is(.header-panel, .panel) {
+  border-radius: var(--r-lg);
+}
+:root[data-style="retro"] :is(.menubar, .character-tabs, .modal-header) {
+  background: var(--material-control), var(--c-surface-elevated);
+  backdrop-filter: none;
+}
+:root[data-style="retro"] :is(.hero-stat-card, .ability-card, .character-tab, .panel-cost, .number-input-btn),
+:root[data-style]:not([data-style="solid"]) :is(.character-tabs-action, .theme-save, .btn--primary),
+.theme-preview:not([data-style="solid"]) .theme-preview-actions > span,
+.material-sample:not([data-style="solid"]) .sample-panel b {
+  background-image: var(--material-control);
+  box-shadow: inset 0 1px #ffffff30, 0 1px 2px #0004;
+}
+:root[data-style="retro"] :is(.panel-header, .hero-name-field) {
+  background: linear-gradient(180deg, rgba(var(--c-primary-rgb), .26), rgba(var(--c-primary-rgb), .08));
+  border: 1px solid var(--material-edge);
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 1px #ffffff1f;
+  padding: 6px 10px;
+}
+:root[data-style="retro"] .panel-title::before { display: none; }
+:root[data-style="retro"] :is(.header-panel, .panel, .ability-card, .hero-stat-card, .character-tab) {
+  border-radius: var(--r-md);
+}
+:root[data-style="retro"] :is(.number-input-wrapper, .hero-meta-field input, textarea, select),
+.theme-preview[data-style="retro"] .theme-preview-card input {
+  box-shadow: inset 0 2px 4px #0005, 0 1px #ffffff1a;
+}
+:root[data-style="retro"] .character-tab--active {
+  border-color: var(--c-primary);
+  box-shadow: inset 0 -3px var(--c-primary);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-style="glass"] :is(.menubar, .desktop-settings, .mobile-drawer, .modal-content) {
+    background: var(--c-surface);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  [data-style="glass"][data-scheme] {
+    --material-filter: none;
+    --material-face: linear-gradient(118deg, rgba(var(--c-primary-rgb), .13), transparent 54%, rgba(var(--c-accent-rgb), .08)), var(--c-surface);
+  }
+  :root[data-style="glass"] :is(.menubar, .desktop-settings, .mobile-drawer, .modal-content) {
+    background: var(--c-surface);
+    backdrop-filter: none;
+  }
+  :root[data-style="glass"] .modal-overlay { backdrop-filter: none; }
+}

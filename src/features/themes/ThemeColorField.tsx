@@ -5,7 +5,8 @@ import { HexColorPicker } from 'react-colorful';
 import { formatColorInput, parseColorInput, type ColorNotation } from './colorInput';
 import type { ColorRole, ThemeColor } from './themeModel';
 
-export function ThemeColorField({ role, color, base, transparent, open, onToggle, onClose, onChange, onValidityChange }: {
+export function ThemeColorField({ role, color, base, transparent, open, onToggle, onClose, onChange, onValidityChange, labelOverride }: {
+  labelOverride?: string;
   role: ColorRole; color: ThemeColor; base: ThemeColor; transparent: boolean; open: boolean;
   onToggle: () => void; onClose: () => void;
   onChange: (color: ThemeColor) => void; onValidityChange: (valid: boolean) => void;
@@ -16,7 +17,7 @@ export function ThemeColorField({ role, color, base, transparent, open, onToggle
   const [notation, setNotation] = useState<ColorNotation>('hex');
   const [text, setText] = useState(formatColorInput(color, 'hex'));
   const valid = parseColorInput(text, color, transparent);
-  const label = t(`theme.color.${role}`);
+  const label = labelOverride ?? t(`theme.color.${role}`);
   function update(next: ThemeColor) { setText(formatColorInput(next, notation)); onChange(next); onValidityChange(true); }
   function close() { onClose(); trigger.current?.focus(); }
   return <div className="theme-color-field" onKeyDown={event => {

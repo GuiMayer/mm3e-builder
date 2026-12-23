@@ -1,8 +1,12 @@
 import { PRESET_PALETTES, type PresetTheme } from './presetPalettes';
 
 export const PRESET_THEMES = [
-  { id: 'dark-knight', label: 'Dark Knight' }, { id: 'arc-reactor', label: 'Arc Reactor' },
-  { id: 'cyberpunk', label: 'Cyberpunk' }, { id: 'light-print', label: 'Light Print' },
+  { id: 'dark-knight', label: 'Dark Knight', style: 'solid', scheme: 'dark' },
+  { id: 'arc-reactor', label: 'Arc Reactor', style: 'solid', scheme: 'dark' },
+  { id: 'cyberpunk', label: 'Cyberpunk', style: 'solid', scheme: 'dark' },
+  { id: 'light-print', label: 'Light Print', style: 'solid', scheme: 'light' },
+  { id: 'dark-glass', label: 'Dark Glass', style: 'glass', scheme: 'dark' },
+  { id: 'light-glass', label: 'Light Glass', style: 'glass', scheme: 'light' },
 ] as const;
 export const COLOR_GROUPS = ['highlights', 'surfaces', 'text', 'borders', 'states', 'effects', 'abilities', 'categories'] as const;
 export const COLOR_ROLES = [
@@ -20,7 +24,43 @@ export const COLOR_ROLES = [
 ] as const;
 export type ColorRole = typeof COLOR_ROLES[number][0];
 export interface ThemeColor { hex: string; alpha: number }
-export interface CustomTheme { version: 1; baseTheme: PresetTheme; colors: Record<ColorRole, ThemeColor> }
+export const THEME_STYLES = { solid: 'Solid', glass: 'Glass', retro: 'Retro' } as const;
+export type ThemeStyle = keyof typeof THEME_STYLES;
+export const STYLE_IDS = Object.keys(THEME_STYLES) as ThemeStyle[];
+export const SEED_ROLES = ['primary', 'surface', 'accent', 'bg'] as const;
+export type Seeds = Record<typeof SEED_ROLES[number], string>;
+export interface Palette {
+  version: 1;
+  baseTheme: PresetTheme;
+  colors: Record<ColorRole, ThemeColor>;
+  style?: ThemeStyle;
+  name?: string;
+  seeds?: Seeds;
+}
+export interface CustomTheme extends Palette { saved?: Palette[] }
+
+export function paletteList(theme: CustomTheme | null): Palette[] {
+  if (!theme) return [];
+  const { saved = [], ...active } = theme;
+  return [active, ...saved];
+}
+
+export function activatePalette(palette: Palette, current: CustomTheme | null): CustomTheme {
+  return { ...palette, saved: paletteList(current).filter(item => item.name !== palette.name) };
+}
+
+export function presetSelection(id: unknown) {
+  if (typeof id !== 'string') return null;
+  const fixed = PRESET_THEMES.find(item => item.id === id);
+  if (fixed) return { style: fixed.style, base: fixed.id, scheme: fixed.scheme };
+  // Restore combinations saved by the original style selector.
+  const [style, base, ...extra] = id.split(':');
+  const legacy = PRESET_THEMES.find(item => item.id === base);
+  if (!extra.length && STYLE_IDS.includes(style as ThemeStyle) && legacy) {
+    return { style: style as ThemeStyle, base: legacy.id, scheme: legacy.scheme };
+  }
+  return null;
+}
 
 export function isPresetTheme(value: unknown): value is PresetTheme {
   return typeof value === 'string' && Object.hasOwn(PRESET_PALETTES, value);
@@ -45,7 +85,8 @@ function parsePresetColor(value: string): ThemeColor {
 export function createCustomTheme(baseTheme: PresetTheme): CustomTheme {
   const base = PRESET_PALETTES[baseTheme];
   const extras: Record<string, string> = {
-    'action-text': base['text-inverse'], 'danger-text': '#FFFFFF', overlay: 'rgba(0, 0, 0, 0.6)', shadow: 'rgba(0, 0, 0, 0.2)',
+    'action-text': base['text-inverse'], 'danger-text': baseTheme === 'dark-glass' ? base['text-inverse'] : '#FFFFFF',
+    overlay: 'rgba(0, 0, 0, 0.6)', shadow: 'rgba(0, 0, 0, 0.2)',
     'ability-agl': '#22D3EE', 'ability-str': '#F87171', 'ability-fgt': '#FB923C', 'ability-dex': '#60A5FA',
     'ability-pre': '#F472B6', 'ability-int': '#4ADE80', 'ability-awe': '#FBBF24', 'ability-sta': '#94A3B8',
     'category-attack': '#F87171', 'category-defense': '#60A5FA', 'category-movement': '#34D399',
@@ -54,11 +95,29 @@ export function createCustomTheme(baseTheme: PresetTheme): CustomTheme {
   const values: Record<string, string> = { ...base, ...extras };
   return { version: 1, baseTheme, colors: Object.fromEntries(COLOR_ROLES.map(([role]) => [role, parsePresetColor(values[role])])) as CustomTheme['colors'] };
 }
-export function validateCustomTheme(value: unknown): CustomTheme | null {
+function validatePalette(value: unknown): Palette | null {
   if (!value || typeof value !== 'object') return null;
   const input = value as Partial<CustomTheme>;
   if (input.version !== 1 || !isPresetTheme(input.baseTheme) || !input.colors || typeof input.colors !== 'object' || Array.isArray(input.colors)) return null;
   const result = createCustomTheme(input.baseTheme);
+  if (input.style !== undefined) {
+    if (!STYLE_IDS.includes(input.style)) return null;
+    result.style = input.style;
+  }
+  if (input.name !== undefined) {
+    if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 60) return null;
+    result.name = input.name.trim();
+  }
+  if (input.seeds !== undefined) {
+    const seeds = {} as Seeds;
+    for (const key of SEED_ROLES) {
+      const raw = input.seeds?.[key];
+      const hex = typeof raw === 'string' && normalizeHex(raw);
+      if (!hex) return null;
+      seeds[key] = hex;
+    }
+    result.seeds = seeds;
+  }
   for (const [role, , transparent] of COLOR_ROLES) {
     if (!Object.hasOwn(input.colors, role)) continue;
     const color = input.colors[role];
@@ -66,6 +125,23 @@ export function validateCustomTheme(value: unknown): CustomTheme | null {
     const hex = normalizeHex(color.hex);
     if (!hex || !Number.isFinite(color.alpha) || color.alpha < 0 || color.alpha > 1 || (!transparent && color.alpha !== 1)) return null;
     result.colors[role] = { hex, alpha: color.alpha };
+  }
+  return result;
+}
+export function validateCustomTheme(value: unknown): CustomTheme | null {
+  const result: CustomTheme | null = validatePalette(value);
+  if (!result) return null;
+  const saved = (value as CustomTheme).saved;
+  if (saved !== undefined) {
+    if (!Array.isArray(saved)) return null;
+    result.saved = [];
+    const names = new Set([result.name]);
+    for (const item of saved) {
+      const palette = validatePalette(item);
+      if (!palette || names.has(palette.name)) return null;
+      names.add(palette.name);
+      result.saved.push(palette);
+    }
   }
   return result;
 }
