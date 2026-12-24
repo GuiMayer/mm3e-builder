@@ -27,9 +27,9 @@ dist-ssr
 lint-errors.txt
 test-results.txt
 
-# Local PDF inspection artifacts
-/output/pdf/
-/tmp/pdfs/
+# Local inspection and temporary artifacts
+/output/
+/tmp/
 
 # Local reference books
 /docs/sources/
