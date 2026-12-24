@@ -10,6 +10,24 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-23
+
+### Added
+
+- Add a centered, carved-in active character badge in the Menu Bar combining the current character name, Power Level, and live animated PP budget without an avatar or vertical divider.
+- Add a lazy-loaded Character Roster Modal (`List`, `Cards`, and `Library` shelf modes) with accent-insensitive search, sorting, character creation, duplication (preserving portrait and group), confirmation-protected deletion, and drag-and-drop group organization and reordering.
+- Add persistent character groups (`mm3e-character-groups-v1`) supporting collapsible folders in `List` mode, inline-expanding group cards in `Cards` mode, always-visible collapsible shelves with poster cards in `Library` mode, and a compact square group picker popover on every character item.
+- Add a sticky, manually collapsible Character Tabs bar that stays mounted across all views with a square floating triangle toggle pinned right below the Menu Bar.
+
+### Changed
+
+- Separate Power Level and Hero Points in `HeaderPanel` into two standalone cards matching `.pp-review`'s `8px` corner radius, removing the middle divider and top inset highlight line.
+- Refine the `Secret` / `Public` identity toggle in `HeaderPanel` so the selected pill aligns flush with the outer border without concentric double outlines.
+
+### Fixed
+
+- Add `getServerSnapshot` to `usePortrait`'s `useSyncExternalStore` subscription for SSR safety.
+
 ## [1.26.4] - 2026-12-23
 
 ### Added

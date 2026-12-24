@@ -34,9 +34,13 @@
   box-shadow: none;
 }
 
-:root[data-style="minimalist"] :is(.menubar-tabs, .character-tab, .targeted-filter) {
+:root[data-style="minimalist"] :is(.menubar-tabs, .character-tab, .targeted-filter, .menubar-character-badge, .roster-view-switcher) {
   border-color: transparent;
   background: transparent;
+}
+
+:root[data-style="minimalist"] .menubar-character-badge:hover {
+  border-color: var(--c-border);
 }
 
 :root[data-style="minimalist"] :is(.menubar-tab--active, .character-tab--active, .targeted-filter--active) {
@@ -96,9 +100,16 @@
   background: var(--c-surface-elevated);
 }
 
-:root[data-style="minimalist"] :is(.hero-stats-row, .hero-stat-card) {
+:root[data-style="minimalist"] .hero-stats-row {
   background: transparent;
   border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-style="minimalist"] .hero-stat-card {
+  background: transparent;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
   box-shadow: none;
 }
 
@@ -109,12 +120,7 @@
   box-shadow: none;
 }
 
-@media (min-width: 768px) {
-  :root[data-style="minimalist"] .hero-stat-card + .hero-stat-card {
-    border-inline-start-color: var(--c-border);
-    border-radius: 0;
-  }
-}
+
 
 :root[data-style="minimalist"] .targeted-source {
   border: 0;

@@ -298,10 +298,10 @@ function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>
         }
         .identity-type-toggle {
           display: inline-flex;
-          align-items: center;
+          align-items: stretch;
           flex-shrink: 0;
           min-height: 32px;
-          padding: 2px;
+          padding: 0;
           border: 1px solid var(--c-border);
           border-radius: var(--r-md);
           background: var(--c-bg);
@@ -310,20 +310,24 @@ function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>
           color: var(--c-text-secondary);
           white-space: nowrap;
         }
-        .identity-type-toggle:hover { border-color: var(--c-primary); color: var(--c-text); }
+        .identity-type-toggle:hover { color: var(--c-text); }
         .identity-type-toggle:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
         .identity-type-option {
           display: inline-flex;
           align-items: center;
           justify-content: center;
           gap: 4px;
-          min-height: 26px;
-          padding: 2px 7px;
+          min-height: 30px;
+          padding: 2px 9px;
           border: 1px solid transparent;
-          border-radius: var(--r-sm);
+          border-radius: var(--r-md);
+          transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
         }
         .identity-type-toggle[aria-checked="false"] .identity-type-option:first-child,
         .identity-type-toggle[aria-checked="true"] .identity-type-option:last-child {
+          position: relative;
+          z-index: 1;
+          margin: -1px;
           border-color: var(--c-primary);
           background: var(--c-primary-muted);
           color: var(--c-text);
@@ -386,7 +390,7 @@ function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>
           min-width: 0;
           background: var(--c-surface-elevated);
           border: 1px solid var(--c-border);
-          border-radius: var(--r-md);
+          border-radius: 8px;
           transition: all var(--t-fast);
         }
         .hero-stat-card:hover {
@@ -523,17 +527,16 @@ function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>
           .hero-identity-row { gap: 6px; }
           .hero-identity-row input { flex-basis: 7rem; }
           .hero-stats-row {
-            width: 247px;
-            max-width: 100%;
-            grid-template-columns: minmax(0, 121px) minmax(0, 126px);
-            gap: 0;
-            padding: 4px;
-            border: 1px solid var(--c-border);
-            border-radius: var(--r-md);
-            background: var(--c-surface-elevated);
+            display: grid;
+            grid-template-columns: minmax(120px, max-content) minmax(120px, max-content);
+            gap: var(--s-sm);
+            padding: 0;
+            border: 0;
+            background: transparent;
           }
-          .hero-stat-card, .hero-stat-card:hover { padding: 8px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-          .hero-stat-card + .hero-stat-card { border-inline-start: 1px solid var(--c-border); }
+          .hero-stat-card { padding: 8px 12px; border: 1px solid var(--c-border); border-radius: 8px; background: var(--c-surface-elevated); }
+          .hero-stat-card:hover { border-color: var(--c-border-active); box-shadow: none; }
+
           .hero-stat-card > svg { display: none; }
           .hero-stat-info { width: 100%; gap: 6px; }
           .hero-stat-input { width: 2.2rem; min-width: 0; flex: 1; font-size: .95rem; }

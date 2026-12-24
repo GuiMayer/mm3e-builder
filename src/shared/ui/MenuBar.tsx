@@ -22,7 +22,7 @@ import { ThemeSelector } from './ThemeSelector';
 import { PRESET_THEMES } from '../../features/themes/themeModel';
 import { LanguageSelector } from './LanguageSelector';
 import { ViewTabs } from './ViewTabs';
-import { Settings, Download, Upload, Eraser, FileSpreadsheet, FileText, Loader2, Menu, Undo2, Redo2 } from 'lucide-react';
+import { Settings, Download, Upload, Eraser, FileSpreadsheet, FileText, Loader2, Menu, Undo2, Redo2, ChevronsUpDown, Plus } from 'lucide-react';
 import i18n from '../../locales';
 import { clearDraftMulti, I18nError } from '../../services/fileService';
 import { useCharactersStore } from '../../store/charactersStore';
@@ -40,6 +40,7 @@ function subscribeToFeedbackNoticeViewport(callback: () => void) {
 
 const THEMES = [...PRESET_THEMES];
 const CustomThemeEditor = lazy(() => import('../../features/themes/CustomThemeEditor').then(module => ({ default: module.CustomThemeEditor })));
+const CharacterRosterModal = lazy(() => import('../../features/character-roster/CharacterRosterModal').then(module => ({ default: module.CharacterRosterModal })));
 
 // Display labels for each registered language.
 // To add a new language: register it in src/locales/index.ts AND add a label here.
@@ -76,8 +77,9 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
   const validationRules = useAppStore((s) => s.validationRules);
   const setValidationRules = useAppStore((s) => s.setValidationRules);
   const useLegacyPdfExporter = useAppStore((s) => s.useLegacyPdfExporter);
-  const { character } = useActiveCharacter();
+  const { character, exists } = useActiveCharacter();
   const activeCharacterId = useCharactersStore((s) => s.activeCharacterId);
+  const characterCount = useCharactersStore((s) => s.tabs.length);
   const { setCampaignMode, resetCharacter } = useCharacterActions();
   const campaignMode = character.campaignMode ?? false;
   
@@ -105,8 +107,11 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
   const desktopSettingsId = useId();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [themeEditorOpen, setThemeEditorOpen] = useState(false);
+  const [rosterOpen, setRosterOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+  const characterBadgeRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const settingsPanelRef = useRef<HTMLElement>(null);
   const dialog = useAppDialog();
@@ -157,6 +162,23 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
   }, [settingsOpen]);
+
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const syncHeight = () => {
+      const height = Math.round(header.getBoundingClientRect().height);
+      if (height > 0) document.documentElement.style.setProperty('--menubar-height', `${height}px`);
+    };
+    syncHeight();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncHeight) : null;
+    observer?.observe(header);
+    window.addEventListener('resize', syncHeight);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', syncHeight);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     if (!settingsOpen) return;
@@ -303,7 +325,7 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
       <ResourceImportConflictDialog conflicts={resourceConflicts} onChoose={resolveResourceConflict} />
 
       {showFeedbackNotice && <FeedbackNotice />}
-      <header className="menubar">
+      <header ref={headerRef} className="menubar">
         <div className="menubar-left">
         {/* Compact actions menu */}
         <button
@@ -318,26 +340,51 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
 
         <h1 className="menubar-title">{t('app.title')}</h1>
         <ViewTabs activeView={activeView} onViewChange={onViewChange} />
-        <span
-          className="menubar-pp"
-          data-over={isBudgetEnforced && remaining < 0}
-          data-unlimited={!isBudgetEnforced}
+        <button
+          ref={characterBadgeRef}
+          type="button"
+          className="menubar-character-badge"
+          data-over={exists && isBudgetEnforced && remaining < 0}
+          aria-haspopup="dialog"
+          aria-expanded={rosterOpen}
+          title={t('menu.characterBadge.open', { count: characterCount })}
+          onClick={() => setRosterOpen(true)}
         >
-          <strong>{totalSpent}</strong>{' '}
-          /{' '}
-          <span className="menubar-pp-limit">
-            <span className="menubar-pp-total" aria-hidden={!isBudgetEnforced}>{totalAvailable}</span>
-            <span className="menubar-pp-infinity" aria-hidden={isBudgetEnforced}>∞</span>
-          </span>{' '}
-          {t('common.pp')}
-          <span
-            className="menubar-pp-delta"
-            data-visible={isBudgetEnforced && remaining < 0}
-            aria-hidden={!(isBudgetEnforced && remaining < 0)}
-          >
-            <span className="menubar-pp-warning">{`\u00A0(${remaining})`}</span>
-          </span>
-        </span>
+          {exists ? (
+            <>
+              <span className="menubar-character-chip">
+                <span className="menubar-character-name">{character.header.name.trim() || t('tabs.unnamed')}</span>
+                <span className="menubar-character-pl">{t('roster.plShort')} {character.header.powerLevel}</span>
+              </span>
+              <span
+                className="menubar-pp"
+                data-over={isBudgetEnforced && remaining < 0}
+                data-unlimited={!isBudgetEnforced}
+              >
+                <strong>{totalSpent}</strong>{' '}
+                /{' '}
+                <span className="menubar-pp-limit">
+                  <span className="menubar-pp-total" aria-hidden={!isBudgetEnforced}>{totalAvailable}</span>
+                  <span className="menubar-pp-infinity" aria-hidden={isBudgetEnforced}>∞</span>
+                </span>{' '}
+                {t('common.pp')}
+                <span
+                  className="menubar-pp-delta"
+                  data-visible={isBudgetEnforced && remaining < 0}
+                  aria-hidden={!(isBudgetEnforced && remaining < 0)}
+                >
+                  <span className="menubar-pp-warning">{`\u00A0(${remaining})`}</span>
+                </span>
+              </span>
+              <ChevronsUpDown size={14} className="menubar-character-chevron" aria-hidden="true" />
+            </>
+          ) : (
+            <span className="menubar-character-chip">
+              <Plus size={14} aria-hidden="true" />
+              <span>{t('menu.characterBadge.empty')}</span>
+            </span>
+          )}
+        </button>
       </div>
 
       <nav className="menubar-actions" aria-label={t('menu.actions')}>
@@ -412,7 +459,7 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
         .menubar {
           display: grid;
           grid-template-areas: "title tabs points actions";
-          grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+          grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
           align-items: center;
           gap: var(--s-sm);
           padding: var(--s-sm) var(--s-md);
@@ -479,13 +526,75 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
           color: var(--c-text);
           font-weight: 600;
         }
+        .menubar-character-badge {
+          grid-area: points;
+          justify-self: center;
+          display: inline-flex;
+          align-items: center;
+          gap: 2px;
+          min-width: 0;
+          max-width: 100%;
+          min-height: 40px;
+          padding: 2px;
+          background: var(--c-bg);
+          border: 1px solid var(--c-border);
+          border-radius: var(--r-md);
+          color: var(--c-text);
+          font-family: var(--f-body);
+          cursor: pointer;
+          transition: border-color var(--t-fast), box-shadow var(--t-fast);
+        }
+        .menubar-character-badge:hover {
+          border-color: var(--c-primary);
+        }
+        .menubar-character-badge:focus-visible {
+          outline: 2px solid var(--c-primary);
+          outline-offset: 2px;
+        }
+        .menubar-character-badge[data-over="true"] {
+          border-color: color-mix(in srgb, var(--c-error) 65%, var(--c-border));
+        }
+        .menubar-character-chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          min-width: 0;
+          min-height: 34px;
+          padding: 4px 10px;
+          background: var(--c-surface-elevated);
+          border-radius: var(--r-sm);
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: var(--c-text);
+          white-space: nowrap;
+        }
+        .menubar-character-name {
+          min-width: 0;
+          max-width: 22ch;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .menubar-character-pl {
+          flex-shrink: 0;
+          font-size: 0.7rem;
+          font-weight: 600;
+          color: var(--c-text-muted);
+          font-variant-numeric: tabular-nums;
+        }
+        .menubar-character-chevron {
+          flex-shrink: 0;
+          margin-inline-end: 6px;
+          color: var(--c-text-muted);
+        }
         .menubar-pp {
           --pp-ease: 380ms cubic-bezier(.22, .8, .25, 1);
-          grid-area: points;
           display: inline-flex;
           align-items: baseline;
+          flex-shrink: 0;
+          padding: 4px 6px 4px 8px;
           white-space: nowrap;
-          font-size: 0.85rem;
+          font-size: 0.82rem;
           color: var(--c-text-secondary);
           font-variant-numeric: tabular-nums;
           transition: color var(--pp-ease);
@@ -670,8 +779,9 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
         @media (max-width: 1439px) {
           .menubar {
             grid-template-areas: "title points actions" "tabs tabs tabs";
-            grid-template-columns: minmax(0, 1fr) max-content max-content;
+            grid-template-columns: minmax(0, 1fr) minmax(0, auto) max-content;
           }
+          .menubar-character-name { max-width: 16ch; }
           .menubar-tabs { width: 100%; }
           .menubar-tab { flex: 1 0 auto; justify-content: center; }
         }
@@ -692,7 +802,11 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
           .menubar-hamburger { display: flex; }
           .menubar-actions { display: none; }
           .menubar-title { font-size: 0.95rem; }
-          .menubar-pp { font-size: 0.75rem; }
+          .menubar-character-badge { justify-self: end; min-height: 36px; }
+          .menubar-character-chip { min-height: 30px; padding: 3px 8px; }
+          .menubar-character-name { max-width: 10ch; }
+          .menubar-character-pl { display: none; }
+          .menubar-pp { font-size: 0.75rem; padding: 3px 4px 3px 6px; }
           .menubar-tab {
             min-height: var(--touch-target-min);
             padding: 4px var(--s-xs);
@@ -701,6 +815,7 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
           .menubar-tab svg { width: 12px; height: 12px; }
         }
               @media (max-width: 480px) {
+          .menubar-character-chip { display: none; }
           .menubar-tab-label--full { display: none; }
           .menubar-tab-label--compact { display: inline; }
         }
@@ -721,6 +836,22 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
           onClearDraft={handleClearDraft}
           onClose={() => { setSettingsOpen(false); settingsTriggerRef.current?.focus(); }}
         />
+      )}
+      {rosterOpen && (
+        <Suspense fallback={null}>
+          <CharacterRosterModal
+            isOpen={rosterOpen}
+            onClose={() => {
+              setRosterOpen(false);
+              requestAnimationFrame(() => characterBadgeRef.current?.focus());
+            }}
+            onSelectCharacter={(tabId) => {
+              useCharactersStore.getState().setActiveCharacter(tabId);
+              onViewChange('sheet');
+              setRosterOpen(false);
+            }}
+          />
+        </Suspense>
       )}
     </>
   );

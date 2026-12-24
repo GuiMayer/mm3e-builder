@@ -45,7 +45,7 @@ describe('Desktop settings glass backdrop fix', () => {
     const menuBarSource = readSource('src/shared/ui/MenuBar.tsx');
     const panelSource = readSource('src/shared/ui/DesktopSettingsPanel.tsx');
 
-    const headerStart = menuBarSource.indexOf('<header className="menubar">');
+    const headerStart = menuBarSource.search(/<header\b[^>]*className="menubar"[^>]*>/);
     const headerEnd = menuBarSource.indexOf('</header>');
     const panelMount = menuBarSource.indexOf('<DesktopSettingsPanel');
 
@@ -78,19 +78,19 @@ describe('Desktop settings glass backdrop fix', () => {
     const css = readSource('src/features/themes/materials.css');
 
     const nonSolidRule = css.indexOf(':root[data-style]:not([data-style="solid"])');
-    const glassSurfaceSelector = ':root[data-style="glass"][data-scheme] :is(.menubar, .desktop-settings, .mobile-drawer, .modal-content)';
-    const glassSurfaceRule = css.indexOf(glassSurfaceSelector);
+    const glassRulePattern = /:root\[data-style="glass"\]\[data-scheme\] :is\([^)]*\.desktop-settings[^)]*\)/g;
+    const glassSurfaceRule = css.search(glassRulePattern);
 
     expect(nonSolidRule).toBeGreaterThan(-1);
     expect(glassSurfaceRule).toBeGreaterThan(nonSolidRule);
     expect(css).toContain(':root[data-style="glass"][data-scheme] .desktop-settings {');
 
     // Both @supports not and prefers-reduced-transparency fallbacks must also carry [data-scheme].
-    const fallbackMatches = css.match(/:root\[data-style="glass"\]\[data-scheme\] :is\(\.menubar, \.desktop-settings, \.mobile-drawer, \.modal-content\)/g) ?? [];
+    const fallbackMatches = css.match(glassRulePattern) ?? [];
     expect(fallbackMatches.length).toBeGreaterThanOrEqual(3);
 
     // Ensure .desktop-settings blurs behind confirmation dialogs opened from Settings.
-    expect(css).toContain(':root[data-style="glass"]:has(.modal-overlay) :is(.menubar, .desktop-settings, .character-tabs, .app-main):not(:has(.modal-overlay))');
-    expect(css).toContain(':root[data-style="glass"]:has(.modal-overlay) :is(.menubar, .desktop-settings, .character-tabs, .app-main)');
+    expect(css).toMatch(/:root\[data-style="glass"\]:has\(\.modal-overlay\) :is\([^)]*\.desktop-settings[^)]*\):not\(:has\(\.modal-overlay\)\)/);
+    expect(css).toMatch(/:root\[data-style="glass"\]:has\(\.modal-overlay\) :is\([^)]*\.desktop-settings[^)]*\)/);
   });
 });

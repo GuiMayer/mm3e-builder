@@ -3,7 +3,7 @@ import { getPortrait, portraitRevision, subscribePortraits } from '../../service
 import { resolvePortrait } from '../../services/portraits/portraitImages';
 
 export function usePortrait(characterId?: string, url?: string) {
-  const revision = useSyncExternalStore(subscribePortraits, portraitRevision);
+  const revision = useSyncExternalStore(subscribePortraits, portraitRevision, portraitRevision);
   const key = `${characterId ?? ''}|${url ?? ''}|${revision}`;
   const [state, setState] = useState<{ key: string; thumbnail?: string; image?: string; local: boolean; cached: boolean }>({ key: '', local: false, cached: false });
   useEffect(() => {

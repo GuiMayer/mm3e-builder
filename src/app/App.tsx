@@ -96,7 +96,7 @@ export function App() {
           onExportPDF={exportPDF}
           isGeneratingPreview={isGeneratingPreview}
         />
-        {activeView === 'sheet' && <CharacterTabs />}
+        <CharacterTabs />
         <ErrorBoundary
           fallback={(error) => <ErrorFallback error={error} />}
           resetKeys={[activeView]}
