@@ -28,6 +28,10 @@ disponível mais próxima.
 
 - Use Tab ou Shift+Tab para percorrer os controles. Na barra de personagens,
   o nome seleciona a ficha e o botão de fechar é independente.
+- A barra aparece na ficha. Fechar uma aba mantém o personagem na coleção.
+  O botão + abre o seletor, onde você pode reabrir, criar e duplicar fichas.
+  As abas fechadas ficam ocultas durante a sessão do navegador. Ao fechar a
+  última aba, a ficha ativa permanece visível até outra ser selecionada.
 - Com foco no nome da aba, use Alt + seta para a esquerda ou direita para
   mudar sua posição. Na coleção, o menu de grupo oferece opções de mover
   antes ou depois quando há outro personagem no mesmo grupo, a ordenação é

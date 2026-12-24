@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.28.1] - 2026-12-24
+
+### Changed
+
+- Show the character tab bar only on the character sheet. Closing a tab keeps its character in the roster, and the plus button opens the character selector.
+- Keep tab close buttons visible, fade long names near the close button, and use a square selector button with a hover effect. Character creation and duplication remain available in the selector.
+
 ## [1.28.0] - 2026-12-24
 
 ### Added

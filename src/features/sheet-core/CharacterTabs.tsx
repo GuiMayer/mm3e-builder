@@ -1,13 +1,8 @@
-import { copyCharacterPortrait } from '../../services/portraits/portraitLifecycle';
-import { useToast } from '../../shared/hooks/useToast';
 import { useTranslation } from 'react-i18next';
 import { useCharactersStore } from '../../store/charactersStore';
-import { ChevronLeft, ChevronRight, Copy, Plus, X } from 'lucide-react';
-import { lazy, Suspense, useState, useRef, useEffect, useId } from 'react';
-import { useAppDialog } from '../../shared/ui/appDialogContext';
-import { getCharacterGroupKey, useCharacterGroupsStore } from '../character-roster/characterGroupsStore';
+import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
+import { useState, useRef, useEffect, useId } from 'react';
 
-const CharacterCreationDialog = lazy(() => import('../character-creation/CharacterCreationDialog').then((module) => ({ default: module.CharacterCreationDialog })));
 const TABS_COLLAPSED_STORAGE_KEY = 'mm3e-character-tabs-collapsed';
 
 function loadTabsCollapsedPreference(): boolean {
@@ -19,15 +14,22 @@ function loadTabsCollapsedPreference(): boolean {
 
 export function CharacterTabs() {
   const { t } = useTranslation();
-  const { showToast } = useToast();
   const tabs = useCharactersStore((s) => s.tabs);
   const activeCharacterId = useCharactersStore((s) => s.activeCharacterId);
   const setActiveCharacter = useCharactersStore((s) => s.setActiveCharacter);
-  const [creating, setCreating] = useState(false);
-  const duplicateCharacter = useCharactersStore((s) => s.duplicateCharacter);
-  const removeCharacter = useCharactersStore((s) => s.removeCharacter);
   const reorderTabs = useCharactersStore((s) => s.reorderTabs);
-  const dialog = useAppDialog();
+  const [hidden, setHidden] = useState<string[]>(() => {
+    try { const value = JSON.parse(sessionStorage.getItem('mm3e-hidden-tabs') || '[]'); return Array.isArray(value) ? value.filter(item => typeof item === 'string') : []; } catch { return []; }
+  });
+  useEffect(() => {
+    const reopen = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      setHidden(previous => { const next = previous.filter(item => item !== id); try { sessionStorage.setItem('mm3e-hidden-tabs', JSON.stringify(next)); } catch { /* Keep the preference in memory. */ } return next; });
+    };
+    window.addEventListener('mm3e:open-character-tab', reopen);
+    return () => window.removeEventListener('mm3e:open-character-tab', reopen);
+  }, []);
+  const visibleTabs = tabs.filter(tab => !hidden.includes(tab.id));
 
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -82,37 +84,16 @@ export function CharacterTabs() {
     setActiveCharacter(characterId);
   };
 
-  // Handle new character
-  const handleNewCharacter = () => {
-    setCreating(true);
-  };
-
-  const handleDuplicateCharacter = () => {
-    if (!activeCharacterId) return;
-    const sourceTab = useCharactersStore.getState().getCharacterById(activeCharacterId);
-    const copyId = duplicateCharacter(activeCharacterId);
-    const copyTab = useCharactersStore.getState().getCharacterById(copyId);
-    if (sourceTab && copyTab) {
-      useCharacterGroupsStore.getState().copyGroupAssignment(
-        getCharacterGroupKey(sourceTab),
-        getCharacterGroupKey(copyTab),
-      );
-      void copyCharacterPortrait(sourceTab.character, copyTab.character).catch(() => showToast(t('portrait.copyError'), 'error'));
-    }
-  };
-
-  // Handle close tab
-  const handleCloseTab = async (e: React.MouseEvent, characterId: string) => {
+  const handleCloseTab = (e: React.MouseEvent, characterId: string) => {
     e.stopPropagation();
-
-    if (!await dialog.confirm({ title: t('tabs.closeTitle'), message: t('tabs.closeConfirm'), confirmLabel: t('tabs.closeAction'), danger: true })) return;
-
-    const next = useCharactersStore.getState().tabs.findIndex(tab => tab.id === characterId);
-    removeCharacter(characterId);
-    requestAnimationFrame(() => {
-      const remaining = tabsContainerRef.current?.querySelectorAll<HTMLButtonElement>('.character-tab-label');
-      (remaining?.[next] ?? remaining?.[next - 1] ?? document.querySelector<HTMLButtonElement>('.character-tabs-action--new'))?.focus();
-    });
+    const next = [...hidden, characterId];
+    setHidden(next);
+    try { sessionStorage.setItem('mm3e-hidden-tabs', JSON.stringify(next)); } catch { /* Keep the preference in memory. */ }
+    if (activeCharacterId === characterId) {
+      const remaining = tabs.filter(tab => !next.includes(tab.id));
+      if (remaining.length) setActiveCharacter(remaining[0].id);
+    }
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.character-tabs-selector')?.focus());
   };
 
   // Drag and drop handlers
@@ -131,8 +112,10 @@ export function CharacterTabs() {
     if (draggedIndex !== null && dragOverIndex !== null && draggedIndex !== dragOverIndex) {
       // Create new order by moving the dragged tab to the drop position
       const newOrder = [...tabs];
-      const [removed] = newOrder.splice(draggedIndex, 1);
-      newOrder.splice(dragOverIndex, 0, removed);
+      const from = newOrder.findIndex(tab => tab.id === visibleTabs[draggedIndex].id);
+      const to = newOrder.findIndex(tab => tab.id === visibleTabs[dragOverIndex].id);
+      const [removed] = newOrder.splice(from, 1);
+      newOrder.splice(to, 0, removed);
       reorderTabs(newOrder.map((tab) => tab.id));
     }
     setDraggedIndex(null);
@@ -191,7 +174,7 @@ export function CharacterTabs() {
               setHoverEdge(event.clientX - rect.left < 64 ? 'left' : rect.right - event.clientX < 64 ? 'right' : null);
             }} onPointerLeave={() => setHoverEdge(null)}>
               <div className="character-tabs-container" ref={tabsContainerRef}>
-                {tabs.map((tab, index) => {
+                {visibleTabs.map((tab, index) => {
                   const isActive = tab.id === activeCharacterId;
                   const isDragging = draggedIndex === index;
                   const isDragOver = dragOverIndex === index;
@@ -220,15 +203,16 @@ export function CharacterTabs() {
                           if (!event.altKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
                           event.preventDefault();
                           const target = index + (event.key === 'ArrowLeft' ? -1 : 1);
-                          if (!tabs[target]) return;
+                          if (!visibleTabs[target]) return;
                           const ids = tabs.map(item => item.id);
-                          ids.splice(index, 1);
-                          ids.splice(target, 0, tab.id);
+                          const from = ids.indexOf(tab.id), to = ids.indexOf(visibleTabs[target].id);
+                          ids.splice(from, 1);
+                          ids.splice(to, 0, tab.id);
                           reorderTabs(ids);
                           const button = event.currentTarget;
                           requestAnimationFrame(() => { button.focus(); reveal(button); });
                         }}>
-                        {getTabLabel(tab)}
+                        <span className="character-tab-name">{getTabLabel(tab)}</span>
                         {tab.isDirty && <span className="character-tab-dirty">•</span>}
                       </button>
                       <button
@@ -243,6 +227,7 @@ export function CharacterTabs() {
                     </div>
                   );
                 })}
+                <button type="button" className="character-tabs-action character-tabs-selector" aria-label={t('roster.title')} title={t('roster.title')} onClick={() => document.querySelector<HTMLButtonElement>('.menubar-character-badge')?.click()}><Plus size={16}/></button>
               </div>
               {(['left', 'right'] as const).map((direction) => edges[direction] && (
                 <button
@@ -257,29 +242,10 @@ export function CharacterTabs() {
               ))}
             </div>
 
-            <button
-              className="character-tabs-action character-tabs-action--duplicate"
-              onClick={handleDuplicateCharacter}
-              disabled={!activeCharacterId}
-              title={t('tabs.duplicateCharacter')}
-              aria-label={t('tabs.duplicateCharacter')}
-            >
-              <Copy size={15} />
-            </button>
-
-            <button
-              className="character-tabs-action character-tabs-action--new"
-              onClick={handleNewCharacter}
-              title={t('tabs.newCharacter')}
-              aria-label={t('tabs.newCharacter')}
-            >
-              <Plus size={16} />
-            </button>
           </div>
         </div>
       </div>
 
-      {creating && <Suspense fallback={<p role="status">{t('common.loading')}</p>}><CharacterCreationDialog onClose={() => setCreating(false)} onCreated={() => setCreating(false)} /></Suspense>}
       <style>{`
         .character-tabs-shell {
           position: sticky;
@@ -449,6 +415,15 @@ export function CharacterTabs() {
           line-height: 1;
         }
 
+        .character-tab-name {
+          flex: 1;
+          min-width: 0;
+          overflow: hidden;
+          white-space: nowrap;
+          -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent 100%);
+          mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent 100%);
+        }
+
         .character-tab-close {
           min-width: 24px;
           min-height: 24px;
@@ -462,7 +437,8 @@ export function CharacterTabs() {
           color: var(--c-text-muted);
           cursor: pointer;
           transition: all var(--t-fast);
-          opacity: 0;
+          opacity: 1;
+          flex-shrink: 0;
         }
 
         .character-tab:focus-within .character-tab-close,
@@ -487,6 +463,17 @@ export function CharacterTabs() {
           cursor: pointer;
           transition: all var(--t-fast);
           flex-shrink: 0;
+        }
+
+        .character-tabs-selector {
+          width: 32px;
+          height: 32px;
+          align-self: center;
+        }
+
+        .character-tabs-selector:hover {
+          background: var(--c-primary-hover);
+          transform: scale(1.05);
         }
 
         .character-tabs-action--new {

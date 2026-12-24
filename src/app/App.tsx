@@ -67,6 +67,7 @@ export function App() {
   const [powerEditError, setPowerEditError] = useState<string | null>(null);
   
   const navigate = (view: AppView, target?: ResourceEditTarget, createType?: ResourceType) => {
+    if (view !== activeView) window.dispatchEvent(new Event('mm3e:save-view-position'));
     setResourceEditTarget(target);
     setResourceCreateType(createType);
     setActiveView(view);
@@ -131,7 +132,7 @@ export function App() {
           onExportPDF={exportPDF}
           isGeneratingPreview={isGeneratingPreview}
         />
-        <CharacterTabs />
+        {activeView === 'sheet' && <CharacterTabs />}
         <ErrorBoundary
           fallback={(error) => <ErrorFallback error={error} />}
           resetKeys={[activeView]}

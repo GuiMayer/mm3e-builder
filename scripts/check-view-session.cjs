@@ -35,6 +35,7 @@ async function check(engine) {
     const area = async index => {
       await page.locator('.menubar-tab:visible').nth(index).click();
       await page.locator(['.sheet', '.resources-view__search', '.personal-library', '.reference-search'][index]).waitFor();
+      assert.equal(await page.locator('.character-tabs-shell').count(), index === 0 ? 1 : 0);
     };
     const scroll = top => page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), top);
     const position = async expected => {
@@ -45,6 +46,16 @@ async function check(engine) {
     };
     const names = page.locator('.character-tab-label');
     await names.first().waitFor();
+    await page.locator('.character-tab-close').nth(1).click({ force: true });
+    assert.equal(await names.count(), 1);
+    assert.equal(await page.evaluate(async () => {
+      const { useCharactersStore } = await import('/src/store/charactersStore.ts');
+      return useCharactersStore.getState().tabs.length;
+    }), 2);
+    await page.locator('.character-tabs-selector').click();
+    await page.locator('.roster-select').filter({ hasText: 'Atlas' }).first().click();
+    assert.equal(await names.count(), 2);
+    await names.first().click();
     await page.locator('.conditions-panel .sheet-disclosure-toggle').click();
     await page.locator('[data-audit="abilities"] .cost-toggle').click();
     const defense = page.locator('[data-audit="defense-fortitude"] .trait-control__add');

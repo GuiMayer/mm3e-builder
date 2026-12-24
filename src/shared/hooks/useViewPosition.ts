@@ -27,8 +27,7 @@ export function revealKeyboardFocus(element: HTMLElement) {
   }
 }
 
-function capture(main: HTMLElement): Position {
-  const edge = stickyBottom();
+function capture(main: HTMLElement, edge: number): Position {
   const position: Position = { y: window.scrollY, anchors: [], lists: {} };
   if (position.y > 0) {
     for (const el of main.querySelectorAll<HTMLElement>(landmarks)) {
@@ -54,6 +53,13 @@ export function useViewPosition(page: LibrarySection | 'page' = 'page', explicit
     const main = document.querySelector<HTMLElement>('main.app-main');
     if (!main || !memory || explicit) return;
     const saved = memory.positions.get(page);
+    const outgoingEdge = stickyBottom();
+    let captured = false;
+    const saveBeforeNavigation = () => {
+      memory.positions.set(page, capture(main, stickyBottom()));
+      captured = true;
+    };
+    window.addEventListener('mm3e:save-view-position', saveBeforeNavigation);
     const keyboard = document.activeElement?.matches(':focus-visible') && document.activeElement !== document.body;
     let stopped = false;
     const restore = () => {
@@ -102,7 +108,8 @@ export function useViewPosition(page: LibrarySection | 'page' = 'page', explicit
     return () => {
       clearTimeout(timer);
       cleanup();
-      memory.positions.set(page, capture(main));
+      window.removeEventListener('mm3e:save-view-position', saveBeforeNavigation);
+      if (!captured) memory.positions.set(page, capture(main, outgoingEdge));
     };
   }, [memory, page, explicit]);
 }

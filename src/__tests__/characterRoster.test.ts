@@ -264,13 +264,13 @@ describe('CharacterRosterModal SSR and structural integration', () => {
     expect(libraryHtml).not.toContain('roster-group-select');
   });
 
-  it('keeps CharacterTabs always mounted with a square floating collapse toggle and MenuBar badge without avatar or divider', () => {
+  it('shows CharacterTabs on the sheet with a square floating collapse toggle and MenuBar badge', () => {
     const appSource = readSource('src/app/App.tsx');
     const menuBarSource = readSource('src/shared/ui/MenuBar.tsx');
     const tabsSource = readSource('src/features/sheet-core/CharacterTabs.tsx');
 
     expect(appSource).toContain('<CharacterTabs />');
-    expect(appSource).not.toContain("{activeView === 'sheet' && <CharacterTabs />}");
+    expect(appSource).toContain("{activeView === 'sheet' && <CharacterTabs />}");
 
     expect(menuBarSource).toContain('className="menubar-character-badge"');
     expect(menuBarSource).toContain('justify-self: center;');

@@ -847,6 +847,8 @@ export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onEx
               requestAnimationFrame(() => characterBadgeRef.current?.focus());
             }}
             onSelectCharacter={(tabId) => {
+              window.dispatchEvent(new CustomEvent('mm3e:open-character-tab', { detail: tabId }));
+              try { const hidden = JSON.parse(sessionStorage.getItem('mm3e-hidden-tabs') || '[]'); if (Array.isArray(hidden)) sessionStorage.setItem('mm3e-hidden-tabs', JSON.stringify(hidden.filter(id => id !== tabId))); } catch { /* Ignore invalid session preference. */ }
               useCharactersStore.getState().setActiveCharacter(tabId);
               onViewChange('sheet');
               setRosterOpen(false);
