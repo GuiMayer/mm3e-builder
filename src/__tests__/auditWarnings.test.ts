@@ -5,7 +5,8 @@ import { MODIFIER_DEFS, POWER_DEFS, SKILL_DEFS } from '../entities/gameDataLoade
 import { collectSheetAudit } from '../shared/hooks/usePLValidation';
 import { calculateCharacterPointSummary } from '../shared/lib/pointSummary';
 import { auditWarnings, nextWarningState, warningCopy } from '../features/sheet-core/auditWarnings';
-import { alternateWarnings } from '../features/sheet-core/auditCosts';
+import { alternateWarnings, allAlternateWarnings } from '../features/sheet-core/auditCosts';
+import type { IResource } from '../entities/types';
 import { useCharactersStore } from '../store/charactersStore';
 
 const t = ((key: string) => key) as TFunction;
@@ -122,5 +123,49 @@ describe('sheet warning notifications', () => {
     c.equipment = [power];
     expect(warnings(c).map((w) => w.kind)).toEqual(['pp', 'ep', 'alternate']);
     expect(warnings(c, false)).toEqual([]);
+  });
+  it('notifies once when an absent-defense PL cap is crossed and keeps baseline silent', () => {
+    const c = createDefaultCharacter({ absentAbilities: ['sta'], defenses: { dodge: 0, parry: 0, fortitude: 0, will: 10 } });
+    c.header.powerLevel = 10;
+    const ids = () => warnings(c).map((w) => w.id);
+    const baseline = nextWarningState(undefined, 'construct', ids());
+    expect(baseline.visible).toEqual([]);
+    c.defenses.will = 11;
+    const crossed = nextWarningState(baseline, 'construct', ids());
+    expect(crossed.visible).toHaveLength(1);
+    expect(crossed.visible[0]).toContain('validation.fortitudeWill');
+    c.defenses.will = 12;
+    expect(nextWarningState({ ...crossed, visible: [] }, 'construct', ids()).visible).toEqual([]);
+    expect(warnings(c, false)).toEqual([]);
+  });
+  it('includes linked device alternate effect details in warnings', () => {
+    const oversized = {
+      id: 'dev-power',
+      name: 'Blaster',
+      notes: '',
+      components: [{ id: 'c1', effectId: 'damage', ranks: 4, modifiers: [] }],
+      alternateEffects: [{ id: 'ae1', name: 'Overcharge', notes: '', dynamic: false, components: [{ id: 'c2', effectId: 'damage', ranks: 5, modifiers: [] }] }],
+    };
+    const resources: IResource[] = [
+      { id: 'res-1', type: 'gadget', costMode: 'device', name: 'Laser', notes: '', createdAt: '', updatedAt: '', power: oversized },
+    ];
+    const c = createDefaultCharacter({ resourceLinks: [{ id: 'l1', resourceId: 'res-1', isFree: false }] });
+    const summary = calculateCharacterPointSummary(c, resources, POWER_DEFS, MODIFIER_DEFS);
+    const pp = {
+      ...summary,
+      isBudgetEnforced: true,
+      isEquipmentEnforced: true,
+      isOverBudget: false,
+      isOverEquipmentLimit: false,
+    };
+    const audit = collectSheetAudit(c, resources, SKILL_DEFS);
+    const alerts = auditWarnings(audit, pp, allAlternateWarnings(c, resources, pp, true), c, t);
+    const aeAlert = alerts.find((a) => a.kind === 'alternate');
+    expect(aeAlert).toBeDefined();
+    expect(aeAlert?.text).toBe('5 / 4 PP');
+    if (aeAlert?.kind === 'alternate') {
+      expect(aeAlert.detail.power).toBe(oversized);
+      expect(aeAlert.detail.unit).toBe('PP');
+    }
   });
 });

@@ -5,9 +5,7 @@ import { POWER_DEFS, SKILL_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLo
 import { deriveCharacterDefenses } from '../lib/derivedDefenses';
 import { buildTargetedEffectProfiles } from '../lib/offenseSummary';
 import {
-  validateDodgeToughness,
-  validateParryToughness,
-  validateFortitudeWill,
+  validateDefenseCap,
   validateAttackEffect,
   validateSkillCap,
   validateLuckAdvantage,
@@ -94,35 +92,45 @@ export function collectSheetAudit(
     'STA ' + getEffectiveAbilityRank(character.abilities, character.absentAbilities, 'sta'),
     ...toughnessBreakdown,
   ].join(' · ');
-  checks.push(
-    {
+  const dodgeCheck = validateDefenseCap(dodgeTotal, toughnessTotal, pl, 'validation.dodgeToughness', ['Dodge', 'Toughness']);
+  if (dodgeCheck) {
+    checks.push({
       group: 'defenses',
-      target: 'defense-dodge',
+      target: dodgeTotal === null ? 'defense-toughness' : 'defense-dodge',
+      warningId: 'defense-dodge',
       rule: 'validation.dodgeToughness',
-      terms: [dodgeTotal ?? 0, toughnessTotal],
-      limit: 2 * pl,
+      terms: dodgeCheck.terms,
+      limit: dodgeCheck.limit,
       origin: defenseOrigin('agl', 'dodge', dodgeTotal) + ' / ' + toughness,
-      violation: validateDodgeToughness(dodgeTotal ?? 0, toughnessTotal, pl),
-    },
-    {
+      violation: dodgeCheck.violation,
+    });
+  }
+  const parryCheck = validateDefenseCap(parryTotal, toughnessTotal, pl, 'validation.parryToughness', ['Parry', 'Toughness']);
+  if (parryCheck) {
+    checks.push({
       group: 'defenses',
-      target: 'defense-parry',
+      target: parryTotal === null ? 'defense-toughness' : 'defense-parry',
+      warningId: 'defense-parry',
       rule: 'validation.parryToughness',
-      terms: [parryTotal ?? 0, toughnessTotal],
-      limit: 2 * pl,
+      terms: parryCheck.terms,
+      limit: parryCheck.limit,
       origin: defenseOrigin('fgt', 'parry', parryTotal) + ' / ' + toughness,
-      violation: validateParryToughness(parryTotal ?? 0, toughnessTotal, pl),
-    },
-    {
+      violation: parryCheck.violation,
+    });
+  }
+  const fortWillCheck = validateDefenseCap(fortitudeTotal, willTotal, pl, 'validation.fortitudeWill', ['Fortitude', 'Will']);
+  if (fortWillCheck) {
+    checks.push({
       group: 'defenses',
-      target: 'defense-fortitude',
+      target: fortitudeTotal === null ? 'defense-will' : 'defense-fortitude',
+      warningId: 'defense-fortitude',
       rule: 'validation.fortitudeWill',
-      terms: [fortitudeTotal ?? 0, willTotal ?? 0],
-      limit: 2 * pl,
+      terms: fortWillCheck.terms,
+      limit: fortWillCheck.limit,
       origin: defenseOrigin('sta', 'fortitude', fortitudeTotal) + ' / ' + defenseOrigin('awe', 'will', willTotal),
-      violation: validateFortitudeWill(fortitudeTotal ?? 0, willTotal ?? 0, pl),
-    },
-  );
+      violation: fortWillCheck.violation,
+    });
+  }
 
   // ── Targeted effects (powers, equipment, AEs, manual and unarmed) ───────
   // The sheet, PDF and validation consume this same mechanical derivation.

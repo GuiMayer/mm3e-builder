@@ -345,7 +345,11 @@ export default function TransferCenter({ request, close }: { request: Request; c
         if (full && (!state.isDraftHydrated || state.draftLoadError || !source.preferences.theme))
           throw new I18nError('transfer.stale');
         snapshot.check();
-        checkLibraries(full || !!selected.models.length, full || !!selected.resources.length);
+        checkLibraries(
+          full || !!selected.models.length,
+          full || !!selected.resources.length,
+          full ? 'write' : 'export-partial',
+        );
         const file = await makeDownload(selected, full, i18n.language);
         if (await downloadBlob(file.blob, file.name)) close();
       }

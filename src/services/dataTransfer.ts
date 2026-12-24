@@ -292,7 +292,10 @@ export function mergeData(
       const local = tabs[index].character;
       if (
         (!portrait || samePhotos.has(id)) &&
-        same({ equipment: [], ...local }, { equipment: [], ...character })
+        same(
+          { ...local, equipment: local.equipment ?? [] },
+          { ...character, equipment: character.equipment ?? [] },
+        )
       )
         continue;
       const choice = decide('tabs', tab.id, character.header.name || tab.label);

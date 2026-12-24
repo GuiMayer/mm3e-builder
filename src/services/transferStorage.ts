@@ -8,6 +8,7 @@ import { captureResourceRollback } from './storage/resourceRollback';
 import { withImportedPortraits } from './portraitBundle';
 import { I18nError } from './character-file/errors';
 import { missingLinks, type DataSet } from './dataTransfer';
+import { migrateLegacyEquipmentToResources } from '../shared/lib/resourceMigration';
 
 const stale = () => new I18nError('transfer.stale');
 const failed = () => new I18nError('draft.error.storageWrite');
@@ -54,7 +55,11 @@ export function captureLocal() {
     },
   };
 }
-export function checkLibraries(models: boolean, resources: boolean) {
+export function checkLibraries(
+  models: boolean,
+  resources: boolean,
+  mode: 'export-partial' | 'write' = 'write',
+) {
   const library = usePersonalLibraryStore.getState();
   const store = useResourcesStore.getState();
   if (
@@ -63,13 +68,14 @@ export function checkLibraries(models: boolean, resources: boolean) {
       library.source !== localStorage.getItem(PERSONAL_LIBRARY_KEY))
   )
     throw stale();
-  if (
-    resources &&
-    (store.loadError ||
-      store.quarantined.length ||
-      store.lastSavedSource !== localStorage.getItem('mm3e-resource-library'))
-  )
-    throw stale();
+  if (resources) {
+    const sourceChanged = store.lastSavedSource !== localStorage.getItem('mm3e-resource-library');
+    const blocked =
+      mode === 'write'
+        ? Boolean(store.loadError || store.quarantined.length)
+        : Boolean(store.loadError && store.loadError !== 'resources.storage.recovered');
+    if (blocked || sourceChanged) throw stale();
+  }
 }
 export function writeBatch(values: Map<string, string | null>) {
   const undo: (() => void)[] = [];
@@ -106,9 +112,27 @@ export async function commitTransfer(
     data[key].length !== snapshot.base[key].length ||
     data[key].some((item, i) => item !== snapshot.base[key][i]);
   const models = full || changed('models');
-  const resources = restore || changed('resources');
-  const tabs = restore || changed('tabs');
   const reload = Object.keys(data.preferences).length > 0;
+  let nextTabs = data.tabs;
+  let nextResources = data.resources;
+  let migratedEquipment = false;
+  if ((restore || changed('tabs')) && !reload) {
+    const results = data.tabs.map((tab) => ({ tab, migration: migrateLegacyEquipmentToResources(tab.character) }));
+    const created = results.flatMap((result) => result.migration.resources);
+    if (created.length > 0) {
+      migratedEquipment = true;
+      nextTabs = results.map(({ tab, migration }) =>
+        migration.resources.length > 0 ? { ...tab, character: migration.character } : tab,
+      );
+      const resourceMap = new Map(data.resources.map((resource) => [resource.id, resource]));
+      for (const resource of created) {
+        if (!resourceMap.has(resource.id)) resourceMap.set(resource.id, resource);
+      }
+      nextResources = [...resourceMap.values()];
+    }
+  }
+  const resources = restore || changed('resources') || migratedEquipment;
+  const tabs = restore || changed('tabs');
   const previous = useCharactersStore.getState();
   const verify = () => {
     snapshot.check();
@@ -116,7 +140,7 @@ export async function commitTransfer(
     if (!previous.isDraftHydrated || previous.draftLoadError) throw stale();
   };
   verify();
-  const missing = new Set(missingLinks(data));
+  const missing = new Set(missingLinks({ tabs: nextTabs, activeId: data.activeId, resources: nextResources }));
   if (
     restore
       ? missing.size
@@ -137,7 +161,7 @@ export async function commitTransfer(
     writes.set('mm3e-draft-import-backup-v1', prior);
   }
   const clear = full
-    ? data.tabs.flatMap((t) =>
+    ? nextTabs.flatMap((t) =>
         t.character.characterId && !data.portraits.some((p) => p.characterId === t.character.characterId)
           ? [t.character.characterId]
           : [],
@@ -152,12 +176,12 @@ export async function commitTransfer(
       const undoExtra = writeBatch(writes);
       try {
         if (resources) {
-          if (!useResourcesStore.getState().replaceResources(data.resources)) throw failed();
+          if (!useResourcesStore.getState().replaceResources(nextResources)) throw failed();
           resource.markWritten();
         }
         if (tabs) {
-          if (!replaceDraftMulti(data.tabs, data.activeId)) throw failed();
-          previous.loadTabs(data.tabs, data.activeId);
+          if (!replaceDraftMulti(nextTabs, data.activeId)) throw failed();
+          previous.loadTabs(nextTabs, data.activeId);
         }
         if (models) usePersonalLibraryStore.getState().reload();
       } catch (error) {

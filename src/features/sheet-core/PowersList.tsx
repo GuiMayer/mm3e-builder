@@ -27,7 +27,7 @@ const PowerBuilderOverlay = lazy(() =>
 export function PowersList() {
   const { t, i18n } = useTranslation();
   const costs = useSectionCost();
-  const [detailId,setDetailId]=useState<string>();
+  const [detailTarget, setDetailTarget] = useState<{ id: string; index: number }>();
 
   const powerDefs = useLocalizedData(POWER_DEFS);
   const modifierDefs = useLocalizedData(MODIFIER_DEFS);
@@ -35,7 +35,11 @@ export function PowersList() {
   const { character, characterId } = useActiveCharacter();
   const { setPowers } = useCharacterActions();
   const powers = character.powers;
-  const detail=powers.findIndex(power=>power.id===detailId);
+  const detail = detailTarget
+    ? powers[detailTarget.index]?.id === detailTarget.id
+      ? detailTarget.index
+      : powers.findIndex((power) => power.id === detailTarget.id)
+    : -1;
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderCharacterId, setBuilderCharacterId] = useState<string | null>(null);
   const [builderPower, setBuilderPower] = useState<ICharacterPower | undefined>();
@@ -124,7 +128,7 @@ export function PowersList() {
                     </div>
                   )}
                 </div>
-                <button type="button" className="power-card-cost" title={t('audit.price')} aria-haspopup="dialog" onClick={()=>setDetailId(power.id)}>{costs.item(priceExpression(powerPricing[i])+' =')}{totalCost} {t('common.pp')}</button>
+                <button type="button" className="power-card-cost" title={t('audit.price')} aria-haspopup="dialog" onClick={()=>setDetailTarget({id:power.id,index:i})}>{costs.item(priceExpression(powerPricing[i])+' =')}{totalCost} {t('common.pp')}</button>
               </div>
 
               {(appliedModifiers.length > 0 || powerModifierIds.length > 0) && <div className="power-card-mods">
@@ -182,7 +186,7 @@ export function PowersList() {
         <Plus size={18} /> {t('powers.newPowerBtn')}
       </button>
 
-      {detail>=0 && <PowerPrice power={powers[detail]} price={powerPricing[detail]} onClose={()=>setDetailId(undefined)} onEdit={()=>{setDetailId(undefined);openEdit(detail)}}/>}
+      {detail>=0 && <PowerPrice power={powers[detail]} price={powerPricing[detail]} onClose={()=>setDetailTarget(undefined)} onEdit={()=>{setDetailTarget(undefined);openEdit(detail)}}/>}
       {referenceTarget && <PowerReferenceDialog target={referenceTarget} onClose={() => setReferenceTarget(null)} />}
 
       {builderOpen && (

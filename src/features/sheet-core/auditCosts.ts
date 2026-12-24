@@ -14,6 +14,55 @@ export function alternateWarnings(pp: CharacterPointSummary, enabled: boolean) {
     ),
   );
 }
+export interface AlternateWarningItem {
+  id: string;
+  labelName: string;
+  aeIndex: number;
+  actual: number;
+  limit: number;
+  detail: PriceDetail;
+}
+export function allAlternateWarnings(
+  c: ICharacter,
+  resources: IResource[],
+  pp: CharacterPointSummary,
+  enabled: boolean,
+): AlternateWarningItem[] {
+  if (!enabled) return [];
+  const items: AlternateWarningItem[] = [];
+  const pushOversized = (
+    idPrefix: unknown[],
+    labelName: string,
+    power: PriceDetail['power'],
+    price: PowerPricing,
+    unit: 'PP' | 'EP',
+  ) => {
+    price.alternateEffects.forEach((ae, i) => {
+      if (validateAECost(ae.total, price.mainCost).valid) return;
+      items.push({
+        id: JSON.stringify(['alternate', ...idPrefix, power.id, power.alternateEffects[i].id]),
+        labelName,
+        aeIndex: i,
+        actual: ae.total,
+        limit: price.mainCost,
+        detail: { power, price, unit },
+      });
+    });
+  };
+  c.powers.forEach((power, index) => {
+    pushOversized([], power.name, power, pp.powerPricing[index], 'PP');
+  });
+  (c.equipment ?? []).forEach((power, index) => {
+    pushOversized(['equipment'], power.name, power, pp.equipmentPricing[index], 'EP');
+  });
+  const strength = getPricingStrengthContext(c, resources);
+  for (const { link, resource, unit } of getLinkedResourceCharges(c, resources)) {
+    if (!('power' in resource)) continue;
+    const price = calculatePowerPricing(resource.power, POWER_DEFS, MODIFIER_DEFS, strength);
+    pushOversized(['resource', link.id, resource.id], resource.name || resource.power.name, resource.power, price, unit);
+  }
+  return items;
+}
 type Row = { name: string; amount: number; formula?: string; detail?: PriceDetail };
 export function auditCosts(
   c: ICharacter,

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { useAppStore } from '../store/appStore';
 import { DEFAULT_VALIDATION_RULES } from '../shared/lib/validationRules';
 import { CUSTOM_THEME_KEY, readCustomTheme } from '../features/themes/themeStorage';
+import { resolvedThemeId } from '../features/themes/applyTheme';
 import { validateCustomTheme, presetSelection } from '../features/themes/themeModel';
 import { REFERENCE_FAVORITES_KEY } from '../features/references/favoritePreferences';
 import { MEASUREMENT_SYSTEM_KEY, loadMeasurementSystem } from '../features/references/measurementPreferences';
@@ -55,20 +56,40 @@ export function parsePreferences(v: unknown) {
   if (result.theme === 'custom' && !result.palette) throw new Error('theme');
   return result;
 }
+function readLocalFavorites(): string[] {
+  try {
+    const raw = localStorage.getItem(REFERENCE_FAVORITES_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !('sectionIds' in parsed) || !Array.isArray(parsed.sectionIds)) {
+      return [];
+    }
+    return parsed.sectionIds.filter((id): id is string => typeof id === 'string');
+  } catch {
+    return [];
+  }
+}
+
 export function readPreferences(): Preferences {
   const { theme, language, validationRules, useLegacyPdfExporter } = useAppStore.getState();
   const { history, ...dice } = loadRollState();
-  const raw = localStorage.getItem(REFERENCE_FAVORITES_KEY);
   const palette = readCustomTheme(localStorage);
-  if (!palette && localStorage.getItem(CUSTOM_THEME_KEY)) throw Error('theme');
+  const normalizedRules = Object.fromEntries(
+    Object.keys(DEFAULT_VALIDATION_RULES).map((key) => {
+      const ruleKey = key as keyof typeof DEFAULT_VALIDATION_RULES;
+      const value = validationRules?.[ruleKey];
+      return [key, typeof value === 'boolean' ? value : DEFAULT_VALIDATION_RULES[ruleKey]];
+    }),
+  );
+  const normalizedLanguage = language === 'pt-BR' || language === 'en' ? language : 'en';
   return parsePreferences({
-    theme,
+    theme: resolvedThemeId(theme, palette),
     palette,
-    language,
-    validationRules: { ...DEFAULT_VALIDATION_RULES, ...validationRules },
+    language: normalizedLanguage,
+    validationRules: normalizedRules,
     useLegacyPdfExporter,
-    units: loadMeasurementSystem(language),
-    favorites: raw ? JSON.parse(raw).sectionIds : [],
+    units: loadMeasurementSystem(normalizedLanguage),
+    favorites: readLocalFavorites(),
     dice,
     history,
   });
@@ -96,7 +117,7 @@ export function preferenceWrites(p: Preferences, restore: boolean) {
   else if (restore && p.palette === null) writes.set(CUSTOM_THEME_KEY, null);
   if (p.units) writes.set(MEASUREMENT_SYSTEM_KEY, p.units);
   if (p.favorites) {
-    const current = restore ? [] : (readPreferences().favorites ?? []);
+    const current = restore ? [] : readLocalFavorites();
     writes.set(
       REFERENCE_FAVORITES_KEY,
       JSON.stringify({ version: 1, sectionIds: [...new Set([...current, ...p.favorites])] }),

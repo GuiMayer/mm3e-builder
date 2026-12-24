@@ -219,6 +219,43 @@ export function validateFortitudeWill(
   return null;
 }
 
+/**
+ * Validates a defense pair against the RAW Power Level cap (Hero's Handbook p.24).
+ * When both defenses exist, their sum is capped at PL × 2.
+ * When one defense is absent (null), the remaining defense is capped at PL.
+ * When both are absent, no check applies.
+ */
+export function validateDefenseCap(
+  first: number | null,
+  second: number | null,
+  powerLevel: number,
+  rule: string,
+  labels: [string, string],
+): { terms: number[]; limit: number; violation: PLViolation | null } | null {
+  if (first === null && second === null) return null;
+  if (first !== null && second !== null) {
+    const actual = first + second;
+    const limit = powerLevel * 2;
+    return {
+      terms: [first, second],
+      limit,
+      violation: actual > limit
+        ? { rule, formula: `${first} + ${second} = ${actual} > ${limit}`, actual, limit }
+        : null,
+    };
+  }
+  const actual = first ?? second!;
+  const label = first !== null ? labels[0] : labels[1];
+  const limit = powerLevel;
+  return {
+    terms: [actual],
+    limit,
+    violation: actual > limit
+      ? { rule, formula: `${label} ${actual} > ${limit}`, actual, limit }
+      : null,
+  };
+}
+
 
 
 /**

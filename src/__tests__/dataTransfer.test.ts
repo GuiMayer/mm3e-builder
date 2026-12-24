@@ -20,7 +20,9 @@ import {
   type DataSet,
 } from '../services/dataTransfer';
 import { parsePreferences, readPreferences, preferenceWrites } from '../services/transferPreferences';
-import { captureLocal, commitTransfer, writeBatch } from '../services/transferStorage';
+import { captureLocal, checkLibraries, commitTransfer, writeBatch } from '../services/transferStorage';
+import { useAppStore } from '../store/appStore';
+import { DEFAULT_VALIDATION_RULES } from '../shared/lib/validationRules';
 import { getPortrait, savePortrait } from '../services/storage/portraitStorage';
 import { createPortraitBundle, withImportedPortraits } from '../services/portraitBundle';
 import { useCharactersStore } from '../store/charactersStore';
@@ -282,5 +284,102 @@ describe('portable backups and selective transfer', () => {
     expect(s.getItem('mm3e-draft-characters')).toBeNull();
     expect(useResourcesStore.getState().resources).toEqual([]);
     expect(await (await getPortrait(id))?.image.text()).toBe('old');
+  });
+  it('reads degraded legacy local preferences without failing while keeping imports strict', () => {
+    const s = storage();
+    useAppStore.setState({
+      theme: 'custom',
+      language: 'legacy-lang',
+      validationRules: { ...DEFAULT_VALIDATION_RULES, obsoleteRule: true } as typeof DEFAULT_VALIDATION_RULES,
+    });
+    s.setItem('mm3e-custom-theme-v1', '{not-json');
+    s.setItem('mm3e-reference-favorites', '{"version":1,"sectionIds":"bad"}');
+    try {
+      const prefs = readPreferences();
+      expect(prefs.theme).toBe('dark-knight');
+      expect(prefs.palette).toBeNull();
+      expect(prefs.language).toBe('en');
+      expect(prefs.favorites).toEqual([]);
+      expect(prefs.validationRules).toEqual(DEFAULT_VALIDATION_RULES);
+      expect(s.getItem('mm3e-custom-theme-v1')).toBe('{not-json');
+      const writes = preferenceWrites({ favorites: ['ref-1'] }, false);
+      expect(JSON.parse(writes.get('mm3e-reference-favorites')!)).toEqual({
+        version: 1,
+        sectionIds: ['ref-1'],
+      });
+      expect(() => parsePreferences({ validationRules: { obsoleteRule: true } })).toThrow();
+    } finally {
+      useAppStore.setState({
+        theme: 'dark-knight',
+        language: 'en',
+        validationRules: DEFAULT_VALIDATION_RULES,
+      });
+    }
+  });
+  it('allows partial export when unrelated resources are quarantined, while blocking writes and unreadable libraries', () => {
+    const s = storage();
+    const raw = '{"version":2,"items":[],"quarantined":[{"bad":true}]}';
+    s.setItem('mm3e-resource-library', raw);
+    useResourcesStore.setState({
+      resources: [],
+      quarantined: [{ bad: true }],
+      loadError: 'resources.storage.recovered',
+      source: raw,
+      lastSavedSource: raw,
+    });
+    try {
+      expect(() => checkLibraries(false, true, 'export-partial')).not.toThrow();
+      expect(() => checkLibraries(false, true, 'write')).toThrow();
+      useResourcesStore.setState({ loadError: 'resources.storage.unreadable' });
+      expect(() => checkLibraries(false, true, 'export-partial')).toThrow();
+    } finally {
+      useResourcesStore.setState({
+        resources: [],
+        quarantined: [],
+        loadError: null,
+        source: null,
+        lastSavedSource: null,
+      });
+    }
+  });
+  it('does not report a false conflict when local equipment is explicitly undefined', () => {
+    const d = sample();
+    const local = structuredClone(d);
+    const incoming = structuredClone(d);
+    local.tabs[0].character.equipment = undefined;
+    incoming.tabs[0].character.equipment = [];
+    expect(mergeData(local, incoming).conflicts).toEqual([]);
+    expect(mergeData(incoming, local).conflicts).toEqual([]);
+  });
+  it('migrates legacy character.equipment immediately when restoring a draft without reload', async () => {
+    const s = storage();
+    loadDraftMulti();
+    useCharactersStore.getState().setDraftHydrated(true);
+    usePersonalLibraryStore.getState().reload();
+    const legacyChar = createDefaultCharacter({
+      characterId: crypto.randomUUID(),
+      equipment: [
+        {
+          id: 'belt',
+          name: 'Utility Belt',
+          notes: '',
+          components: [{ id: 'c1', effectId: 'damage', ranks: 3, modifiers: [] }],
+          alternateEffects: [],
+        },
+      ],
+    });
+    const incoming: DataSet = {
+      ...emptyData(),
+      tabs: [{ id: crypto.randomUUID(), character: legacyChar, label: 'Legacy', isDirty: false, lastModified: 1 }],
+      activeId: null,
+    };
+    const snap = captureLocal();
+    const reload = await commitTransfer(snap, incoming, incoming, 'legacy');
+    expect(reload).toBe(false);
+    const savedTab = useCharactersStore.getState().tabs[0];
+    expect(savedTab.character.equipment).toEqual([]);
+    expect(savedTab.character.resourceLinks).toHaveLength(1);
+    expect(useResourcesStore.getState().resources).toHaveLength(1);
+    expect(s.getItem('mm3e-resource-library')).toContain('Utility Belt');
   });
 });

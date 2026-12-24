@@ -103,6 +103,7 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
 
         {/* Toughness — read-only, derived, with breakdown tooltip */}
         <div
+          data-audit="defense-toughness"
           className="defense-row defense-row--readonly defense-row--toughness"
         >
           <div className="defense-heading">

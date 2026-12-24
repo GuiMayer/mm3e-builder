@@ -2,7 +2,8 @@ import type { TFunction } from 'i18next';
 import type { ICharacter } from '../../entities/types';
 import type { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
 import type { LimitCheck, useSheetAudit } from '../../shared/hooks/usePLValidation';
-import type { alternateWarnings } from './auditCosts';
+import type { alternateWarnings, AlternateWarningItem } from './auditCosts';
+import type { PriceDetail } from './PowerPrice';
 
 export type AuditWarning = {
   id: string;
@@ -12,7 +13,7 @@ export type AuditWarning = {
   | { kind: 'absent'; target: string; affected: string }
   | { kind: 'limit'; check: LimitCheck }
   | { kind: 'pp' | 'ep' }
-  | { kind: 'alternate'; powerIndex: number }
+  | { kind: 'alternate'; detail: PriceDetail }
 );
 
 export function checkLabel(check: LimitCheck, t: TFunction) {
@@ -22,7 +23,7 @@ export function checkLabel(check: LimitCheck, t: TFunction) {
 export function auditWarnings(
   audit: ReturnType<typeof useSheetAudit>,
   pp: ReturnType<typeof useCalculatedPP>,
-  alternates: ReturnType<typeof alternateWarnings>,
+  alternates: ReturnType<typeof alternateWarnings> | AlternateWarningItem[],
   character: ICharacter,
   t: TFunction,
 ): AuditWarning[] {
@@ -66,12 +67,24 @@ export function auditWarnings(
       text: pp.totalEPUsed + ' / ' + pp.equipmentEPLimit + ' EP',
     });
   for (const a of alternates) {
+    if ('detail' in a) {
+      const ae = a.detail.power.alternateEffects[a.aeIndex];
+      const unit = a.detail.unit ?? 'PP';
+      warnings.push({
+        id: a.id,
+        kind: 'alternate',
+        detail: a.detail,
+        label: a.labelName + ' · ' + (ae?.name || t('audit.alternate')),
+        text: a.actual + ' / ' + a.limit + ' ' + unit,
+      });
+      continue;
+    }
     const power = character.powers[a.index];
     const ae = power.alternateEffects[a.i];
     warnings.push({
       id: JSON.stringify(['alternate', power.id, ae.id]),
       kind: 'alternate',
-      powerIndex: a.index,
+      detail: { power, price: pp.powerPricing[a.index] },
       label: power.name + ' · ' + (ae.name || t('audit.alternate')),
       text: a.actual + ' / ' + a.limit + ' PP',
     });

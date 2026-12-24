@@ -10,6 +10,21 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.26.1] - 2026-12-23
+
+### Changed
+
+- Apply the RAW single-defense Power Level cap (`≤ PL`) when its paired defense is absent, integrated into Power Level warnings, the sheet review, and warning toasts (and omitted when both defenses in the pair are absent).
+
+### Fixed
+
+- Tolerate legacy or inconsistent local preferences in the Transfer Center while keeping strict validation for imported files.
+- Allow partial character exports when unrelated resource records are quarantined, while keeping full backups and imports protected.
+- Migrate legacy `character.equipment` entries immediately when restoring a draft without a page reload.
+- Avoid false merge conflicts when a character carries an explicit `equipment: undefined` property.
+- Detect oversized Alternate Effects on linked devices, linked gear, and legacy equipment in the sheet review and warning toasts.
+- Open the exact clicked power cost breakdown when legacy character files contain duplicate power IDs.
+
 ## [1.26.0] - 2026-12-23
 
 ### Added

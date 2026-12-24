@@ -78,7 +78,7 @@ export function SheetAudit({
       case 'ep':
         return jump('resources', 'resources');
       case 'alternate':
-        return setDetail({ power: c.powers[alert.powerIndex], price: pp.powerPricing[alert.powerIndex] });
+        return setDetail(alert.detail);
     }
   }
   return (
@@ -191,7 +191,8 @@ export function SheetAudit({
                                   : t(row.rule)}
                             </div>
                             <strong>
-                              {row.terms.join(' + ')} = {value} {margin < 0 ? '>' : '≤'} {row.limit}
+                              {row.terms.length > 1 ? row.terms.join(' + ') + ' = ' : ''}
+                              {value} {margin < 0 ? '>' : '≤'} {row.limit}
                             </strong>{' '}
                             · {t('header.powerLevel')}
                             {group === 'skills'
