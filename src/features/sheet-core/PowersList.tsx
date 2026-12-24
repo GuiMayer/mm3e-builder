@@ -26,7 +26,7 @@ const PowerBuilderOverlay = lazy(() =>
 
 export function PowersList() {
   const { t, i18n } = useTranslation();
-  const costs = useSectionCost();
+  const costs = useSectionCost('powers');
   const [detailTarget, setDetailTarget] = useState<{ id: string; index: number }>();
 
   const powerDefs = useLocalizedData(POWER_DEFS);
@@ -219,7 +219,7 @@ export function PowersList() {
           background: var(--c-primary-muted); border-radius: var(--r-sm); color: var(--c-primary);
         }
         .power-card-info { min-width:0; flex: 1; display: flex; flex-direction: column; }
-        .power-reference-button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+        .power-reference-button{min-height:24px;min-width:24px;font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
         .power-reference-button:hover{text-decoration:underline;text-underline-offset:3px;}
         .power-reference-button:focus-visible{outline:2px solid var(--c-primary);outline-offset:3px;border-radius:3px;}
         .power-card-name.power-reference-button{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;}

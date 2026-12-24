@@ -10,6 +10,24 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-24
+
+### Added
+
+- Remember each character's reading position, expanded costs, offense filter and open panels when switching sheets or consulting another area.
+- Restore searches, filters and list positions in Resources, the Power Library and References. Each library section keeps its own search. Returning to a recipe rebuilds its catalog preview without applying a purchase.
+- Reorder character tabs with Alt + Left/Right or use the roster group menu without dragging. Selecting and closing a character are now separate keyboard actions.
+
+### Changed
+
+- Keep navigation state in memory for the current browser tab. Reloading or closing the tab clears it. Saves and backups keep their existing formats.
+- Improve text contrast across built-in themes, keyboard focus visibility, touch targets and localized labels for numeric controls. Respect reduced motion when navigating.
+
+### Fixed
+
+- Restore focus when closing stacked dialogs and group menus. Keep keyboard controls visible below the sticky header.
+- Keep the Power Builder picker independent of the main library and give direct editing actions priority over previous scroll positions.
+
 ## [1.27.0] - 2026-12-23
 
 ### Added

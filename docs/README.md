@@ -27,6 +27,7 @@
 
 | Guia | Escopo |
 | --- | --- |
+| [Navegação e acessibilidade](guides/navigation.md) | Contexto por ficha, consultas, teclado e toque |
 | [Criação de personagens](guides/character-creation.md) | Ficha limpa, arquétipos, escolhas, prévia e compatibilidade |
 | [Política de modificadores](guides/power-builder-modifier-policy.md) | Origem, aplicações repetidas, diagnósticos e salvamento |
 | [Biblioteca de poderes](guides/power-library.md) | Catálogo, poderes locais, modelos pessoais, políticas de graduação e backup |

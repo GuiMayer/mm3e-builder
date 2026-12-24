@@ -1,4 +1,9 @@
 {
+  "number.increase": "Aumentar",
+  "number.decrease": "Diminuir",
+  "roster.moveEarlier": "Mover para antes",
+  "roster.moveLater": "Mover para depois",
+  "tabs.moveHint": "Mover com Alt + seta esquerda ou direita",
   "audit.available": "{{value}} PP disponíveis",
   "audit.excess": "{{value}} PP acima do limite",
   "audit.unlimited": "PP ilimitados",

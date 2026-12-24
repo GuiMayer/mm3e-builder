@@ -1,3 +1,5 @@
+import { useViewState } from '../../shared/hooks/viewSession';
+import { useViewPosition } from '../../shared/hooks/useViewPosition';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, ChevronDown, ChevronUp, ChevronRight, Search, Star, X } from 'lucide-react';
@@ -42,7 +44,7 @@ function ReferenceGrid({ children }: { children: ReactNode }) {
 function ReferenceCard({ section, open, onToggle, favorite, onFavoriteToggle, children }: { section: ReferenceSection; open: boolean; onToggle: () => void; favorite: boolean; onFavoriteToggle: () => void; children: ReactNode }) {
   const { t, i18n } = useTranslation();
   const favoriteLabel = t(favorite ? 'ref119.removeFavorite' : 'ref119.addFavorite', { section: referenceText(section.title, i18n.language) });
-  return <section className={`reference-card ${['measurements','size','actions','maneuvers'].includes(section.id) ? 'reference-card--wide' : ''}`}>
+  return <section data-landmark={section.id} className={`reference-card ${['measurements','size','actions','maneuvers'].includes(section.id) ? 'reference-card--wide' : ''}`}>
     <header className="reference-card__header"><h2><button type="button" className="reference-card__toggle" aria-expanded={open} aria-controls={`reference-${section.id}`} onClick={onToggle}>
       {open ? <ChevronDown size={17}/> : <ChevronRight size={17}/>}<span>{referenceText(section.title, i18n.language)}</span><small>{t('ref119.pages', { pages: section.pages })}</small>
     </button></h2><button type="button" className="reference-card__favorite" aria-pressed={favorite} aria-label={favoriteLabel} title={favoriteLabel} onClick={onFavoriteToggle}>
@@ -135,10 +137,11 @@ function DamageMatrix() {
 
 export function ReferencesView() {
   const { t, i18n } = useTranslation();
-  const [category, setCategory] = useState<Category>('quick');
-  const [query, setQuery] = useState('');
-  const [expanded, setExpanded] = useState(new Set(QUICK));
-  const [searchCollapsed, setSearchCollapsed] = useState(new Set<string>());
+  useViewPosition();
+  const [category, setCategory] = useViewState('category', 'quick');
+  const [query, setQuery] = useViewState('query', '');
+  const [expanded, setExpanded] = useViewState('expanded', new Set(QUICK));
+  const [searchCollapsed, setSearchCollapsed] = useViewState('searchCollapsed', new Set<string>());
   const headerRef = useRef<HTMLElement>(null);
   const quickCategoryRef = useRef<HTMLButtonElement>(null);
   const favoriteCategoryRef = useRef<HTMLButtonElement>(null);

@@ -15,7 +15,7 @@ import { RollButton } from '../dice-roller/RollButton';
 
 function DefensesPanelComponent({ cost }: { cost: number }) {
   const { t } = useTranslation();
-  const costs = useSectionCost();
+  const costs = useSectionCost('defenses');
   const { original: character, character: effective, characterId } = useTraitValues();
   const { setDefense } = useCharacterActions();
   const abilities = effective.abilities;
@@ -86,7 +86,7 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
             <span className="defense-plus">+</span>
             <NumberInput
               variant="medium"
-              className="defense-input"
+              className="defense-input" aria-label={t(`defenses.${r.key}`)}
               value={defenses[r.key]}
               onChange={(value) => setDefense(r.key, Math.max(0, value))}
               min={0}

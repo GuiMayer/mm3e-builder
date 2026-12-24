@@ -1,6 +1,8 @@
 import { lazy, Suspense, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  ArrowUp,
+  ArrowDown,
   ChevronDown,
   ChevronRight,
   Copy,
@@ -144,15 +146,24 @@ export function CharacterRosterModal({
   const [collapsedShelves, setCollapsedShelves] = useState<Set<string>>(() => new Set());
 
   const inlineFormActive = creatingGroup || editingGroupId !== null || groupMenu !== null;
-  useDialogFocus(contentRef, isOpen, onClose, !creatingCharacter && !inlineFormActive);
+  useDialogFocus(contentRef, isOpen, onClose, !creatingCharacter && !inlineFormActive, groupMenuRef);
 
   useEffect(() => {
     if (!groupMenu) return;
+    const trigger = contentRef.current?.querySelector<HTMLElement>('[aria-haspopup="menu"][aria-expanded="true"]');
+    groupMenuRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
     function handleOutside(event: MouseEvent) {
       if (groupMenuRef.current?.contains(event.target as Node)) return;
       setGroupMenu(null);
     }
     function handleKeyDown(event: KeyboardEvent) {
+      const items = Array.from(groupMenuRef.current?.querySelectorAll('button') ?? []);
+      if (items.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+        event.preventDefault();
+        const current = items.findIndex(item => item === document.activeElement);
+        items[(current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+        return;
+      }
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
@@ -166,6 +177,7 @@ export function CharacterRosterModal({
     document.addEventListener('keydown', handleKeyDown, true);
     body?.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
+      if (document.activeElement === document.body) trigger?.focus({ preventScroll: true });
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKeyDown, true);
       body?.removeEventListener('scroll', handleScroll);
@@ -292,8 +304,8 @@ export function CharacterRosterModal({
     }
     const rect = event.currentTarget.getBoundingClientRect();
     const menuWidth = 200;
-    const estimatedHeight = Math.min(260, 88 + groups.length * 36);
-    const left = Math.max(12, Math.min(window.innerWidth - menuWidth - 12, rect.right - menuWidth));
+    const estimatedHeight = Math.min(260, 160 + groups.length * 36);
+    const left = Math.max(12, Math.min(window.innerWidth - menuWidth - 12, rect.left));
     const openAbove = rect.bottom + estimatedHeight > window.innerHeight - 12 && rect.top > estimatedHeight;
     const top = openAbove ? Math.max(12, rect.top - estimatedHeight - 4) : Math.min(window.innerHeight - 12, rect.bottom + 4);
     setGroupMenu({ entryKey: entry.key, currentGroupId: entry.groupId, top, left });
@@ -340,6 +352,10 @@ export function CharacterRosterModal({
     const draggedEntry = findDraggedEntry(event);
     clearDragState();
     if (!draggedEntry || draggedEntry.tab.id === targetEntry.tab.id) return;
+    moveEntry(draggedEntry, targetEntry);
+  }
+
+  function moveEntry(draggedEntry: RosterEntry, targetEntry: RosterEntry) {
     reorderCharacterInGroup(draggedEntry.key, targetEntry.key, targetEntry.groupId);
     const currentTabs = useCharactersStore.getState().tabs;
     const fromIndex = currentTabs.findIndex((tab) => tab.id === draggedEntry.tab.id);
@@ -352,12 +368,42 @@ export function CharacterRosterModal({
     }
   }
 
+  function renderMoveActions(menu: GroupMenuState) {
+    if (sortMode !== 'tabs' || hasQuery) return null;
+    const members = menu.currentGroupId === null ? ungrouped :
+      groupSections.find(item => item.group.id === menu.currentGroupId)?.entries ?? [];
+    const index = members.findIndex(item => item.key === menu.entryKey);
+    if (index < 0 || members.length < 2) return null;
+    return ([-1, 1] as const).map(delta => {
+      const neighbor = members[index + delta];
+      if (!neighbor) return null;
+      return <button key={delta} type="button" role="menuitem" className="roster-group-menu-item"
+        onClick={() => {
+          // Group order inserts before the target. Move the neighbor first for a forward step.
+          if (delta > 0) moveEntry(neighbor, members[index]);
+          else moveEntry(members[index], neighbor);
+          setGroupMenu(null);
+        }}>
+        {delta < 0 ? <ArrowUp size={14}/> : <ArrowDown size={14}/>}
+        {t(delta < 0 ? 'roster.moveEarlier' : 'roster.moveLater')}
+      </button>;
+    });
+  }
+
   function isGroupTargeted(groupId: string | null): boolean {
     return dropTarget?.kind === 'group' && dropTarget.groupId === groupId;
   }
 
   function isEntryTargeted(tabId: string): boolean {
     return dropTarget?.kind === 'entry' && dropTarget.tabId === tabId;
+  }
+
+  function selectButton(entry: RosterEntry) {
+    return <button type="button" className="roster-select"
+      aria-current={entry.tab.id === activeCharacterId ? 'true' : undefined}
+      onClick={event => { event.stopPropagation(); onSelectCharacter(entry.tab.id); }}>
+      {entry.name}
+    </button>;
   }
 
   function renderCharacterActions(entry: RosterEntry) {
@@ -371,7 +417,7 @@ export function CharacterRosterModal({
           type="button"
           className={`roster-icon-btn ${entry.groupId ? 'roster-icon-btn--assigned' : ''}`}
           title={groupTitle}
-          aria-label={groupTitle}
+          aria-label={groupTitle + ' · ' + entry.name}
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
           onClick={(e) => openGroupMenu(e, entry)}
@@ -382,7 +428,7 @@ export function CharacterRosterModal({
           type="button"
           className="roster-icon-btn"
           title={t('tabs.duplicateCharacter')}
-          aria-label={t('tabs.duplicateCharacter')}
+          aria-label={t('tabs.duplicateCharacter') + ' · ' + entry.name}
           onClick={(e) => handleDuplicateCharacter(e, entry)}
         >
           <Copy size={14} />
@@ -391,7 +437,7 @@ export function CharacterRosterModal({
           type="button"
           className="roster-icon-btn roster-icon-btn--danger"
           title={t('roster.delete')}
-          aria-label={t('roster.delete')}
+          aria-label={t('roster.delete') + ' · ' + entry.name}
           onClick={(e) => void handleDeleteCharacter(e, entry)}
         >
           <Trash2 size={14} />
@@ -468,17 +514,9 @@ export function CharacterRosterModal({
     return (
       <div
         key={entry.tab.id}
-        role="button"
-        tabIndex={0}
         draggable
         className={`roster-list-row ${isActive ? 'roster-list-row--active' : ''} ${dragging ? 'roster-item--dragging' : ''} ${targeted ? 'roster-item--drop-target' : ''}`}
         onClick={() => onSelectCharacter(entry.tab.id)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelectCharacter(entry.tab.id);
-          }
-        }}
         onDragStart={(e) => handleCharacterDragStart(e, entry)}
         onDragEnd={clearDragState}
         onDragOver={(e) => {
@@ -499,7 +537,7 @@ export function CharacterRosterModal({
         />
         <div className="roster-list-identity">
           <span className="roster-entry-name">
-            {entry.name}
+            {selectButton(entry)}
             {entry.tab.isDirty && <span className="roster-dirty-dot" title={t('roster.unsavedChanges')}>•</span>}
             {isActive && <span className="roster-pill roster-pill--active">{t('roster.active')}</span>}
           </span>
@@ -526,17 +564,9 @@ export function CharacterRosterModal({
     return (
       <article
         key={entry.tab.id}
-        role="button"
-        tabIndex={0}
         draggable
         className={`roster-card ${isActive ? 'roster-card--active' : ''} ${groupedLabel ? 'roster-card--grouped' : ''} ${dragging ? 'roster-item--dragging' : ''} ${targeted ? 'roster-item--drop-target' : ''}`}
         onClick={() => onSelectCharacter(entry.tab.id)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelectCharacter(entry.tab.id);
-          }
-        }}
         onDragStart={(e) => handleCharacterDragStart(e, entry)}
         onDragEnd={clearDragState}
         onDragOver={(e) => {
@@ -558,7 +588,7 @@ export function CharacterRosterModal({
           />
           <div className="roster-card-heading">
             <h4 className="roster-entry-name">
-              <span>{entry.name}</span>
+              {selectButton(entry)}
               {entry.tab.isDirty && <span className="roster-dirty-dot">•</span>}
             </h4>
             {subtitle && <p className="roster-entry-subtitle">{subtitle}</p>}
@@ -605,17 +635,9 @@ export function CharacterRosterModal({
     return (
       <article
         key={entry.tab.id}
-        role="button"
-        tabIndex={0}
         draggable
         className={`roster-poster-card ${isActive ? 'roster-poster-card--active' : ''} ${dragging ? 'roster-item--dragging' : ''} ${targeted ? 'roster-item--drop-target' : ''}`}
         onClick={() => onSelectCharacter(entry.tab.id)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelectCharacter(entry.tab.id);
-          }
-        }}
         onDragStart={(e) => handleCharacterDragStart(e, entry)}
         onDragEnd={clearDragState}
         onDragOver={(e) => {
@@ -643,7 +665,7 @@ export function CharacterRosterModal({
         </div>
         <div className="roster-poster-body">
           <h4 className="roster-entry-name">
-            <span>{entry.name}</span>
+            {selectButton(entry)}
             {entry.tab.isDirty && <span className="roster-dirty-dot">•</span>}
           </h4>
           {subtitle ? (
@@ -753,17 +775,8 @@ export function CharacterRosterModal({
             const groupCard = (
               <article
                 key={`group:${group.id}`}
-                role="button"
-                tabIndex={0}
-                aria-expanded={isExpanded}
                 className={`roster-group-card ${isExpanded ? 'roster-group-card--open' : ''} ${isGroupTargeted(group.id) ? 'roster-drop-target' : ''}`}
                 onClick={() => setExpandedCardGroups((prev) => toggleSetMember(prev, group.id))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setExpandedCardGroups((prev) => toggleSetMember(prev, group.id));
-                  }
-                }}
                 onDragOver={(e) => {
                   if (!draggedTabId) return;
                   e.preventDefault();
@@ -794,7 +807,11 @@ export function CharacterRosterModal({
                       {isExpanded ? <FolderOpen size={12} aria-hidden="true" /> : <Folder size={12} aria-hidden="true" />}
                       {t('roster.groupLabel')}
                     </span>
-                    <h4 className="roster-group-card-name">{renderGroupNameOrEditor(group)}</h4>
+                    <h4 className="roster-group-card-name">{editingGroupId === group.id ? renderGroupNameOrEditor(group) :
+                      <button type="button" className="roster-select" aria-expanded={isExpanded}
+                        onClick={event => { event.stopPropagation(); setExpandedCardGroups(prev => toggleSetMember(prev, group.id)); }}>
+                        {group.name}
+                      </button>}</h4>
                   </div>
                   {isExpanded ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
                 </div>
@@ -1104,6 +1121,7 @@ export function CharacterRosterModal({
               {groupMenu.currentGroupId === group.id && <Check size={14} aria-hidden="true" />}
             </button>
           ))}
+          {renderMoveActions(groupMenu)}
           <div className="roster-group-menu-divider" role="separator" />
           <button
             type="button"

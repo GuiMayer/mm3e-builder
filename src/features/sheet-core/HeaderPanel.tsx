@@ -97,6 +97,7 @@ function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>
                 <NumberInput
                   variant="compact"
                   className="hero-stat-input"
+                  aria-label={t('header.powerLevel')}
                   value={header.powerLevel}
                   onChange={(value) => updateHeader({ powerLevel: Math.max(1, value) })}
                   min={1}
@@ -110,6 +111,7 @@ function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>
                 <NumberInput
                   variant="compact"
                   className="hero-stat-input"
+                  aria-label={t('header.heroPoints')}
                   value={header.heroPoints}
                   onChange={(value) => updateHeader({ heroPoints: Math.max(0, value) })}
                   min={0}

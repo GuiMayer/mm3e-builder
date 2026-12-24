@@ -1,3 +1,5 @@
+import { useViewState } from '../../shared/hooks/viewSession';
+import { useViewPosition } from '../../shared/hooks/useViewPosition';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { replaceResourcePower } from '../../shared/lib/powerEditing';
 import { Archive, Copy, Edit3, Plus, Search, Trash2, Wand2 } from 'lucide-react';
@@ -55,9 +57,10 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     return resolved && resolved.target.kind !== 'traits' ? resolved.target : null;
   });
   const [review, setReview] = useState(false);
-  const [query, setQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState<ResourceTypeFilter>('all');
-  const [acquisitionFilter, setAcquisitionFilter] = useState<ResourceAcquisitionFilter>('all');
+  useViewPosition('page', !!(initialCreateType || initialEditTarget) && !!(editing || powerTarget));
+  const [query, setQuery] = useViewState('query', '');
+  const [typeFilter, setTypeFilter] = useViewState('typeFilter', 'all');
+  const [acquisitionFilter, setAcquisitionFilter] = useViewState('acquisitionFilter', 'all');
   const search = useDeferredValue(query);
   const hasFilters = !!query.trim() || typeFilter !== 'all' || acquisitionFilter !== 'all';
   const dialog = useAppDialog();
@@ -115,7 +118,7 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
       const pricingStrength = getResourcePricingStrength(character, resource, resources);
       const cost = getResourceCost(resource, undefined, undefined, pricingStrength);
       const powers = resource.type === 'vehicle' ? resource.systems : resource.type === 'headquarters' ? resource.effects : [];
-      return <article className="resource-card" key={resource.id}>
+      return <article data-landmark={resource.id} className="resource-card" key={resource.id}>
         <div className="resource-card__top"><span>{t(`resources.type.${resource.type}`)}</span><div><Tooltip content={t('resources.duplicate')}><button onClick={() => duplicate(resource.id)} aria-label={t('resources.duplicate')}><Copy size={16}/></button></Tooltip><Tooltip content={t('resources.editInLibrary')}><button onClick={() => setEditing({ resource, isNew: false })} aria-label={t('common.edit')}><Edit3 size={16}/></button></Tooltip><button onClick={() => void remove(resource)} aria-label={t('common.delete')}><Trash2 size={16}/></button></div></div>
         <h2>{resource.name || t('resources.unnamed')}</h2>{resource.notes && <p>{resource.notes}</p>}
         {resource.type === 'vehicle' && <p>{t(`resources.size.${resource.size}`)} · {t('resources.strengthShort')} {resource.strength} · {t('resources.defense')} {resource.defense} · {t('resources.toughness')} {resource.toughness}</p>}

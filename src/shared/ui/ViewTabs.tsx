@@ -18,6 +18,7 @@ export function ViewTabs({ activeView, onViewChange }: ViewTabsProps) {
     <div className="menubar-tabs">
       <button
         className={`menubar-tab ${activeView === 'sheet' ? 'menubar-tab--active' : ''}`}
+        aria-current={activeView === 'sheet' ? 'page' : undefined}
         onClick={() => onViewChange('sheet')}
         aria-label={t('nav.sheet')}
       >
@@ -26,6 +27,7 @@ export function ViewTabs({ activeView, onViewChange }: ViewTabsProps) {
       </button>
       <button
         className={`menubar-tab ${activeView === 'resources' ? 'menubar-tab--active' : ''}`}
+        aria-current={activeView === 'resources' ? 'page' : undefined}
         onClick={() => onViewChange('resources')}
       >
         <Archive size={13} />
@@ -33,6 +35,7 @@ export function ViewTabs({ activeView, onViewChange }: ViewTabsProps) {
       </button>
       <button
         className={`menubar-tab ${activeView === 'power-library' ? 'menubar-tab--active' : ''}`}
+        aria-current={activeView === 'power-library' ? 'page' : undefined}
         onClick={() => onViewChange('power-library')}
         aria-label={t('nav.powerLibrary')}
       >
@@ -42,6 +45,7 @@ export function ViewTabs({ activeView, onViewChange }: ViewTabsProps) {
       </button>
       <button
         className={`menubar-tab ${activeView === 'references' ? 'menubar-tab--active' : ''}`}
+        aria-current={activeView === 'references' ? 'page' : undefined}
         onClick={() => onViewChange('references')}
       >
         <Library size={13} />

@@ -1,3 +1,5 @@
+import { revealKeyboardFocus } from '../shared/hooks/useViewPosition';
+import { ViewContext, ViewSession } from '../shared/hooks/viewSession';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MenuBar } from '../shared/ui/MenuBar'
@@ -40,11 +42,36 @@ export function App() {
   const { t, i18n } = useTranslation()
   const transfer = useRef<{ open: (mode: "models" | "import") => void }>(null);
   const [activeView, setActiveView] = useState<AppView>('sheet');
+  const [session, setSession] = useState(() => new ViewSession());
+  const activeId = useCharactersStore(s => s.activeCharacterId);
+  const [generation, setGeneration] = useState(0);
+  useEffect(() => useCharactersStore.subscribe((state, previous) => {
+    const loading = state.sheetLoadVersion !== previous.sheetLoadVersion;
+    if (!loading && state.tabs.length === previous.tabs.length) return;
+    const ids = new Set(state.tabs.map(tab => tab.id));
+    const replaced = new Set<string>();
+    if (loading) {
+      for (const tab of state.tabs) {
+        const old = previous.tabs.find(item => item.id === tab.id);
+        if (old && old.character !== tab.character) replaced.add(tab.id);
+      }
+    }
+    session.reconcile(ids, replaced);
+    if (state.activeCharacterId && replaced.has(state.activeCharacterId)) setGeneration(n => n + 1);
+  }), [session]);
+  const memory = activeView === 'sheet' ? session.sheet(activeId ?? '')
+    : activeView === 'power-library' ? session.library : session[activeView];
   const [resourceEditTarget, setResourceEditTarget] = useState<ResourceEditTarget>();
   const [resourceCreateType, setResourceCreateType] = useState<ResourceType>();
   const [powerEdit, setPowerEdit] = useState<LibraryPowerEdit | null>(null);
   const [powerEditError, setPowerEditError] = useState<string | null>(null);
   
+  const navigate = (view: AppView, target?: ResourceEditTarget, createType?: ResourceType) => {
+    setResourceEditTarget(target);
+    setResourceCreateType(createType);
+    setActiveView(view);
+  };
+
   // PDF export with preview dialog
   const {
     exportPDF,
@@ -91,8 +118,16 @@ export function App() {
       <ToastViewport />
       <div className="app-root">
         <MenuBar transferRef={transfer}
+          onRestore={() => {
+            setPowerEdit(null);
+            setResourceEditTarget(undefined);
+            setResourceCreateType(undefined);
+            setSession(new ViewSession());
+            setGeneration(n => n + 1);
+            setActiveView('sheet');
+          }}
           activeView={activeView} 
-          onViewChange={(view) => { setResourceEditTarget(undefined); setResourceCreateType(undefined); setActiveView(view); }}
+          onViewChange={navigate}
           onExportPDF={exportPDF}
           isGeneratingPreview={isGeneratingPreview}
         />
@@ -101,12 +136,13 @@ export function App() {
           fallback={(error) => <ErrorFallback error={error} />}
           resetKeys={[activeView]}
         >
-          <main className="app-main">
+          <main className="app-main" onFocusCapture={event => revealKeyboardFocus(event.target)}>
             <ModifierRecoveryNotice />
-            {activeView === 'sheet' ? (
-              <SheetView
-                onEditResource={(target) => { setResourceCreateType(undefined); setResourceEditTarget(target); setActiveView('resources'); }}
-                onCreateResource={(type) => { setResourceEditTarget(undefined); setResourceCreateType(type); setActiveView('resources'); }}
+            <ViewContext.Provider value={memory}>
+              {activeView === 'sheet' ? (
+              <SheetView key={JSON.stringify([activeId, generation])} explicit={!!powerEdit}
+                onEditResource={target => navigate('resources', target)}
+                onCreateResource={type => navigate('resources', undefined, type)}
               />
             ) : activeView === 'resources' ? (
               <Suspense fallback={<div className="panel">{t('common.loading')}</div>}>
@@ -117,7 +153,7 @@ export function App() {
                 <PowerLibraryView onTransfer={mode => transfer.current?.open(mode)} onOpenPower={edit => {
                   const store = useCharactersStore.getState();
                   if (!store.tabs.some(tab => tab.id === edit.tabId)) return;
-                  store.setActiveCharacter(edit.tabId); setPowerEditError(null); setPowerEdit(edit); setActiveView('sheet');
+                  store.setActiveCharacter(edit.tabId); setPowerEditError(null); setPowerEdit(edit); navigate('sheet');
                 }}/>
               </Suspense>
             ) : (
@@ -125,6 +161,7 @@ export function App() {
                 <ReferencesView />
               </Suspense>
             )}
+            </ViewContext.Provider>
           </main>
         </ErrorBoundary>
 
@@ -168,10 +205,9 @@ export function App() {
       <style>{`
         /* Global mobile UX improvements */
         @media (max-width: 768px) {
-          /* Smooth scrolling for better UX */
-          html {
+          @media (prefers-reduced-motion: no-preference) { html {
             scroll-behavior: smooth;
-          }
+          } }
 
           /* Optimize touch scrolling */
           * {

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useRef, useEffect, useLayoutEffect } from 'react';
 import type { InputHTMLAttributes } from 'react';
 import { ChevronUp, ChevronDown } from 'lucide-react';
@@ -22,6 +23,9 @@ export function NumberInput({
   variant = 'medium',
   ...rest
 }: NumberInputProps) {
+  const { t } = useTranslation();
+  const name = rest['aria-label'] || rest.title || rest.placeholder;
+  const actionLabel = (action: string) => name ? `${action} · ${name}` : action;
   const holdIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const holdTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const currentValueRef = useRef(value);
@@ -133,7 +137,7 @@ export function NumberInput({
         onBlur={() => stopHold()}
         onClick={(e) => { if (e.detail === 0) handleDecrement(); }}
         disabled={disabled || (min !== undefined && value <= min)}
-        aria-label="Decrement"
+        aria-label={actionLabel(t('number.decrease'))}
       >
         <ChevronDown size={iconSize} />
       </button>
@@ -162,7 +166,7 @@ export function NumberInput({
         onBlur={() => stopHold()}
         onClick={(e) => { if (e.detail === 0) handleIncrement(); }}
         disabled={disabled || (max !== undefined && value >= max)}
-        aria-label="Increment"
+        aria-label={actionLabel(t('number.increase'))}
       >
         <ChevronUp size={iconSize} />
       </button>
@@ -248,7 +252,8 @@ export function NumberInput({
         }
 
         .number-input-wrapper .number-input-btn:focus-visible {
-          outline: none;
+          outline: 2px solid var(--c-text);
+          outline-offset: -3px;
         }
 
         .number-input-btn:active:not(:disabled) {

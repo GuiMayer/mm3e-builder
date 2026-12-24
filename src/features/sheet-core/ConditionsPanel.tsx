@@ -1,5 +1,6 @@
+import { useViewState } from '../../shared/hooks/viewSession';
 import { Tooltip } from '../../shared/ui/Tooltip';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useSessionStore } from '../../store/sessionStore';
 import { useTranslation } from 'react-i18next';
 import { CONDITIONS, BASIC_CONDITIONS, COMBINED_CONDITIONS } from '../../data/conditions';
@@ -17,7 +18,7 @@ export function ConditionsPanel() {
   const toggleCondition = useSessionStore((s) => s.toggleCondition);
   const clearConditions = useSessionStore((s) => s.clearConditions);
 
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useViewState('conditions', true);
   const bodyId = useId();
   const titleId = `${bodyId}-title`;
   const statusId = `${bodyId}-status`;
@@ -26,7 +27,7 @@ export function ConditionsPanel() {
   const realActive = [...activeConditions].filter((id) => id !== 'normal').length;
 
   return (
-    <section className="panel conditions-panel">
+    <section data-landmark="conditions" className="panel conditions-panel">
       <div className={`panel-header sheet-disclosure-header${open ? '' : ' sheet-disclosure-header--collapsed'}`}>
         <h2 className="panel-title">
           <button

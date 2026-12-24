@@ -59,6 +59,7 @@ const LANGUAGES = Object.keys(i18n.options.resources ?? {}).map((id) => ({
 import type { Request, Preset } from './TransferCenter';
 const TransferCenter = lazy(() => import('./TransferCenter'));
 interface MenuBarProps {
+  onRestore?: () => void;
   transferRef?: React.Ref<{ open: (mode: 'models' | 'import') => void }>;
   activeView: AppView;
   onViewChange: (v: AppView) => void;
@@ -66,7 +67,7 @@ interface MenuBarProps {
   isGeneratingPreview: boolean;
 }
 
-export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, isGeneratingPreview }: MenuBarProps) {
+export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onExportPDF, isGeneratingPreview }: MenuBarProps) {
   const { t, i18n: i18nInstance } = useTranslation();
   
   // Store
@@ -280,7 +281,7 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
 
   return (
     <>
-      {transfer && <Suspense fallback={null}><TransferCenter request={transfer} close={() => setTransfer(null)} /></Suspense>}
+      {transfer && <Suspense fallback={null}><TransferCenter onRestore={onRestore} request={transfer} close={() => setTransfer(null)} /></Suspense>}
       {themeEditorOpen && <Suspense fallback={null}><CustomThemeEditor onClose={closeThemeEditor} /></Suspense>}
       {/* Mobile Drawer - rendered outside header to avoid position conflicts */}
       <MobileDrawer

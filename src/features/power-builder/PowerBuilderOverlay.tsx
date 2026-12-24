@@ -742,7 +742,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                             <NumberInput
                               variant="small"
                               className="build-input build-input--small"
-                              value={packageRanks ?? comp.ranks}
+                              aria-label={t('builder.ranks')} value={packageRanks ?? comp.ranks}
                               onChange={(value) =>
                                 updateComponent(comp.id, {
                                   ranks: Math.max(1, value),

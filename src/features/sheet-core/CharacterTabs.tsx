@@ -67,6 +67,16 @@ export function CharacterTabs() {
     return () => { observer.disconnect(); container.removeEventListener('scroll', update); container.removeEventListener('wheel', wheel); };
   }, [tabs]);
 
+  const reveal = (button: HTMLElement) => {
+    const container = tabsContainerRef.current;
+    const tab = button.closest('.character-tab');
+    if (!container || !tab) return;
+    const { left, right } = container.getBoundingClientRect();
+    const rect = tab.getBoundingClientRect();
+    if (rect.left < left) container.scrollLeft += rect.left - left - 4;
+    else if (rect.right > right) container.scrollLeft += rect.right - right + 4;
+  };
+
   // Handle tab click
   const handleTabClick = (characterId: string) => {
     setActiveCharacter(characterId);
@@ -97,7 +107,12 @@ export function CharacterTabs() {
 
     if (!await dialog.confirm({ title: t('tabs.closeTitle'), message: t('tabs.closeConfirm'), confirmLabel: t('tabs.closeAction'), danger: true })) return;
 
+    const next = useCharactersStore.getState().tabs.findIndex(tab => tab.id === characterId);
     removeCharacter(characterId);
+    requestAnimationFrame(() => {
+      const remaining = tabsContainerRef.current?.querySelectorAll<HTMLButtonElement>('.character-tab-label');
+      (remaining?.[next] ?? remaining?.[next - 1] ?? document.querySelector<HTMLButtonElement>('.character-tabs-action--new'))?.focus();
+    });
   };
 
   // Drag and drop handlers
@@ -137,7 +152,12 @@ export function CharacterTabs() {
     ) as HTMLElement;
 
     if (activeTabElement) {
-      activeTabElement.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      const container = tabsContainerRef.current;
+      const distance = activeTabElement.getBoundingClientRect().left - container.getBoundingClientRect().left;
+      container.scrollBy({
+        left: distance + (activeTabElement.clientWidth - container.clientWidth) / 2,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
     }
   }, [activeCharacterId]);
 
@@ -183,7 +203,7 @@ export function CharacterTabs() {
                       className={`character-tab ${isActive ? 'character-tab--active' : ''} ${
                         isDragging ? 'character-tab--dragging' : ''
                       } ${isDragOver ? 'character-tab--drag-over' : ''}`}
-                      onClick={() => handleTabClick(tab.id)}
+                      onFocus={event => reveal(event.target)}
                       draggable
                       onDragStart={(e) => handleDragStart(e, index)}
                       onDragOver={(e) => handleDragOver(e, index)}
@@ -191,16 +211,32 @@ export function CharacterTabs() {
                       onDragLeave={handleDragLeave}
                       title={getTabLabel(tab)}
                     >
-                      <span className="character-tab-label">
+                      <button type="button" className="character-tab-label"
+                        aria-current={isActive ? 'true' : undefined}
+                        aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
+                        title={getTabLabel(tab) + ' · ' + t('tabs.moveHint')}
+                        onClick={() => handleTabClick(tab.id)}
+                        onKeyDown={event => {
+                          if (!event.altKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+                          event.preventDefault();
+                          const target = index + (event.key === 'ArrowLeft' ? -1 : 1);
+                          if (!tabs[target]) return;
+                          const ids = tabs.map(item => item.id);
+                          ids.splice(index, 1);
+                          ids.splice(target, 0, tab.id);
+                          reorderTabs(ids);
+                          const button = event.currentTarget;
+                          requestAnimationFrame(() => { button.focus(); reveal(button); });
+                        }}>
                         {getTabLabel(tab)}
                         {tab.isDirty && <span className="character-tab-dirty">•</span>}
-                      </span>
+                      </button>
                       <button
                         type="button"
                         className="character-tab-close"
                         onClick={(e) => handleCloseTab(e, tab.id)}
                         title={t('tabs.closeCharacter')}
-                        aria-label={t('tabs.closeCharacter')}
+                        aria-label={t('tabs.closeCharacter') + ' · ' + getTabLabel(tab)}
                       >
                         <X size={14} />
                       </button>
@@ -390,6 +426,13 @@ export function CharacterTabs() {
         }
 
         .character-tab-label {
+          cursor: pointer;
+          background: transparent;
+          font: inherit;
+          border: none;
+          padding: 0;
+          min-height: 24px;
+          min-width: 0;
           flex: 1;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -407,6 +450,8 @@ export function CharacterTabs() {
         }
 
         .character-tab-close {
+          min-width: 24px;
+          min-height: 24px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -420,6 +465,7 @@ export function CharacterTabs() {
           opacity: 0;
         }
 
+        .character-tab:focus-within .character-tab-close,
         .character-tab:hover .character-tab-close {
           opacity: 1;
         }
@@ -490,13 +536,8 @@ export function CharacterTabs() {
             padding: var(--s-xs);
           }
 
-          .character-tab-close {
-            opacity: 1;
-          }
-
-          .character-tab-label {
-            font-size: 12px;
-          }
+          .character-tab-close { opacity: 1; }
+          .character-tab-label { font-size: 12px; }
         }
       `}</style>
     </div>

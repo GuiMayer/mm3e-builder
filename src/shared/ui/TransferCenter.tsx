@@ -183,7 +183,7 @@ function defaults(data: DataSet, preset: Preset, importing = false): Selection {
     portraits: true,
   };
 }
-export default function TransferCenter({ request, close }: { request: Request; close: () => void }) {
+export default function TransferCenter({ request, close, onRestore }: { request: Request; close: () => void; onRestore?: () => void }) {
   const { t, i18n } = useTranslation();
   const tr = (key: string) => t(`transfer.${key}`);
   const dialog = useAppDialog();
@@ -338,6 +338,7 @@ export default function TransferCenter({ request, close }: { request: Request; c
           restore ? (incoming.kind === 'full' ? 'full' : 'legacy') : 'merge',
         );
         close();
+        if (restore && !reload) onRestore?.();
         if (reload) window.location.reload();
         else await dialog.alert({ message: tr('done') });
       } else {

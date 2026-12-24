@@ -1,3 +1,4 @@
+import { useViewState } from '../../shared/hooks/viewSession';
 import { useMemo, useState } from 'react';
 import { Plus, Trash2, Pencil, Check, X } from 'lucide-react';
 import { useOffenseSummary, type IOffenseEntry } from '../../shared/hooks/useOffenseSummary';
@@ -53,7 +54,7 @@ export function OffensePanel() {
   const { setManualOffenseRows } = useCharacterActions();
   const manualRows = character.manualOffenseRows ?? [];
 
-  const [activeFilter, setActiveFilter] = useState<EffectFilter>('all');
+  const [activeFilter, setActiveFilter] = useViewState('offense', 'all');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [addingNew, setAddingNew] = useState(false);
   const [draft, setDraft] = useState<Omit<IManualOffenseRow, 'id'>>({

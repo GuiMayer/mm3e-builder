@@ -4,12 +4,16 @@ import { NumberInput, type NumberInputProps } from '../shared/ui/NumberInput';
 
 // Preserve refs across renders and apply layout effects after committing the tree.
 const hooks = vi.hoisted(() => ({ refs: [] as { current: unknown }[], cursor: 0, layouts: [] as (() => void)[], cleanups: [] as (() => void)[] }));
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key === 'number.increase' ? 'Aumentar' : 'Diminuir' }),
+}));
 vi.mock('react', () => ({
   useRef: (initial: unknown) => hooks.refs[hooks.cursor++] ?? (hooks.refs[hooks.cursor - 1] = { current: initial }),
   useLayoutEffect: (effect: () => void) => hooks.layouts.push(effect),
   useEffect: (effect: () => (() => void)) => { if (!hooks.cleanups.length) hooks.cleanups.push(effect()); },
 }));
 type ButtonProps = {
+  'aria-label': string;
   onMouseDown: (event: MouseEvent) => void; onMouseUp: (event: MouseEvent) => void;
   onClick: (event: MouseEvent) => void; onBlur: () => void; onTouchCancel: (event: TouchEvent) => void;
 };
@@ -27,6 +31,12 @@ beforeEach(() => {
 afterEach(() => { hooks.cleanups.forEach(cleanup => cleanup()); vi.useRealTimers(); });
 
 describe('NumberInput interactions', () => {
+  it('announces the direction and the field instead of an anonymous stepper', () => {
+    const { increment, decrement } = render({ value: 1, onChange: vi.fn(), 'aria-label': 'Esquiva' });
+    expect(increment['aria-label']).toBe('Aumentar · Esquiva');
+    expect(decrement['aria-label']).toBe('Diminuir · Esquiva');
+  });
+
   it('advances on every repeat using the newest value and callback across rerenders', () => {
     let props: NumberInputProps = { value: 0, onChange: vi.fn() };
     const first = vi.fn((value: number) => { props = { ...props, value }; render(props); });

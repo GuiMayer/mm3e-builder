@@ -1,3 +1,5 @@
+import { useViewState, type LibrarySection } from '../../shared/hooks/viewSession';
+import { useViewPosition } from '../../shared/hooks/useViewPosition';
 import { lazy, Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Search } from 'lucide-react';
@@ -25,19 +27,28 @@ const CharacterCreationDialog = lazy(()=>import('../character-creation/Character
 
 const PowerBuilderOverlay = lazy(() => import('../power-builder/PowerBuilderOverlay').then(module => ({ default: module.PowerBuilderOverlay })));
 
+function LibraryPane({ section, children }: { section: LibrarySection; children: React.ReactNode }) {
+  useViewPosition(section);
+  return children;
+}
+
 export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mode: 'models'|'import') => void; onOpenPower: (edit: LibraryPowerEdit) => void }) {
   const { t, i18n } = useTranslation(); const dialog = useAppDialog();
   const tabs = useCharactersStore(state => state.tabs);
   const resources = useResourcesStore(state => state.resources);
   const library = usePersonalLibraryStore();
-  const [section, setSection] = useState<'profiles' | 'characters' | 'models'>('profiles');
+  const [section, setSection] = useViewState('section', 'profiles');
   const [pendingPower, setPendingPower] = useState<ICharacterPower | null>(null);
   const [creatingCharacter,setCreatingCharacter] = useState(false);
   const [destinationError, setDestinationError] = useState<string | null>(null);
-  const [query, setQuery] = useState(''); const search = useDeferredValue(query);
-  const [characterFilter, setCharacterFilter] = useState('');
-  const [selectedPower, setSelectedPower] = useState('');
-  const [selectedModel, setSelectedModel] = useState('');
+  const characterSearch = useViewState('characterQuery', '');
+  const modelSearch = useViewState('modelQuery', '');
+  const [query, setQuery] = section === 'characters' ? characterSearch : modelSearch;
+  const search = useDeferredValue(query);
+  const [filter, setCharacterFilter] = useViewState('characterFilter', '');
+  const characterFilter = tabs.some(tab => tab.id === filter) ? filter : '';
+  const [selectedPower, setSelectedPower] = useViewState('selectedPower', '');
+  const [selectedModel, setSelectedModel] = useViewState('selectedModel', '');
   const [editor, setEditor] = useState<{ draft: PersonalPowerModel; original?: PersonalPowerModel } | null>(null);
   const [compositionOpen, setCompositionOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -58,9 +69,9 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
   const powers = tabs.flatMap(tab => tab.character.powers.map(power => ({ tab, power, key: `${tab.id}:${power.id}` })))
     .filter(item => (!characterFilter || item.tab.id === characterFilter) && words.every(word => normalize([item.power.name, item.power.notes, item.tab.character.header.name, ...(item.power.descriptors ?? [])].join(' ')).includes(word)))
     .sort((a, b) => a.power.name.localeCompare(b.power.name, i18n.language) || a.tab.character.header.name.localeCompare(b.tab.character.header.name, i18n.language));
-  const currentPower = tabs.flatMap(tab => tab.character.powers.map(power => ({ tab, power, key: `${tab.id}:${power.id}` }))).find(item => item.key === selectedPower);
+  const currentPower = powers.find(item => item.key === selectedPower);
   const models = searchPersonalModels(library.models, search, i18n.language);
-  const currentModel = library.models.find(model => model.id === selectedModel);
+  const currentModel = models.find(model => model.id === selectedModel);
   const beginModel = (power: ICharacterPower) => { setError(null); setEditor({ draft: createPersonalModel(power) }); };
   const saveModel = () => {
     if (!editor) return;
@@ -76,9 +87,10 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
   };
   return <div className="personal-library">
     <h1>{t('personalLibrary.title')}</h1>
-    <nav className="personal-library-tabs" aria-label={t('personalLibrary.sources')}>{(['profiles', 'characters', 'models'] as const).map(value => <button key={value} type="button" aria-pressed={section === value} onClick={() => { setSection(value); setQuery(''); setMessage(null); setError(null); }}>{t(`personalLibrary.${value}`)}</button>)}</nav>
+    <nav className="personal-library-tabs" aria-label={t('personalLibrary.sources')}>{(['profiles', 'characters', 'models'] as const).map(value => <button key={value} type="button" aria-pressed={section === value} onClick={() => { setSection(value); setMessage(null); setError(null); }}>{t(`personalLibrary.${value}`)}</button>)}</nav>
     {(error || library.error) && <div role="alert"><p>{t(error ?? library.error!)}</p>{library.error && <div className="personal-actions"><button onClick={() => { library.reload(); setError(null); }}>{t('personalLibrary.reload')}</button>{library.source !== null && <button onClick={() => void exportOriginal()}>{t('personalLibrary.exportOriginal')}</button>}</div>}</div>}
     {message && <p role="status">{t(message)}</p>}
+    <LibraryPane key={section} section={section}>
     {section === 'profiles' ? <PowerLibraryDialog embedded strength={0} strengthForPower={strengthForPower} costUnit="PP" onUse={usePower}/> : <div className="power-library-embedded">
       <div className={`power-library-dialog ${section === 'models' ? currentModel ? 'power-library-dialog--detail' : '' : currentPower ? 'power-library-dialog--detail' : ''}`}>
       <header><div><h2>{t(`personalLibrary.${section}`)}</h2><p>{t(section === 'models' ? 'personalLibrary.backupNotice' : 'personalLibrary.charactersHelp')}</p></div>
@@ -89,6 +101,7 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
         </div>}
       </header>
       <div className="power-library-filters"><label className="power-library-search"><Search size={17}/><input value={query} onChange={event => setQuery(event.target.value)} aria-label={t(section === 'models' ? 'personalLibrary.searchModels' : 'personalLibrary.searchPowers')} placeholder={t(section === 'models' ? 'personalLibrary.searchModels' : 'personalLibrary.searchPowers')}/></label>
+        {(query || (section === 'characters' && characterFilter)) && <button className="library-clear" onClick={() => { setQuery(''); if (section === 'characters') setCharacterFilter(''); }}>{t('resources.clearFilters')}</button>}
         {section === 'characters' && <select className="app-select" value={characterFilter} aria-label={t('personalLibrary.characters')} onChange={event => setCharacterFilter(event.target.value)}><option value="">{t('personalLibrary.allCharacters')}</option>{tabs.map(tab => <option key={tab.id} value={tab.id}>{tab.character.header.name || t('tabs.unnamed')}</option>)}</select>}
       </div>
       <div className={`power-library-workspace ${section === 'models' ? 'power-library-workspace--no-sidebar' : ''}`}>
@@ -98,7 +111,7 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
         </nav>}
         <div className="power-library-results" aria-label={t('powerLibrary.results')}><p className="power-library-count">{t('personalLibrary.resultCount', { count: section === 'characters' ? powers.length : models.length })}</p>{section === 'characters' ? <>{powers.map(item => <button key={item.key} className="power-library-result" aria-pressed={item.key === selectedPower} onClick={() => setSelectedPower(item.key)}><strong>{item.power.name || t('powers.unnamed')}</strong><small>{item.tab.character.header.name || t('tabs.unnamed')} · {calculatePowerPricing(item.power, POWER_DEFS, MODIFIER_DEFS, getPricingStrengthContext(item.tab.character, resources)).total} PP</small>{item.power.notes && <span>{item.power.notes}</span>}</button>)}{!powers.length && <p>{t('personalLibrary.emptyPowers')}</p>}</> : <>{models.map(model => <button key={model.id} className="power-library-result" aria-pressed={model.id === selectedModel} onClick={() => setSelectedModel(model.id)}><strong>{model.name}</strong>{model.description && <span>{model.description}</span>}</button>)}{!models.length && <p>{t('personalLibrary.emptyModels')}</p>}</>}</div>
         <section className="power-library-preview" aria-label={t('powerLibrary.preview')}>
-          <button className="power-library-back" onClick={() => { setSelectedPower(''); setSelectedModel(''); }}><ArrowLeft size={16}/>{t('powerLibrary.back')}</button>
+          <button className="power-library-back" onClick={() => { if (section === 'characters') setSelectedPower(''); else setSelectedModel(''); }}><ArrowLeft size={16}/>{t('powerLibrary.back')}</button>
           {section === 'characters' ? currentPower ? <><h3>{currentPower.power.name || t('powers.unnamed')}</h3><p className="power-library-source">{currentPower.tab.character.header.name || t('tabs.unnamed')}</p><div className="personal-actions"><button disabled={library.error === 'personalLibrary.readError'} onClick={() => beginModel(currentPower.power)}>{t('personalLibrary.saveModel')}</button></div><PowerCompositionPreview power={currentPower.power} strength={getPricingStrengthContext(currentPower.tab.character, resources)} showCost={false}/><footer><strong>{calculatePowerPricing(currentPower.power, POWER_DEFS, MODIFIER_DEFS, getPricingStrengthContext(currentPower.tab.character, resources)).total} PP</strong><button className="power-library-apply" onClick={() => onOpenPower({ tabId: currentPower.tab.id, draft: structuredClone(currentPower.power), original: structuredClone(currentPower.power) })}>{t('personalLibrary.editPower')}</button></footer></> : <p>{t('personalLibrary.choose')}</p> : currentModel ? <>
             <div className="personal-actions"><button onClick={() => { setError(null); setEditor({ draft: structuredClone(currentModel), original: structuredClone(currentModel) }); }}>{t('personalLibrary.edit')}</button><button onClick={() => { const copy = duplicatePersonalModel(currentModel); copy.name = t('personalLibrary.copyName', { name: copy.name.slice(0, 190) }); copy.power.name = copy.name; if (library.put(copy)) setSelectedModel(copy.id); }}>{t('personalLibrary.duplicate')}</button><button onClick={async () => { if (await dialog.confirm({ title: t('personalLibrary.delete'), message: t('personalLibrary.deleteConfirm', { name: currentModel.name }), danger: true }) && library.remove(currentModel)) setSelectedModel(''); }}>{t('personalLibrary.delete')}</button></div>
             <PersonalModelDetail key={`${currentModel.id}:${currentModel.updatedAt}`} model={currentModel} strength={0} strengthForPower={strengthForPower} onUse={usePower} footer/>
@@ -106,6 +119,7 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
         </section>
       </div></div>
     </div>}
+    </LibraryPane>
     {pendingPower && !creatingCharacter && <PowerDestinationDialog power={pendingPower} error={destinationError} onClose={() => { setPendingPower(null); setDestinationError(null); }} onSelect={selectDestination} onCreate={() => setCreatingCharacter(true)}/>}
     {creatingCharacter && <Suspense fallback={<p role="status">{t('common.loading')}</p>}><CharacterCreationDialog onClose={()=>setCreatingCharacter(false)} onCreated={id=>{setCreatingCharacter(false);selectDestination(id);}}/></Suspense>}
     {editor && !compositionOpen && <PersonalModelEditor model={editor.draft} onChange={draft => setEditor({ ...editor, draft })} onComposition={() => setCompositionOpen(true)} onSave={saveModel} onClose={() => setEditor(null)} error={library.error}/>}

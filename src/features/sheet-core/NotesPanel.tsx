@@ -1,4 +1,5 @@
-import { memo, useId, useState } from 'react';
+import { useViewState } from '../../shared/hooks/viewSession';
+import { memo, useId } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useCharacterSelector } from '../../shared/hooks/useActiveCharacter';
@@ -16,13 +17,13 @@ function NotesPanelComponent() {
   const character = useCharacterSelector(useShallow((value) => ({ notes: value.notes })));
   const { setNotes } = useCharacterActions();
   const notes = character.notes ?? '';
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useViewState('notes', false);
   const bodyId = useId();
   const titleId = `${bodyId}-title`;
   const countId = `${bodyId}-count`;
 
   return (
-    <section className="panel notes-panel">
+    <section data-landmark="notes" className="panel notes-panel">
       <div className={`panel-header sheet-disclosure-header${open ? '' : ' sheet-disclosure-header--collapsed'}`}>
         <h2 className="panel-title">
           <button

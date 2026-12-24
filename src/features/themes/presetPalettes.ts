@@ -1,8 +1,8 @@
 /* Original built-in palette values; custom editing never mutates these records. */
 export const PRESET_PALETTES = {
   "dark-knight": {
-    "primary": "#6C63FF",
-    "primary-hover": "#7B73FF",
+    "primary": "#A29AFF",
+    "primary-hover": "#B7B1FF",
     "primary-muted": "rgba(108, 99, 255, 0.15)",
     "accent": "#FF6B9D",
     "success": "#4ADE80",
@@ -17,7 +17,7 @@ export const PRESET_PALETTES = {
     "border-active": "rgba(108, 99, 255, 0.5)",
     "text": "#F0F0F5",
     "text-secondary": "#9CA3AF",
-    "text-muted": "#6B7280",
+    "text-muted": "#9198AB",
     "text-inverse": "#0D0D14"
   },
   "arc-reactor": {
@@ -37,12 +37,12 @@ export const PRESET_PALETTES = {
     "border-active": "rgba(0, 212, 255, 0.5)",
     "text": "#E8F4F8",
     "text-secondary": "#8BA4B8",
-    "text-muted": "#5A7A92",
+    "text-muted": "#87A4BC",
     "text-inverse": "#0A1628"
   },
   "cyberpunk": {
-    "primary": "#FF2D6B",
-    "primary-hover": "#FF4D83",
+    "primary": "#FF89B2",
+    "primary-hover": "#FFA1C0",
     "primary-muted": "rgba(255, 45, 107, 0.15)",
     "accent": "#FFD600",
     "success": "#4ADE80",
@@ -57,7 +57,7 @@ export const PRESET_PALETTES = {
     "border-active": "rgba(255, 45, 107, 0.5)",
     "text": "#F5E6F0",
     "text-secondary": "#B88FAF",
-    "text-muted": "#7A5A74",
+    "text-muted": "#B991B0",
     "text-inverse": "#1A0A1E"
   },
   "dark-glass": {
@@ -142,11 +142,11 @@ export const PRESET_PALETTES = {
   },
   "light-print": {
     "primary": "#2563EB",
-    "primary-hover": "#3B82F6",
+    "primary-hover": "#143F9E",
     "primary-muted": "rgba(37, 99, 235, 0.1)",
     "accent": "#7C3AED",
-    "success": "#16A34A",
-    "warning": "#D97706",
+    "success": "#117539",
+    "warning": "#924800",
     "error": "#DC2626",
     "info": "#2563EB",
     "bg": "#FAFAFA",
@@ -157,7 +157,7 @@ export const PRESET_PALETTES = {
     "border-active": "rgba(37, 99, 235, 0.5)",
     "text": "#111827",
     "text-secondary": "#4B5563",
-    "text-muted": "#9CA3AF",
+    "text-muted": "#58657A",
     "text-inverse": "#FFFFFF"
   }
 } as const;

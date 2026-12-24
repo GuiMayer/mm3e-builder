@@ -469,6 +469,7 @@ h1, h2, h3, h4, h5, h6 {
 /* ── Reduced Motion ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -681,4 +682,32 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--r-sm);
   font-size: 0.875rem;
   color: var(--c-warning);
+}
+
+/* The blue on tinted controls needs darker ink than on the plain page. */
+:root[data-theme="light-print"] :is(.targeted-filter--active, .power-mod-tag, .power-new-btn) {
+  color: color-mix(in srgb, var(--c-primary) 80%, var(--c-text));
+}
+
+/* Keep the attribute tint on light surfaces without using it as text ink. */
+:root[data-style="glass"],
+:root[data-scheme="light"] { --skill-badge-ink: var(--c-text); }
+:root .app-root :is(button, a, input, select, textarea, [tabindex]):focus-visible,
+:root [role="dialog"] :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--c-text);
+  outline-offset: -2px;
+}
+:root .app-main :is(button, a, input, select, textarea, [tabindex]):focus-visible:not([role="dialog"] *) {
+  scroll-margin-top: 11rem;
+}
+:root .app-root .character-tab-label:focus-visible,
+:root [role="dialog"] .roster-select:focus-visible { outline-offset: 2px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  html, .app-main *, .character-tabs-shell *, [role="dialog"] * {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

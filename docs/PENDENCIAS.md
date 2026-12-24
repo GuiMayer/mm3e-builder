@@ -1,14 +1,56 @@
 # Pendências e manutenção
 
-Revisão: 07/10/2026 (versão declarada: v1.22.2).
-Este é o ponto central para trabalho ainda aberto. As constatações abaixo vieram
-da comparação entre documentação, código e fontes de regras; não constituem
-uma certificação completa das regras.
+Última revisão em 24/12/2026 para a v1.28.0. Este documento reúne o trabalho
+em aberto, as decisões de produto e as limitações conhecidas.
 
 Manter apenas pendências, decisões abertas e limitações relevantes. Quando um
 item terminar, removê-lo daqui. Descrever o comportamento resultante no guia
 correspondente, sem criar relatório de conclusão, arquivo de auditoria encerrada
 ou lista histórica de documentos removidos.
+
+## UX — melhorias em aberto
+
+### P1 — validação de acessibilidade em dispositivos reais
+
+- [ ] Testar com leitor de tela e toque físico a troca e a reordenação de
+  personagens, os controles numéricos e o retorno de foco em diálogos
+  empilhados. Incluir o editor de modelos, a escolha de destino da Biblioteca
+  e listas longas. Conferir os fluxos do [guia de navegação](guides/navigation.md).
+  O teste de navegador em `scripts/check-view-session.cjs` cobre teclado e
+  navegação, mas não verifica a experiência com tecnologia assistiva.
+
+### P2 — reduzir esforço recorrente, sem versão definida
+
+- [ ] **04 · Power Builder.** Priorizar efeito ou poder pronto, revelar
+  modificadores conforme a escolha, evitar preço provisório de 1 PP sem
+  efeito e uniformizar traduções. Validar o custo antes de salvar sem
+  acrescentar etapas obrigatórias para jogadores experientes.
+- [ ] **05 · Navegação.** Testar “Ir para” com seções da ficha, reduzir o peso
+  das barras superiores e distinguir o seletor de personagens do cartão de PP.
+  Comparar desktop e celular antes de mover atalhos de exportação.
+- [ ] **06 · Biblioteca, Recursos e exportação.** Mostrar destino, cópia ou
+  vínculo e fichas afetadas antes da edição. Avaliar recentes, criação por
+  tipo e resumo dos dados privados e retratos incluídos na exportação.
+  Separar visualmente a limpeza de dados das ações de transferência.
+- [ ] **07 · Consistência visual.** Padronizar hierarquia de títulos, metadados,
+  ações principais, expansão e estados entre as quatro áreas e estilos.
+
+### P3 — validar antes de implementar
+
+- [ ] **08 · Uso em mesa.** Comparar navegação rápida com uma visão compacta
+  reversível, ações fixadas por ficha e regras favoritas. Medir tempo e erros
+  em uma rodada com ataque, condição e resistência.
+- [ ] **09 · Evolução.** Testar prévia descartável de compras com saldo e
+  limites antes e depois. Confirmar se agrega valor à previsão atual sem
+  modificar a ficha ou o histórico até a confirmação.
+
+### 01 · Primeiro acesso — reservado para a fase de manutenção
+
+- [ ] **Somente quando restarem correções de bugs.** Com zero fichas, o campo
+  de nome aceita foco, mas o texto digitado desaparece. Após concluir a leitura
+  dos dados, oferecer ficha em branco, arquétipo ou importação. Distinguir
+  falha de carregamento de coleção vazia. Quem já tem ficha deve retomá-la
+  diretamente. Verificar que o primeiro nome salvo permanece após recarregar.
 
 ## Pendências confirmadas no código
 
@@ -32,12 +74,8 @@ uso atual, entrada/saída documentadas e não repovoam `docs/` com snapshots.
 
 Não são compromissos de implementação nem impedimentos para usar a versão atual.
 
-- **QA acessível e toque real:** completar verificação em aparelho com toque,
-  leitor de tela e foco/diálogos empilhados, incluindo o editor de modelos e o
-  popup de destino da biblioteca. Cobrir listas extensas, retorno de foco ao
-  fechar e edição concorrente em outra janela. Avaliar automatizar poucos
-  fluxos essenciais de navegador; os gates atuais não possuem uma suíte E2E
-  dedicada. Testes em viewport mobile não substituem toque real ou leitor de tela.
+- **Edição concorrente.** Verificar o comportamento da ficha quando os dados
+  locais mudam em outra janela durante uma edição.
 - **Templates de recursos e personagens auxiliares:** avaliar demanda por
   itens comuns de equipamento/veículos/bases e fichas vinculadas de invocações,
   minions ou sidekicks. As três receitas que alteram atributos ausentes não
@@ -45,6 +83,34 @@ Não são compromissos de implementação nem impedimentos para usar a versão a
 - **Armazenamento em pasta:** explorar apenas se houver decisão de criar uma
   versão desktop. Contas, backend e sincronização obrigatória continuam fora
   do escopo atual.
+
+### Sistema de feedback — proposta opcional
+
+**Objetivo:** permitir que usuários enviem bugs, sugestões, dúvidas ou elogios
+sem precisar entrar no GitHub. A proposta deve permanecer pequena e discreta,
+sem transformar o aplicativo em uma plataforma de suporte.
+
+**Fluxo proposto:** adicionar um botão “Enviar feedback” no menu de
+configurações ou no rodapé. O botão abre um modal com o tipo de feedback, uma
+mensagem e, opcionalmente, um e-mail para resposta. O envio pode utilizar um
+formulário externo (Tally, Formspark ou equivalente) ou um endpoint mínimo em
+Cloudflare Worker. Para quem quiser acompanhamento público, oferecer também um
+atalho opcional para abrir um issue no GitHub.
+
+**Privacidade e escopo:** o envio deve ser anônimo por padrão e não incluir
+conteúdo da ficha, nomes de personagens, identificadores locais ou histórico de
+rolagens. Informações técnicas básicas, como versão do app, navegador e
+viewport, só devem ser incluídas com explicação clara. O e-mail deve ser
+opcional e usado apenas para resposta. Definir retenção e acesso aos envios
+antes de publicar o formulário e apontar para a política de privacidade quando
+necessário.
+
+**Decisões abertas e critérios de aceite:** escolher entre serviço externo e
+endpoint próprio considerando custo, spam, controle visual e manutenção; manter
+o formulário acessível, responsivo e compatível com bloqueadores; exibir estados
+de envio, sucesso e falha sem perder o texto digitado; e garantir que a
+indisponibilidade do serviço nunca impeça o uso do app. A funcionalidade ainda
+não foi implementada e não há versão ou prazo definido.
 
 ### Criação assistida e interoperabilidade — propostas opcionais
 

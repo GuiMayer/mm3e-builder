@@ -20,7 +20,7 @@ const ADVANTAGE_TYPES: AdvantageType[] = ['combat', 'fortune', 'general', 'skill
 
 function AdvantagesPanelComponent({ cost }: { cost: number }) {
   const { t } = useTranslation();
-  const costs = useSectionCost();
+  const costs = useSectionCost('advantages');
   const advantageDefs = useLocalizedData(ADVANTAGE_DEFS);
   const skillDefs = useLocalizedData(SKILL_DEFS);
   const { character, original } = useTraitValues();
@@ -249,7 +249,7 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
                 <div className="adv-ranks">
                   <NumberInput
                     variant="small"
-                    className="adv-rank-input"
+                    className="adv-rank-input" aria-label={`${def.name} · ${t('common.ranks')}`}
                     value={purchased.ranks}
                     onChange={(value) => updateRanks(i, value)}
                     min={1}

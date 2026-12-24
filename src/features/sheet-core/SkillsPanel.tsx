@@ -34,7 +34,7 @@ const ABILITY_COLORS: Record<AbilityKey, { bg: string; color: string; border: st
 
 function SkillsPanelComponent({ cost }: { cost: number }) {
   const { t, i18n } = useTranslation();
-  const costs = useSectionCost();
+  const costs = useSectionCost('skills');
   const skillDefs = useLocalizedData(SKILL_DEFS);
   const { original: character, character: effective, characterId } = useTraitValues();
   const [addedBonuses, setAddedBonuses] = useState<Set<string>>(new Set());
@@ -129,7 +129,7 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
   function abilityBadgeStyle(ability: string) {
     const c = ABILITY_COLORS[ability as AbilityKey];
     if (!c) return {};
-    return { background: c.bg, color: c.color, border: `1px solid ${c.border}` };
+    return { background: c.bg, color: `var(--skill-badge-ink, ${c.color})`, border: `1px solid ${c.border}` };
   }
 
   return (
@@ -180,7 +180,7 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
               <span className="skill-plus">+</span>
               <NumberInput
                 variant="medium"
-                className="skill-input"
+                className="skill-input" aria-label={`${displayName} · ${t('common.ranks')}`}
                 value={natural?.ranks ?? 0}
                 onChange={(value) => updateRanks(i, value)}
                 min={0}
@@ -191,7 +191,7 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
               <span className="skill-other-label">±</span>
               <NumberInput
                 variant="small"
-                className="skill-input skill-input--other"
+                className="skill-input skill-input--other" aria-label={`${displayName} · ${t('skills.otherBonus')}`}
                 value={natural?.otherBonus ?? 0}
                 onChange={(value) => updateOtherBonus(i, value)}
                 title={t('skills.otherBonus')}

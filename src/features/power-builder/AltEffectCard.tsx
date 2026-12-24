@@ -188,7 +188,7 @@ export function AltEffectCard({
                           <NumberInput
                             variant="small"
                             className="build-input build-input--small"
-                            value={packageRanks ?? comp.ranks}
+                            aria-label={t('builder.ranks')} value={packageRanks ?? comp.ranks}
                             onChange={(value) =>
                               onUpdateComponent(comp.id, { ranks: Math.max(1, value) })
                             }

@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useViewState, type CostSection } from '../../shared/hooks/viewSession';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 
-export function useSectionCost() {
-  const [expanded, setExpanded] = useState(false);
+export function useSectionCost(section: CostSection) {
+  const [expanded, setExpanded] = useViewState(`cost:${section}`, false);
   const { t, i18n } = useTranslation();
   return {
     toggle: (children: ReactNode, warning = false) => (

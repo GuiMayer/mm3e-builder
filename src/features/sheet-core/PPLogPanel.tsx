@@ -1,3 +1,4 @@
+import { useViewState } from '../../shared/hooks/viewSession';
 import { memo, useId, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { BookOpen, ChevronDown, ChevronRight, Plus, Pencil, Undo2, Trash2 } from 'lucide-react';
@@ -25,7 +26,7 @@ function CampaignPanel({ characterId }: { characterId: string }) {
   const actions = useCharacterActions();
   const { totalAvailable, totalSpent, remaining, ppEarned, isBudgetEnforced } = useCalculatedPP();
   const dialog = useAppDialog();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useViewState('campaign', false);
   const [draft, setDraft] = useState<EntryDraft | null>(null);
   const [editing, setEditing] = useState<{ index: number; original: IPPLogEntry } | null>(null);
   const [base, setBase] = useState(String(campaignInitialPP(character)));
@@ -72,7 +73,7 @@ function CampaignPanel({ characterId }: { characterId: string }) {
     setDraft(null); setEditing(null);
   }
 
-  return <section className="campaign-panel" aria-label={t('campaign.title')}>
+  return <section data-landmark="campaign" className="campaign-panel" aria-label={t('campaign.title')}>
     <div className="campaign-header">
       <button className="campaign-toggle" aria-expanded={open} aria-controls={historyId} onClick={() => setOpen(value => !value)}>
         {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}<BookOpen size={16} />

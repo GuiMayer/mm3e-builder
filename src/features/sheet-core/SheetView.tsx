@@ -1,3 +1,4 @@
+import { useViewPosition } from '../../shared/hooks/useViewPosition';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { auditWarnings } from './auditWarnings';
 import { AuditToast } from './AuditToast';
@@ -27,12 +28,15 @@ import type { ResourceEditTarget } from '../../shared/lib/resourcePowers';
 import type { ResourceType } from '../../entities/types';
 
 export function SheetView({
+  explicit,
   onEditResource,
   onCreateResource,
 }: {
+  explicit?: boolean;
   onEditResource: (target: ResourceEditTarget) => void;
   onCreateResource: (type: ResourceType) => void;
 }) {
+  useViewPosition('page', explicit);
   const { t } = useTranslation();
   const [tab, setTab] = useState<AuditTab>();
   const audit = useSheetAudit();

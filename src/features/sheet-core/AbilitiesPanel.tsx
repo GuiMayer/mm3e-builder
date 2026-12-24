@@ -17,7 +17,7 @@ const ABILITY_KEYS: AbilityKey[] = ['str', 'sta', 'agl', 'dex', 'fgt', 'int', 'a
 function AbilitiesPanelComponent({ cost }: { cost: number }) {
   const abilityInputId = useId();
   const { t } = useTranslation();
-  const costs = useSectionCost();
+  const costs = useSectionCost('abilities');
   const { original: character, character: effective, characterId } = useTraitValues();
   const { setAbility, toggleAbsentAbility } = useCharacterActions();
   const abilities = character.abilities;
@@ -89,7 +89,7 @@ function AbilitiesPanelComponent({ cost }: { cost: number }) {
                 {!isAbsent && <div className="ability-check-field">
                   <span className="ability-field-label">{t('traits.check')}</span>
                   <div className="ability-check-actions">
-                    <div className="ability-check-expression" title={breakdown.join(' · ')} aria-label={`${breakdown.join(' · ')} = ${signed(checkBonus)}`}>
+                    <div role="group" className="ability-check-expression" title={breakdown.join(' · ')} aria-label={`${breakdown.join(' · ')} = ${signed(checkBonus)}`}>
                       {adjustments.length > 0 && <span className="ability-check-adjustments" aria-hidden="true">{adjustments.map(signed).join(' ')} =</span>}
                       <strong className="ability-check-value" aria-hidden="true">{signed(checkBonus)}</strong>
                     </div>

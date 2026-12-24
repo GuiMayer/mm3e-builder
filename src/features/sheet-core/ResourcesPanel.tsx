@@ -28,7 +28,7 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
   onCreateResource: (type: ResourceType) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const costs = useSectionCost();
+  const costs = useSectionCost('resources');
   const { character, characterId } = useActiveCharacter();
   const { setResourceLinks } = useCharacterActions();
   const resources = useResourcesStore((state) => state.resources);
@@ -146,7 +146,7 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
                 <p>{t('resources.fullCost', { cost: charge.total, unit: charge.unit })}{charge.alternate ? ` · ${t('resources.alternatePrice')}` : ''}</p>
                 {!isDeviceResource(resource) && <>
                   <label><input type="checkbox" className="app-checkbox" checked={link.contributionEP !== undefined} onChange={(event) => updateLink(link.id, { contributionEP: event.target.checked ? charge.total : undefined, ...(resource.type === 'headquarters' && event.target.checked ? { alternateSetId: undefined } : {}) })}/> {t('resources.shared')}</label>
-                  {link.contributionEP !== undefined && <><label>{t('resources.contribution')}<NumberInput value={link.contributionEP} min={0} variant="compact" onChange={(contributionEP) => updateLink(link.id, { contributionEP })}/></label><p>{t('resources.localContributions', { paid: localPaid, cost: charge.total })}</p></>}
+                  {link.contributionEP !== undefined && <><label>{t('resources.contribution')}<NumberInput aria-label={t('resources.contribution')} value={link.contributionEP} min={0} variant="compact" onChange={(contributionEP) => updateLink(link.id, { contributionEP })}/></label><p>{t('resources.localContributions', { paid: localPaid, cost: charge.total })}</p></>}
                   {!(resource.type === 'headquarters' && link.contributionEP !== undefined) && <><label>{t('resources.alternateGroup')}<input type="text" value={link.alternateSetId ?? ''} placeholder={t('resources.alternateGroupPlaceholder')} onChange={(event) => updateLink(link.id, { alternateSetId: event.target.value || undefined, alternateActive: undefined })}/></label><p>{t('resources.alternateGroupHint')}</p></>}
                   {(resource.type === 'vehicle' || resource.type === 'headquarters') && <p>{t('resources.sharedHint')}</p>}
                 </>}
