@@ -1,0 +1,135 @@
+.pp-review {
+  --pp-ink: color-mix(in srgb, var(--c-primary) 55%, var(--c-text));
+  --pp-ease: 380ms cubic-bezier(.22, .8, .25, 1);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 8px 14px;
+  text-align: left;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--c-surface) 60%, var(--c-surface-elevated));
+  border: 1px solid color-mix(in srgb, var(--c-border) 82%, var(--c-primary));
+  color: var(--c-text-secondary);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.pp-review:has(.pp-review-end span) { gap: 7px; padding-inline: 10px; }
+.pp-review:hover, .pp-review:focus-visible {
+  border-color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 7%, var(--c-surface));
+}
+.pp-review[data-over='true'] { --pp-ink: var(--c-error); }
+.pp-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  height: 48px;
+  color: var(--pp-ink);
+}
+.pp-dial svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.pp-track { stroke: var(--c-border); }
+.pp-meter {
+  stroke: currentColor;
+  stroke-width: 4;
+  transition: stroke-dashoffset var(--pp-ease), stroke-width var(--pp-ease), stroke var(--pp-ease);
+}
+.pp-percent, .pp-infinity {
+  transform-origin: center;
+  transition: opacity .2s ease, transform var(--pp-ease);
+}
+.pp-percent {
+  font-size: 11px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--pp-ink) 40%, var(--c-text));
+}
+.pp-infinity {
+  stroke: var(--c-text);
+  filter: drop-shadow(0 0 3px var(--pp-ink));
+  opacity: 0;
+  transform: scale(.45);
+}
+.pp-dial::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-primary) 15%, transparent);
+  opacity: 0;
+  transition: opacity var(--pp-ease);
+}
+.pp-values { flex: 1; min-width: 0; }
+.pp-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.pp-amount strong {
+  color: var(--pp-ink);
+  font-size: 19px;
+  font-weight: 750;
+  margin-inline-end: 4px;
+  transition: color var(--pp-ease);
+}
+.pp-limit {
+  display: inline-grid;
+  grid-template-columns: 1fr;
+  transition: grid-template-columns var(--pp-ease), opacity .2s;
+}
+.pp-limit > span { min-width: 0; overflow: hidden; white-space: nowrap; }
+.pp-limit > span::after { content: ''; display: inline-block; width: 4px; }
+.pp-balance {
+  display: grid;
+  grid-template-rows: 1fr;
+  font-size: 11px;
+  line-height: 1.35;
+  transition: grid-template-rows var(--pp-ease), opacity .2s, transform var(--pp-ease);
+}
+.pp-balance > span { min-height: 0; overflow: hidden; }
+.pp-balance > span::before { content: ''; display: block; height: 5px; }
+.pp-review-end { display: flex; align-items: center; color: var(--pp-ink); }
+.pp-review-end span {
+  color: var(--c-warning);
+  background: color-mix(in srgb, var(--c-warning) 13%, transparent);
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 5px;
+}
+.pp-review[data-unlimited='true'] .pp-limit { grid-template-columns: 0fr; opacity: 0; }
+.pp-review[data-unlimited='true'] .pp-balance { grid-template-rows: 0fr; opacity: 0; transform: translateY(5px); }
+.pp-review[data-unlimited='true'] .pp-percent { opacity: 0; transform: scale(.5); }
+.pp-review[data-unlimited='true'] .pp-infinity { opacity: 1; transform: scale(1); transition-delay: .1s; }
+.pp-review[data-unlimited='true'] .pp-meter { stroke-width: 3; }
+.pp-review[data-unlimited='true'] .pp-dial::before {
+  opacity: 1;
+  animation: pp-halo 2s ease-in-out infinite;
+}
+@keyframes pp-halo {
+  0%, 100% { box-shadow: 0 0 6px color-mix(in srgb, var(--c-primary) 50%, transparent); }
+  50% { box-shadow: 0 0 7px var(--c-primary), 0 0 15px color-mix(in srgb, var(--c-primary) 65%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-review, .pp-review *, .pp-review .pp-dial::before { transition: none; }
+  .pp-review[data-unlimited='true'] .pp-dial::before { animation: none; box-shadow: 0 0 7px var(--c-primary); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.toast--warning) .pp-review-end span {
+    animation: pp-warning-highlight .65s ease-out;
+  }
+  @keyframes pp-warning-highlight {
+    30% { transform: scale(1.15); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-warning) 18%, transparent); }
+  }
+}

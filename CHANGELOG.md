@@ -10,6 +10,20 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-23
+
+### Added
+
+- Add a sheet review with Power Level checks, active warnings, point budgets, and links to the relevant sheet entries.
+- Show power cost breakdowns, including linked effects, partial modifiers, alternate effects, activation, and removable discounts.
+- Expand individual costs from each sheet section with a smooth transition, including fractional skill costs and separate Variable reserves.
+- Notify players of newly triggered warnings with grouped, dismissible toasts and a link to the sheet review.
+
+### Changed
+
+- Replace the Power Points display with a review card showing spending, warnings, and animated limited and unlimited budget states.
+- Respect disabled validation rules in the sheet review and keep warnings informational.
+
 ## [1.25.1] - 2026-12-23
 
 ### Added

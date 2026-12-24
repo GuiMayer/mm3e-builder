@@ -1,4 +1,13 @@
-import { usePLValidation } from '../../shared/hooks/usePLValidation';
+import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
+import { auditWarnings } from './auditWarnings';
+import { AuditToast } from './AuditToast';
+import { useState } from 'react';
+import { useAppStore } from '../../store/appStore';
+import { getActiveValidationRules } from '../../shared/lib/validationRules';
+import { SheetAudit, type AuditTab } from './SheetAudit';
+import { alternateWarnings } from './auditCosts';
+import './audit.css';
+import { useSheetAudit } from '../../shared/hooks/usePLValidation';
 import { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
 import { AbilitiesPanel } from './AbilitiesPanel';
 import { DefensesPanel } from './DefensesPanel';
@@ -16,34 +25,40 @@ import { useTranslation } from 'react-i18next';
 import type { ResourceEditTarget } from '../../shared/lib/resourcePowers';
 import type { ResourceType } from '../../entities/types';
 
-export function SheetView({ onEditResource, onCreateResource }: {
+export function SheetView({
+  onEditResource,
+  onCreateResource,
+}: {
   onEditResource: (target: ResourceEditTarget) => void;
   onCreateResource: (type: ResourceType) => void;
 }) {
   const { t } = useTranslation();
-  const violations = usePLValidation();
+  const [tab, setTab] = useState<AuditTab>();
+  const audit = useSheetAudit();
+  const { character } = useActiveCharacter();
+  const enabled = useAppStore((s) => getActiveValidationRules(s.validationRules).enforceAlternateEffectCap);
   const pp = useCalculatedPP();
 
-
+  const alternates = alternateWarnings(pp, enabled);
+  const alerts = auditWarnings(audit, pp, alternates, character, t);
   const pct = pp.totalAvailable > 0 ? Math.min(100, (pp.totalSpent / pp.totalAvailable) * 100) : 0;
   const isOver = pp.isOverBudget;
 
   return (
     <div className="sheet">
-      {violations.length > 0 && (
-        <div className="sheet-violations">
-          {violations.map((v, i) => (
-            <div
-              key={i}
-              className={`violation-badge ${v.severity === 'warning' ? 'violation-badge--warning' : ''}`}
-            >
-              ⚠️ {t(v.rule)}: {t(v.formula, v.params)}
-            </div>
-          ))}
-        </div>
+      <HeaderPanel review={setTab} count={alerts.length} />
+      {tab ? (
+        <SheetAudit
+          checks={audit.checks}
+          pp={pp}
+          tab={tab}
+          setTab={setTab}
+          close={() => setTab(undefined)}
+          alerts={alerts}
+        />
+      ) : (
+        <AuditToast alerts={alerts} onReview={() => setTab('overview')} />
       )}
-
-      <HeaderPanel />
       <PPLogPanel />
       <OffensePanel />
       <ConditionsPanel />
@@ -53,7 +68,7 @@ export function SheetView({ onEditResource, onCreateResource }: {
       <AdvantagesPanel cost={pp.advantagesCost} />
       <PowersList />
       <ComplicationsPanel />
-      <ResourcesPanel onEditResource={onEditResource} onCreateResource={onCreateResource}/>
+      <ResourcesPanel onEditResource={onEditResource} onCreateResource={onCreateResource} />
       <NotesPanel />
 
       {/* PP Summary Footer */}
@@ -80,13 +95,17 @@ export function SheetView({ onEditResource, onCreateResource }: {
         </div>
         <div className="pp-summary-item">
           <span className="pp-summary-label">{t('summary.totalSpent')}</span>
-          <span className={`pp-summary-value ${pp.isBudgetEnforced && isOver ? 'pp-summary-value--error' : 'pp-summary-value--primary'}`}>
+          <span
+            className={`pp-summary-value ${pp.isBudgetEnforced && isOver ? 'pp-summary-value--error' : 'pp-summary-value--primary'}`}
+          >
             {pp.totalSpent}
           </span>
         </div>
         <div className="pp-summary-item">
           <span className="pp-summary-label">{t('summary.remaining')}</span>
-          <span className={`pp-summary-value ${pp.isBudgetEnforced && isOver ? 'pp-summary-value--error' : 'pp-summary-value--success'}`}>
+          <span
+            className={`pp-summary-value ${pp.isBudgetEnforced && isOver ? 'pp-summary-value--error' : 'pp-summary-value--success'}`}
+          >
             {pp.isBudgetEnforced ? pp.remaining : <span className="infinity-symbol">∞</span>}
           </span>
         </div>
@@ -107,26 +126,6 @@ export function SheetView({ onEditResource, onCreateResource }: {
           gap: var(--s-lg);
           padding-bottom: var(--s-3xl);
           animation: fadeIn 0.3s ease;
-        }
-        .sheet-violations {
-          display: flex;
-          flex-wrap: wrap;
-          gap: var(--s-sm);
-        }
-        .violation-badge {
-          padding: var(--s-xs) var(--s-md);
-          background: rgba(var(--c-error-rgb, 248, 113, 113), 0.15);
-          border: 1px solid var(--c-error);
-          border-radius: var(--r-full);
-          font-size: 0.78rem;
-          color: var(--c-error);
-          font-weight: 500;
-          animation: shake 0.3s ease;
-        }
-        .violation-badge--warning {
-          background: rgba(var(--c-warning-rgb, 251, 191, 36), 0.12);
-          border-color: var(--c-warning, #fbbf24);
-          color: var(--c-warning, #fbbf24);
         }
         @keyframes pulse-glow {
           0%, 100% { opacity: 0.8; text-shadow: 0 0 8px rgba(var(--c-primary-rgb), 0.4); }

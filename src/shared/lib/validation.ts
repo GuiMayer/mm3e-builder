@@ -99,6 +99,7 @@ export function validatePowerComponents(
  * Used by usePLValidation hook and power cost calculation.
  */
 export interface CharacterValidationNotice {
+  sourceId?: string;
   rule: string;        // Translation key: 'validation.attackDamage', 'validation.dodgeToughness', etc.
   formula: string;     // Human-readable: "Attack +12 + Damage 10 = 22"
   params?: Record<string, string | number>;

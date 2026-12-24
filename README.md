@@ -18,7 +18,9 @@ in [Version history](docs/releases/version-history.md).
 | Area | Behavior and guide |
 | --- | --- |
 | Character sheet | Abilities, defenses, skills, advantages, complications, targeted attacks and multiple character tabs |
+| Sheet review | Review active warnings, Power Level limits and point budgets from the PP card, with links to sheet entries and non-blocking notifications |
 | Power Builder | Linked and alternate effects, partial modifiers, independent repeated applications and [configurable diagnostics](docs/guides/power-builder-modifier-policy.md) |
+| Cost breakdowns | Expand section costs and inspect individual power pricing, alternate effects, removable discounts and Variable reserves |
 | Power library | [Power Profiles, local character powers and personal models](docs/guides/power-library.md), with rank policies, normal pricing and model import/export |
 | Resources | Reusable devices, equipment, vehicles and headquarters with [shared links and PP/EP allocation](docs/guides/resources.md) |
 | Campaign | [Fixed starting budget and advancement ledger](docs/guides/campaign-mode.md), with reviewed migration and original-data backups |
@@ -97,6 +99,9 @@ localmente, sem contas ou backend.
 As funcionalidades incluem ficha em múltiplas abas, Power Builder com efeitos
 vinculados/alternativos, biblioteca Power Profiles, recursos reutilizáveis,
 modo campanha, referências, retratos, rolagens da sessão e temas personalizados.
+O cartão de PP abre a revisão da ficha, com avisos, limites de NP e orçamento.
+Os custos por seção podem ser expandidos, e cada poder oferece o detalhamento
+dos efeitos, modificadores, alternativos e descontos.
 Exporta JSON, rascunho JSONL, Excel e HTML/PDF com texto selecionável; o formulário
 PDF legado permanece opcional.
 

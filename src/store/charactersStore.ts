@@ -68,6 +68,8 @@ function markTabDirty(tab: CharacterTab): CharacterTab {
 export interface CharactersStoreState {
   tabs: CharacterTab[];
   activeCharacterId: string | null;
+  /** Runtime boundary for passive sheet loads, including imports into the current tab. */
+  sheetLoadVersion: number;
   /** Autosave is disabled until persisted data was loaded or conclusively absent. */
   isDraftHydrated: boolean;
   /** Explains why autosave is intentionally blocked after a protected load failure. */
@@ -124,6 +126,7 @@ export const useCharactersStore = create<CharactersStoreState>()(
     (set, get) => ({
       tabs: [],
       activeCharacterId: null,
+      sheetLoadVersion: 0,
       isDraftHydrated: false,
       draftLoadError: null,
       historyByTabId: {},
@@ -263,8 +266,10 @@ export const useCharactersStore = create<CharactersStoreState>()(
         const replacement = createDefaultCharacter(structuredClone(character));
         set(state => {
           const tab = state.tabs.find(candidate => candidate.id === id);
-          if (!tab || areCharactersEqual(tab.character, replacement)) return {};
+          const sheetLoadVersion = state.sheetLoadVersion + 1;
+          if (!tab || areCharactersEqual(tab.character, replacement)) return { sheetLoadVersion };
           return {
+            sheetLoadVersion,
             tabs: state.tabs.map(candidate => candidate.id === id ? {
               ...candidate, character: replacement, label: replacement.header.name || 'Unnamed Character',
               revision: getRevision(tab) + 1, persistedRevision: getPersistedRevision(tab),
@@ -471,6 +476,7 @@ export const useCharactersStore = create<CharactersStoreState>()(
       loadCharacters: (tabs, activeId) => {
         set({
           tabs: tabs.map(normalizeTabRuntimeState),
+          sheetLoadVersion: get().sheetLoadVersion + 1,
           activeCharacterId: activeId,
           historyByTabId: {},
           closedTabHistory: clearClosedTabHistory(),
@@ -480,6 +486,7 @@ export const useCharactersStore = create<CharactersStoreState>()(
       loadTabs: (tabs, activeId) => {
         set({
           tabs: tabs.map(normalizeTabRuntimeState),
+          sheetLoadVersion: get().sheetLoadVersion + 1,
           activeCharacterId: activeId,
           historyByTabId: {},
           closedTabHistory: clearClosedTabHistory(),

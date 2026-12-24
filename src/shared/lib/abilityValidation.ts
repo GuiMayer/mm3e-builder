@@ -37,6 +37,7 @@ export function collectAbsentAbilityWarnings(
       warnings.push({
         rule: 'validation.absentAbility',
         formula: 'validation.skillUsesAbsentAbility',
+        sourceId: JSON.stringify([skill.skillId, skill.subtype ?? '']),
         params: {
           skill: skill.subtype
             ? `${definition.name}: ${skill.subtype}`
@@ -63,8 +64,9 @@ export function collectAbsentAbilityWarnings(
     if (absent.has('str') || absent.has('fgt')) {
       for (const power of [...character.powers, ...(character.equipment ?? [])]) {
         const groups = [
-          { name: power.name, components: power.components },
+          { id: power.id, name: power.name, components: power.components },
           ...(power.alternateEffects ?? []).map((alternate) => ({
+            id: alternate.id,
             name: alternate.name || power.name,
             components: alternate.components,
           })),
@@ -75,6 +77,7 @@ export function collectAbsentAbilityWarnings(
             warnings.push({
               rule: 'validation.absentAbility',
               formula: 'validation.strengthBasedDamageUsesAbsentStrength',
+              sourceId: group.id,
               params: { power: group.name || 'Damage' },
               severity: 'warning',
             });
@@ -86,6 +89,7 @@ export function collectAbsentAbilityWarnings(
             warnings.push({
               rule: 'validation.absentAbility',
               formula: 'validation.closeAttackUsesAbsentFighting',
+              sourceId: group.id,
               params: { power: group.name || power.name },
               severity: 'warning',
             });

@@ -98,7 +98,7 @@ export function OffensePanel() {
   const filters: EffectFilter[] = ['all', 'attack', 'resistance', 'area', 'affects-others'];
 
   return (
-    <section className="panel targeted-effects-panel">
+    <section data-audit="targeted" className="panel targeted-effects-panel">
       <div className="panel-header">
         <h2 className="panel-title">{t('targeted.title')}</h2>
       </div>
@@ -108,7 +108,7 @@ export function OffensePanel() {
       <div className="targeted-filter-bar" aria-label={t('targeted.filter.label')}>
         {filters.map((filter) => (
           <button
-            key={filter}
+            key={filter} data-effect-filter={filter}
             className={`targeted-filter ${activeFilter === filter ? 'targeted-filter--active' : ''}`}
             onClick={() => setActiveFilter(filter)}
             aria-pressed={activeFilter === filter}
@@ -269,7 +269,7 @@ export function OffensePanel() {
 
 function EffectProfile({ profile, t }: { profile: IOffenseEntry; t: (key: string) => string }) {
   return (
-    <article className={`targeted-profile ${!profile.requiresAttackCheck ? 'targeted-profile--no-roll' : ''} ${profile.relationship !== 'base' && profile.relationship !== 'unarmed' ? 'targeted-profile--alternate' : ''}`}>
+    <article data-audit={'offense-'+profile.id} className={`targeted-profile ${!profile.requiresAttackCheck ? 'targeted-profile--no-roll' : ''} ${profile.relationship !== 'base' && profile.relationship !== 'unarmed' ? 'targeted-profile--alternate' : ''}`}>
       <div className="targeted-profile-main">
         <div className="targeted-profile-name" title={profile.bonusBreakdown}>{profile.name}</div>
         {profile.componentName && <div className="targeted-profile-component">{profile.componentName}</div>}
@@ -315,7 +315,7 @@ function ManualProfile({ profile, row, editing, draft, onDraftChange, onEdit, on
 }) {
   if (editing) return <ManualEditor draft={draft} onDraftChange={onDraftChange} onSave={onSave} onCancel={onCancel} t={t} />;
   return (
-    <article className={`targeted-profile targeted-profile--manual ${!profile.requiresAttackCheck ? 'targeted-profile--no-roll' : ''}`}>
+    <article data-audit={'offense-'+profile.id} className={`targeted-profile targeted-profile--manual ${!profile.requiresAttackCheck ? 'targeted-profile--no-roll' : ''}`}>
       <div className="targeted-profile-main"><div className="targeted-profile-name">{profile.name}</div><div className="targeted-profile-component">{t('targeted.source.manual')}</div></div>
       <div className="targeted-profile-fact targeted-profile-fact--roll"><span className="targeted-profile-fact-label">{t('targeted.fact.roll')}</span><strong>{profile.requiresAttackCheck ? profile.bonus : t('targeted.noAttackRoll')}</strong></div>
       <div className="targeted-profile-details">

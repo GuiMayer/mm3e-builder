@@ -1,3 +1,4 @@
+import { PowerPointReview } from './PowerPointReview';
 import { CharacterPortrait } from '../portraits/CharacterPortrait';
 import { memo, useId } from 'react';
 import { useCharacterDetailsPreference } from '../../shared/hooks/useCharacterDetailsPreference';
@@ -5,22 +6,17 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { useCharacterSelector } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
-import { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
 import { MapPin, Shield, Star, ChevronDown, ChevronRight, Lock, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NumberInput } from '../../shared/ui/NumberInput';
 
-function HeaderPanelComponent() {
+function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>void;count:number}) {
   const { t } = useTranslation();
   const fieldId = useId();
   const character = useCharacterSelector(useShallow((value) => ({ header: value.header, characterId: value.characterId })));
   const { updateHeader } = useCharacterActions();
   const header = character.header;
   const identityIsPublic = header.identityType === 'public';
-  const pp = useCalculatedPP();
-  const isOver = pp.isOverBudget;
-  const pct = pp.totalAvailable > 0 ? Math.min(100, (pp.totalSpent / pp.totalAvailable) * 100) : 0;
-
   const [detailsOpen, toggleDetails] = useCharacterDetailsPreference(character.characterId);
 
   return (
@@ -92,6 +88,7 @@ function HeaderPanelComponent() {
           </div>
 
           {/* Stats Row */}
+          <div className="hero-stats-layout">
           <div className="hero-stats-row">
             <div className="hero-stat-card hero-stat-card--pl">
               <Shield size={16} />
@@ -119,23 +116,8 @@ function HeaderPanelComponent() {
                 />
               </div>
             </div>
-            <div className="hero-stat-card hero-stat-card--pp">
-              <div className="hero-stat-info">
-                <span className="hero-stat-label">{t('header.powerPoints')}</span>
-                <span className={`hero-pp-display ${pp.isBudgetEnforced && isOver ? 'hero-pp-display--over' : ''}`}>
-                  <strong>{pp.totalSpent}</strong>
-                  <span className="hero-pp-sep">/</span>
-                  <span>{pp.isBudgetEnforced ? pp.totalAvailable : <span className="infinity-symbol">∞</span>}</span>
-                </span>
-              </div>
-              <div className="hero-pp-bar">
-                <div
-                  className={`hero-pp-bar-fill ${!pp.isBudgetEnforced ? 'hero-pp-bar-fill--limitless' : ''}`}
-                  style={{ width: pp.isBudgetEnforced ? `${pct}%` : '100%' }}
-                  data-over={pp.isBudgetEnforced && isOver}
-                />
-              </div>
-            </div>
+          </div>
+          <PowerPointReview warnings={count} onReview={() => review('overview')} />
           </div>
 
           {/* F-07: Character Details accordion */}
@@ -382,9 +364,16 @@ function HeaderPanelComponent() {
           box-shadow: 0 0 0 2px var(--c-primary-muted);
         }
 
+        .hero-stats-layout {
+          display: flex;
+          align-items: stretch;
+          flex-wrap: wrap;
+          gap: var(--s-sm);
+        }
+        .hero-stats-layout > .pp-review { width: 235px; max-width: 100%; }
         .hero-stats-row {
           display: grid;
-          grid-template-columns: max-content max-content minmax(140px, 200px);
+          grid-template-columns: max-content max-content;
           justify-content: start;
           gap: var(--s-sm);
         }
@@ -407,7 +396,6 @@ function HeaderPanelComponent() {
 
         .hero-stat-card--pl { color: var(--c-primary); }
         .hero-stat-card--hp { color: var(--c-accent); }
-        .hero-stat-card--pp { flex-direction: column; align-items: stretch; gap: 4px; }
 
         .hero-stat-info {
           min-width: 0;
@@ -439,63 +427,6 @@ function HeaderPanelComponent() {
         .hero-stat-input:focus {
           outline: none;
           border-color: var(--c-primary);
-        }
-
-        .hero-pp-display {
-          line-height: 1.2;
-          font-family: var(--f-heading);
-          font-size: 1.15rem;
-          font-weight: 800;
-          color: var(--c-text);
-          font-variant-numeric: tabular-nums;
-          display: flex;
-          align-items: baseline;
-          gap: 4px;
-        }
-        .hero-pp-display strong {
-          color: var(--c-primary);
-        }
-        .hero-pp-display--over strong {
-          color: var(--c-error);
-        }
-        .hero-pp-sep {
-          color: var(--c-text-muted);
-          font-size: 1rem;
-        }
-
-        .hero-pp-bar {
-          width: 100%;
-          height: 4px;
-          background: var(--c-bg);
-          border-radius: var(--r-full);
-          overflow: hidden;
-          margin-top: 0;
-        }
-        .hero-pp-bar-fill {
-          height: 100%;
-          background: linear-gradient(90deg, var(--c-primary), var(--c-accent));
-          border-radius: var(--r-full);
-          transition: width var(--t-normal);
-        }
-        .hero-pp-bar-fill[data-over="true"] {
-          background: linear-gradient(90deg, var(--c-error), var(--c-warning));
-        }
-        @keyframes pulse-glow {
-          0%, 100% { opacity: 0.8; text-shadow: 0 0 8px rgba(var(--c-primary-rgb), 0.4); }
-          50% { opacity: 1; text-shadow: 0 0 16px rgba(var(--c-primary-rgb), 0.8); }
-        }
-        .infinity-symbol {
-          display: inline-block;
-          animation: pulse-glow 2s ease-in-out infinite;
-          color: var(--c-primary);
-          font-weight: bold;
-        }
-        .hero-pp-bar-fill--limitless {
-          animation: pulse-glow-bar 2s ease-in-out infinite;
-        }
-        @keyframes pulse-glow-bar {
-          0%, 100% { opacity: 0.8; }
-          50% { opacity: 1; }
         }
 
         /* ── F-07: Character Details accordion ── */
@@ -544,13 +475,14 @@ function HeaderPanelComponent() {
         }
 
         @media (max-width: 1050px) {
-          .hero-stats-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+          .hero-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .hero-stat-card--pl > svg, .hero-stat-card--hp > svg { display: none; }
         }
 
         @media (max-width: 560px) {
+          .hero-stats-layout > .pp-review { width: 100%; }
+          .hero-stats-row { width: 100%; }
           .hero-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .hero-stat-card--pp { grid-column: 1 / -1; }
         }
         @media (max-width: 360px) {
           .hero-stats-row { grid-template-columns: minmax(0, 1fr); }
@@ -591,8 +523,9 @@ function HeaderPanelComponent() {
           .hero-identity-row { gap: 6px; }
           .hero-identity-row input { flex-basis: 7rem; }
           .hero-stats-row {
-            width: min(100%, 24rem);
-            grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.14fr);
+            width: 247px;
+            max-width: 100%;
+            grid-template-columns: minmax(0, 121px) minmax(0, 126px);
             gap: 0;
             padding: 4px;
             border: 1px solid var(--c-border);
@@ -603,11 +536,9 @@ function HeaderPanelComponent() {
           .hero-stat-card + .hero-stat-card { border-inline-start: 1px solid var(--c-border); }
           .hero-stat-card > svg { display: none; }
           .hero-stat-info { width: 100%; gap: 6px; }
-          .hero-stat-card--pp { justify-content: center; gap: 5px; }
           .hero-stat-input { width: 2.2rem; min-width: 0; flex: 1; font-size: .95rem; }
           .hero-stat-card .number-input-wrapper { display: flex; width: 100%; }
           .hero-stat-card .number-input-btn { width: 24px; min-height: 26px; flex-shrink: 0; }
-          .hero-pp-display { font-size: 1rem; flex-wrap: wrap; gap: 2px; }
           .char-details-accordion { padding-top: 4px; }
         }
       `}</style>

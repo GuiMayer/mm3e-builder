@@ -1,3 +1,4 @@
+import { useSectionCost } from './SectionCost';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
 import { Tooltip } from '../../shared/ui/Tooltip';
 import { memo, useState } from 'react';
@@ -14,6 +15,7 @@ import { RollButton } from '../dice-roller/RollButton';
 
 function DefensesPanelComponent({ cost }: { cost: number }) {
   const { t } = useTranslation();
+  const costs = useSectionCost();
   const { original: character, character: effective, characterId } = useTraitValues();
   const { setDefense } = useCharacterActions();
   const abilities = effective.abilities;
@@ -38,10 +40,10 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
   ];
 
   return (
-    <section className="panel">
+    <section data-audit="defenses" className="panel">
       <div className="panel-header">
         <h2 className="panel-title">{t('defenses.title')}</h2>
-        <span className="panel-cost">{cost} {t('common.pp')}</span>
+        {costs.toggle(<>{cost} {t('common.pp')}</>)}
       </div>
 
       <div className="defenses-table">
@@ -74,7 +76,7 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
           const activeAdjustment = circumstanceBonus(character, { kind: 'defense', key: r.key }, 'active-defense');
           const checkAdjustment = circumstanceBonus(character, { kind: 'defense', key: r.key });
           return (
-          <div key={r.key} className="defense-row">
+          <div data-audit={'defense-'+r.key} key={r.key} className="defense-row">
             <div className="defense-heading">
               <span className="defense-name">{t(`defenses.${r.key}`)}</span>
               <TraitModifiersControl key={`${characterId}:${r.key}`} target={{ kind: 'defense', key: r.key }} />
@@ -93,6 +95,7 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
             <span className="sheet-check-result">
               <span className="defense-total">{r.total === null ? '—' : r.total + activeAdjustment}</span>
               {r.total !== null && <span className="sheet-roll-slot"><RollButton bonus={r.total + checkAdjustment} label={t(`defenses.${r.key}`)} section={t('defenses.title')} breakdown={[`${r.baseLabel} ${r.base}`, `${t('common.ranks')} ${effective.defenses[r.key]}`, ...(checkAdjustment ? [`${t('traits.circumstance')} ${checkAdjustment}`] : [])]} /></span>}
+              {costs.item(defenses[r.key])}
             </span>
           </div>
           );

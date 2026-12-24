@@ -1,3 +1,4 @@
+import { useSectionCost } from './SectionCost';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
 import { memo, useState, useMemo, useRef, useEffect } from 'react';
 
@@ -19,6 +20,7 @@ const ADVANTAGE_TYPES: AdvantageType[] = ['combat', 'fortune', 'general', 'skill
 
 function AdvantagesPanelComponent({ cost }: { cost: number }) {
   const { t } = useTranslation();
+  const costs = useSectionCost();
   const advantageDefs = useLocalizedData(ADVANTAGE_DEFS);
   const skillDefs = useLocalizedData(SKILL_DEFS);
   const { character, original } = useTraitValues();
@@ -218,10 +220,10 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
     t(`advantages.filter${type.charAt(0).toUpperCase() + type.slice(1)}`);
 
   return (
-    <section className="panel">
+    <section data-audit="advantages" className="panel">
       <div className="panel-header">
         <h2 className="panel-title">{t('advantages.title')}</h2>
-        <span className="panel-cost">{cost} {t('common.pp')}</span>
+        {costs.toggle(<>{cost} {t('common.pp')}</>)}
       </div>
 
       {character.advantages.length === 0 && (
@@ -235,7 +237,7 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
           const purchased = advantages[i];
           const granted = adv.ranks - (purchased?.ranks ?? 0);
           return (
-            <div key={`${adv.advantageId}-${i}`} className={`adv-chip${def.ranked ? ' adv-chip--ranked' : ''}`}>
+            <div key={`${adv.advantageId}-${i}`} data-audit={'adv-'+adv.advantageId} className={`adv-chip${def.ranked ? ' adv-chip--ranked' : ''}`}>
               <div className="adv-details">
               <Tooltip content={def.description!}>
                 <button type="button" className="adv-name adv-name--info" aria-haspopup="dialog" onClick={() => setDescTarget(def)}>
@@ -273,6 +275,7 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
                 <Trash2 size={12} />
               </button>}
               <span className="sheet-roll-slot"><AdvantageRollActions advantage={adv} name={def.name} character={character} skillDefs={skillDefs} /></span>
+              {costs.item(purchased?.ranks ?? 0)}
               </div>
             </div>
           );

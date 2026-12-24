@@ -1,3 +1,4 @@
+import { useSectionCost } from './SectionCost';
 import { getSkillTrainingWarning } from '../../shared/lib/skillEligibility';
 import { formatDiagnostic } from '../../shared/lib/formatDiagnostic';
 import { useAppStore } from '../../store/appStore';
@@ -33,6 +34,7 @@ const ABILITY_COLORS: Record<AbilityKey, { bg: string; color: string; border: st
 
 function SkillsPanelComponent({ cost }: { cost: number }) {
   const { t, i18n } = useTranslation();
+  const costs = useSectionCost();
   const skillDefs = useLocalizedData(SKILL_DEFS);
   const { original: character, character: effective, characterId } = useTraitValues();
   const [addedBonuses, setAddedBonuses] = useState<Set<string>>(new Set());
@@ -131,15 +133,15 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
   }
 
   return (
-    <section className="panel">
+    <section data-audit="skills" className="panel">
       <div className="panel-header">
         <h2 className="panel-title">{t('skills.title')}</h2>
-        <span className="panel-cost">
+        {costs.toggle(<>
           {cost} {t('common.pp')}{' '}
           <span className="skill-ranks-counter">
             ({totalRanks} {totalRanks === 1 ? t('common.rank') : t('common.ranks')})
           </span>
-        </span>
+        </>)}
       </div>
 
       {skills.length === 0 && (
@@ -162,7 +164,7 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
             : def.name;
 
           return (
-            <div key={`${skill.skillId}-${skill.subtype}-${i}`} className="skill-row">
+            <div key={`${skill.skillId}-${skill.subtype}-${i}`} data-audit={`skill-${skill.skillId}-${skill.subtype ?? ''}`} className="skill-row">
               <Tooltip content={def.description}><button
                 className="skill-name skill-name--clickable"
                 onClick={() => { setDescTarget(def); setAllUsagesOpen(false); }}
@@ -206,6 +208,7 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
               <button className="skill-remove" disabled={!natural} onClick={() => removeSkill(i)} title={t('common.remove')}>
                 <Trash2 size={14} />
               </button>
+                {costs.item((natural?.ranks ?? 0)/2)}
               </div>
               {warning && <small className="skill-training-warning">{warning}</small>}
             </div>

@@ -1,3 +1,4 @@
+import { useSectionCost } from './SectionCost';
 import { memo, useId } from 'react';
 import { useTraitValues } from '../../shared/hooks/useTraitValues';
 import { circumstanceBonus } from '../../shared/lib/traitValues';
@@ -16,6 +17,7 @@ const ABILITY_KEYS: AbilityKey[] = ['str', 'sta', 'agl', 'dex', 'fgt', 'int', 'a
 function AbilitiesPanelComponent({ cost }: { cost: number }) {
   const abilityInputId = useId();
   const { t } = useTranslation();
+  const costs = useSectionCost();
   const { original: character, character: effective, characterId } = useTraitValues();
   const { setAbility, toggleAbsentAbility } = useCharacterActions();
   const abilities = character.abilities;
@@ -31,10 +33,10 @@ function AbilitiesPanelComponent({ cost }: { cost: number }) {
   };
 
   return (
-    <section className="panel">
+    <section data-audit="abilities" className="panel">
       <div className="panel-header">
         <h2 className="panel-title">{t('abilities.title')}</h2>
-        <span className="panel-cost">{cost} {t('common.pp')}</span>
+        {costs.toggle(<>{cost} {t('common.pp')}</>)}
       </div>
       <div className="abilities-grid">
         {ABILITY_KEYS.map((key) => {
@@ -50,7 +52,7 @@ function AbilitiesPanelComponent({ cost }: { cost: number }) {
             `${t('traits.circumstances')}: ${signed(circumstances)}`,
           ];
           return (
-            <div key={key} className={`ability-card ${isAbsent ? 'absent' : ''}`}>
+            <div data-audit={'ability-'+key} key={key} className={`ability-card ${isAbsent ? 'absent' : ''}`}>
               <div className="ability-heading">
                 <div className="ability-heading-title">
                   <span className="ability-abbr">{key.toUpperCase()}</span>
@@ -94,6 +96,7 @@ function AbilitiesPanelComponent({ cost }: { cost: number }) {
                     <RollButton bonus={checkBonus} label={t(`abilities.${key}`)} section={t('abilities.title')} breakdown={breakdown} />
                   </div>
                 </div>}
+                {costs.item(isAbsent ? -10 : abilities[key]*2)}
               </div>
             </div>
           );

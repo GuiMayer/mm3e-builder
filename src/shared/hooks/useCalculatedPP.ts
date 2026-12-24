@@ -36,6 +36,7 @@ export function useCalculatedPP() {
       ...summary,
       isOverBudget,
       isBudgetEnforced,
+      isEquipmentEnforced: isBudgetEnforced && activeRules.enforceEquipmentPPLimit,
       isOverEquipmentLimit,
     };
   }, [summary, validationRules]);

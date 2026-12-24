@@ -1,0 +1,341 @@
+.audit-action,
+.cost-toggle,
+.audit-line,
+.sheet-audit summary,
+.audit-link,
+.sheet button.power-card-cost {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sheet button.power-card-cost,
+:where(.sheet-audit button:not(.modal-close)),
+.audit-action,
+.cost-toggle {
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+}
+.sheet button.power-card-cost {
+  color: var(--c-primary);
+  gap: 0;
+  min-height: 32px;
+}
+.sheet button.power-card-cost:hover {
+  text-decoration: underline;
+}
+.sheet .audit-action,
+.sheet .cost-toggle {
+  color: var(--c-primary);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface-elevated);
+  border-radius: var(--r-md);
+  padding: 9px 13px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-height: 38px;
+}
+.sheet .cost-toggle {
+  font-size: 0.78rem;
+  min-height: 29px;
+  padding: 4px 8px;
+  gap: 4px;
+}
+.sheet .cost-toggle[aria-expanded='true'],
+.sheet .cost-toggle:hover,
+.sheet .audit-action:hover {
+  border-color: var(--c-primary);
+}
+.cost-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.sheet .cost-toggle.panel-cost--error,
+.sheet-audit .over {
+  color: var(--c-warning);
+  background: color-mix(in srgb, var(--c-warning) 12%, transparent);
+  padding: 2px 7px;
+  border-radius: 8px;
+}
+.cost-slot {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  flex: none;
+  margin-inline-start: -8px;
+  transition:
+    grid-template-columns 0.22s ease,
+    opacity 0.18s,
+    margin 0.22s;
+}
+.cost-slot > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--c-text-secondary);
+  font: 500 0.74rem/1.6 var(--f-body, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.cost-slot[aria-hidden='false'] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  margin-inline-start: 0;
+}
+.ability-score-row .cost-slot {
+  align-self: flex-end;
+  margin-bottom: 12px;
+}
+.power-card-cost .cost-slot,
+.resources-panel__cost .cost-slot {
+  margin-inline-start: 0;
+}
+.resources-panel__cost .cost-slot[aria-hidden='false'],
+.power-card-cost .cost-slot[aria-hidden='false'] {
+  margin-right: 6px;
+}
+.resources-panel__cost {
+  display: flex;
+  align-items: center;
+}
+.sheet-audit .modal-content.modal-content--compact {
+  width: min(580px, 94vw);
+  max-width: 94vw;
+  max-height: 86dvh;
+  overflow-wrap: anywhere;
+}
+.sheet-audit .modal-body {
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-audit .modal-header {
+  padding: 17px 22px;
+}
+.sheet-audit .modal-title {
+  font-size: 1.05rem;
+}
+.audit-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  background: var(--c-bg);
+  border-radius: var(--r-md);
+  margin-bottom: 16px;
+}
+.audit-switch i {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  transition: transform 0.23s ease;
+  background: var(--c-surface-elevated);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  box-shadow: 0 1px 4px #0001;
+}
+.sheet-audit .audit-switch button {
+  z-index: 1;
+  text-align: center;
+  min-height: 35px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--c-text-secondary);
+}
+.sheet-audit .audit-switch button[aria-pressed='true'] {
+  color: var(--c-primary);
+}
+.sheet-audit h3 {
+  font-size: 0.76rem;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--c-text-secondary);
+  margin: 21px 0 6px;
+}
+.sheet-audit .modal-body > h3:first-child {
+  margin-top: 0;
+}
+.sheet-audit p,
+.sheet-audit small {
+  font-size: 0.8rem;
+  color: var(--c-text-secondary);
+  margin: 5px 0 10px;
+  line-height: 1.5;
+}
+.sheet-audit .audit-line,
+.sheet-audit summary {
+  width: 100%;
+  padding: 10px 0;
+  justify-content: space-between;
+}
+.sheet-audit .audit-line > span:first-child,
+.sheet-audit summary > span:first-child,
+.audit-alert span {
+  flex: 1;
+}
+.sheet-audit .audit-line small {
+  margin: 0;
+}
+.sheet-audit summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 550;
+  min-height: 44px;
+}
+.sheet-audit summary:before {
+  content: '›';
+  color: var(--c-text-secondary);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.sheet-audit details[open] > summary:before {
+  transform: rotate(90deg);
+}
+.sheet-audit summary b,
+.audit-line b {
+  min-width: 64px;
+  text-align: right;
+}
+.sheet-audit summary em {
+  font-style: normal;
+  text-align: center;
+  width: 44px;
+  color: var(--c-text-secondary);
+}
+.sheet-audit details,
+.sheet-audit .audit-alert {
+  border-bottom: 1px solid var(--c-border);
+}
+.sheet-audit .audit-alert svg:first-child {
+  color: var(--c-warning);
+  flex: none;
+}
+.sheet-audit .audit-link,
+.sheet-audit summary:hover,
+.sheet-audit .audit-alert:hover {
+  color: var(--c-primary);
+}
+.sheet-audit .audit-link {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-top: 6px;
+}
+.sheet-audit .audit-budget,
+.audit-component,
+.audit-inside,
+.audit-total.audit-line {
+  display: block;
+  width: 100%;
+  background: var(--c-surface-elevated);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: 12px 16px;
+  margin: 5px 0 12px;
+}
+.sheet-audit .audit-budget:hover {
+  border-color: var(--c-primary);
+}
+.audit-budget .audit-line {
+  padding: 0;
+}
+.audit-budget strong,
+.audit-total strong {
+  font-size: 1.08rem;
+  color: var(--c-primary);
+}
+.audit-track {
+  display: block;
+  border-radius: 6px;
+  background: var(--c-bg);
+  height: 6px;
+  margin: 12px 0 8px;
+  overflow: hidden;
+}
+.audit-track i {
+  display: block;
+  background: var(--c-primary);
+  height: 100%;
+  border-radius: inherit;
+}
+summary .audit-track {
+  width: 24%;
+  margin: 0;
+}
+.audit-inside {
+  line-height: 1.75;
+}
+.sheet-audit .audit-total {
+  display: flex;
+  margin-top: 14px;
+}
+.audit-page > .audit-line.audit-link {
+  margin-top: 14px;
+}
+.sheet-audit .audit-line.audit-alert {
+  padding: 12px 0;
+}
+.sheet-audit .audit-inside button {
+  padding: 6px 0;
+}
+.sheet-audit .audit-page .audit-link:hover {
+  text-decoration: underline;
+}
+.sheet-audit .audit-component .audit-line {
+  padding: 5px 0;
+}
+.sheet-audit .audit-page details .audit-line {
+  padding: 7px 0;
+}
+.sheet-audit .audit-line b {
+  flex-shrink: 0;
+}
+.sheet-audit .audit-alert b {
+  flex-shrink: 1;
+}
+.sheet .cost-slot[aria-hidden='false'] > span {
+  min-inline-size: 0;
+  text-align: right;
+}
+.sheet :is(.defense-row, .skill-row) .cost-slot {
+  width: 0;
+  overflow: hidden;
+  transition-property: width, opacity, margin;
+}
+.sheet :is(.defense-row, .skill-row) .cost-slot[aria-hidden='false'] {
+  width: 3rem;
+}
+.sheet .power-card-cost .cost-slot span {
+  max-width: clamp(100px, 23vw, 320px);
+  text-overflow: ellipsis;
+}
+.audit-focus {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 3px;
+}
+@media (max-width: 768px) {
+  .sheet-audit .modal-body {
+    padding: 13px;
+  }
+  .sheet-audit .audit-switch button {
+    font-size: 0.75rem;
+  }
+  .sheet .power-card-top:has(.cost-slot[aria-hidden='false']) {
+    flex-wrap: wrap;
+  }
+  .sheet .power-card-cost {
+    margin-left: auto;
+  }
+  .sheet .skill-row:has(.cost-slot[aria-hidden='false']) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sheet .skill-row:has(.cost-slot[aria-hidden='false']) .skill-row-actions {
+    grid-column: 1/-1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cost-slot,
+  .audit-switch i {
+    transition: none;
+  }
+}

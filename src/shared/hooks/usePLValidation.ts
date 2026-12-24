@@ -19,6 +19,7 @@ import { useResourcesStore } from '../../store/resourcesStore';
 import type { ICharacter, IResource, ISkillDef, IValidationRules } from '../../entities/types';
 import { collectAbsentAbilityWarnings } from '../lib/abilityValidation';
 import { useLocalizedData } from './useLocalizedData';
+import { getEffectiveAbilityRank } from '../lib/abilityRanks';
 import { effectiveTraitCharacter } from '../lib/traitValues';
 import { calculateSkillCheck } from '../lib/skillCheck';
 
@@ -33,83 +34,153 @@ import { calculateSkillCheck } from '../lib/skillCheck';
  * - ALL skills (including Close Combat / Ranged Combat): total <= PL+10
  * - Luck advantage: ranks <= PL÷2 (rounded down)
  */
+export interface LimitCheck {
+  group: 'defenses' | 'targeted' | 'skills' | 'advantages';
+  target: string;
+  warningId?: string;
+  label?: string;
+  rule: string;
+  terms: number[];
+  limit: number;
+  origin?: string;
+  violation?: PLViolation | null;
+}
+
 export function usePLValidation(): CharacterValidationNotice[] {
+  return useSheetAudit().notices;
+}
+
+export function useSheetAudit() {
   const { character: original } = useActiveCharacter();
   const validationRules = useAppStore((s) => s.validationRules);
   const resources = useResourcesStore((state) => state.resources);
   const skillDefs = useLocalizedData(SKILL_DEFS);
 
   return useMemo(
-    () => collectCharacterValidationNotices(original, resources, skillDefs, validationRules),
-    [original, resources, skillDefs, validationRules]
+    () => collectSheetAudit(original, resources, skillDefs, validationRules),
+    [original, resources, skillDefs, validationRules],
   );
 }
 
-export function collectCharacterValidationNotices(
+export function collectCharacterValidationNotices(...args: Parameters<typeof collectSheetAudit>) {
+  return collectSheetAudit(...args).notices;
+}
+
+export function collectSheetAudit(
   original: ICharacter,
   resources: IResource[],
   skillDefs: ISkillDef[],
   validationRules?: Partial<IValidationRules>,
-): CharacterValidationNotice[] {
+) {
+  const checks: LimitCheck[] = [];
   const activeRules = getActiveValidationRules(validationRules);
-  const notices: CharacterValidationNotice[] = collectAbsentAbilityWarnings(
-    original,
-    skillDefs,
-    activeRules
-  );
-  if (!activeRules.enforcePLLimits) return notices;
+  const notices: CharacterValidationNotice[] = collectAbsentAbilityWarnings(original, skillDefs, activeRules);
+  if (!activeRules.enforcePLLimits) return { notices, checks };
 
   const character = effectiveTraitCharacter(original, resources);
   const pl = character.header.powerLevel;
-  const { dodgeTotal, parryTotal, fortitudeTotal, willTotal, toughnessTotal } = deriveCharacterDefenses(original, POWER_DEFS, resources);
+  const { dodgeTotal, parryTotal, fortitudeTotal, willTotal, toughnessTotal, toughnessBreakdown } =
+    deriveCharacterDefenses(original, POWER_DEFS, resources);
 
-  const violations: PLViolation[] = [];
-
-  const v1 = validateDodgeToughness(dodgeTotal ?? 0, toughnessTotal, pl);
-  if (v1) violations.push(v1);
-
-  const v2 = validateParryToughness(parryTotal ?? 0, toughnessTotal, pl);
-  if (v2) violations.push(v2);
-
-  const v3 = validateFortitudeWill(fortitudeTotal ?? 0, willTotal ?? 0, pl);
-  if (v3) violations.push(v3);
+  const defenseOrigin = (
+    base: 'agl' | 'fgt' | 'sta' | 'awe',
+    key: keyof ICharacter['defenses'],
+    total: number | null,
+  ) =>
+    total === null
+      ? '—'
+      : base.toUpperCase() + ' ' + character.abilities[base] + ' + ' + character.defenses[key] + ' = ' + total;
+  const toughness = [
+    'STA ' + getEffectiveAbilityRank(character.abilities, character.absentAbilities, 'sta'),
+    ...toughnessBreakdown,
+  ].join(' · ');
+  checks.push(
+    {
+      group: 'defenses',
+      target: 'defense-dodge',
+      rule: 'validation.dodgeToughness',
+      terms: [dodgeTotal ?? 0, toughnessTotal],
+      limit: 2 * pl,
+      origin: defenseOrigin('agl', 'dodge', dodgeTotal) + ' / ' + toughness,
+      violation: validateDodgeToughness(dodgeTotal ?? 0, toughnessTotal, pl),
+    },
+    {
+      group: 'defenses',
+      target: 'defense-parry',
+      rule: 'validation.parryToughness',
+      terms: [parryTotal ?? 0, toughnessTotal],
+      limit: 2 * pl,
+      origin: defenseOrigin('fgt', 'parry', parryTotal) + ' / ' + toughness,
+      violation: validateParryToughness(parryTotal ?? 0, toughnessTotal, pl),
+    },
+    {
+      group: 'defenses',
+      target: 'defense-fortitude',
+      rule: 'validation.fortitudeWill',
+      terms: [fortitudeTotal ?? 0, willTotal ?? 0],
+      limit: 2 * pl,
+      origin: defenseOrigin('sta', 'fortitude', fortitudeTotal) + ' / ' + defenseOrigin('awe', 'will', willTotal),
+      violation: validateFortitudeWill(fortitudeTotal ?? 0, willTotal ?? 0, pl),
+    },
+  );
 
   // ── Targeted effects (powers, equipment, AEs, manual and unarmed) ───────
   // The sheet, PDF and validation consume this same mechanical derivation.
-  const profiles = buildTargetedEffectProfiles(original, POWER_DEFS, skillDefs, [], MODIFIER_DEFS, undefined, resources, false);
+  const profiles = buildTargetedEffectProfiles(
+    original,
+    POWER_DEFS,
+    skillDefs,
+    [],
+    MODIFIER_DEFS,
+    undefined,
+    resources,
+    false,
+  );
   for (const profile of profiles) {
     if (!profile.causesResistance || profile.effectRank === null) continue;
     const label = profile.name || profile.componentName || 'Targeted effect';
+    const displayName =
+      profile.sourceName && label === profile.sourceName + ' — ' + profile.sourceName ? profile.sourceName : label;
 
-    if (!profile.requiresAttackCheck) {
-      if (profile.effectRank > pl) {
-        violations.push({
-          rule: 'validation.resistedEffect',
-          formula: 'validation.resistedEffectFormula',
-          params: { effect: label, rank: profile.effectRank, powerLevel: pl },
-          actual: profile.effectRank,
-          limit: pl,
-        });
-      }
-      continue;
-    }
-
-    const attackBonus = profile.bonusValue ?? 0;
-    const violation = validateAttackEffect(attackBonus, profile.effectRank, pl);
-    if (violation) {
-      violations.push({
-        ...violation,
-        formula: `${label}: ${attackBonus} + ${profile.effectRank} = ${attackBonus + profile.effectRank} > ${pl * 2}`,
-      });
-    }
+    const rank = profile.effectRank;
+    const bonus = profile.bonusValue ?? 0;
+    const attack = profile.requiresAttackCheck;
+    const v = attack ? validateAttackEffect(bonus, rank, pl) : null;
+    const violation = v
+      ? { ...v, formula: label + ': ' + v.formula }
+      : !attack && rank > pl
+        ? {
+            rule: 'validation.resistedEffect',
+            formula: 'validation.resistedEffectFormula',
+            params: { effect: label, rank, powerLevel: pl },
+            actual: rank,
+            limit: pl,
+          }
+        : null;
+    checks.push({
+      group: 'targeted',
+      target: 'offense-' + profile.id,
+      // The final slice boundary varies with ranks; it is not a new warning.
+      warningId: profile.sourceType === 'manual' ? profile.id : profile.id.replace(/:\d+$/, ''),
+      label: displayName,
+      rule: attack ? 'validation.attackDamage' : 'validation.resistedEffect',
+      terms: attack ? [bonus, rank] : [rank],
+      limit: attack ? pl * 2 : pl,
+      violation,
+      origin: [profile.sourceName, profile.bonusBreakdown].filter(Boolean).join(' · '),
+    });
   }
 
   // ── Skill caps (ALL skills follow PL+10 per official rules) ──────
   // Official M&M 3e rule (Hero's Handbook p.24):
   // "Your hero's total modifier with any skill cannot exceed the series power level +10."
   // Note: The book does NOT distinguish between combat and non-combat skills.
-  const skillEntries = [...character.skills, ...skillDefs.filter(def => !def.trainedOnly && !character.skills.some(entry => entry.skillId === def.id))
-    .map(def => ({ skillId: def.id, ranks: 0, subtype: null }))];
+  const skillEntries = [
+    ...character.skills,
+    ...skillDefs
+      .filter((def) => !def.trainedOnly && !character.skills.some((entry) => entry.skillId === def.id))
+      .map((def) => ({ skillId: def.id, ranks: 0, subtype: null })),
+  ];
   for (const skillEntry of skillEntries) {
     const def = skillDefs.find((d) => d.id === skillEntry.skillId);
     if (!def) continue;
@@ -118,23 +189,37 @@ export function collectCharacterValidationNotices(
     const totalBonusRanks = check.ranks + check.other + (check.advantage ?? 0);
     const v = validateSkillCap(check.ability, totalBonusRanks, pl);
 
-    if (v) {
-      const label = skillEntry.subtype
-        ? `${def.name}: ${skillEntry.subtype}`
-        : def.name;
-      violations.push({
+    const label = skillEntry.subtype ? `${def.name}: ${skillEntry.subtype}` : def.name;
+    checks.push({
+      group: 'skills',
+      warningId: JSON.stringify([skillEntry.skillId, skillEntry.subtype ?? '']),
+      target: character.skills.includes(skillEntry)
+        ? `skill-${skillEntry.skillId}-${skillEntry.subtype ?? ''}`
+        : 'ability-' + def.baseAbility,
+      label,
+      rule: 'validation.skill',
+      terms: [check.ability, check.ranks, check.other, check.advantage ?? 0],
+      limit: pl + 10,
+      origin: def.baseAbility.toUpperCase(),
+      violation: v && {
         ...v,
         formula: `${label}: ${check.ability} + ${check.ranks} + ${check.other} + ${check.advantage ?? 0} = ${check.total} > ${pl + 10}`,
-      });
-    }
+      },
+    });
   }
 
   // ── Luck advantage validation ─────────────────────────────────
   const luckAdvantage = character.advantages.find((a) => a.advantageId === 'luck');
   if (luckAdvantage) {
-    const v = validateLuckAdvantage(luckAdvantage.ranks, pl);
-    if (v) violations.push(v);
+    checks.push({
+      group: 'advantages',
+      target: 'adv-luck',
+      rule: 'validation.luckAdvantage',
+      terms: [luckAdvantage.ranks],
+      limit: Math.floor(pl / 2),
+      violation: validateLuckAdvantage(luckAdvantage.ranks, pl),
+    });
   }
-
-  return [...notices, ...violations.map(violation => ({ ...violation, severity: 'warning' as const }))];
+  for (const { violation } of checks) if (violation) notices.push({ ...violation, severity: 'warning' });
+  return { checks, notices };
 }

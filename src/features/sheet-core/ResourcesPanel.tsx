@@ -1,3 +1,4 @@
+import { useSectionCost } from './SectionCost';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Edit3, PackagePlus, Plus, Search, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -27,10 +28,11 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
   onCreateResource: (type: ResourceType) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const costs = useSectionCost();
   const { character, characterId } = useActiveCharacter();
   const { setResourceLinks } = useCharacterActions();
   const resources = useResourcesStore((state) => state.resources);
-  const { equipmentEPLimit, totalEPUsed, isOverEquipmentLimit, resourcePPUsed } = useCalculatedPP();
+  const { equipmentEPLimit, totalEPUsed, isEquipmentEnforced, isOverEquipmentLimit, resourcePPUsed } = useCalculatedPP();
   const tabs = useCharactersStore((state) => state.tabs);
   const [showSelector, setShowSelector] = useState(false);
   const [showCreateSelector, setShowCreateSelector] = useState(false);
@@ -101,10 +103,10 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
   }, [activeFilters, links, resources, searchTerm, i18n.language]);
 
   return (
-    <section className="panel resources-panel">
+    <section data-audit="resources" className="panel resources-panel">
       <div className="panel-header">
         <h2 className="panel-title">{t('resources.characterTitle')}</h2>
-        <span className={`panel-cost ${isOverEquipmentLimit ? 'panel-cost--error' : ''}`}>{resourcePPUsed > 0 ? `${resourcePPUsed} PP · ` : ''}{totalEPUsed} / {equipmentEPLimit} EP</span>
+        {costs.toggle(<>{resourcePPUsed > 0 ? `${resourcePPUsed} PP · ` : ''}{totalEPUsed}{isEquipmentEnforced ? ' / '+equipmentEPLimit : ''} EP</>,isOverEquipmentLimit)}
       </div>
       <p className="resources-panel__hint">{t('resources.characterHint')}</p>
 
@@ -122,7 +124,7 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
             <article className="resources-panel__item" key={link.id}>
               <div className="resources-panel__item-main"><strong>{resource.name || t('resources.unnamed')}</strong><span>{t(`resources.type.${resource.type}`)}</span></div>
               <label className="resources-panel__free"><input className="app-checkbox" type="checkbox" checked={link.isFree} onChange={(event) => updateLink(link.id, { isFree: event.target.checked })} /> {t('resources.free')}</label>
-              <strong className="resources-panel__cost">{charge.charged} {charge.unit}</strong>
+              <strong className="resources-panel__cost">{costs.item(charge.total+' →')} {charge.charged} {charge.unit}</strong>
               <div className="resources-panel__actions">
                 <Tooltip content={t('resources.editInLibrary')}><button className="resources-panel__edit" onClick={() => onEditResource({ resourceId: resource.id, kind: 'traits' })} aria-label={t('resources.editResourceNamed', { name: resource.name || t('resources.unnamed') })}><Edit3 size={14}/></button></Tooltip>
                 <button className="resources-panel__remove" onClick={() => removeLink(link.id)} title={t('common.remove')} aria-label={t('common.remove')}><Trash2 size={14} /></button>

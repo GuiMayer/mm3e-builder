@@ -1,3 +1,6 @@
+import { priceExpression } from './auditCosts';
+import { PowerPrice } from './PowerPrice';
+import { useSectionCost } from './SectionCost';
 import { PowerEnhancementsButton } from '../trait-modifiers/PowerEnhancementsButton';
 import { VariableReserveControls } from '../trait-modifiers/VariableReserveControls';
 import { containsVariable } from '../../shared/lib/powerUsage';
@@ -23,12 +26,16 @@ const PowerBuilderOverlay = lazy(() =>
 
 export function PowersList() {
   const { t, i18n } = useTranslation();
+  const costs = useSectionCost();
+  const [detailId,setDetailId]=useState<string>();
+
   const powerDefs = useLocalizedData(POWER_DEFS);
   const modifierDefs = useLocalizedData(MODIFIER_DEFS);
   
   const { character, characterId } = useActiveCharacter();
   const { setPowers } = useCharacterActions();
   const powers = character.powers;
+  const detail=powers.findIndex(power=>power.id===detailId);
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderCharacterId, setBuilderCharacterId] = useState<string | null>(null);
   const [builderPower, setBuilderPower] = useState<ICharacterPower | undefined>();
@@ -74,10 +81,10 @@ export function PowersList() {
   const { powersCost: totalPowersCost, powerPricing } = useCalculatedPP();
 
   return (
-    <section className="panel">
+    <section data-audit="powers" className="panel">
       <div className="panel-header">
         <h2 className="panel-title">{t('powers.title')}</h2>
-        <span className="panel-cost">{totalPowersCost} {t('common.pp')}</span>
+        {costs.toggle(<>{totalPowersCost} {t('common.pp')}</>)}
       </div>
 
       {powers.length === 0 && (
@@ -95,7 +102,7 @@ export function PowersList() {
           const powerModifierIds = [power.activation ? 'activation' : '', power.removable && power.removable !== 'none' ? 'removable' : ''].filter(Boolean);
 
           return (
-            <div key={power.id} className="power-card-item">
+            <div data-audit={'power-'+power.id} key={power.id} className="power-card-item">
               <div className="power-card-top">
                 <div className="power-card-icon">
                   <Zap size={18} />
@@ -117,7 +124,7 @@ export function PowersList() {
                     </div>
                   )}
                 </div>
-                <span className="power-card-cost">{totalCost} {t('common.pp')}</span>
+                <button type="button" className="power-card-cost" title={t('audit.price')} aria-haspopup="dialog" onClick={()=>setDetailId(power.id)}>{costs.item(priceExpression(powerPricing[i])+' =')}{totalCost} {t('common.pp')}</button>
               </div>
 
               {(appliedModifiers.length > 0 || powerModifierIds.length > 0) && <div className="power-card-mods">
@@ -175,6 +182,7 @@ export function PowersList() {
         <Plus size={18} /> {t('powers.newPowerBtn')}
       </button>
 
+      {detail>=0 && <PowerPrice power={powers[detail]} price={powerPricing[detail]} onClose={()=>setDetailId(undefined)} onEdit={()=>{setDetailId(undefined);openEdit(detail)}}/>}
       {referenceTarget && <PowerReferenceDialog target={referenceTarget} onClose={() => setReferenceTarget(null)} />}
 
       {builderOpen && (

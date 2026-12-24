@@ -3,15 +3,18 @@
    Displays toast messages in bottom-right corner
    ================================================ */
 
-import { useEffect } from 'react';
-import { CheckCircle, XCircle, Info, Loader2, X } from 'lucide-react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { TriangleAlert, ArrowRight, CheckCircle, XCircle, Info, Loader2, X } from 'lucide-react';
 
-export type ToastType = 'info' | 'success' | 'error' | 'loading';
+export type ToastType = 'info' | 'success' | 'error' | 'loading' | 'warning';
 
 export interface ToastData {
   id: string;
   type: ToastType;
   message: string;
+  title?: string;
+  action?: { label: string; onClick: () => void };
   duration?: number; // Auto-dismiss duration in ms (0 = no auto-dismiss)
 }
 
@@ -21,6 +24,7 @@ interface ToastProps {
 }
 
 const ICONS: Record<ToastType, React.ReactNode> = {
+  warning: <TriangleAlert size={19} />,
   info: <Info size={20} />,
   success: <CheckCircle size={20} />,
   error: <XCircle size={20} />,
@@ -30,27 +34,51 @@ const ICONS: Record<ToastType, React.ReactNode> = {
 export function Toast({ toast, onDismiss }: ToastProps) {
   const { id, type, message, duration = 3000 } = toast;
 
-  // Auto-dismiss after duration (if not loading and duration > 0)
+  const { t } = useTranslation();
+  const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hover || focused;
+  const remaining = useRef(duration);
+  const dismiss = useEffectEvent(() => onDismiss(id));
+
   useEffect(() => {
-    if (type === 'loading' || duration === 0) return;
+    remaining.current = duration;
+  }, [id, type, duration]);
 
-    const timer = setTimeout(() => {
-      onDismiss(id);
-    }, duration);
-
-    return () => clearTimeout(timer);
-  }, [id, type, duration, onDismiss]);
+  useEffect(() => {
+    if (type === 'loading' || duration === 0 || paused) return;
+    const started = performance.now();
+    const timer = setTimeout(dismiss, remaining.current);
+    return () => {
+      clearTimeout(timer);
+      remaining.current = Math.max(0, remaining.current - (performance.now() - started));
+    };
+  }, [id, type, duration, paused]);
 
   return (
-    <div className={`toast toast--${type}`} role="status" aria-live="polite">
+    <div
+      className={`toast toast--${type}`}
+      role="status"
+      aria-live="polite"
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
+    >
       <div className="toast-icon">{ICONS[type]}</div>
-      <div className="toast-message">{message}</div>
+      <div className="toast-message">
+        {toast.title && <strong>{toast.title}</strong>}
+        {message}
+        {toast.action && (
+          <button type="button" className="toast-action" onClick={toast.action.onClick}>
+            {toast.action.label} <ArrowRight size={14} />
+          </button>
+        )}
+      </div>
       {type !== 'loading' && (
-        <button
-          className="toast-close"
-          onClick={() => onDismiss(id)}
-          aria-label="Dismiss"
-        >
+        <button className="toast-close" onClick={() => onDismiss(id)} type="button" aria-label={t('common.close')}>
           <X size={16} />
         </button>
       )}
@@ -92,6 +120,53 @@ export function Toast({ toast, onDismiss }: ToastProps) {
           justify-content: center;
         }
 
+        .toast--warning {
+          align-items: flex-start;
+          gap: 12px;
+          padding: 16px;
+          width: min(360px, calc(100vw - 2rem));
+          border-color: color-mix(in srgb, var(--c-warning) 32%, var(--c-border));
+          animation: toast-rise .22s ease-out;
+        }
+        @keyframes toast-rise {
+          from { opacity: 0; transform: translateY(10px); }
+        }
+        .toast--warning .toast-icon {
+          color: var(--c-warning);
+          background: color-mix(in srgb, var(--c-warning) 12%, transparent);
+          width: 33px;
+          height: 33px;
+          border-radius: 10px;
+        }
+        .toast--warning .toast-message {
+          min-width: 0;
+          color: var(--c-text-secondary);
+          font-size: .83rem;
+          overflow-wrap: anywhere;
+        }
+        .toast--warning .toast-message strong {
+          display: block;
+          margin-bottom: 4px;
+          color: var(--c-text);
+          font-size: .9rem;
+        }
+        .toast-action {
+          display: flex;
+          gap: 6px;
+          align-items: center;
+          margin-top: 8px;
+          padding: 0;
+          min-height: 28px;
+          background: transparent;
+          border: none;
+          color: color-mix(in srgb, var(--c-primary) 65%, var(--c-text));
+          font: inherit;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .toast-action:hover { text-decoration: underline; }
+        .toast--warning .toast-close { width: 30px; height: 30px; margin: -5px; }
+        @media (prefers-reduced-motion: reduce) { .toast--warning { animation: none; } }
         .toast--info .toast-icon {
           color: var(--c-primary, #3b82f6);
         }
