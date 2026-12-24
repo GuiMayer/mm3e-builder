@@ -6,6 +6,7 @@ import {
   restoreDraftStorageSnapshot,
   serializeDraftStorageSnapshot,
 } from '../services/storage/draftUpdateBackup';
+import { getBackupNoticeMarker } from '../services/storage/storageSchemaVersion';
 
 function createStorageMock() {
   let values: Record<string, string> = {};
@@ -30,6 +31,7 @@ describe('pre-update Draft backup', () => {
 
     const captured = captureDraftStorageSnapshot('1.11.0', storage);
     expect(captured).not.toBeNull();
+    expect(captured?.scope).toBe('full-raw');
     const jsonl = serializeDraftStorageSnapshot(captured!);
 
     // Changes after capture cannot alter the already-generated backup.
@@ -46,13 +48,26 @@ describe('pre-update Draft backup', () => {
     expect(captureDraftStorageSnapshot('1.11.0', storage)).toBeNull();
   });
 
-  it('offers the pre-update backup only once for each app version', () => {
+  it('offers the pre-update backup only when schema marker changes, forced milestone updates, or migration is pending', () => {
     storage.setItem('mm3e-draft-characters', '{"version":1,"characters":[{"hero":true}]}');
-    expect(capturePendingDraftUpdateSnapshot('1.11.0', storage)).not.toBeNull();
+    // Legacy app-version marker prompts once for the raw-zip rollout.
+    storage.setItem('mm3e-draft-export-notice-version', '1.28.2');
+    expect(capturePendingDraftUpdateSnapshot('1.28.3', storage)).not.toBeNull();
 
-    storage.setItem('mm3e-draft-export-notice-version', '1.11.0');
-    expect(capturePendingDraftUpdateSnapshot('1.11.0', storage)).toBeNull();
-    expect(capturePendingDraftUpdateSnapshot('1.12.0', storage)).not.toBeNull();
+    // Once the current composite marker is stored, patch releases stay silent.
+    storage.setItem('mm3e-draft-export-notice-version', getBackupNoticeMarker());
+    expect(capturePendingDraftUpdateSnapshot('1.28.3', storage)).toBeNull();
+    expect(capturePendingDraftUpdateSnapshot('1.29.0', storage)).toBeNull();
+
+    // A pending migration forces a prompt even with a matching marker.
+    expect(
+      capturePendingDraftUpdateSnapshot('1.29.0', storage, { hasPendingMigration: true }),
+    ).not.toBeNull();
+
+    // A changed schema marker or forced milestone forces a prompt.
+    expect(
+      capturePendingDraftUpdateSnapshot('1.30.0', storage, { noticeMarker: 'sheet:2.4.0|forced:1.30.0' }),
+    ).not.toBeNull();
   });
 
   it('treats malformed stored content as user data worth preserving', () => {
@@ -63,6 +78,7 @@ describe('pre-update Draft backup', () => {
 
   it('restores the exact allow-listed storage snapshot', () => {
     storage.setItem('mm3e-draft-characters', '{"version":1,"characters":[{"current":true}]}');
+    storage.setItem('mm3e-custom-theme-v1', '{"name":"KeepMe"}');
     const snapshot = {
       version: 1 as const,
       exportedAt: '2026-08-16T00:00:00.000Z',
@@ -76,6 +92,8 @@ describe('pre-update Draft backup', () => {
     expect(restoreDraftStorageSnapshot(snapshot, storage)).toBe(true);
     expect(storage.getItem('mm3e-draft-characters')).toContain('"old":true');
     expect(storage.getItem('mm3e-resource-library')).toBe('{"version":1,"items":[]}');
+    // Legacy v1 snapshot without scope preserves newer extended keys.
+    expect(storage.getItem('mm3e-custom-theme-v1')).toBe('{"name":"KeepMe"}');
   });
 
   it('rejects duplicate or non-allow-listed storage entries', () => {

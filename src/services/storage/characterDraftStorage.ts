@@ -15,6 +15,7 @@ const LEGACY_DRAFT_BACKUP_KEY = 'mm3e-draft-character-backup-v1';
 const DRAFT_RECOVERY_KEY = 'mm3e-draft-recovery-v1';
 const LEGACY_DRAFT_RECOVERY_KEY = 'mm3e-draft-character-recovery-v1';
 const DRAFT_VERSION = 1;
+export const DRAFT_STORAGE_VERSION = DRAFT_VERSION;
 
 const StoredCharacterTabSchema = z.object({
   id: z.string(),

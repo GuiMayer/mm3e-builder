@@ -9,6 +9,7 @@ import { withImportedPortraits } from './portraitBundle';
 import { I18nError } from './character-file/errors';
 import { missingLinks, type DataSet } from './dataTransfer';
 import { migrateLegacyEquipmentToResources } from '../shared/lib/resourceMigration';
+import { HIDDEN_TABS_STORAGE_KEY } from '../features/sheet-core/tabSessionStore';
 
 const stale = () => new I18nError('transfer.stale');
 const failed = () => new I18nError('draft.error.storageWrite');
@@ -151,6 +152,7 @@ export async function commitTransfer(
   if (models) writes.set(PERSONAL_LIBRARY_KEY, serializePersonalLibrary(data.models));
   if ((reload || restore) && !saveDraftMulti(previous.tabs, previous.activeCharacterId)) throw failed();
   if (restore) {
+    writes.set(HIDDEN_TABS_STORAGE_KEY, null);
     const prior = JSON.stringify({
       exportedAt: new Date().toISOString(),
       draft: localStorage.getItem('mm3e-draft-characters'),

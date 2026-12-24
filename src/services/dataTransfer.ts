@@ -27,6 +27,7 @@ import { serializeCharacterJSON } from './character-file/exportCharacter';
 import { sanitizeFileName } from './downloadHelper';
 import { I18nError } from './character-file/errors';
 import { parseDraftStorageSnapshot } from './storage/draftUpdateBackup';
+import { readRawBackupArchive } from './storage/rawBackupArchive';
 
 export interface DataSet extends DraftBundle {
   models: PersonalPowerModel[];
@@ -183,6 +184,18 @@ export async function identicalPhotos(photos: LocalPortrait[]) {
   return matches;
 }
 export async function readTransfer(file: File) {
+  if (/\.zip$/i.test(file.name)) {
+    const rawArchive = await readRawBackupArchive(file);
+    if (rawArchive) {
+      return {
+        type: 'raw-snapshot' as const,
+        snapshot: rawArchive.snapshot,
+        text: rawArchive.text,
+        portraits: rawArchive.portraits,
+        warnings: rawArchive.warnings,
+      };
+    }
+  }
   const archive = /\.zip$/i.test(file.name) ? await readPortraitBundle(file) : undefined;
   if (archive?.manifest.kind === 'character') return { type: 'character' } as const;
   const source = archive?.data ?? file;

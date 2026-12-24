@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCharactersStore } from '../../store/charactersStore';
 import { downloadBlob } from '../../services/downloadHelper';
-import { captureDraftStorageSnapshot, serializeDraftStorageSnapshot } from '../../services/storage/draftUpdateBackup';
+import { captureDraftStorageSnapshot } from '../../services/storage/draftUpdateBackup';
+import { buildRawBackupArchive } from '../../services/storage/rawBackupArchive';
 import { useAppDialog } from './appDialogContext';
 
 const APP_VERSION = __APP_VERSION__;
@@ -35,10 +36,25 @@ export function DraftStorageStatus() {
         await dialog.alert({ title: t('draft.export'), message: t('draft.exportError') });
         return;
       }
-      await downloadBlob(
-        new Blob([serializeDraftStorageSnapshot(snapshot)], { type: 'application/x-ndjson' }),
-        `mm3e-recovery-${new Date().toISOString().slice(0, 10)}.jsonl`
-      );
+      try {
+        const archive = await buildRawBackupArchive(snapshot, {
+          filePrefix: `mm3e-recovery-${new Date().toISOString().slice(0, 10)}`,
+        });
+        const exported = await downloadBlob(archive.blob, archive.fileName);
+        if (exported && archive.format === 'jsonl') {
+          await dialog.alert({
+            title: t('draft.export'),
+            message: t('draft.exportFallbackNotice'),
+          });
+        } else if (exported && archive.warnings.length > 0) {
+          await dialog.alert({
+            title: t('draft.export'),
+            message: t('draft.exportPartialPortraitsNotice'),
+          });
+        }
+      } catch {
+        await dialog.alert({ title: t('draft.export'), message: t('draft.exportError') });
+      }
     })();
   }, [dialog, draftLoadError, t]);
 

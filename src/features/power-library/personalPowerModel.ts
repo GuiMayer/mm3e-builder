@@ -21,6 +21,7 @@ export interface PersonalPowerModel {
 }
 export const PERSONAL_LIBRARY_KEY = 'mm3e-personal-power-library';
 export const PERSONAL_LIBRARY_FORMAT = 'mm3e-personal-power-library';
+export const PERSONAL_LIBRARY_VERSION = 1;
 export const PERSONAL_LIBRARY_MAX_BYTES = 10 * 1024 * 1024;
 export const powerComponents = (power: ICharacterPower): ICharacterPowerComponent[] =>
   [...power.components, ...power.alternateEffects.flatMap(alternate => alternate.components)];
@@ -37,7 +38,7 @@ const policySchema = z.object({ mode: z.enum(['fixed', 'scalable']), multiplier:
   modifierRanks: z.record(z.string(), coefficient), affectedRanks: z.record(z.string(), coefficient), senseRanks: z.record(z.string(), coefficient) });
 const modelSchema = z.object({ id: z.string().min(1), name: z.string().trim().min(1).max(200), description: z.string().max(50000),
   createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(), power: CharacterPowerSchema, policies: z.record(z.string(), policySchema) });
-const librarySchema = z.object({ format: z.literal(PERSONAL_LIBRARY_FORMAT), version: z.literal(1), items: z.array(modelSchema).max(1000) });
+const librarySchema = z.object({ format: z.literal(PERSONAL_LIBRARY_FORMAT), version: z.literal(PERSONAL_LIBRARY_VERSION), items: z.array(modelSchema).max(1000) });
 
 function validateModel(model: PersonalPowerModel): void {
   if (!Array.isArray(model.power.components) || !model.power.components.length || model.power.alternateEffects.some(a => !Array.isArray(a.components) || !a.components.length)) throw new Error('personalLibrary.invalidFile');

@@ -29,6 +29,7 @@ import { clearDraftMulti, I18nError } from '../../services/fileService';
 import { useCharactersStore } from '../../store/charactersStore';
 import { useAppDialog } from './appDialogContext';
 import { parseDraftStorageSnapshot, restoreDraftStorageSnapshot } from '../../services/storage/draftUpdateBackup';
+import { withImportedPortraits } from '../../services/portraitBundle';
 
 const IMPORT_BACKUP_KEY = 'mm3e-draft-import-backup-v1';
 const FEEDBACK_NOTICE_QUERY = '(min-width: 1101px) and (hover: hover) and (pointer: fine)';
@@ -261,15 +262,27 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
         return;
       }
       const text = parsed.text;
-      const snapshot = parseDraftStorageSnapshot(text);
+      const snapshot = parsed.type === 'raw-snapshot' ? parsed.snapshot : parseDraftStorageSnapshot(text);
       if (snapshot) {
         const payload = snapshotReviewPayload(snapshot);
         const reviewed = await dialog.reviewModifierSources(payload, text);
         if (!reviewed) return;
         const restoredSnapshot = applySnapshotReview(snapshot, payload, reviewed);
         if (!await dialog.confirm({ title: t('draft.restoreTitle'), message: t('draft.restoreSnapshotMessage'), confirmLabel: t('draft.restoreAction'), danger: true })) return;
-        localStorage.setItem(IMPORT_BACKUP_KEY, JSON.stringify({ exportedAt: new Date().toISOString(), draft: localStorage.getItem('mm3e-draft-characters'), resources: localStorage.getItem('mm3e-resource-library') }));
-        if (!restoreDraftStorageSnapshot(restoredSnapshot)) throw new I18nError('draft.error.storageWrite');
+        localStorage.setItem(IMPORT_BACKUP_KEY, JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          draft: localStorage.getItem('mm3e-draft-characters'),
+          resources: localStorage.getItem('mm3e-resource-library'),
+          groups: localStorage.getItem('mm3e-character-groups-v1'),
+        }));
+        const commitRestore = () => {
+          if (!restoreDraftStorageSnapshot(restoredSnapshot)) throw new I18nError('draft.error.storageWrite');
+        };
+        if (parsed.type === 'raw-snapshot' && parsed.portraits.length > 0) {
+          await withImportedPortraits(parsed.portraits, commitRestore);
+        } else {
+          commitRestore();
+        }
         window.location.reload();
         return;
       }

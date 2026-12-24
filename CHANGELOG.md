@@ -10,6 +10,21 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.28.3] - 2026-12-24
+
+### Added
+
+- Add a schema-driven pre-update backup marker (`STORAGE_SCHEMA_MARKER`) across characters, drafts, resources, personal power library, portraits, and character groups, plus an explicit `FORCED_BACKUP_NOTICE_MILESTONES` mechanism for future releases that need a one-time backup prompt without a schema change.
+- Package pre-update and corrupted-draft recovery backups as raw `.zip` archives (`mm3e-raw-backup`) combining untouched `localStorage` bytes (`snapshot.jsonl`), raw local IndexedDB portraits (best-effort with per-item isolation and timeout), and diagnostic warnings, with automatic fallback to standalone `.jsonl` if ZIP packaging fails.
+- Add Character Groups (`mm3e-character-groups-v1`) export, merge, and restore support to the `TransferCenter` portable backup flow.
+- Add full import and atomic rollback restoration support for `mm3e-raw-backup` `.zip` archives while keeping legacy `.jsonl` snapshots backwards-compatible.
+
+### Fixed
+
+- Prevent pre-update backup prompt fatigue on UI/patch releases that do not alter persisted schemas or require migration.
+- Clear persisted hidden tabs (`mm3e-hidden-tabs`) on full/legacy backup restore, disable the `Current` export preset in `TransferCenter` when no tab is open, and automatically open newly imported characters during merge imports.
+- Isolate per-key `localStorage` read errors during snapshot capture and preserve newer extended keys when restoring legacy v1 `.jsonl` snapshots.
+
 ## [1.28.2] - 2026-12-24
 
 ### Added

@@ -1774,5 +1774,8 @@
   "sheetStart.import": "Importar personagem",
   "sheetStart.importHelp": "Carregue um personagem (.json), pacote com retrato (.zip) ou backup.",
   "sheetStart.undoDelete": "Desfazer última exclusão",
-  "roster.openGroupTabs": "Abrir todos os personagens do grupo"
+  "roster.openGroupTabs": "Abrir todos os personagens do grupo",
+  "transfer.characterGroups": "Grupos de personagens",
+  "draft.exportFallbackNotice": "Não foi possível montar o arquivo ZIP com retratos, então seu backup cru de dados (.jsonl) foi salvo no lugar. Guarde este arquivo com segurança.",
+  "draft.exportPartialPortraitsNotice": "Seu backup foi salvo, mas alguns retratos ou registros do navegador não puderam ser lidos e foram anotados no relatório do backup."
 }

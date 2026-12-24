@@ -8,6 +8,7 @@ import { REFERENCE_FAVORITES_KEY } from '../features/references/favoritePreferen
 import { MEASUREMENT_SYSTEM_KEY, loadMeasurementSystem } from '../features/references/measurementPreferences';
 import { DICE_PREFERENCES_KEY, loadRollState } from '../features/dice-roller/rollStorage';
 import { validRollLimit } from '../features/dice-roller/rollModel';
+import { CHARACTER_GROUPS_STORAGE_KEY, type CharacterGroup } from '../features/character-roster/characterGroupsStore';
 
 const appKey = 'mm3e-app-preferences';
 export const preferenceKeys = [
@@ -16,7 +17,13 @@ export const preferenceKeys = [
   REFERENCE_FAVORITES_KEY,
   MEASUREMENT_SYSTEM_KEY,
   DICE_PREFERENCES_KEY,
+  CHARACTER_GROUPS_STORAGE_KEY,
 ];
+const characterGroup = z.object({
+  id: z.string().min(1).max(128),
+  name: z.string().trim().min(1).max(120),
+  characterIds: z.array(z.string().min(1).max(256)).max(1000),
+}).strict();
 const rules = z
   .record(z.string(), z.boolean())
   .refine((v) => Object.keys(v).every((k) => Object.hasOwn(DEFAULT_VALIDATION_RULES, k)));
@@ -35,6 +42,7 @@ const schema = z
     useLegacyPdfExporter: z.boolean(),
     units: z.enum(['metric', 'imperial']),
     favorites: z.array(z.string()),
+    characterGroups: z.array(characterGroup).max(200),
     dice,
     history: z.array(z.unknown()).transform((v, ctx) => {
       const data = JSON.stringify({
@@ -70,6 +78,19 @@ function readLocalFavorites(): string[] {
   }
 }
 
+function readLocalCharacterGroups(): CharacterGroup[] {
+  try {
+    const raw = localStorage.getItem(CHARACTER_GROUPS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    const groups = (parsed as { state?: { groups?: unknown } } | null)?.state?.groups;
+    if (!Array.isArray(groups)) return [];
+    return groups.filter((group): group is CharacterGroup => characterGroup.safeParse(group).success);
+  } catch {
+    return [];
+  }
+}
+
 export function readPreferences(): Preferences {
   const { theme, language, validationRules, useLegacyPdfExporter } = useAppStore.getState();
   const { history, ...dice } = loadRollState();
@@ -90,6 +111,7 @@ export function readPreferences(): Preferences {
     useLegacyPdfExporter,
     units: loadMeasurementSystem(normalizedLanguage),
     favorites: readLocalFavorites(),
+    characterGroups: readLocalCharacterGroups(),
     dice,
     history,
   });
@@ -121,6 +143,28 @@ export function preferenceWrites(p: Preferences, restore: boolean) {
     writes.set(
       REFERENCE_FAVORITES_KEY,
       JSON.stringify({ version: 1, sectionIds: [...new Set([...current, ...p.favorites])] }),
+    );
+  }
+  if (p.characterGroups !== undefined) {
+    const merged: CharacterGroup[] = restore ? p.characterGroups : (() => {
+      const current = readLocalCharacterGroups();
+      const assigned = new Set(current.flatMap((group) => group.characterIds));
+      const byId = new Map(current.map((group) => [group.id, { ...group, characterIds: [...group.characterIds] }]));
+      for (const incomingGroup of p.characterGroups!) {
+        const target = byId.get(incomingGroup.id);
+        const newMembers = incomingGroup.characterIds.filter((id) => !assigned.has(id));
+        newMembers.forEach((id) => assigned.add(id));
+        if (target) {
+          target.characterIds = [...target.characterIds, ...newMembers];
+        } else {
+          byId.set(incomingGroup.id, { ...incomingGroup, characterIds: newMembers });
+        }
+      }
+      return [...byId.values()];
+    })();
+    writes.set(
+      CHARACTER_GROUPS_STORAGE_KEY,
+      JSON.stringify({ version: 0, state: { groups: merged } }),
     );
   }
   if (p.dice || p.history) {

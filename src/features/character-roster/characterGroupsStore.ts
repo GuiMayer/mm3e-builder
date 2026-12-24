@@ -10,6 +10,7 @@ export interface CharacterGroup {
 }
 
 export const CHARACTER_GROUPS_STORAGE_KEY = 'mm3e-character-groups-v1';
+export const CHARACTER_GROUPS_SCHEMA_VERSION = 1;
 
 /** Stable key for associating a tab with a roster group without altering CharacterSchema. */
 export function getCharacterGroupKey(tab: Pick<CharacterTab, 'id' | 'character'>): string {

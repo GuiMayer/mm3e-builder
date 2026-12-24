@@ -38,7 +38,7 @@ import { I18nError } from '../../services/character-file/errors';
 import { collectLocalPortraits } from '../../services/portraitBundle';
 import { readPreferences } from '../../services/transferPreferences';
 import { useCharactersStore } from '../../store/charactersStore';
-import { useTabSessionStore } from '../../features/sheet-core/tabSessionStore';
+import { resolveOpenCharacter, useTabSessionStore } from '../../features/sheet-core/tabSessionStore';
 import './transfer.css';
 
 export type Preset = 'current' | 'custom' | 'full' | 'resources' | 'models';
@@ -188,9 +188,11 @@ export default function TransferCenter({ request, close, onRestore }: { request:
   const { t, i18n } = useTranslation();
   const tr = (key: string) => t(`transfer.${key}`);
   const dialog = useAppDialog();
+  const hiddenTabIds = useTabSessionStore((s) => s.hiddenTabIds);
   const [snapshot] = useState(captureLocal);
   const incoming = 'incoming' in request ? request.incoming : null;
   const [source, setSource] = useState<DataSet>(incoming ?? snapshot.base);
+  const hasOpenCurrent = resolveOpenCharacter(source.tabs, source.activeId, hiddenTabIds).hasOpenCharacter;
   const [preset, setPreset] = useState<Preset>('preset' in request ? request.preset : 'custom');
   const [selection, setSelection] = useState(() => defaults(source, preset, !!incoming));
   const [loading, setLoading] = useState(!incoming);
@@ -339,11 +341,26 @@ export default function TransferCenter({ request, close, onRestore }: { request:
           restore ? (incoming.kind === 'full' ? 'full' : 'legacy') : 'merge',
         );
         close();
-        if (restore && !reload) onRestore?.();
+        if (restore && !reload) {
+          useTabSessionStore.getState().showAllTabs();
+          onRestore?.();
+        }
         if (reload) window.location.reload();
         else {
-          const activeAfterImport = useCharactersStore.getState().activeCharacterId;
-          if (activeAfterImport) useTabSessionStore.getState().showTab(activeAfterImport);
+          if (!restore) {
+            const beforeById = new Map(snapshot.base.tabs.map((tab) => [tab.id, tab.character]));
+            const changedIds = useCharactersStore
+              .getState()
+              .tabs
+              .filter((tab) => beforeById.get(tab.id) !== tab.character)
+              .map((tab) => tab.id);
+            if (changedIds.length > 0) {
+              useTabSessionStore.getState().showTabs(changedIds);
+              if (!hasOpenCurrent) {
+                useCharactersStore.getState().setActiveCharacter(changedIds[0]);
+              }
+            }
+          }
           await dialog.alert({ message: tr('done') });
         }
       } else {
@@ -387,7 +404,7 @@ export default function TransferCenter({ request, close, onRestore }: { request:
                   <button
                     key={mode}
                     aria-pressed={mode === preset || (mode === 'custom' && !full && preset !== 'current')}
-                    disabled={mode === 'current' && !source.activeId}
+                    disabled={mode === 'current' && !hasOpenCurrent}
                     onClick={() => choose(mode)}
                   >
                     {tr(mode)}
@@ -478,7 +495,8 @@ export default function TransferCenter({ request, close, onRestore }: { request:
                       name: tr(id),
                       hint:
                         (id === 'palette' && !source.preferences.palette) ||
-                        (id === 'history' && !source.preferences.history?.length)
+                        (id === 'history' && !source.preferences.history?.length) ||
+                        (id === 'characterGroups' && !source.preferences.characterGroups?.length)
                           ? tr('none')
                           : undefined,
                       locked: id === 'palette' && selected.preferences.theme === 'custom',

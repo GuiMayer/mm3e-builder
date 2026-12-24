@@ -1774,5 +1774,8 @@
   "sheetStart.import": "Import character",
   "sheetStart.importHelp": "Load a character (.json), portrait bundle (.zip), or backup.",
   "sheetStart.undoDelete": "Undo last deletion",
-  "roster.openGroupTabs": "Open all characters in group"
+  "roster.openGroupTabs": "Open all characters in group",
+  "transfer.characterGroups": "Character groups",
+  "draft.exportFallbackNotice": "The ZIP package with portraits could not be built, so your raw data backup (.jsonl) was saved instead. Keep this file safe.",
+  "draft.exportPartialPortraitsNotice": "Your backup was saved, though some portraits or browser entries could not be read and were recorded in the backup log."
 }

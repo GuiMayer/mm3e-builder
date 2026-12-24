@@ -3,48 +3,55 @@ import { useTranslation } from 'react-i18next';
 import {
   capturePendingDraftUpdateSnapshot,
   DRAFT_UPDATE_NOTICE_KEY,
-  serializeDraftStorageSnapshot,
+  type DraftStorageSnapshot,
 } from '../../services/storage/draftUpdateBackup';
+import { getBackupNoticeMarker } from '../../services/storage/storageSchemaVersion';
+import { buildRawBackupArchive } from '../../services/storage/rawBackupArchive';
 import { downloadBlob } from '../../services/downloadHelper';
 import { useAutoLoadDraftMulti } from '../hooks/useAutoLoadDraftMulti';
 import { useAppDialog } from './appDialogContext';
-import { prepareCampaignMigration, applyCampaignMigration, type CampaignMigrationBase } from '../../services/storage/campaignMigration';
+import {
+  prepareCampaignMigration,
+  applyCampaignMigration,
+  type CampaignMigrationBase,
+} from '../../services/storage/campaignMigration';
 import { CampaignMigrationDialog } from './CampaignMigrationDialog';
 
 const APP_VERSION = __APP_VERSION__;
 
-interface PendingUpdateBackup {
-  jsonl: string;
-  fileName: string;
-}
-
-function prepareUpdateBackup(): PendingUpdateBackup | null {
-  const snapshot = capturePendingDraftUpdateSnapshot(APP_VERSION);
-  if (!snapshot) return null;
+function prepareStartupState(): {
+  campaignMigration: ReturnType<typeof prepareCampaignMigration>;
+  pendingSnapshot: DraftStorageSnapshot | null;
+  noticeMarker: string;
+} {
+  const campaignMigration = prepareCampaignMigration();
+  const pendingSnapshot = capturePendingDraftUpdateSnapshot(APP_VERSION, localStorage, {
+    hasPendingMigration: campaignMigration !== null,
+  });
   return {
-    // Serialization happens now, before the loader is allowed to migrate data.
-    jsonl: serializeDraftStorageSnapshot(snapshot),
-    fileName: `mm3e-pre-update-${APP_VERSION}-${new Date().toISOString().slice(0, 10)}.jsonl`,
+    campaignMigration,
+    pendingSnapshot,
+    noticeMarker: getBackupNoticeMarker(),
   };
 }
 
-/** Gates startup migration until the pre-update backup choice is resolved. */
+/** Gates startup migration until the pre-update raw backup choice is resolved. */
 export function DraftStartupController() {
   const { t } = useTranslation();
   const dialog = useAppDialog();
-  const [preparedBackup] = useState(prepareUpdateBackup);
-  const [campaignMigration] = useState(() => prepareCampaignMigration());
-  const [backupResolved, setBackupResolved] = useState(preparedBackup === null);
-  const [migrationAllowed, setMigrationAllowed] = useState(preparedBackup === null && campaignMigration === null);
+  const [{ campaignMigration, pendingSnapshot, noticeMarker }] = useState(prepareStartupState);
+  const [backupResolved, setBackupResolved] = useState(pendingSnapshot === null);
+  const [migrationAllowed, setMigrationAllowed] = useState(
+    pendingSnapshot === null && campaignMigration === null,
+  );
   const [campaignError, setCampaignError] = useState('');
   const promptStartedRef = useRef(false);
   useAutoLoadDraftMulti(migrationAllowed);
 
   useEffect(() => {
-    const backup = preparedBackup;
-    if (!backup) {
+    if (!pendingSnapshot) {
       try {
-        localStorage.setItem(DRAFT_UPDATE_NOTICE_KEY, APP_VERSION);
+        localStorage.setItem(DRAFT_UPDATE_NOTICE_KEY, noticeMarker);
       } catch {
         // Storage failures are handled by the persistence layer.
       }
@@ -67,10 +74,21 @@ export function DraftStartupController() {
           continue;
         }
         try {
-          const exported = await downloadBlob(
-            new Blob([backup.jsonl], { type: 'application/x-ndjson' }),
-            backup.fileName
-          );
+          const archive = await buildRawBackupArchive(pendingSnapshot, {
+            filePrefix: `mm3e-pre-update-${APP_VERSION}-${new Date().toISOString().slice(0, 10)}`,
+          });
+          const exported = await downloadBlob(archive.blob, archive.fileName);
+          if (exported && archive.format === 'jsonl') {
+            await dialog.alert({
+              title: t('draft.export'),
+              message: t('draft.exportFallbackNotice'),
+            });
+          } else if (exported && archive.warnings.length > 0) {
+            await dialog.alert({
+              title: t('draft.export'),
+              message: t('draft.exportPartialPortraitsNotice'),
+            });
+          }
           resolved = exported;
         } catch {
           await dialog.alert({ title: t('draft.export'), message: t('draft.exportError') });
@@ -78,29 +96,50 @@ export function DraftStartupController() {
       }
 
       try {
-        localStorage.setItem(DRAFT_UPDATE_NOTICE_KEY, APP_VERSION);
+        localStorage.setItem(DRAFT_UPDATE_NOTICE_KEY, noticeMarker);
       } catch {
         // The notice may repeat, but migration and persistence can still run.
       }
       setBackupResolved(true);
       if (!campaignMigration) setMigrationAllowed(true);
     })();
-  }, [dialog, preparedBackup, campaignMigration, t]);
+  }, [dialog, pendingSnapshot, noticeMarker, campaignMigration, t]);
 
   function applyCampaign(bases: Record<string, CampaignMigrationBase>) {
     if (!campaignMigration) return;
     const result = applyCampaignMigration(campaignMigration, bases);
-    if (!result.success) { setCampaignError(result.error); return; }
+    if (!result.success) {
+      setCampaignError(result.error);
+      return;
+    }
     setCampaignError('');
     setMigrationAllowed(true);
   }
+
   async function exportCampaignBackup() {
     if (!campaignMigration) return;
     try {
-      await downloadBlob(new Blob([serializeDraftStorageSnapshot(campaignMigration.snapshot)], { type: 'application/x-ndjson' }), 'mm3e-before-campaign-migration.jsonl');
-    } catch { setCampaignError('draft.exportError'); }
+      const archive = await buildRawBackupArchive(campaignMigration.snapshot, {
+        filePrefix: 'mm3e-before-campaign-migration',
+      });
+      const exported = await downloadBlob(archive.blob, archive.fileName);
+      if (exported && archive.format === 'jsonl') {
+        await dialog.alert({
+          title: t('draft.export'),
+          message: t('draft.exportFallbackNotice'),
+        });
+      }
+    } catch {
+      setCampaignError('draft.exportError');
+    }
   }
-  return backupResolved && campaignMigration && !migrationAllowed
-    ? <CampaignMigrationDialog pending={campaignMigration} onApply={applyCampaign} onBackup={() => void exportCampaignBackup()} error={campaignError} />
-    : null;
+
+  return backupResolved && campaignMigration && !migrationAllowed ? (
+    <CampaignMigrationDialog
+      pending={campaignMigration}
+      onApply={applyCampaign}
+      onBackup={() => void exportCampaignBackup()}
+      error={campaignError}
+    />
+  ) : null;
 }

@@ -7,6 +7,7 @@ export interface PortraitMedia {
 }
 
 const DATABASE = 'mm3e-portraits';
+export const PORTRAIT_DB_VERSION = 1;
 const STORES = ['media', 'local', 'remote'] as const;
 let database: Promise<IDBDatabase> | undefined;
 let revision = 0;
@@ -21,7 +22,7 @@ function notify() { revision++; listeners.forEach(listener => listener()); }
 function openDatabase(): Promise<IDBDatabase> {
   if (!database) {
     database = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(DATABASE, 1);
+      const request = indexedDB.open(DATABASE, PORTRAIT_DB_VERSION);
       request.onupgradeneeded = () => STORES.forEach(name => request.result.createObjectStore(name));
       request.onerror = () => reject(request.error);
       request.onblocked = () => reject(new Error('portrait.storageBlocked'));
@@ -174,4 +175,74 @@ export async function applyLocalPortraitBatch(items: readonly { characterId: str
     await finished;
     notify();
   };
+}
+
+/**
+ * Best-effort read-only dump of every manual local portrait in IndexedDB.
+ * Does not require parsed characters, never reads remote URL caches, and never throws.
+ */
+export async function readAllLocalPortraitsRaw(options?: {
+  timeoutMs?: number;
+}): Promise<{ portraits: Array<{ characterId: string; media: PortraitMedia }>; warnings: string[] }> {
+  const warnings: string[] = [];
+  if (typeof indexedDB === 'undefined') {
+    return { portraits: [], warnings: ['portraits.indexedDbUnavailable'] };
+  }
+
+  const timeoutMs = options?.timeoutMs ?? 5000;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const task = (async () => {
+    const db = await openDatabase();
+    const tx = db.transaction(['local', 'media'], 'readonly');
+    const done = complete(tx);
+    const localStore = tx.objectStore('local');
+    const mediaStore = tx.objectStore('media');
+
+    const [keys, mediaKeys] = await Promise.all([
+      read(localStore.getAllKeys()),
+      read(localStore.getAll()),
+    ]);
+
+    const portraits: Array<{ characterId: string; media: PortraitMedia }> = [];
+    for (let index = 0; index < keys.length; index += 1) {
+      const rawId = keys[index];
+      const characterId = typeof rawId === 'string' ? rawId : '';
+      const mediaKey = mediaKeys[index];
+      if (!characterId || typeof mediaKey !== 'string') {
+        warnings.push(`portraits.invalid:${String(rawId)}`);
+        continue;
+      }
+      try {
+        const media: unknown = await read(mediaStore.get(mediaKey));
+        if (!validMedia(media)) {
+          warnings.push(`portraits.invalid:${characterId}`);
+          continue;
+        }
+        portraits.push({ characterId, media });
+      } catch {
+        warnings.push(`portraits.invalid:${characterId}`);
+      }
+    }
+
+    await done;
+    return { portraits, warnings };
+  })();
+
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('portraits.timeout')), timeoutMs);
+  });
+
+  try {
+    return await Promise.race([task, timeout]);
+  } catch (error) {
+    // Keep any late rejection from the losing promise handled.
+    void task.catch(() => undefined);
+    const message = error instanceof Error && error.message === 'portraits.timeout'
+      ? 'portraits.timeout'
+      : 'portraits.readFailed';
+    return { portraits: [], warnings: [message] };
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }

@@ -382,4 +382,43 @@ describe('portable backups and selective transfer', () => {
     expect(useResourcesStore.getState().resources).toHaveLength(1);
     expect(s.getItem('mm3e-resource-library')).toContain('Utility Belt');
   });
+  it('round-trips and merges characterGroups safely and clears hidden tabs on full restore', async () => {
+    const s = storage();
+    s.setItem('mm3e-character-groups-v1', JSON.stringify({
+      version: 0,
+      state: { groups: [{ id: 'g1', name: 'Avengers', characterIds: ['c1', 'c2'] }] },
+    }));
+    s.setItem('mm3e-hidden-tabs', JSON.stringify(['hidden-1']));
+
+    const prefs = readPreferences();
+    expect(prefs.characterGroups).toEqual([{ id: 'g1', name: 'Avengers', characterIds: ['c1', 'c2'] }]);
+
+    // Merging preserves existing local assignment and deduplicates members.
+    const mergeWrites = preferenceWrites({
+      characterGroups: [
+        { id: 'g1', name: 'Avengers', characterIds: ['c2', 'c3'] },
+        { id: 'g2', name: 'Defenders', characterIds: ['c1', 'c4'] },
+      ],
+    }, false);
+    const mergedPayload = JSON.parse(mergeWrites.get('mm3e-character-groups-v1')!) as {
+      state: { groups: Array<{ id: string; characterIds: string[] }> };
+    };
+    expect(mergedPayload.state.groups).toEqual([
+      { id: 'g1', name: 'Avengers', characterIds: ['c1', 'c2', 'c3'] },
+      { id: 'g2', name: 'Defenders', characterIds: ['c4'] },
+    ]);
+
+    expect(() => parsePreferences({ characterGroups: [{ id: '', name: 'Bad', characterIds: [] }] })).toThrow();
+
+    // Full restore clears mm3e-hidden-tabs so restored characters are visible.
+    loadDraftMulti();
+    useCharactersStore.getState().setDraftHydrated(true);
+    useResourcesStore.setState({ resources: [], quarantined: [], loadError: null, source: null, lastSavedSource: null });
+    usePersonalLibraryStore.getState().reload();
+    const d = sample();
+    const snap = captureLocal();
+    const reload = await commitTransfer(snap, { ...d, preferences: { characterGroups: [] } }, d, 'full');
+    expect(reload).toBe(true);
+    expect(s.getItem('mm3e-hidden-tabs')).toBeNull();
+  });
 });
