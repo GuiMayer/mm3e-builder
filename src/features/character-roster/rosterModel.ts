@@ -7,10 +7,12 @@ import {
 import { getCharacterGroupKey, type CharacterGroup } from './characterGroupsStore';
 
 export type RosterViewMode = 'list' | 'card' | 'library';
-export type RosterSortMode = 'tabs' | 'name' | 'powerLevel' | 'recent' | 'ppSpent';
+export type RosterSortMode = 'name' | 'powerLevel' | 'recent' | 'ppSpent';
 
 export const ROSTER_VIEW_STORAGE_KEY = 'mm3e-character-roster-view';
+export const ROSTER_SORT_STORAGE_KEY = 'mm3e-character-roster-sort';
 const VALID_VIEW_MODES: ReadonlyArray<RosterViewMode> = ['list', 'card', 'library'];
+const VALID_SORT_MODES: ReadonlyArray<RosterSortMode> = ['name', 'powerLevel', 'recent', 'ppSpent'];
 
 export function loadRosterViewPreference(): RosterViewMode {
   try {
@@ -28,6 +30,26 @@ export function saveRosterViewPreference(mode: RosterViewMode): void {
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(ROSTER_VIEW_STORAGE_KEY, mode);
+    }
+  } catch { /* ignore quota or private-mode errors */ }
+}
+
+export function loadRosterSortPreference(): RosterSortMode {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const value = localStorage.getItem(ROSTER_SORT_STORAGE_KEY);
+      if (value && VALID_SORT_MODES.includes(value as RosterSortMode)) {
+        return value as RosterSortMode;
+      }
+    }
+  } catch { /* fall back to default */ }
+  return 'name';
+}
+
+export function saveRosterSortPreference(mode: RosterSortMode): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(ROSTER_SORT_STORAGE_KEY, mode);
     }
   } catch { /* ignore quota or private-mode errors */ }
 }
@@ -121,17 +143,15 @@ export function filterAndSortRosterEntries(
 
   filtered.sort((a, b) => {
     switch (sort) {
-      case 'name':
-        return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.tabIndex - b.tabIndex;
       case 'powerLevel':
         return b.powerLevel - a.powerLevel || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
       case 'recent':
         return b.tab.lastModified - a.tab.lastModified || a.tabIndex - b.tabIndex;
       case 'ppSpent':
         return b.summary.totalSpent - a.summary.totalSpent || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-      case 'tabs':
+      case 'name':
       default:
-        return a.tabIndex - b.tabIndex;
+        return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.tabIndex - b.tabIndex;
     }
   });
 

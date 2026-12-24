@@ -38,6 +38,7 @@ import { I18nError } from '../../services/character-file/errors';
 import { collectLocalPortraits } from '../../services/portraitBundle';
 import { readPreferences } from '../../services/transferPreferences';
 import { useCharactersStore } from '../../store/charactersStore';
+import { useTabSessionStore } from '../../features/sheet-core/tabSessionStore';
 import './transfer.css';
 
 export type Preset = 'current' | 'custom' | 'full' | 'resources' | 'models';
@@ -340,7 +341,11 @@ export default function TransferCenter({ request, close, onRestore }: { request:
         close();
         if (restore && !reload) onRestore?.();
         if (reload) window.location.reload();
-        else await dialog.alert({ message: tr('done') });
+        else {
+          const activeAfterImport = useCharactersStore.getState().activeCharacterId;
+          if (activeAfterImport) useTabSessionStore.getState().showTab(activeAfterImport);
+          await dialog.alert({ message: tr('done') });
+        }
       } else {
         const state = useCharactersStore.getState();
         if (full && (!state.isDraftHydrated || state.draftLoadError || !source.preferences.theme))

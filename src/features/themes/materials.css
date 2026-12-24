@@ -91,7 +91,7 @@
 :root[data-style="glass"]:has(.modal-overlay) :is(.menubar, .desktop-settings, .character-tabs-shell, .character-tabs, .app-main):not(:has(.modal-overlay)) {
   filter: blur(7px);
 }
-:root[data-style="glass"] :is(.ability-card, .character-tab:not(.character-tab--active)) {
+:root[data-style="glass"] :is(.ability-card, .character-tab:not(.character-tab--active), .sheet-start-action) {
   background: color-mix(in srgb, var(--c-surface-elevated) 70%, transparent);
   border-color: var(--material-edge);
   box-shadow: inset 0 1px #ffffff12;
@@ -127,7 +127,7 @@
   padding: 6px 10px;
 }
 :root[data-style="retro"] .panel-title::before { display: none; }
-:root[data-style="retro"] :is(.header-panel, .panel, .ability-card, .hero-stat-card, .character-tab) {
+:root[data-style="retro"] :is(.header-panel, .panel, .ability-card, .hero-stat-card, .character-tab, .sheet-start-action) {
   border-radius: var(--r-md);
 }
 :root[data-style="retro"] :is(.number-input-wrapper, .hero-meta-field input, textarea, select),

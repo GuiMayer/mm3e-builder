@@ -23,12 +23,12 @@ import './characterCreation.css';
 const PowerBuilder = lazy(()=>import('../power-builder/PowerBuilderOverlay').then(module=>({default:module.PowerBuilderOverlay})));
 const PowerLibrary = lazy(()=>import('../power-library/PowerLibraryDialog').then(module=>({default:module.PowerLibraryDialog})));
 const normalize=(value:string)=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
-interface Props { onClose:()=>void; onCreated:(tabId:string)=>void }
+interface Props { onClose:()=>void; onCreated:(tabId:string)=>void; initialStage?:'menu'|'archetypes' }
 type Editor = { choice:Choice; index:number; draft:ICharacterPower; library?:boolean };
 
-export function CharacterCreationDialog({onClose,onCreated}:Props) {
+export function CharacterCreationDialog({onClose,onCreated,initialStage='menu'}:Props) {
   const {t,i18n}=useTranslation();const language=i18n.resolvedLanguage??i18n.language;
-  const [stage,setStage]=useState<'menu'|'archetypes'>('menu');
+  const [stage,setStage]=useState<'menu'|'archetypes'>(initialStage);
   const [query,setQuery]=useState('');const deferred=useDeferredValue(query);
   const [selected,setSelected]=useState('');const [detail,setDetail]=useState(false);
   const [answers,setAnswers]=useState<Record<string,Answers>>({});
@@ -88,7 +88,7 @@ export function CharacterCreationDialog({onClose,onCreated}:Props) {
     <div className="power-library-overlay creation-overlay" style={editor?{visibility:'hidden'}:undefined} onClick={onClose}>
       <div ref={content} role="dialog" aria-modal="true" aria-labelledby={title} tabIndex={-1} className={`power-library-dialog creation-dialog ${detail?'power-library-dialog--detail':''}`} onClick={event=>event.stopPropagation()}>
         <header><div><h2 id={title}>{t('creation.archetypes')}</h2><p>{t('creation.catalogHelp')}</p></div><button type="button" aria-label={t('builder.close')} onClick={onClose}><X size={20}/></button></header>
-        <div className="power-library-filters"><button type="button" onClick={()=>setStage('menu')}><ArrowLeft size={16}/>{t('creation.startBack')}</button><label className="power-library-search"><Search size={17}/><input aria-label={t('creation.search')} placeholder={t('creation.search')} value={query} onChange={event=>setQuery(event.target.value)}/></label></div>
+        <div className="power-library-filters"><button type="button" onClick={()=>initialStage==='archetypes'?onClose():setStage('menu')}><ArrowLeft size={16}/>{t('creation.startBack')}</button><label className="power-library-search"><Search size={17}/><input aria-label={t('creation.search')} placeholder={t('creation.search')} value={query} onChange={event=>setQuery(event.target.value)}/></label></div>
         <div className="power-library-workspace power-library-workspace--no-sidebar">
           <div className="power-library-results"><p className="power-library-count">{t('powerLibrary.count',{count:results.length})}</p>{results.map(item=><button type="button" className="power-library-result" key={item.id} aria-pressed={selected===item.id} onClick={()=>{setSelected(item.id);setDetail(true);setError(null);}}><strong>{local(item.name,language)}</strong><small>{t('creation.levelBudget')} · p. {item.page}</small><span>{local(item.summary,language)}</span></button>)}{!results.length&&<p role="status">{t('powerLibrary.noResults')}</p>}</div>
           <section className="power-library-preview" aria-label={t('creation.preview')}>

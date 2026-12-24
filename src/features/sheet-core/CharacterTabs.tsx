@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useCharactersStore } from '../../store/charactersStore';
 import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
 import { useState, useRef, useEffect, useId } from 'react';
+import { useTabSessionStore } from './tabSessionStore';
 
 const TABS_COLLAPSED_STORAGE_KEY = 'mm3e-character-tabs-collapsed';
 
@@ -18,22 +19,25 @@ export function CharacterTabs() {
   const activeCharacterId = useCharactersStore((s) => s.activeCharacterId);
   const setActiveCharacter = useCharactersStore((s) => s.setActiveCharacter);
   const reorderTabs = useCharactersStore((s) => s.reorderTabs);
-  const [hidden, setHidden] = useState<string[]>(() => {
-    try { const value = JSON.parse(sessionStorage.getItem('mm3e-hidden-tabs') || '[]'); return Array.isArray(value) ? value.filter(item => typeof item === 'string') : []; } catch { return []; }
-  });
-  useEffect(() => {
-    const reopen = (event: Event) => {
-      const id = (event as CustomEvent<string>).detail;
-      setHidden(previous => { const next = previous.filter(item => item !== id); try { sessionStorage.setItem('mm3e-hidden-tabs', JSON.stringify(next)); } catch { /* Keep the preference in memory. */ } return next; });
-    };
-    window.addEventListener('mm3e:open-character-tab', reopen);
-    return () => window.removeEventListener('mm3e:open-character-tab', reopen);
-  }, []);
-  const visibleTabs = tabs.filter(tab => !hidden.includes(tab.id));
+  const isDraftHydrated = useCharactersStore((s) => s.isDraftHydrated);
+  const hiddenTabIds = useTabSessionStore((s) => s.hiddenTabIds);
+  const hideTab = useTabSessionStore((s) => s.hideTab);
+  const visibleTabs = tabs.filter((tab) => !hiddenTabIds.includes(tab.id));
+  const [collapsed, setCollapsed] = useState<boolean>(loadTabsCollapsedPreference);
+  const [prevVisibleCount, setPrevVisibleCount] = useState<number | null>(null);
+  const currentVisibleCount = isDraftHydrated ? visibleTabs.length : null;
+  if (currentVisibleCount !== prevVisibleCount) {
+    setPrevVisibleCount(currentVisibleCount);
+    if (currentVisibleCount === 0) {
+      setCollapsed(true);
+    } else if (prevVisibleCount === 0 && currentVisibleCount !== null && currentVisibleCount > 0) {
+      setCollapsed(false);
+    }
+  }
+  const prevVisibleCountRef = useRef<number | null>(null);
 
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
-  const [collapsed, setCollapsed] = useState<boolean>(loadTabsCollapsedPreference);
   const barId = useId();
   const tabsContainerRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
@@ -48,6 +52,18 @@ export function CharacterTabs() {
       return next;
     });
   }
+
+  useEffect(() => {
+    if (!isDraftHydrated) return;
+    const count = visibleTabs.length;
+    const prev = prevVisibleCountRef.current;
+    prevVisibleCountRef.current = count;
+    if (prev === 0 && count > 0) {
+      try {
+        if (typeof localStorage !== 'undefined') localStorage.setItem(TABS_COLLAPSED_STORAGE_KEY, 'false');
+      } catch { /* ignore */ }
+    }
+  }, [isDraftHydrated, visibleTabs.length]);
 
   useEffect(() => {
     const container = tabsContainerRef.current;
@@ -67,7 +83,7 @@ export function CharacterTabs() {
     container.addEventListener('wheel', wheel, { passive: false });
     update();
     return () => { observer.disconnect(); container.removeEventListener('scroll', update); container.removeEventListener('wheel', wheel); };
-  }, [tabs]);
+  }, [tabs, hiddenTabIds, isDraftHydrated]);
 
   const reveal = (button: HTMLElement) => {
     const container = tabsContainerRef.current;
@@ -86,14 +102,22 @@ export function CharacterTabs() {
 
   const handleCloseTab = (e: React.MouseEvent, characterId: string) => {
     e.stopPropagation();
-    const next = [...hidden, characterId];
-    setHidden(next);
-    try { sessionStorage.setItem('mm3e-hidden-tabs', JSON.stringify(next)); } catch { /* Keep the preference in memory. */ }
-    if (activeCharacterId === characterId) {
-      const remaining = tabs.filter(tab => !next.includes(tab.id));
-      if (remaining.length) setActiveCharacter(remaining[0].id);
+    const fromKeyboard = e.detail === 0;
+    const closedVisibleIndex = visibleTabs.findIndex((tab) => tab.id === characterId);
+    const remaining = visibleTabs.filter((tab) => tab.id !== characterId);
+    hideTab(characterId);
+    if (remaining.length > 0) {
+      if (activeCharacterId === characterId) {
+        const nextIndex = Math.min(Math.max(closedVisibleIndex, 0), remaining.length - 1);
+        setActiveCharacter(remaining[nextIndex].id);
+      }
+      requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.character-tabs-selector')?.focus());
+    } else if (fromKeyboard) {
+      requestAnimationFrame(() =>
+        (document.querySelector<HTMLElement>('.sheet-start-primary-action')
+          ?? document.querySelector<HTMLElement>('.menubar-character-badge'))?.focus(),
+      );
     }
-    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.character-tabs-selector')?.focus());
   };
 
   // Drag and drop handlers
@@ -148,6 +172,8 @@ export function CharacterTabs() {
   const getTabLabel = (tab: typeof tabs[0]) => {
     return tab.label || tab.character.header.name || t('tabs.unnamed');
   };
+
+  if (!isDraftHydrated) return null;
 
   return (
     <div className="character-tabs-shell" data-collapsed={collapsed}>

@@ -22,7 +22,8 @@ import { ThemeSelector } from './ThemeSelector';
 import { PRESET_THEMES } from '../../features/themes/themeModel';
 import { LanguageSelector } from './LanguageSelector';
 import { ViewTabs } from './ViewTabs';
-import { Settings, Download, Upload, Eraser, FileSpreadsheet, FileText, Loader2, Menu, Undo2, Redo2, ChevronsUpDown, Plus } from 'lucide-react';
+import { Settings, Download, Upload, Eraser, FileSpreadsheet, FileText, Loader2, Menu, Undo2, Redo2, ChevronsUpDown, Plus, Users } from 'lucide-react';
+import { useTabSessionStore } from '../../features/sheet-core/tabSessionStore';
 import i18n from '../../locales';
 import { clearDraftMulti, I18nError } from '../../services/fileService';
 import { useCharactersStore } from '../../store/charactersStore';
@@ -61,13 +62,14 @@ const TransferCenter = lazy(() => import('./TransferCenter'));
 interface MenuBarProps {
   onRestore?: () => void;
   transferRef?: React.Ref<{ open: (mode: 'models' | 'import') => void }>;
+  rosterRef?: React.Ref<{ open: () => void }>;
   activeView: AppView;
   onViewChange: (v: AppView) => void;
   onExportPDF: () => void;
   isGeneratingPreview: boolean;
 }
 
-export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onExportPDF, isGeneratingPreview }: MenuBarProps) {
+export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewChange, onExportPDF, isGeneratingPreview }: MenuBarProps) {
   const { t, i18n: i18nInstance } = useTranslation();
   
   // Store
@@ -78,15 +80,17 @@ export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onEx
   const validationRules = useAppStore((s) => s.validationRules);
   const setValidationRules = useAppStore((s) => s.setValidationRules);
   const useLegacyPdfExporter = useAppStore((s) => s.useLegacyPdfExporter);
-  const { character, exists } = useActiveCharacter();
+  const { character, characterId, exists } = useActiveCharacter();
   const activeCharacterId = useCharactersStore((s) => s.activeCharacterId);
   const characterCount = useCharactersStore((s) => s.tabs.length);
+  const hiddenTabIds = useTabSessionStore((s) => s.hiddenTabIds);
+  const hasOpenCharacter = exists && characterId !== null && !hiddenTabIds.includes(characterId);
   const { setCampaignMode, resetCharacter } = useCharacterActions();
   const campaignMode = character.campaignMode ?? false;
   
   // Hooks
   const { totalSpent, totalAvailable, remaining, isBudgetEnforced } = useCalculatedPP();
-  const characterHistory = useCharacterHistory(activeView === 'sheet');
+  const characterHistory = useCharacterHistory(activeView === 'sheet', hasOpenCharacter);
   const resourceHistory = useResourceHistory(activeView === 'resources');
   const history = activeView === 'resources' ? resourceHistory : characterHistory;
   const {
@@ -140,7 +144,8 @@ export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onEx
     else setTransfer({ preset: mode });
   }
   useImperativeHandle(transferRef, () => ({ open: openTransfer }));
-  const exportHere = () => openTransfer(activeView === 'resources' ? 'resources' : activeView === 'power-library' ? 'models' : 'current');
+  useImperativeHandle(rosterRef, () => ({ open: () => setRosterOpen(true) }));
+  const exportHere = () => openTransfer(activeView === 'resources' ? 'resources' : activeView === 'power-library' ? 'models' : hasOpenCharacter ? 'current' : 'custom');
   const importHere = () => openTransfer('import');
 
   useEffect(() => {
@@ -312,8 +317,9 @@ export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onEx
         onBackup={() => openTransfer('full')} onExportDraft={() => openTransfer('custom')}
         onImportDraft={importHere}
         actionsDisabled={activeView === 'references'}
-        canClear={activeView === 'sheet'}
-        canExportDocuments={activeView === 'sheet'}
+        canClear={activeView === 'sheet' && hasOpenCharacter}
+        canExportDocuments={activeView === 'sheet' && hasOpenCharacter}
+        canChangeCampaign={hasOpenCharacter}
       />
 
       <CharacterImportConflictDialog
@@ -345,13 +351,13 @@ export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onEx
           ref={characterBadgeRef}
           type="button"
           className="menubar-character-badge"
-          data-over={exists && isBudgetEnforced && remaining < 0}
+          data-over={hasOpenCharacter && isBudgetEnforced && remaining < 0}
           aria-haspopup="dialog"
           aria-expanded={rosterOpen}
           title={t('menu.characterBadge.open', { count: characterCount })}
           onClick={() => setRosterOpen(true)}
         >
-          {exists ? (
+          {hasOpenCharacter ? (
             <>
               <span className="menubar-character-chip">
                 <span className="menubar-character-name">{character.header.name.trim() || t('tabs.unnamed')}</span>
@@ -376,6 +382,14 @@ export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onEx
                 >
                   <span className="menubar-pp-warning">{`\u00A0(${remaining})`}</span>
                 </span>
+              </span>
+              <ChevronsUpDown size={14} className="menubar-character-chevron" aria-hidden="true" />
+            </>
+          ) : characterCount > 0 ? (
+            <>
+              <span className="menubar-character-chip">
+                <Users size={14} aria-hidden="true" />
+                <span>{t('menu.characterBadge.closedTabs', { count: characterCount })}</span>
               </span>
               <ChevronsUpDown size={14} className="menubar-character-chevron" aria-hidden="true" />
             </>
@@ -407,20 +421,20 @@ export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onEx
         >
           <Redo2 size={18} /> <span>{t('menu.redo')}</span>
         </button>
-        <button className="menubar-btn" onClick={handleClearCharacter} disabled={activeView !== 'sheet'} title={t('menu.clear')} aria-label={t('menu.clear')}>
+        <button className="menubar-btn" onClick={handleClearCharacter} disabled={activeView !== 'sheet' || !hasOpenCharacter} title={t('menu.clear')} aria-label={t('menu.clear')}>
           <Eraser size={18} /> <span>{t('menu.clear')}</span>
         </button>
         <button className="menubar-btn" onClick={exportHere} disabled={activeView === 'references'} title={t('menu.export')} aria-label={t('menu.export')}>
           <Download size={18} /> <span>{t('menu.export')}</span>
         </button>
-        <button className="menubar-btn menubar-btn--excel" onClick={exportExcel} disabled={activeView !== 'sheet'} title={t('menu.exportExcel')} aria-label={t('menu.exportExcel')}>
+        <button className="menubar-btn menubar-btn--excel" onClick={exportExcel} disabled={activeView !== 'sheet' || !hasOpenCharacter} title={t('menu.exportExcel')} aria-label={t('menu.exportExcel')}>
           <FileSpreadsheet size={18} /> <span>{t('menu.exportExcel')}</span>
         </button>
         <button
           id="btn-export-pdf"
           className={`menubar-btn menubar-btn--pdf ${isGeneratingPreview ? 'menubar-btn--loading' : ''}`}
           onClick={onExportPDF}
-          disabled={isGeneratingPreview || activeView !== 'sheet'}
+          disabled={isGeneratingPreview || activeView !== 'sheet' || !hasOpenCharacter}
           title={t('menu.exportPdf')}
           aria-label={isGeneratingPreview ? t('pdf.generating') : t('menu.exportPdf')}
         >
@@ -829,7 +843,7 @@ export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onEx
           themeControl={<ThemeSelector theme={theme} onThemeChange={handleThemeChange} themes={THEMES} onCustomize={openThemeEditor} />}
           languageControl={<LanguageSelector language={language} onLanguageChange={handleLanguageChange} languages={LANGUAGES} label={t('menu.language')} />}
           campaignMode={campaignMode}
-          canChangeCampaign={Boolean(activeCharacterId)}
+          canChangeCampaign={hasOpenCharacter}
           onCampaign={handleCampaignModeToggle}
           onBackup={() => openTransfer('full')}
           onExportDraft={() => openTransfer('custom')}
@@ -847,8 +861,7 @@ export function MenuBar({ onRestore, transferRef, activeView, onViewChange, onEx
               requestAnimationFrame(() => characterBadgeRef.current?.focus());
             }}
             onSelectCharacter={(tabId) => {
-              window.dispatchEvent(new CustomEvent('mm3e:open-character-tab', { detail: tabId }));
-              try { const hidden = JSON.parse(sessionStorage.getItem('mm3e-hidden-tabs') || '[]'); if (Array.isArray(hidden)) sessionStorage.setItem('mm3e-hidden-tabs', JSON.stringify(hidden.filter(id => id !== tabId))); } catch { /* Ignore invalid session preference. */ }
+              useTabSessionStore.getState().showTab(tabId);
               useCharactersStore.getState().setActiveCharacter(tabId);
               onViewChange('sheet');
               setRosterOpen(false);

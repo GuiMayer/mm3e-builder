@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useActiveCharacter } from './useActiveCharacter';
+import { useTabSessionStore } from '../../features/sheet-core/tabSessionStore';
 import {
   buildExcelGameDataRefs,
   buildExcelLabels,
@@ -15,7 +16,7 @@ import { useAppDialog } from '../ui/appDialogContext';
 export function useExcelExport() {
   const { t, i18n } = useTranslation();
   const dialog = useAppDialog();
-  const { character } = useActiveCharacter();
+  const { character, characterId, exists } = useActiveCharacter();
   const resources = useResourcesStore((state) => state.resources);
   const [isExcelLoading, setIsExcelLoading] = useState(false);
   const [excelError, setExcelError] = useState<string | null>(null);
@@ -24,6 +25,7 @@ export function useExcelExport() {
    * Export character as Excel file
    */
   async function exportExcel() {
+    if (!exists || !characterId || useTabSessionStore.getState().hiddenTabIds.includes(characterId)) return;
     setIsExcelLoading(true);
     setExcelError(null);
 

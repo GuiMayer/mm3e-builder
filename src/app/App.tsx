@@ -4,7 +4,11 @@ import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MenuBar } from '../shared/ui/MenuBar'
 import { SheetView } from '../features/sheet-core/SheetView'
+import { SheetStartScreen } from '../features/sheet-core/SheetStartScreen'
 import { CharacterTabs } from '../features/sheet-core/CharacterTabs'
+import { resolveOpenCharacter, useTabSessionStore } from '../features/sheet-core/tabSessionStore'
+import { createDefaultCharacter } from '../entities/characterDefaults'
+import { commitCharacterCreation } from '../features/character-creation/commitCharacterCreation'
 import { ErrorBoundary } from '../shared/ui/ErrorBoundary'
 import { ErrorFallback } from '../shared/ui/ErrorBoundary/ErrorFallback'
 import { usePDFExport } from '../shared/hooks/usePDFExport'
@@ -35,16 +39,36 @@ const ResourcesView = lazy(() =>
 );
 const PowerLibraryView = lazy(() => import('../features/power-library/PowerLibraryView').then(module => ({ default: module.PowerLibraryView })));
 const PowerBuilderOverlay = lazy(() => import('../features/power-builder/PowerBuilderOverlay').then(module => ({ default: module.PowerBuilderOverlay })));
+const CharacterCreationDialog = lazy(() => import('../features/character-creation/CharacterCreationDialog').then(module => ({ default: module.CharacterCreationDialog })));
 
 export type AppView = 'sheet' | 'resources' | 'power-library' | 'references';
 
 export function App() {
   const { t, i18n } = useTranslation()
   const transfer = useRef<{ open: (mode: "models" | "import") => void }>(null);
+  const roster = useRef<{ open: () => void }>(null);
+  const creatingBlankRef = useRef(false);
   const [activeView, setActiveView] = useState<AppView>('sheet');
   const [session, setSession] = useState(() => new ViewSession());
+  const tabs = useCharactersStore(s => s.tabs);
   const activeId = useCharactersStore(s => s.activeCharacterId);
+  const isDraftHydrated = useCharactersStore(s => s.isDraftHydrated);
+  const canUndoDelete = useCharactersStore(s => s.closedTabHistory.past.length > 0);
+  const hiddenTabIds = useTabSessionStore(s => s.hiddenTabIds);
+  const { visibleTabs, hasOpenCharacter } = resolveOpenCharacter(tabs, activeId, hiddenTabIds);
   const [generation, setGeneration] = useState(0);
+  const [archetypeDialogOpen, setArchetypeDialogOpen] = useState(false);
+  const [creationError, setCreationError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isDraftHydrated) return;
+    useTabSessionStore.getState().pruneHiddenTabs(new Set(tabs.map(tab => tab.id)));
+  }, [isDraftHydrated, tabs]);
+  useEffect(() => {
+    if (!isDraftHydrated || visibleTabs.length === 0) return;
+    if (!activeId || hiddenTabIds.includes(activeId)) {
+      useCharactersStore.getState().setActiveCharacter(visibleTabs[0].id);
+    }
+  }, [isDraftHydrated, visibleTabs, activeId, hiddenTabIds]);
   useEffect(() => useCharactersStore.subscribe((state, previous) => {
     const loading = state.sheetLoadVersion !== previous.sheetLoadVersion;
     if (!loading && state.tabs.length === previous.tabs.length) return;
@@ -71,6 +95,32 @@ export function App() {
     setResourceEditTarget(target);
     setResourceCreateType(createType);
     setActiveView(view);
+  };
+
+  const handleCreateBlank = () => {
+    if (creatingBlankRef.current || !isDraftHydrated) return;
+    creatingBlankRef.current = true;
+    setCreationError(null);
+    try {
+      const id = commitCharacterCreation({ character: createDefaultCharacter(), resources: [] });
+      useTabSessionStore.getState().showTab(id);
+      useCharactersStore.getState().setActiveCharacter(id);
+      setActiveView('sheet');
+    } catch (cause) {
+      setCreationError(
+        cause instanceof Error && ['creation.startupPending', 'creation.recoveryError'].includes(cause.message)
+          ? cause.message
+          : 'creation.storageError',
+      );
+    } finally {
+      creatingBlankRef.current = false;
+    }
+  };
+
+  const handleUndoDelete = () => {
+    useCharactersStore.getState().undoClosedTab();
+    const reopenedId = useCharactersStore.getState().activeCharacterId;
+    if (reopenedId) useTabSessionStore.getState().showTab(reopenedId);
   };
 
   // PDF export with preview dialog
@@ -118,8 +168,9 @@ export function App() {
       <PointCalculationUpdateNotice />
       <ToastViewport />
       <div className="app-root">
-        <MenuBar transferRef={transfer}
+        <MenuBar transferRef={transfer} rosterRef={roster}
           onRestore={() => {
+            useTabSessionStore.getState().showAllTabs();
             setPowerEdit(null);
             setResourceEditTarget(undefined);
             setResourceCreateType(undefined);
@@ -141,10 +192,27 @@ export function App() {
             <ModifierRecoveryNotice />
             <ViewContext.Provider value={memory}>
               {activeView === 'sheet' ? (
-              <SheetView key={JSON.stringify([activeId, generation])} explicit={!!powerEdit}
-                onEditResource={target => navigate('resources', target)}
-                onCreateResource={type => navigate('resources', undefined, type)}
-              />
+              !isDraftHydrated ? (
+                <div className="panel sheet-loading" role="status">{t('common.loading')}</div>
+              ) : !hasOpenCharacter ? (
+                <SheetStartScreen
+                  mode={tabs.length === 0 ? 'first-access' : 'closed-tabs'}
+                  savedCount={tabs.length}
+                  canUndoDelete={canUndoDelete}
+                  hydrated={isDraftHydrated}
+                  creationError={creationError}
+                  onCreateBlank={handleCreateBlank}
+                  onChooseArchetype={() => { setCreationError(null); setArchetypeDialogOpen(true); }}
+                  onImport={() => transfer.current?.open('import')}
+                  onOpenRoster={() => roster.current?.open()}
+                  onUndoDelete={handleUndoDelete}
+                />
+              ) : (
+                <SheetView key={JSON.stringify([activeId, generation])} explicit={!!powerEdit}
+                  onEditResource={target => navigate('resources', target)}
+                  onCreateResource={type => navigate('resources', undefined, type)}
+                />
+              )
             ) : activeView === 'resources' ? (
               <Suspense fallback={<div className="panel">{t('common.loading')}</div>}>
                 <ResourcesView initialEditTarget={resourceEditTarget} initialCreateType={resourceCreateType}/>
@@ -154,6 +222,7 @@ export function App() {
                 <PowerLibraryView onTransfer={mode => transfer.current?.open(mode)} onOpenPower={edit => {
                   const store = useCharactersStore.getState();
                   if (!store.tabs.some(tab => tab.id === edit.tabId)) return;
+                  useTabSessionStore.getState().showTab(edit.tabId);
                   store.setActiveCharacter(edit.tabId); setPowerEditError(null); setPowerEdit(edit); navigate('sheet');
                 }}/>
               </Suspense>
@@ -176,6 +245,20 @@ export function App() {
           }}/>
         </Suspense>}
 
+        {archetypeDialogOpen && (
+          <Suspense fallback={<div role="status">{t('common.loading')}</div>}>
+            <CharacterCreationDialog
+              initialStage="archetypes"
+              onClose={() => setArchetypeDialogOpen(false)}
+              onCreated={(tabId) => {
+                setArchetypeDialogOpen(false);
+                useTabSessionStore.getState().showTab(tabId);
+                useCharactersStore.getState().setActiveCharacter(tabId);
+                setActiveView('sheet');
+              }}
+            />
+          </Suspense>
+        )}
         {isPreviewOpen && (
           <Suspense fallback={<div role="status">{t('common.loading')}</div>}>
             <PDFPreviewDialog

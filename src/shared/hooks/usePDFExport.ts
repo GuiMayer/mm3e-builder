@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useActiveCharacter } from './useActiveCharacter';
+import { useTabSessionStore } from '../../features/sheet-core/tabSessionStore';
 import { useAppStore } from '../../store/appStore';
 import type { PDFOverflowReport } from '../../services/pdf-legacy';
 import { POWER_DEFS, MODIFIER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS } from '../../entities/gameDataLoaders';
@@ -17,7 +18,7 @@ import { useResourcesStore } from '../../store/resourcesStore';
  */
 export function usePDFExport() {
   const { t, i18n } = useTranslation();
-  const { character } = useActiveCharacter();
+  const { character, characterId, exists } = useActiveCharacter();
   const resources = useResourcesStore((state) => state.resources);
   const { showToast, updateToast, dismissToast } = useToast();
   
@@ -39,6 +40,7 @@ export function usePDFExport() {
    * For legacy mode, directly exports without preview
    */
   async function exportPDF() {
+    if (!exists || !characterId || useTabSessionStore.getState().hiddenTabIds.includes(characterId)) return;
     const useLegacy = useAppStore.getState().useLegacyPdfExporter;
     // Legacy mode: check overflow and export directly
     if (useLegacy) {

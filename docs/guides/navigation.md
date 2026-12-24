@@ -30,12 +30,12 @@ disponível mais próxima.
   o nome seleciona a ficha e o botão de fechar é independente.
 - A barra aparece na ficha. Fechar uma aba mantém o personagem na coleção.
   O botão + abre o seletor, onde você pode reabrir, criar e duplicar fichas.
-  As abas fechadas ficam ocultas durante a sessão do navegador. Ao fechar a
-  última aba, a ficha ativa permanece visível até outra ser selecionada.
+  As abas fechadas permanecem ocultas neste navegador até serem reabertas.
+  Quando não há nenhuma guia aberta (primeiro acesso ou todas fechadas), a
+  ficha dá lugar a uma tela inicial e a barra é recolhida mantendo o botão
+  flutuante; ao abrir o primeiro personagem, ela volta a expandir.
 - Com foco no nome da aba, use Alt + seta para a esquerda ou direita para
-  mudar sua posição. Na coleção, o menu de grupo oferece opções de mover
-  antes ou depois quando há outro personagem no mesmo grupo, a ordenação é
-  por abas e a busca está vazia.
+  mudar sua posição.
 - No menu de grupos, use as setas para cima ou para baixo e Enter para
   selecionar. Escape fecha primeiro o menu ou diálogo superior.
 - Os controles numéricos da ficha indicam o valor que será alterado. A

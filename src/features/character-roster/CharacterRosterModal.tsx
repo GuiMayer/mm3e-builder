@@ -1,11 +1,10 @@
 import { lazy, Suspense, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Check,
-  ArrowUp,
-  ArrowDown,
   ChevronDown,
   ChevronRight,
   Copy,
+  ExternalLink,
   Folder,
   FolderInput,
   FolderOpen,
@@ -29,6 +28,7 @@ import { getActiveValidationRules } from '../../shared/lib/validationRules';
 import { useAppDialog } from '../../shared/ui/appDialogContext';
 import { useAppStore } from '../../store/appStore';
 import { useCharactersStore } from '../../store/charactersStore';
+import { useTabSessionStore } from '../sheet-core/tabSessionStore';
 import { useResourcesStore } from '../../store/resourcesStore';
 import { CharacterAvatar } from './CharacterAvatar';
 import {
@@ -39,8 +39,10 @@ import {
 import {
   buildRosterEntries,
   filterAndSortRosterEntries,
+  loadRosterSortPreference,
   loadRosterViewPreference,
   partitionRosterByGroups,
+  saveRosterSortPreference,
   saveRosterViewPreference,
   type RosterEntry,
   type RosterSortMode,
@@ -126,7 +128,7 @@ export function CharacterRosterModal({
   const removeCharacterFromGroups = useCharacterGroupsStore((s) => s.removeCharacterFromGroups);
 
   const [viewMode, setViewMode] = useState<RosterViewMode>(() => initialViewMode ?? loadRosterViewPreference());
-  const [sortMode, setSortMode] = useState<RosterSortMode>('tabs');
+  const [sortMode, setSortMode] = useState<RosterSortMode>(loadRosterSortPreference);
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [creatingCharacter, setCreatingCharacter] = useState(false);
@@ -220,6 +222,12 @@ export function CharacterRosterModal({
     saveRosterViewPreference(next);
   }
 
+  function changeSortMode(next: RosterSortMode) {
+    setGroupMenu(null);
+    setSortMode(next);
+    saveRosterSortPreference(next);
+  }
+
   function handleOpenNewGroup(assignKey: string | null = null) {
     setGroupMenu(null);
     setPendingAssignKey(assignKey);
@@ -273,6 +281,7 @@ export function CharacterRosterModal({
     setGroupMenu(null);
     const sourceTab = useCharactersStore.getState().getCharacterById(entry.tab.id);
     const copyId = duplicateCharacter(entry.tab.id);
+    if (copyId) useTabSessionStore.getState().showTab(copyId);
     const copyTab = useCharactersStore.getState().getCharacterById(copyId);
     if (sourceTab && copyTab) {
       copyGroupAssignment(getCharacterGroupKey(sourceTab), getCharacterGroupKey(copyTab));
@@ -368,28 +377,6 @@ export function CharacterRosterModal({
     }
   }
 
-  function renderMoveActions(menu: GroupMenuState) {
-    if (sortMode !== 'tabs' || hasQuery) return null;
-    const members = menu.currentGroupId === null ? ungrouped :
-      groupSections.find(item => item.group.id === menu.currentGroupId)?.entries ?? [];
-    const index = members.findIndex(item => item.key === menu.entryKey);
-    if (index < 0 || members.length < 2) return null;
-    return ([-1, 1] as const).map(delta => {
-      const neighbor = members[index + delta];
-      if (!neighbor) return null;
-      return <button key={delta} type="button" role="menuitem" className="roster-group-menu-item"
-        onClick={() => {
-          // Group order inserts before the target. Move the neighbor first for a forward step.
-          if (delta > 0) moveEntry(neighbor, members[index]);
-          else moveEntry(members[index], neighbor);
-          setGroupMenu(null);
-        }}>
-        {delta < 0 ? <ArrowUp size={14}/> : <ArrowDown size={14}/>}
-        {t(delta < 0 ? 'roster.moveEarlier' : 'roster.moveLater')}
-      </button>;
-    });
-  }
-
   function isGroupTargeted(groupId: string | null): boolean {
     return dropTarget?.kind === 'group' && dropTarget.groupId === groupId;
   }
@@ -476,9 +463,36 @@ export function CharacterRosterModal({
     return <span className="roster-group-title">{group.name}</span>;
   }
 
-  function renderGroupManageButtons(group: CharacterGroup) {
+  function handleOpenGroup(event: React.MouseEvent, group: CharacterGroup) {
+    event.stopPropagation();
+    setGroupMenu(null);
+    const order = new Map(group.characterIds.map((id, index) => [id, index]));
+    const memberTabIds = allEntries
+      .filter((entry) => entry.groupId === group.id)
+      .sort((a, b) => (order.get(a.key) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.key) ?? Number.MAX_SAFE_INTEGER))
+      .map((entry) => entry.tab.id);
+    if (memberTabIds.length === 0) return;
+    useTabSessionStore.getState().showTabs(memberTabIds);
+    const targetTabId =
+      activeCharacterId && memberTabIds.includes(activeCharacterId)
+        ? activeCharacterId
+        : memberTabIds[0];
+    onSelectCharacter(targetTabId);
+  }
+
+  function renderGroupManageButtons(group: CharacterGroup, totalCount: number) {
     return (
       <div className="roster-group-actions" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          className="roster-icon-btn"
+          disabled={totalCount === 0}
+          title={t('roster.openGroupTabs')}
+          aria-label={`${t('roster.openGroupTabs')} · ${group.name}`}
+          onClick={(e) => handleOpenGroup(e, group)}
+        >
+          <ExternalLink size={13} />
+        </button>
         <button
           type="button"
           className="roster-icon-btn"
@@ -742,7 +756,7 @@ export function CharacterRosterModal({
                   {renderGroupNameOrEditor(group)}
                   <span className="roster-count-pill">{hasQuery ? `${entries.length}/${totalCount}` : totalCount}</span>
                 </button>
-                {renderGroupManageButtons(group)}
+                {renderGroupManageButtons(group, totalCount)}
               </div>
               <div className="roster-folder-collapse" inert={!isExpanded}>
                 <div className="roster-folder-children">
@@ -819,7 +833,7 @@ export function CharacterRosterModal({
                   <span className="roster-count-pill">
                     {t('roster.membersCount', { count: hasQuery ? entries.length : totalCount })}
                   </span>
-                  {renderGroupManageButtons(group)}
+                  {renderGroupManageButtons(group, totalCount)}
                 </div>
               </article>
             );
@@ -898,7 +912,7 @@ export function CharacterRosterModal({
             renderGroupNameOrEditor(group),
             hasQuery ? `${entries.length}/${totalCount}` : String(totalCount),
             entries,
-            renderGroupManageButtons(group),
+            renderGroupManageButtons(group, totalCount),
             true,
           ),
         )}
@@ -1017,9 +1031,8 @@ export function CharacterRosterModal({
               <select
                 className="app-select"
                 value={sortMode}
-                onChange={(e) => setSortMode(e.target.value as RosterSortMode)}
+                onChange={(e) => changeSortMode(e.target.value as RosterSortMode)}
               >
-                <option value="tabs">{t('roster.sort.tabs')}</option>
                 <option value="name">{t('roster.sort.name')}</option>
                 <option value="powerLevel">{t('roster.sort.powerLevel')}</option>
                 <option value="recent">{t('roster.sort.recent')}</option>
@@ -1121,7 +1134,6 @@ export function CharacterRosterModal({
               {groupMenu.currentGroupId === group.id && <Check size={14} aria-hidden="true" />}
             </button>
           ))}
-          {renderMoveActions(groupMenu)}
           <div className="roster-group-menu-divider" role="separator" />
           <button
             type="button"

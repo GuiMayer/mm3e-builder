@@ -1,6 +1,7 @@
 import type { ICharacter, IResource } from '../../entities/types';
 import { useCharactersStore } from '../../store/charactersStore';
 import { useResourcesStore } from '../../store/resourcesStore';
+import { useTabSessionStore } from '../../features/sheet-core/tabSessionStore';
 import { captureDraftRollback, getLastDraftSaveError, saveDraftMulti } from '../storage/characterDraftStorage';
 import { captureResourceRollback } from '../storage/resourceRollback';
 import { preserveResourceImportBackup } from '../storage/resourceImportBackup';
@@ -28,6 +29,8 @@ export function commitCharacterImport(character: ICharacter, resources: IResourc
     changedCharacters = true;
     const current = useCharactersStore.getState();
     if (!saveDraftMulti(current.tabs, current.activeCharacterId)) throw new I18nError(getLastDraftSaveError() ?? 'draft.error.storageWrite');
+    const importedId = tabId ?? current.activeCharacterId;
+    if (importedId) useTabSessionStore.getState().showTab(importedId);
   } catch (error) {
     if (changedCharacters) useCharactersStore.setState(previous);
     // Attempt both compensations, preserving newer external values on conflict.

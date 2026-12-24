@@ -10,6 +10,25 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.28.2] - 2026-12-24
+
+### Added
+
+- Add a dedicated sheet start screen for both first access (no saved characters) and closed-tabs states, offering direct blank creation, direct archetype selection, character import, saved-roster reopening, and undo after deleting the last character.
+- Add a group action button in the Character Roster (`List`, `Cards`, and `Library` views) to open all characters belonging to a specific group in the tab bar at once.
+- Persist the chosen Character Roster sort preference (`mm3e-character-roster-sort`) across sessions.
+
+### Changed
+
+- Automatically collapse the character tab bar (leaving the floating toggle visible) when zero tabs are open, and expand it once when the first character opens while preserving user collapse preference afterward.
+- Show a neutral character count badge and disable sheet-only actions (`Clear`, `Excel`, `PDF`, `Campaign Mode`, and hidden-tab undo/redo) when no character tab is open.
+- Remove the `Tab order` sort option from the Character Roster and default sorting to `Name (A–Z)`.
+
+### Fixed
+
+- Prevent editing a non-existent phantom character on first access before any character exists or while drafts are still hydrating.
+- Persist closed tabs in `localStorage` (`mm3e-hidden-tabs`, migrating legacy `sessionStorage` state) and avoid pruning hidden tab IDs before draft hydration finishes, so closed tabs stay closed across reloads and browser sessions.
+
 ## [1.28.1] - 2026-12-24
 
 ### Changed

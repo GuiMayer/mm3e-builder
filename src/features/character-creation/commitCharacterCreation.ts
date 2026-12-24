@@ -6,6 +6,7 @@ import { captureDraftRollback, saveDraftMulti } from '../../services/storage/cha
 import { captureResourceRollback } from '../../services/storage/resourceRollback';
 import { useCharactersStore } from '../../store/charactersStore';
 import { useResourcesStore } from '../../store/resourcesStore';
+import { useTabSessionStore } from '../sheet-core/tabSessionStore';
 
 /** Commit only a reviewed package; compensate both stores and durable data on failure. */
 export function commitCharacterCreation({ character, resources }: Package): string {
@@ -25,6 +26,7 @@ export function commitCharacterCreation({ character, resources }: Package): stri
     const id = previous.addCharacter(character);
     const current = useCharactersStore.getState();
     if (!saveDraftMulti(current.tabs, current.activeCharacterId)) throw new Error('creation.storageError');
+    useTabSessionStore.getState().showTab(id);
     return id;
   } catch (error) {
     useCharactersStore.setState(previous);

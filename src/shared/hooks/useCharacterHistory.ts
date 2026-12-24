@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useCharactersStore } from '../../store/charactersStore';
+import { useTabSessionStore } from '../../features/sheet-core/tabSessionStore';
 
 type HistoryShortcut = 'undo' | 'redo' | null;
 
@@ -34,7 +35,7 @@ export function getHistoryShortcut(event: KeyboardEvent): HistoryShortcut {
  * ignore editable fields and unsaved modal editors so browser text undo and the
  * Power Builder's local draft keep their expected behavior.
  */
-export function useCharacterHistory(enabled = true) {
+export function useCharacterHistory(enabled = true, hasOpenCharacter = true) {
   const activeCharacterId = useCharactersStore((state) => state.activeCharacterId);
   const history = useCharactersStore((state) =>
     activeCharacterId ? state.historyByTabId[activeCharacterId] : undefined
@@ -50,26 +51,28 @@ export function useCharacterHistory(enabled = true) {
   const undoClosedTab = useCharactersStore((state) => state.undoClosedTab);
   const redoClosedTab = useCharactersStore((state) => state.redoClosedTab);
 
-  const canUndoCharacter = (history?.past.length ?? 0) > 0;
-  const canRedoCharacter = (history?.future.length ?? 0) > 0;
+  const canUndoCharacter = hasOpenCharacter && (history?.past.length ?? 0) > 0;
+  const canRedoCharacter = hasOpenCharacter && (history?.future.length ?? 0) > 0;
   const canUndo = enabled && (hasClosedTabToUndo || canUndoCharacter);
   const canRedo = enabled && (hasClosedTabToRedo || canRedoCharacter);
 
   const undo = useCallback(() => {
     if (hasClosedTabToUndo) {
       undoClosedTab();
+      const reopenedId = useCharactersStore.getState().activeCharacterId;
+      if (reopenedId) useTabSessionStore.getState().showTab(reopenedId);
       return;
     }
-    if (activeCharacterId) undoCharacter(activeCharacterId);
-  }, [activeCharacterId, hasClosedTabToUndo, undoCharacter, undoClosedTab]);
+    if (hasOpenCharacter && activeCharacterId) undoCharacter(activeCharacterId);
+  }, [activeCharacterId, hasClosedTabToUndo, hasOpenCharacter, undoCharacter, undoClosedTab]);
 
   const redo = useCallback(() => {
     if (hasClosedTabToRedo) {
       redoClosedTab();
       return;
     }
-    if (activeCharacterId) redoCharacter(activeCharacterId);
-  }, [activeCharacterId, hasClosedTabToRedo, redoCharacter, redoClosedTab]);
+    if (hasOpenCharacter && activeCharacterId) redoCharacter(activeCharacterId);
+  }, [activeCharacterId, hasClosedTabToRedo, hasOpenCharacter, redoCharacter, redoClosedTab]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

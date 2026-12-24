@@ -13,8 +13,10 @@ import {
 import {
   buildRosterEntries,
   filterAndSortRosterEntries,
+  loadRosterSortPreference,
   loadRosterViewPreference,
   partitionRosterByGroups,
+  saveRosterSortPreference,
   saveRosterViewPreference,
 } from '../features/character-roster/rosterModel';
 import { CharacterRosterModal } from '../features/character-roster/CharacterRosterModal';
@@ -160,13 +162,13 @@ describe('rosterModel', () => {
     expect(entries[1].isOverBudget).toBe(false);
 
     // Search by accented name without accent.
-    expect(filterAndSortRosterEntries(entries, 'aguia', 'tabs').map((e) => e.tab.id)).toEqual(['1']);
+    expect(filterAndSortRosterEntries(entries, 'aguia', 'name').map((e) => e.tab.id)).toEqual(['1']);
     // Search by group name.
-    expect(filterAndSortRosterEntries(entries, 'herois classicos', 'tabs').map((e) => e.tab.id)).toEqual(['1']);
+    expect(filterAndSortRosterEntries(entries, 'herois classicos', 'name').map((e) => e.tab.id)).toEqual(['1']);
     // Search by affiliation.
-    expect(filterAndSortRosterEntries(entries, 'cabal', 'tabs').map((e) => e.tab.id)).toEqual(['2']);
+    expect(filterAndSortRosterEntries(entries, 'cabal', 'name').map((e) => e.tab.id)).toEqual(['2']);
     // Search by player.
-    expect(filterAndSortRosterEntries(entries, 'guilherme', 'tabs').map((e) => e.tab.id)).toEqual(['3']);
+    expect(filterAndSortRosterEntries(entries, 'guilherme', 'name').map((e) => e.tab.id)).toEqual(['3']);
 
     expect(filterAndSortRosterEntries(entries, '', 'name').map((e) => e.tab.id)).toEqual(['1', '2', '3']);
     expect(filterAndSortRosterEntries(entries, '', 'powerLevel').map((e) => e.tab.id)).toEqual(['3', '1', '2']);
@@ -189,7 +191,7 @@ describe('rosterModel', () => {
     expect(fullPartition.groupSections.map((s) => s.group.id)).toEqual(['g1', 'g2']);
     expect(fullPartition.ungrouped.map((e) => e.tab.id)).toEqual(['2']);
 
-    const filtered = filterAndSortRosterEntries(all, 'empty', 'tabs');
+    const filtered = filterAndSortRosterEntries(all, 'empty', 'name');
     const queryPartition = partitionRosterByGroups(all, filtered, groups, true, 'empty');
     expect(queryPartition.groupSections.map((s) => s.group.id)).toEqual(['g2']);
     expect(queryPartition.ungrouped).toEqual([]);
@@ -205,6 +207,8 @@ describe('rosterModel', () => {
     // Safe default in Node without localStorage.
     expect(loadRosterViewPreference()).toBe('card');
     expect(() => saveRosterViewPreference('library')).not.toThrow();
+    expect(loadRosterSortPreference()).toBe('name');
+    expect(() => saveRosterSortPreference('recent')).not.toThrow();
   });
 });
 
@@ -234,6 +238,12 @@ describe('CharacterRosterModal SSR and structural integration', () => {
     );
     expect(listHtml).toContain('roster-folder');
     expect(listHtml).toContain('Defenders');
+    expect(listHtml).toContain('roster.openGroupTabs · Defenders');
+    expect(listHtml).not.toContain('roster.sort.tabs');
+    expect(listHtml).toContain('roster.sort.name');
+    expect(listHtml).toContain('roster.sort.powerLevel');
+    expect(listHtml).toContain('roster.sort.recent');
+    expect(listHtml).toContain('roster.sort.ppSpent');
 
     const cardHtml = renderToStaticMarkup(
       createElement(CharacterRosterModal, {
@@ -245,6 +255,7 @@ describe('CharacterRosterModal SSR and structural integration', () => {
     );
     expect(cardHtml).toContain('roster-group-card');
     expect(cardHtml).toContain('roster-card-grid');
+    expect(cardHtml).toContain('roster.openGroupTabs · Defenders');
 
     const libraryHtml = renderToStaticMarkup(
       createElement(CharacterRosterModal, {
@@ -256,12 +267,25 @@ describe('CharacterRosterModal SSR and structural integration', () => {
     );
     expect(libraryHtml).toContain('roster-shelf');
     expect(libraryHtml).toContain('roster-poster-card');
+    expect(libraryHtml).toContain('roster.openGroupTabs · Defenders');
     // Character without subtitle (Techmaster) must leave subtitle empty instead of showing power count.
     expect(libraryHtml).toContain('roster-entry-subtitle--empty');
     expect(libraryHtml).not.toContain('<p class="roster-entry-subtitle">roster.powersCount</p>');
     // Square group picker button replaces the wide <select>.
     expect(libraryHtml).toContain('aria-haspopup="menu"');
     expect(libraryHtml).not.toContain('roster-group-select');
+
+    // Empty group disables the open-all action.
+    useCharacterGroupsStore.getState().createGroup('Empty Squad');
+    const emptyGroupHtml = renderToStaticMarkup(
+      createElement(CharacterRosterModal, {
+        isOpen: true,
+        onClose: () => {},
+        onSelectCharacter: () => {},
+        initialViewMode: 'list',
+      }),
+    );
+    expect(emptyGroupHtml).toMatch(/disabled=""[^>]*aria-label="roster\.openGroupTabs · Empty Squad"|aria-label="roster\.openGroupTabs · Empty Squad"[^>]*disabled=""/);
   });
 
   it('shows CharacterTabs on the sheet with a square floating collapse toggle and MenuBar badge', () => {

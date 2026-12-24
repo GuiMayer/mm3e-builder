@@ -69,6 +69,17 @@
   padding-block: var(--s-sm);
 }
 
+:root[data-style="minimalist"] .sheet-start {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-style="minimalist"] .sheet-start-action {
+  background: transparent;
+}
+
 :root[data-style="minimalist"] .sheet .panel {
   border-top: 1px solid var(--c-border);
   padding-top: var(--s-lg);

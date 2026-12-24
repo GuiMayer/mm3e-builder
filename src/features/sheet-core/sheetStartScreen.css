@@ -1,0 +1,221 @@
+.sheet-start {
+  width: 100%;
+  max-width: 760px;
+  margin: var(--s-2xl) auto var(--s-xl);
+  padding: var(--s-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-lg);
+  animation: fadeIn 0.25s ease;
+}
+
+.sheet-start-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.sheet-start-title {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--c-text);
+  letter-spacing: -0.02em;
+}
+
+.sheet-start-subtitle {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.sheet-start-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-sm);
+}
+
+.sheet-start-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-sm);
+  min-height: 44px;
+  padding: var(--s-md);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface-elevated);
+  color: var(--c-text);
+  font-family: var(--f-body);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast), transform var(--t-fast);
+}
+
+.sheet-start-action--wide {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-md);
+  width: 100%;
+}
+
+.sheet-start-action:hover:not(:disabled) {
+  border-color: var(--c-primary);
+  background: var(--c-primary-muted);
+  transform: translateY(-1px);
+}
+
+.sheet-start-action:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.sheet-start-action:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.sheet-start-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sheet-start-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--c-primary) 14%, transparent);
+  color: var(--c-primary);
+}
+
+.sheet-start-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sheet-start-copy strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.sheet-start-copy small {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--c-text-secondary);
+}
+
+.sheet-start-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+  color: var(--c-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sheet-start-divider::before,
+.sheet-start-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--c-border);
+}
+
+.sheet-start-error {
+  margin: 0;
+  padding: var(--s-sm) var(--s-md);
+  border: 1px solid color-mix(in srgb, var(--c-error) 55%, var(--c-border));
+  border-radius: var(--r-sm);
+  background: var(--c-error-muted);
+  color: var(--c-error);
+  font-size: 0.85rem;
+}
+
+.sheet-start-undo {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--s-xs);
+  border-top: 1px solid var(--c-border);
+}
+
+.sheet-start-undo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-xs);
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--c-text-secondary);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+}
+
+.sheet-start-undo-btn:hover {
+  color: var(--c-text);
+  border-color: var(--c-primary);
+  background: var(--c-surface-elevated);
+}
+
+.sheet-start-undo-btn:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.sheet-loading {
+  width: 100%;
+  max-width: 760px;
+  margin: var(--s-2xl) auto;
+  padding: var(--s-xl);
+  text-align: center;
+  color: var(--c-text-secondary);
+}
+
+@media (max-width: 720px) {
+  .sheet-start {
+    margin: var(--s-md) auto var(--s-xl);
+    padding: var(--s-lg) var(--s-md);
+    gap: var(--s-md);
+  }
+
+  .sheet-start-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sheet-start-action {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s-md);
+  }
+
+  .sheet-start-undo-btn {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-start {
+    animation: none;
+  }
+
+  .sheet-start-action,
+  .sheet-start-undo-btn {
+    transition: none;
+  }
+}

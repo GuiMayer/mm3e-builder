@@ -595,14 +595,19 @@
   transition: all var(--t-fast);
 }
 
-.roster-icon-btn:hover {
+.roster-icon-btn:hover:not(:disabled) {
   background: var(--c-primary-muted);
   color: var(--c-primary);
 }
 
-.roster-icon-btn--danger:hover {
+.roster-icon-btn--danger:hover:not(:disabled) {
   background: var(--c-error-muted);
   color: var(--c-error);
+}
+
+.roster-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .roster-group-actions {

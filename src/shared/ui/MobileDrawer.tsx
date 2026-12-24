@@ -38,6 +38,7 @@ interface MobileDrawerProps {
   actionsDisabled: boolean;
   canClear: boolean;
   canExportDocuments: boolean;
+  canChangeCampaign?: boolean;
 }
 
 export function MobileDrawer({
@@ -70,6 +71,7 @@ export function MobileDrawer({
   actionsDisabled,
   canClear,
   canExportDocuments,
+  canChangeCampaign = true,
 }: MobileDrawerProps) {
   const { t } = useTranslation();
 
@@ -187,6 +189,7 @@ export function MobileDrawer({
             <button
               className={`mobile-drawer-item ${campaignMode ? 'active' : ''}`}
               onClick={onCampaignModeToggle}
+              disabled={!canChangeCampaign}
             >
               <BookOpen size={20} />
               <span>
