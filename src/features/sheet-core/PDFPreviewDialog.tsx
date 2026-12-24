@@ -5,6 +5,7 @@
 
 import { useEffect, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Settings, FileText, FolderOpen } from 'lucide-react';
 import { PDFDocumentPreview } from './PDFDocumentPreview';
 import { PDFCustomizationPanel } from './PDFCustomizationPanel';
 import type { PDFCustomizationOptions } from '../../services/pdf/types';
@@ -146,7 +147,7 @@ export function PDFPreviewDialog({
               aria-label={t('pdf.customization.title')}
               aria-expanded={isMobileDrawerOpen}
             >
-              <span className="customize-icon">⚙️</span>
+              <span className="customize-icon"><Settings size={16} aria-hidden="true" /></span>
               <span className="customize-label">{t('pdf.customization.title')}</span>
             </button>
             <button
@@ -198,7 +199,7 @@ export function PDFPreviewDialog({
                 </>
               ) : (
                 <>
-                  <span className="pdf-preview-icon">📄</span>
+                  <span className="pdf-preview-icon"><FileText size={24} aria-hidden="true" /></span>
                   {t('pdf.preview.generatePDF')}
                 </>
               )}
@@ -208,7 +209,7 @@ export function PDFPreviewDialog({
               onClick={handleDownloadHtml}
               disabled={isActionsDisabled || !pdfUrl}
             >
-              <span className="pdf-preview-icon">🗂️</span>
+              <span className="pdf-preview-icon"><FolderOpen size={24} aria-hidden="true" /></span>
               {t('pdf.preview.downloadHTML')}
             </button>
           </div>

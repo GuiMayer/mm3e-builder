@@ -1,6 +1,6 @@
 # Pendências e manutenção
 
-Última revisão em 24/12/2026 para a v1.28.0. Este documento reúne o trabalho
+Última revisão em 24/12/2026 para a v1.29.0. Este documento reúne o trabalho
 em aberto, as decisões de produto e as limitações conhecidas.
 
 Manter apenas pendências, decisões abertas e limitações relevantes. Quando um
@@ -25,13 +25,18 @@ ou lista histórica de documentos removidos.
   modificadores conforme a escolha, evitar preço provisório de 1 PP sem
   efeito e uniformizar traduções. Validar o custo antes de salvar sem
   acrescentar etapas obrigatórias para jogadores experientes.
-- [ ] **05 · Navegação.** Testar “Ir para” com seções da ficha, reduzir o peso
-  das barras superiores e distinguir o seletor de personagens do cartão de PP.
+- [ ] **05 · Navegação.** Testar “Ir para” com seções da ficha. Medir o espaço
+  ocupado pelas barras na ficha com várias abas abertas e verificar se jogadores
+  distinguem o seletor de personagens do cartão de PP do auditor.
   Comparar desktop e celular antes de mover atalhos de exportação.
-- [ ] **06 · Biblioteca, Recursos e exportação.** Mostrar destino, cópia ou
-  vínculo e fichas afetadas antes da edição. Avaliar recentes, criação por
-  tipo e resumo dos dados privados e retratos incluídos na exportação.
-  Separar visualmente a limpeza de dados das ações de transferência.
+- [ ] **06 · Biblioteca e Recursos.** Na escolha de destino da Biblioteca,
+  verificar se fica claro que o jogador recebe uma cópia. Antes de editar um
+  recurso compartilhado, identificar as fichas afetadas e distinguir edição
+  do original de criação de cópia. Avaliar recentes e criação por tipo.
+- [ ] **Transferência no celular.** Separar a limpeza de dados das ações de
+  exportação, backup e importação no menu lateral, como no painel de desktop.
+  Na central, testar se o aviso de privacidade e a contagem de retratos
+  permitem prever o conteúdo do arquivo antes de compartilhá-lo.
 - [ ] **07 · Consistência visual.** Padronizar hierarquia de títulos, metadados,
   ações principais, expansão e estados entre as quatro áreas e estilos.
 
@@ -44,13 +49,13 @@ ou lista histórica de documentos removidos.
   limites antes e depois. Confirmar se agrega valor à previsão atual sem
   modificar a ficha ou o histórico até a confirmação.
 
-### 01 · Primeiro acesso — reservado para a fase de manutenção
+### 01 · Primeiro acesso — validação na fase de manutenção
 
-- [ ] **Somente quando restarem correções de bugs.** Com zero fichas, o campo
-  de nome aceita foco, mas o texto digitado desaparece. Após concluir a leitura
-  dos dados, oferecer ficha em branco, arquétipo ou importação. Distinguir
-  falha de carregamento de coleção vazia. Quem já tem ficha deve retomá-la
-  diretamente. Verificar que o primeiro nome salvo permanece após recarregar.
+- [ ] Em navegador com armazenamento vazio, criar a primeira ficha, digitar
+  o nome, aguardar o salvamento e recarregar. Confirmar que o nome e a ficha
+  ativa retornam. Repetir com todas as abas fechadas e confirmar que a ficha
+  continua disponível no seletor. Testar também uma falha de leitura e
+  verificar se o aviso de recuperação evita confusão com uma coleção vazia.
 
 ## Pendências confirmadas no código
 
@@ -74,8 +79,9 @@ uso atual, entrada/saída documentadas e não repovoam `docs/` com snapshots.
 
 Não são compromissos de implementação nem impedimentos para usar a versão atual.
 
-- **Edição concorrente.** Verificar o comportamento da ficha quando os dados
-  locais mudam em outra janela durante uma edição.
+- **Edição concorrente.** O salvamento já detecta alterações e exclusões
+  feitas em outra janela. Validar em duas janelas reais se o jogador entende
+  o aviso de conflito e consegue preservar as edições locais antes de recarregar.
 - **Templates de recursos e personagens auxiliares:** avaliar demanda por
   itens comuns de equipamento/veículos/bases e fichas vinculadas de invocações,
   minions ou sidekicks. As três receitas que alteram atributos ausentes não
@@ -84,14 +90,15 @@ Não são compromissos de implementação nem impedimentos para usar a versão a
   versão desktop. Contas, backend e sincronização obrigatória continuam fora
   do escopo atual.
 
-### Sistema de feedback — proposta opcional
+### Formulário de feedback — proposta opcional
 
 **Objetivo:** permitir que usuários enviem bugs, sugestões, dúvidas ou elogios
 sem precisar entrar no GitHub. A proposta deve permanecer pequena e discreta,
 sem transformar o aplicativo em uma plataforma de suporte.
 
-**Fluxo proposto:** adicionar um botão “Enviar feedback” no menu de
-configurações ou no rodapé. O botão abre um modal com o tipo de feedback, uma
+**Fluxo proposto:** avaliar um formulário para quem não tem cliente de e-mail
+configurado. Reutilizar o acesso ao feedback das configurações e do menu
+lateral, mantendo a opção de e-mail. O formulário recebe o tipo de feedback, uma
 mensagem e, opcionalmente, um e-mail para resposta. O envio pode utilizar um
 formulário externo (Tally, Formspark ou equivalente) ou um endpoint mínimo em
 Cloudflare Worker. Para quem quiser acompanhamento público, oferecer também um
@@ -109,8 +116,8 @@ necessário.
 endpoint próprio considerando custo, spam, controle visual e manutenção; manter
 o formulário acessível, responsivo e compatível com bloqueadores; exibir estados
 de envio, sucesso e falha sem perder o texto digitado; e garantir que a
-indisponibilidade do serviço nunca impeça o uso do app. A funcionalidade ainda
-não foi implementada e não há versão ou prazo definido.
+indisponibilidade do serviço nunca impeça o uso do app. Não há versão ou prazo
+definido para o formulário.
 
 ### Criação assistida e interoperabilidade — propostas opcionais
 
@@ -257,20 +264,14 @@ estado do aplicativo por ação do usuário, mantendo a hospedagem estática no
 GitHub Pages. A proposta está documentada para avaliação; a integração ainda
 não foi implementada.
 
-**Fluxo proposto:** o botão “Salvar no Drive” gera um ZIP com as fichas abertas,
-recursos, retratos locais, modelos pessoais de poderes e preferências. Reutilizar
-o formato de rascunho e o empacotamento de retratos existentes, incluindo a
-biblioteca no seu formato JSON versionado e definindo um arquivo separado para
-as preferências. O catálogo do Power Profiles faz parte do aplicativo e não
-precisa entrar no backup. Criar um backup na primeira gravação e atualizar o mesmo
+**Fluxo proposto:** reutilizar o backup completo portátil da Central de
+Transferência para salvar todas as fichas, inclusive as de abas fechadas,
+grupos, recursos, retratos locais, modelos pessoais, preferências e rolagens
+salvas. Reservar o ZIP bruto de recuperação para seu uso local.
+Criar um backup na primeira gravação e atualizar o mesmo
 arquivo nas seguintes. Oferecer “Restaurar do Drive” para recuperar o estado em outro
 navegador. Não incluir tokens, caches, histórico temporário de rolagens ou
 backups de recuperação no pacote.
-
-**Limitação atual:** modelos pessoais têm exportação/importação própria e não
-entram no JSON de personagem nem nos rascunhos JSONL/ZIP. Um backup completo
-precisa preservar também essa biblioteca. Manter o formato das fichas e usar
-o contrato de [persistência dos modelos](guides/power-library.md#persistência-e-backup).
 
 **Requisitos de configuração pelo mantenedor:**
 

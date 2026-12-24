@@ -6,6 +6,7 @@
 
 import { useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AlertTriangle } from 'lucide-react';
 import type { PDFOverflowReport } from '../../services/pdf-legacy';
 
 interface PDFOverflowModalProps {
@@ -49,7 +50,7 @@ export function PDFOverflowModal({ report, onConfirm, onCancel }: PDFOverflowMod
       >
         {/* Header */}
         <div className="pdf-overflow-header">
-          <span className="pdf-overflow-icon" aria-hidden="true">⚠️</span>
+          <span className="pdf-overflow-icon" aria-hidden="true"><AlertTriangle size={24} /></span>
           <h2 id="pdf-overflow-title" className="pdf-overflow-title">
             {t('pdf.overflowTitle')}
           </h2>

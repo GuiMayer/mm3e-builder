@@ -7,7 +7,7 @@ import { MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { useLocalizedData } from '../../shared/hooks/useLocalizedData';
 import { useAlphabeticalList } from '../../shared/hooks/useAlphabeticalList';
 import { useValidModifiers } from './hooks/useValidModifiers';
-import { Search, ArrowUpCircle, ArrowDownCircle, Zap, ChevronLeft, ChevronRight, Info, GripVertical } from 'lucide-react';
+import { Search, ArrowUpCircle, ArrowDownCircle, Zap, ChevronLeft, ChevronRight, Info, GripVertical, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { IPowerEffect, IModifierDef } from '../../entities/types';
 
@@ -131,7 +131,7 @@ function EffectPaletteComponent({
       </div>
       {contextName && (
         <div className="palette-context-badge">
-          ✏️ {contextName}
+          <Pencil size={12} aria-hidden="true" /> {contextName}
         </div>
       )}
 
@@ -527,7 +527,7 @@ function DraggableModifierComponent({
       </button>
       <span className="palette-item-name">
         {mod.name}<ModifierDefinitionNotice effectId={selectedEffectId} modifierId={mod.id} />
-        {hasPowerSpecificVersion && <span className="palette-item-specific-indicator" title="Power-specific version available">⚡</span>}
+        {hasPowerSpecificVersion && <span className="palette-item-specific-indicator" title="Power-specific version available"><Zap size={12} aria-hidden="true" /></span>}
         <span className="palette-item-cost">{costLabel}</span>
       </span>
       <div className="palette-item-actions">

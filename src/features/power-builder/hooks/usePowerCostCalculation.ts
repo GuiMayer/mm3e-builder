@@ -81,6 +81,7 @@ export function usePowerCostCalculation({
   }, [validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride]);
 
   return {
+    pricing,
     componentCosts,
     mainCost,
     arrayCost,

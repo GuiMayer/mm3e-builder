@@ -6,7 +6,9 @@ import { formatDiagnostic } from '../../shared/lib/formatDiagnostic';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
 import { getResourceCharacter, getResourceAttackBonus, type ResourceBuilderContext } from '../../shared/lib/resourceContext';
 import { getResourcePowerWarnings } from '../../shared/lib/resourceWarnings';
-import { lazy, Suspense, useState, useMemo, useCallback, useId, useRef } from 'react';
+import { lazy, useEffect, Suspense, useState, useMemo, useCallback, useId, useRef } from 'react';
+import { PowerStructure } from './PowerStructure';
+import { useStructuredBuilder } from './hooks/useStructuredBuilder';
 import { DndContext, DragOverlay, type Announcements } from '@dnd-kit/core';
 import type {
   ICharacterPower,
@@ -28,7 +30,7 @@ import { createId } from '../../shared/lib/identity';
 import { useMobileDrawer } from './hooks/useMobileDrawer';
 import { useDialogFocus } from '../../shared/hooks/useDialogFocus';
 import { useIsMobile } from '../../shared/hooks/useIsMobile';
-import { X, Save, Plus, Zap, Info, AlertTriangle, Shield } from 'lucide-react';
+import { X, Save, Plus, Zap, Info, AlertTriangle, Shield, CircleCheck } from 'lucide-react';
 import { useLocalizedData } from '../../shared/hooks/useLocalizedData';
 import { useTranslation } from 'react-i18next';
 import { NumberInput } from '../../shared/ui/NumberInput';
@@ -102,6 +104,8 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   const { t, i18n } = useTranslation();
   const dialog = useAppDialog();
   const isMobile = useIsMobile();
+  const structured = useStructuredBuilder();
+  const workspace = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const powerDefs = useLocalizedData(POWER_DEFS) as IPowerEffect[];
@@ -218,6 +222,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
   // Use cost calculation hook
   const {
+    pricing,
     componentCosts,
     mainCost,
     arrayCost,
@@ -426,6 +431,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
       fieldValues: {},
     };
     setPower((p) => ({ ...p, components: [...p.components, newComp] }));
+    setExpandedAEId(null);
     setActiveComponentId(newComp.id);
   }
 
@@ -517,6 +523,33 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   const activeMod = activeDrag?.modifier;
   useDialogFocus(overlayRef, true, onClose, !activeId);
   const hasEffect = power.components.some((c) => c.effectId !== '');
+  const currentAE = power.alternateEffects.find(ae => ae.id === expandedAEId);
+  const selectedId = currentAE
+    ? activeAEComponentId[currentAE.id] ?? currentAE.components[0]?.id ?? ''
+    : activeComponentId;
+  function selectComponent(id: string, parent: string | null) {
+    setExpandedAEId(parent);
+    if (parent) setActiveAEComponentId(prev => ({ ...prev, [parent]: id }));
+    else setActiveComponentId(id);
+  }
+  useEffect(() => {
+    if (structured && workspace.current) workspace.current.scrollTop = 0;
+  }, [structured, selectedId, expandedAEId]);
+
+  const dynamicControl = power.alternateEffects.some(ae => ae.dynamic) && (
+      <label className="applied-mod-checkbox" title={t('builder.dynamicBaseTooltip')}>
+        <input
+          className="app-checkbox"
+          type="checkbox"
+          checked={power.baseDynamic === true}
+          onChange={(e) => setPower((current) => ({
+            ...current,
+            baseDynamic: e.target.checked,
+          }))}
+        />
+        {t('builder.dynamicBase')}
+      </label>
+  );
   const announcements = useMemo<Announcements>(() => ({
     onDragStart: ({ active }) => t('builder.dragStarted', { name: active.data.current?.modifier?.name ?? '' }),
     onDragOver: ({ over }) => over ? t('builder.dragOver', { name: over.data.current?.label ?? '' }) : t('builder.dragOutside'),
@@ -525,7 +558,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   }), [t]);
 
   return (
-    <div ref={overlayRef} className="builder-overlay" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-history-shortcuts-disabled>
+    <div ref={overlayRef} className="builder-overlay" data-structured={structured || undefined} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-history-shortcuts-disabled>
       <DndContext sensors={sensors} collisionDetection={collisionDetection} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel} accessibility={{ announcements, screenReaderInstructions: { draggable: t('builder.dragInstructions') } }}>
         {/* Top Bar */}
         <div className="builder-topbar">
@@ -554,6 +587,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
         <div className="builder-body">
           {/* Sidebar: Modifier Palette (Desktop) */}
           {!isMobile && <div className="builder-palette-desktop">
+            {structured && !paletteCollapsed && <h3>{t('builder.modifierPanel')}</h3>}
             <EffectPalette
               filter={paletteFilter}
               onFilterChange={setPaletteFilter}
@@ -567,7 +601,8 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
           </div>}
 
           {/* Main: Build Workspace */}
-          <div className="builder-workspace">
+          <div className="builder-workspace" ref={workspace}>
+            <div className="builder-meta">
             {/* Power Name + Removable badge */}
             <div className="build-section">
               <label className="build-label">{t('builder.powerName')}</label>
@@ -578,9 +613,13 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                   onChange={(e) => setPower((p) => ({ ...p, name: e.target.value }))}
                   placeholder={t('builder.powerNamePlaceholder')}
                     />
-                    <select className="build-input build-input--small" value={power.activation ?? ''} onChange={(e) => setPower((current) => ({ ...current, activation: e.target.value === 'move' || e.target.value === 'standard' ? e.target.value : undefined }))} aria-label="Activation">
-                      <option value="">Activation: none</option><option value="move">Activation: move (−1 {costUnit})</option><option value="standard">Activation: standard (−2 {costUnit})</option>
-                    </select>
+                <select className="build-input build-input--small" value={power.activation ?? ''}
+                  onChange={(e) => setPower((current) => ({ ...current, activation: e.target.value === 'move' || e.target.value === 'standard' ? e.target.value : undefined }))}
+                  aria-label={t('builder.activation')}>
+                  <option value="">{t('builder.activation')}: {t('builder.noActivation')}</option>
+                  <option value="move">{t('rulesInfo.action.move')} (−1 {costUnit})</option>
+                  <option value="standard">{t('rulesInfo.action.standard')} (−2 {costUnit})</option>
+                </select>
                 {!equipmentMode && (power.removable === 'removable' || power.removable === 'easily_removable') && (
                   <span
                     className="build-removable-badge"
@@ -649,6 +688,12 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                   className="build-input"
                   value={descriptorInput}
                   onChange={(e) => setDescriptorInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      applyCurrentDescriptor();
+                    }
+                  }}
                   placeholder={t('builder.descriptorsPlaceholder')}
                   aria-label={t('builder.descriptors')}
                 />
@@ -663,21 +708,25 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                 </div>
               </div>
             </div>
-
-            {/* Effect Components */}
-            <div className="build-section">
-              <div className="build-section-header">
+            </div>
+            {structured && <div className="builder-path">
+              <span>{power.name || t('powers.unnamed')}</span>
+              <span aria-hidden="true">›</span>
+              <strong>{currentAE?.name || paletteContext.selectedEffect?.name || t('builder.selectEffect')}</strong>
+            </div>}
+            {(!structured || !currentAE) && <div className="build-section">
+              {!structured && <div className="build-section-header">
                 <label className="build-label">{t('builder.component')}</label>
                 <button className="build-add-comp-btn" onClick={addComponent}>
                   <Plus size={12} /> {t(variableContext ? 'builder.addComponent' : 'builder.addLinkedEffect')}
                 </button>
-              </div>
+              </div>}
               {!hasEffect && (
                 <p className="builder-draft-guidance" role="status">
                   <Info size={14} /> {t('builder.selectEffectToStart')}
                 </p>
               )}
-              {!variableContext && hasEffect && power.components.length === 1 && (
+              {!structured && !variableContext && hasEffect && power.components.length === 1 && (
                 <p className="builder-relationship-hint">{t('builder.linkedEffectHint')}</p>
               )}
 
@@ -686,12 +735,13 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                 const packageRanks = getFixedPackageRanks(effectDef, comp.variableCostOption);
                 const costInfo = componentCosts[idx];
                 const isActive = comp.id === activeComponentId;
+                if (structured && !isActive) return null;
 
                 return (
                   <div
                     key={comp.id}
                     className={`component-card ${isActive ? 'component-card--active' : ''}`}
-                    onClick={() => setActiveComponentId(comp.id)}
+                    onClick={() => selectComponent(comp.id, null)}
                   >
                     {/* Component header */}
                     <div className="component-header">
@@ -977,11 +1027,11 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                   </div>
                 );
               })}
-            </div>
+            </div>}
 
             {/* Notes */}
-            <div className="build-section">
-              <label className="build-label">{t('builder.notes')}</label>
+            <div className="build-section builder-power-notes">
+              <label className="build-label">{structured && currentAE && (power.name || t('powers.unnamed')) + ' · '}{t('builder.notes')}</label>
               <PowerNotesTextarea
                 className="build-textarea"
                 value={power.notes}
@@ -992,7 +1042,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
             </div>
 
             {/* Alternate Effects Section */}
-            <div className="build-section ae-section">
+            {(!structured || currentAE) && <div className="build-section ae-section">
               <div className="ae-section-header">
                 <label className="build-label">{t('builder.alternateEffects')}</label>
                 {mainCost > 0 && (
@@ -1007,21 +1057,8 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               {power.alternateEffects.length === 0 && (
                 <p className="builder-relationship-hint">{t('builder.alternateEffectHint')}</p>
               )}
-              {power.alternateEffects.some((ae) => ae.dynamic) && (
-                <label className="applied-mod-checkbox" title={t('builder.dynamicBaseTooltip')}>
-                  <input
-                    className="app-checkbox"
-                    type="checkbox"
-                    checked={power.baseDynamic === true}
-                    onChange={(e) => setPower((current) => ({
-                      ...current,
-                      baseDynamic: e.target.checked,
-                    }))}
-                  />
-                  {t('builder.dynamicBase')}
-                </label>
-              )}
-              {power.alternateEffects.map((ae, aeIdx) => (
+              {!structured && dynamicControl}
+              {power.alternateEffects.map((ae, aeIdx) => (!structured || ae.id === expandedAEId) && (
                 <AltEffectCard
                   associationReviewIds={associationReviewIds}
                   character={character}
@@ -1033,6 +1070,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                   cost={aeCosts[aeIdx] ?? 0}
                   cap={mainCost}
                   validation={aeValidations[aeIdx] ?? { valid: true, overageBy: 0 }}
+                  singleEditor={structured}
                   isExpanded={expandedAEId === ae.id}
                   onToggleExpand={() => setExpandedAEId((prev) => prev === ae.id ? null : ae.id)}
                   activeCompId={activeAEComponentId[ae.id] ?? ae.components[0]?.id ?? ''}
@@ -1046,7 +1084,12 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                   onUpdateAE={(update) => updateAlternateEffect(ae.id, update)}
                   onRemoveAE={() => removeAlternateEffect(ae.id)}
                   onAddComponent={() => addAEComponent(ae.id)}
-                  onRemoveComponent={(cId) => removeAEComponent(ae.id, cId)}
+                  onRemoveComponent={(cId) => {
+                    if (ae.components.length > 1 && cId === (activeAEComponentId[ae.id] ?? ae.components[0]?.id)) {
+                      selectComponent(ae.components.find(c => c.id !== cId)!.id, ae.id);
+                    }
+                    removeAEComponent(ae.id, cId);
+                  }}
                   onUpdateComponent={(cId, upd) => updateAEComponent(ae.id, cId, upd)}
                   onRemoveModifier={(cId, modId) => removeModifierFromAEComponent(ae.id, cId, modId)}
                   onUpdateModifierRanks={(cId, modId, ranks) => updateAEModifierRanks(ae.id, cId, modId, ranks)}
@@ -1057,17 +1100,28 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                   t={t}
                 />
               ))}
-              <Button variant="secondary" size="sm" onClick={addAlternateEffect}>
+              {!structured && <Button variant="secondary" size="sm" onClick={addAlternateEffect}>
                 <Plus size={13} /> {t('builder.addAlternate')}
-              </Button>
-            </div>
+              </Button>}
+            </div>}
           </div>
+          {structured && <PowerStructure power={power} effects={powerDefs} pricing={pricing}
+            unit={costUnit} variable={!!variableContext} validations={aeValidations}
+            selected={selectedId} alternateId={expandedAEId} onSelect={selectComponent}
+            onAdd={addComponent} onAddAlternate={addAlternateEffect} dynamicControl={dynamicControl} />}
         </div>
 
         {/* Footer: Cost Summary */}
         <div className="builder-footer">
           <div className="cost-breakdown">
-            {power.components.map((comp, idx) => {
+            {structured && hasEffect && <>
+              <span className="cost-comp-item">{t('builder.baseEffect')} <b>{componentCosts[0]?.total} {costUnit}</b></span>
+              {componentCosts.length > 1 && <span className="cost-comp-item">
+                {t(variableContext ? 'builder.component' : 'builder.addLinkedEffect')}
+                <b>{mainCost - componentCosts[0].total} {costUnit}</b>
+              </span>}
+            </>}
+            {!structured && power.components.map((comp, idx) => {
               const effectDef = powerDefs.find((d) => d.id === comp.effectId);
               const costInfo = componentCosts[idx];
               if (!effectDef || !costInfo.breakdown) return null;
@@ -1078,7 +1132,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                 </span>
               );
             })}
-            {power.alternateEffects.map((ae, aeIdx) => {
+            {!structured && power.alternateEffects.map((ae, aeIdx) => {
               const cost = aeCosts[aeIdx] ?? 0;
               const valid = aeValidations[aeIdx]?.valid ?? true;
               if (!ae.components.some((c) => c.effectId)) return null;
@@ -1086,7 +1140,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                 <span key={ae.id} className="cost-comp-item">
                   <span className="cost-comp-name">↪ {ae.name || 'AE'}</span>
                   <span className={`cost-comp-val ${valid ? '' : 'cost-comp-val--invalid'}`}>
-                    {cost} {costUnit} {valid ? '✅' : '⚠️'}
+                    {cost} {costUnit} {valid ? <CircleCheck size={13} aria-hidden="true" /> : <AlertTriangle size={13} aria-hidden="true" />}
                   </span>
                 </span>
               );

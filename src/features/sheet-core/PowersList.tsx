@@ -154,7 +154,7 @@ export function PowersList() {
                     return (
                       <Tooltip key={ae.id} content={buildPowerReferences(ae.components, powerDefs, modifierDefs, i18n.language).map(reference => reference.definition?.description || t('rulesInfo.missing')).join('\n\n') + '\n\n' + t('rulesInfo.clickForDetails')}>
                       <button type="button" className="power-alt-tag power-reference-button" aria-haspopup="dialog" onClick={() => setReferenceTarget({ kind: 'power', power: ae })}>
-                        ↪ {ae.name || aeEffects || 'AE'}{ae.dynamic ? ' ⚡' : ''}
+                        ↪ {ae.name || aeEffects || 'AE'}{ae.dynamic && <> <Zap size={12} aria-hidden="true" /></>}
                       </button></Tooltip>
                     );
                   })}

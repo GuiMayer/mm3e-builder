@@ -4,7 +4,7 @@ import { EnhancedTargetEditor } from './components/EnhancedTargetEditor';
 import { AttackSkillEditor } from './components/AttackSkillEditor';
 import React from 'react';
 import { getComponentEffectRanks, getFixedPackageRanks } from '../../shared/lib/componentRanks';
-import { X, Plus, AlertTriangle } from 'lucide-react';
+import { X, Plus, AlertTriangle, CircleCheck } from 'lucide-react';
 import { ModifierDropzone } from './components/ModifierDropzone';
 import { EffectCombobox } from '../../shared/ui/EffectCombobox';
 import { Button } from '../../shared/ui/Button';
@@ -40,6 +40,7 @@ interface AltEffectCardProps {
   cap: number;
   validation: { valid: boolean; overageBy: number };
   isExpanded: boolean;
+  singleEditor?: boolean;
   onToggleExpand: () => void;
   activeCompId: string;
   onSetActiveComp: (id: string) => void;
@@ -67,7 +68,7 @@ export function AltEffectCard({
   associationReviewIds,
   character,
   strength = 0, costUnit = 'PP', ae, aeIdx, cost, cap, validation, isExpanded, onToggleExpand,
-  activeCompId, onSetActiveComp,
+  activeCompId, onSetActiveComp, singleEditor,
   allEffects, allModDefs, genericModifierDefs, modifierIncompatibilities,
   activeId,
   onUpdateAE, onRemoveAE, onAddComponent, onRemoveComponent, onUpdateComponent,
@@ -82,8 +83,8 @@ export function AltEffectCard({
   return (
     <div className={`ae-card ${isExpanded ? 'ae-card--expanded' : ''} ${!valid ? 'ae-card--invalid' : ''}`}>
       {/* Collapsed header — always visible */}
-      <div className="ae-card-header" onClick={onToggleExpand}>
-        <span className="ae-card-arrow">{isExpanded ? '▼' : '▶'}</span>
+      <div className="ae-card-header" onClick={singleEditor ? undefined : onToggleExpand}>
+        {!singleEditor && <span className="ae-card-arrow">{isExpanded ? '▼' : '▶'}</span>}
         <input
           className="ae-card-name"
           value={ae.name}
@@ -92,7 +93,7 @@ export function AltEffectCard({
           placeholder={`AE ${aeIdx + 1}`}
         />
         <span className={`ae-cost-badge ${valid ? 'ae-cost-badge--ok' : 'ae-cost-badge--over'}`}>
-          {valid ? '✅' : '⚠️'} {cost}/{cap} {costUnit}
+          {valid ? <CircleCheck size={13} aria-hidden="true" /> : <AlertTriangle size={13} aria-hidden="true" />} {cost}/{cap} {costUnit}
           {!valid && <span className="ae-overage"> {t('builder.aeOverageLabel', { overageBy })}</span>}
         </span>
         <PowerLibraryButton targetLabel={ae.name || `AE ${aeIdx + 1}`}
@@ -137,6 +138,7 @@ export function AltEffectCard({
               ? getComponentCostBreakdown(comp, effectDef, genericModifierDefs, strength)
               : null;
             const isActiveComp = comp.id === activeCompId;
+            if (singleEditor && !isActiveComp) return null;
 
             return (
               <React.Fragment key={comp.id}>

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { AlertTriangle } from 'lucide-react';
 import type { IAppliedModifier, IModifierDef } from '../../../entities/types';
 import {
   calcModifierCost,
@@ -118,7 +119,7 @@ export function ModifierParameterControls({
 
       {maxRanks !== undefined && applied.ranks > maxRanks && (
         <span className="applied-mod-overlimit" title={t('diagnostic.maxRanks', { modifier: definition.name, ranks: applied.ranks, max: maxRanks })}>
-          ⚠️
+          <AlertTriangle size={14} aria-hidden="true" />
         </span>
       )}
     </>

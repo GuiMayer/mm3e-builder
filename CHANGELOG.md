@@ -10,6 +10,18 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-24
+
+### Changed
+
+- Reorganize the desktop Power Builder into a modifier palette, a focused effect editor and a navigable power structure, with linked and alternate effects and their costs readily accessible. Retain the existing layout on narrower screens.
+- Replace interface emojis with consistent icons across the Power Builder, complications and PDF dialogs.
+
+### Fixed
+
+- Add or update a power descriptor with Enter, clearing and refocusing the field while retaining duplicate validation.
+- Keep modifier selection attached to the remaining component when the selected alternate-effect component is removed.
+
 ## [1.28.4] - 2026-12-24
 
 ### Changed

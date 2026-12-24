@@ -5,7 +5,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
 import { useTranslation } from 'react-i18next';
-import { Package, Plus, Edit3, Trash2, AlertTriangle } from 'lucide-react';
+import { Package, Plus, Edit3, Trash2, AlertTriangle, Zap } from 'lucide-react';
 import type { ICharacterPower } from '../../entities/types';
 import { POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { useLocalizedData } from '../../shared/hooks/useLocalizedData';
@@ -162,7 +162,7 @@ export function EquipmentNotesPanel() {
                         .join(' + ');
                       return (
                         <span key={ae.id} className="equipment-alt-tag">
-                          ↪ {ae.name || aeEffects || 'AE'}{ae.dynamic ? ' ⚡' : ''}
+                          ↪ {ae.name || aeEffects || 'AE'}{ae.dynamic && <> <Zap size={12} aria-hidden="true" /></>}
                         </span>
                       );
                     })}

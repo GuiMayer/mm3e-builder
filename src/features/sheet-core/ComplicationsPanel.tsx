@@ -4,24 +4,28 @@ import { useShallow } from 'zustand/react/shallow';
 import { useCharacterSelector } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
 import type { IComplication, ComplicationType } from '../../entities/types';
-import { Plus, Trash2, Tag } from 'lucide-react';
+import { Plus, Trash2, Tag, Target, Zap, Drama, Heart, Scale, Lock, ShieldAlert, Bomb, Users, Accessibility, TrendingDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../shared/ui/Button';
 
-// Emoji/icon per complication type for quick visual scanning
-const TYPE_ICONS: Record<ComplicationType, string> = {
-  motivation:     '🎯',
-  enemy:          '⚡',
-  identity:       '🎭',
-  relationship:   '❤️',
-  responsibility: '⚖️',
-  secret:         '🔒',
-  weakness:       '💢',
-  accident:       '💥',
-  social:         '👥',
-  disability:     '♿',
-  power_loss:     '📉',
+const TYPE_ICONS: Record<ComplicationType, typeof Target> = {
+  motivation: Target,
+  enemy: Zap,
+  identity: Drama,
+  relationship: Heart,
+  responsibility: Scale,
+  secret: Lock,
+  weakness: ShieldAlert,
+  accident: Bomb,
+  social: Users,
+  disability: Accessibility,
+  power_loss: TrendingDown,
 };
+
+function TypeIcon({ type }: { type: ComplicationType }) {
+  const Icon = TYPE_ICONS[type];
+  return <Icon size={14} aria-hidden="true" />;
+}
 
 const ALL_TYPES: ComplicationType[] = [
   'motivation', 'enemy', 'identity', 'relationship', 'responsibility',
@@ -86,7 +90,7 @@ function ComplicationsPanelComponent() {
                 title={comp.type ? t(`complications.type.${comp.type}`) : t('complications.typeLabel')}
               >
                 {comp.type
-                  ? <>{TYPE_ICONS[comp.type]} {t(`complications.type.${comp.type}`)}</>
+                  ? <><TypeIcon type={comp.type} /> {t(`complications.type.${comp.type}`)}</>
                   : <Tag size={12} />
                 }
               </button>
@@ -117,7 +121,7 @@ function ComplicationsPanelComponent() {
                     className={`comp-type-opt ${comp.type === type ? 'comp-type-opt--active' : ''}`}
                     onClick={() => setType(i, type)}
                   >
-                    {TYPE_ICONS[type]} {t(`complications.type.${type}`)}
+                    <TypeIcon type={type} /> {t(`complications.type.${type}`)}
                   </button>
                 ))}
               </div>
@@ -156,7 +160,7 @@ function ComplicationsPanelComponent() {
                   className={`comp-type-opt ${newType === type ? 'comp-type-opt--active' : ''}`}
                   onClick={() => setNewType(type)}
                 >
-                  {TYPE_ICONS[type]} {t(`complications.type.${type}`)}
+                  <TypeIcon type={type} /> {t(`complications.type.${type}`)}
                 </button>
               ))}
             </div>
