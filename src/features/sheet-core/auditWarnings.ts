@@ -5,6 +5,9 @@ import type { LimitCheck, useSheetAudit } from '../../shared/hooks/usePLValidati
 import type { alternateWarnings, AlternateWarningItem } from './auditCosts';
 import type { PriceDetail } from './PowerPrice';
 
+export const AUDIT_WARNING_CATEGORIES = ['pp', 'ep', 'limit', 'absent', 'alternate'] as const;
+export type AuditWarningCategory = (typeof AUDIT_WARNING_CATEGORIES)[number];
+
 export type AuditWarning = {
   id: string;
   label: string;
@@ -15,6 +18,16 @@ export type AuditWarning = {
   | { kind: 'pp' | 'ep' }
   | { kind: 'alternate'; detail: PriceDetail }
 );
+
+export function groupAuditWarningsByCategory(items: AuditWarning[]): Map<AuditWarningCategory, AuditWarning[]> {
+  const grouped = new Map<AuditWarningCategory, AuditWarning[]>();
+  for (const item of items) {
+    const bucket = grouped.get(item.kind);
+    if (bucket) bucket.push(item);
+    else grouped.set(item.kind, [item]);
+  }
+  return grouped;
+}
 
 export function checkLabel(check: LimitCheck, t: TFunction) {
   return check.target === 'offense-__unarmed__' ? t('offense.unarmed') : check.label || t(check.rule);
@@ -110,11 +123,12 @@ export interface WarningState {
 export function nextWarningState(previous: WarningState | undefined, scope: string, ids: string[]): WarningState {
   const base = { scope, known: ids, visible: [], sequence: previous?.sequence ?? 0 };
   if (!previous || scope !== previous.scope) return base;
+  const active = new Set(ids);
+  const kept = previous.visible.filter((id) => active.has(id));
   const known = new Set(previous.known);
   const added = ids.filter((id) => !known.has(id));
-  if (added.length) return { ...base, visible: added, sequence: previous.sequence + 1 };
-  const active = new Set(ids);
-  return { ...base, visible: previous.visible.filter((id) => active.has(id)) };
+  if (added.length) return { ...base, visible: [...kept, ...added], sequence: previous.sequence + 1 };
+  return { ...base, visible: kept };
 }
 
 export function warningCopy(items: AuditWarning[], t: TFunction, language = 'en') {

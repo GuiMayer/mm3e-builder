@@ -126,7 +126,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  body:has(.toast--warning) .pp-review-end span {
+  body:has(.toast--warning:not([data-state="exiting"])) .pp-review-end span {
     animation: pp-warning-highlight .65s ease-out;
   }
   @keyframes pp-warning-highlight {

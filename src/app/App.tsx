@@ -18,6 +18,7 @@ import { ResourceReviewController } from '../features/resources/ResourceReviewCo
 import type { ResourceEditTarget } from '../shared/lib/resourcePowers'
 import type { ResourceType } from '../entities/types'
 import { ModifierRecoveryNotice } from '../shared/ui/ModifierRecoveryNotice'
+import { ToastViewport } from '../shared/ui/Toast'
 import { useCharactersStore } from '../store/charactersStore'
 import { resolveLibraryPowerSave, type LibraryPowerEdit } from '../features/power-library/libraryCharacterEditing'
 
@@ -87,6 +88,7 @@ export function App() {
       <ResourceStorageStatus />
       <ResourceReviewController />
       <PointCalculationUpdateNotice />
+      <ToastViewport />
       <div className="app-root">
         <MenuBar transferRef={transfer}
           activeView={activeView} 

@@ -49,7 +49,7 @@ export function SheetView({
   return (
     <div className="sheet">
       <HeaderPanel review={setTab} count={alerts.length} />
-      {tab ? (
+      {tab && (
         <SheetAudit
           checks={audit.checks}
           pp={pp}
@@ -58,9 +58,8 @@ export function SheetView({
           close={() => setTab(undefined)}
           alerts={alerts}
         />
-      ) : (
-        <AuditToast alerts={alerts} onReview={() => setTab('overview')} />
       )}
+      <AuditToast alerts={alerts} suppressed={Boolean(tab)} onReview={() => setTab('overview')} />
       <PPLogPanel />
       <OffensePanel />
       <ConditionsPanel />

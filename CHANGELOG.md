@@ -10,6 +10,20 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.26.2] - 2026-12-23
+
+### Added
+
+- Add a unified Sonner-inspired toast viewport with a smart priority queue (up to 3 visible toasts on desktop, 2 on mobile, and a bounded queue of 10), deduplication/upsert by key, and graceful preemption for urgent error and loading notifications.
+- Add smooth enter, exit, and CSS Grid height-collapse animations across all toast types with zero layout jump, whole-stack hover/focus timer pause, Escape-key dismissal, theme style support (Solid, Glass, Retro, Minimalist), and full reduced-motion compliance.
+
+### Fixed
+
+- Mount the global toast viewport in the app root so PDF, portrait, file, and tab notifications display alongside sheet review warnings without overlapping portals.
+- Fix a subscriber leak in `useToast` by switching to `useSyncExternalStore`.
+- Dismiss sheet review warning toasts smoothly when resolved, suppressed by the review modal, or when leaving the sheet view.
+- Deduplicate sheet review warning toasts per category (`PP`, `EP`, `PL limits`, `Absent Abilities`, `Alternate Effects`) so warnings from distinct categories stack or queue independently while warnings of the same category stay grouped.
+
 ## [1.26.1] - 2026-12-23
 
 ### Changed

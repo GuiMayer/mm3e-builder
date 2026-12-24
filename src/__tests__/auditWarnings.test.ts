@@ -4,7 +4,7 @@ import { createDefaultCharacter } from '../entities/characterDefaults';
 import { MODIFIER_DEFS, POWER_DEFS, SKILL_DEFS } from '../entities/gameDataLoaders';
 import { collectSheetAudit } from '../shared/hooks/usePLValidation';
 import { calculateCharacterPointSummary } from '../shared/lib/pointSummary';
-import { auditWarnings, nextWarningState, warningCopy } from '../features/sheet-core/auditWarnings';
+import { auditWarnings, groupAuditWarningsByCategory, nextWarningState, warningCopy } from '../features/sheet-core/auditWarnings';
 import { alternateWarnings, allAlternateWarnings } from '../features/sheet-core/auditCosts';
 import type { IResource } from '../entities/types';
 import { useCharactersStore } from '../store/charactersStore';
@@ -167,5 +167,24 @@ describe('sheet warning notifications', () => {
       expect(aeAlert.detail.power).toBe(oversized);
       expect(aeAlert.detail.unit).toBe('PP');
     }
+  });
+  it('keeps active visible warnings from one category when another category triggers', () => {
+    const baseline = nextWarningState(undefined, 'sheet', []);
+    const afterPP = nextWarningState(baseline, 'sheet', ['pp:0']);
+    const afterLimit = nextWarningState(afterPP, 'sheet', ['pp:0', 'limit:0']);
+    expect(afterLimit.visible).toEqual(['pp:0', 'limit:0']);
+    expect(nextWarningState(afterLimit, 'sheet', ['limit:0']).visible).toEqual(['limit:0']);
+  });
+  it('groups warnings by category while keeping distinct categories separate', () => {
+    const c = createDefaultCharacter({
+      absentAbilities: ['awe'],
+      defenses: { dodge: 1, parry: 2, will: 1, fortitude: 4 },
+    });
+    c.header.powerLevel = 3;
+    const alerts = warnings(c);
+    const grouped = groupAuditWarningsByCategory(alerts);
+    expect([...grouped.keys()]).toEqual(['absent', 'limit']);
+    expect(grouped.get('absent')).toHaveLength(3);
+    expect(grouped.get('limit')).toHaveLength(1);
   });
 });
