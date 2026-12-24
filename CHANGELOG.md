@@ -10,6 +10,17 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.28.4] - 2026-12-24
+
+### Changed
+
+- Add a smooth `220ms` theme-switching crossfade using the View Transitions API with a paint-only CSS fallback (`data-theme-transitioning`), respecting `prefers-reduced-motion` and keeping initial mount and live Custom Theme Editor color edits synchronous.
+- Remove the red outer border highlight from the Menu Bar character badge when over PP budget, keeping only the red PP readout text.
+
+### Fixed
+
+- Keep the Minimalist open-document visual style (`background: transparent`, `border-color: transparent`, top section dividers) while preserving the exact panel box-model geometry (`padding`, `1px` borders, header/title heights) so switching to or from Minimalist themes causes zero layout shift.
+
 ## [1.28.3] - 2026-12-24
 
 ### Added

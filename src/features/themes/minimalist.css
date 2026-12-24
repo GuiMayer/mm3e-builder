@@ -62,16 +62,19 @@
 
 :root[data-style="minimalist"] .sheet :is(.header-panel, .panel) {
   background: transparent;
-  border: 0;
+  border-color: transparent;
   border-radius: 0;
   box-shadow: none;
-  padding-inline: 0;
-  padding-block: var(--s-sm);
+}
+
+:root[data-style="minimalist"] .sheet :is(.header-panel, .panel):hover {
+  border-color: transparent;
+  box-shadow: none;
 }
 
 :root[data-style="minimalist"] .sheet-start {
   background: transparent;
-  border: 0;
+  border-color: transparent;
   border-radius: 0;
   box-shadow: none;
 }
@@ -81,19 +84,20 @@
 }
 
 :root[data-style="minimalist"] .sheet .panel {
-  border-top: 1px solid var(--c-border);
-  padding-top: var(--s-lg);
+  border-top-color: var(--c-border);
+}
+
+:root[data-style="minimalist"] .sheet .panel:hover {
+  border-top-color: var(--c-border);
 }
 
 :root[data-style="minimalist"] .sheet .panel-header {
-  border: 0;
-  padding-bottom: 0;
+  border-bottom-color: transparent;
 }
 
 :root[data-style="minimalist"] .sheet .panel-title {
   letter-spacing: -.025em;
   font-weight: 650;
-  font-size: 1.08rem;
 }
 
 :root[data-style="minimalist"] .panel-title::before {
@@ -134,7 +138,7 @@
 
 
 :root[data-style="minimalist"] .targeted-source {
-  border: 0;
+  border-color: transparent;
   border-radius: 0;
   background: transparent;
 }
@@ -142,7 +146,7 @@
 :root[data-style="minimalist"] .targeted-source-header {
   background: var(--c-surface-elevated);
   border-radius: var(--r-sm);
-  border: none;
+  border-color: transparent;
 }
 
 :root[data-style="minimalist"] :is(.targeted-source-type, .targeted-tag, .targeted-filter) {
@@ -150,6 +154,5 @@
 }
 
 :root[data-style="minimalist"] .targeted-source-type {
-  padding-inline: 0;
   background: transparent;
 }

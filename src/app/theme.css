@@ -692,6 +692,15 @@ h1, h2, h3, h4, h5, h6 {
 /* Keep the attribute tint on light surfaces without using it as text ink. */
 :root[data-style="glass"],
 :root[data-scheme="light"] { --skill-badge-ink: var(--c-text); }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease;
+}
+:root[data-theme-transitioning="true"],
+:root[data-theme-transitioning="true"] * {
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease !important;
+}
 :root .app-root :is(button, a, input, select, textarea, [tabindex]):focus-visible,
 :root [role="dialog"] :is(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--c-text);
@@ -709,5 +718,9 @@ h1, h2, h3, h4, h5, h6 {
     animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
   }
 }

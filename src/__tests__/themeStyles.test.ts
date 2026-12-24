@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyTheme } from '../features/themes/applyTheme';
+import { applyThemeWithTransition } from '../shared/hooks/useTheme';
 import {
   activatePalette, contrast, createCustomTheme, isDarkPalette, paletteList,
   PRESET_THEMES, presetSelection, STYLE_IDS, validateCustomTheme,
@@ -95,5 +98,73 @@ describe('Appearance', () => {
         expect(contrast(c['action-text'], c.primary)).toBeGreaterThanOrEqual(4.5);
       }
     }
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps Minimalist open-document visuals without altering sheet box-model geometry', () => {
+    const css = readFileSync(resolve(__dirname, '../features/themes/minimalist.css'), 'utf8');
+    expect(css).toContain('background: transparent;');
+    expect(css).toContain('border-color: transparent;');
+    expect(css).toContain('border-top-color: var(--c-border);');
+    expect(css).not.toContain('padding-inline: 0;');
+    expect(css).not.toContain('padding-block: var(--s-sm);');
+    expect(css).not.toContain('padding-bottom: 0;');
+    expect(css).not.toContain('border: 0;');
+    expect(css).not.toContain('border: none;');
+    expect(css).not.toContain('font-size: 1.08rem;');
+  });
+
+  it('uses View Transitions or paint-only fallback on explicit theme switches and respects reduced motion', () => {
+    const variables = new Map<string, string>();
+    const root = {
+      dataset: {} as Record<string, string | undefined>,
+      style: {
+        setProperty: (key: string, value: string) => variables.set(key, value),
+        removeProperty: (key: string) => variables.delete(key),
+      },
+    } as unknown as HTMLElement;
+
+    const startViewTransition = vi.fn((cb: () => void) => cb());
+    vi.stubGlobal('document', { startViewTransition });
+    vi.stubGlobal('window', {
+      matchMedia: () => ({ matches: false }),
+      setTimeout,
+    });
+
+    // Initial mount / live color edit stays synchronous.
+    applyThemeWithTransition(root, 'dark-knight', null, false);
+    expect(startViewTransition).not.toHaveBeenCalled();
+    expect(root.dataset.style).toBe('solid');
+
+    // Explicit switch uses View Transitions when supported.
+    applyThemeWithTransition(root, 'dark-minimalist', null, true);
+    expect(startViewTransition).toHaveBeenCalledTimes(1);
+    expect(root.dataset.style).toBe('minimalist');
+
+    // Reduced motion skips View Transitions.
+    vi.stubGlobal('window', {
+      matchMedia: () => ({ matches: true }),
+      setTimeout,
+    });
+    startViewTransition.mockClear();
+    applyThemeWithTransition(root, 'light-minimalist', null, true);
+    expect(startViewTransition).not.toHaveBeenCalled();
+    expect(root.dataset.scheme).toBe('light');
+
+    // Missing View Transitions uses paint-only fallback class and clears it.
+    vi.useFakeTimers();
+    vi.stubGlobal('document', {});
+    vi.stubGlobal('window', {
+      matchMedia: () => ({ matches: false }),
+      setTimeout,
+    });
+    applyThemeWithTransition(root, 'dark-knight', null, true);
+    expect(root.dataset.themeTransitioning).toBe('true');
+    vi.advanceTimersByTime(250);
+    expect(root.dataset.themeTransitioning).toBeUndefined();
   });
 });

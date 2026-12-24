@@ -579,9 +579,6 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
           outline: 2px solid var(--c-primary);
           outline-offset: 2px;
         }
-        .menubar-character-badge[data-over="true"] {
-          border-color: color-mix(in srgb, var(--c-error) 65%, var(--c-border));
-        }
         .menubar-character-chip {
           display: inline-flex;
           align-items: center;
