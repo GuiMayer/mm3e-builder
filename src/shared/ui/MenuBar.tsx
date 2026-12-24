@@ -289,9 +289,25 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
 
         <h1 className="menubar-title">{t('app.title')}</h1>
         <ViewTabs activeView={activeView} onViewChange={onViewChange} />
-        <span className="menubar-pp" data-over={isBudgetEnforced && remaining < 0}>
-          <strong>{totalSpent}</strong> / {isBudgetEnforced ? totalAvailable : <span className="infinity-symbol">∞</span>} {t('common.pp')}
-          {remaining < 0 && isBudgetEnforced && <span className="menubar-pp-warning"> ({remaining})</span>}
+        <span
+          className="menubar-pp"
+          data-over={isBudgetEnforced && remaining < 0}
+          data-unlimited={!isBudgetEnforced}
+        >
+          <strong>{totalSpent}</strong>{' '}
+          /{' '}
+          <span className="menubar-pp-limit">
+            <span className="menubar-pp-total" aria-hidden={!isBudgetEnforced}>{totalAvailable}</span>
+            <span className="menubar-pp-infinity" aria-hidden={isBudgetEnforced}>∞</span>
+          </span>{' '}
+          {t('common.pp')}
+          <span
+            className="menubar-pp-delta"
+            data-visible={isBudgetEnforced && remaining < 0}
+            aria-hidden={!(isBudgetEnforced && remaining < 0)}
+          >
+            <span className="menubar-pp-warning">{`\u00A0(${remaining})`}</span>
+          </span>
         </span>
       </div>
 
@@ -444,18 +460,85 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
           font-weight: 600;
         }
         .menubar-pp {
+          --pp-ease: 380ms cubic-bezier(.22, .8, .25, 1);
           grid-area: points;
+          display: inline-flex;
+          align-items: baseline;
           white-space: nowrap;
           font-size: 0.85rem;
           color: var(--c-text-secondary);
           font-variant-numeric: tabular-nums;
+          transition: color var(--pp-ease);
+        }
+        .menubar-pp strong {
+          margin-inline-end: 0.25ch;
+          transition: color var(--pp-ease);
         }
         .menubar-pp[data-over="true"] {
           color: var(--c-error);
         }
+        .menubar-pp-limit {
+          display: inline-grid;
+          align-items: baseline;
+          justify-items: center;
+          margin-inline: 0.25ch;
+        }
+        .menubar-pp-total,
+        .menubar-pp-infinity {
+          grid-area: 1 / 1;
+          transform-origin: center;
+          transition: opacity 220ms ease, transform var(--pp-ease);
+        }
+        .menubar-pp-infinity {
+          color: var(--c-primary);
+          font-weight: bold;
+          opacity: 0;
+          transform: scale(0.45);
+          animation: none;
+          pointer-events: none;
+        }
+        .menubar-pp[data-unlimited="true"] .menubar-pp-total {
+          opacity: 0;
+          transform: scale(0.55);
+        }
+        .menubar-pp[data-unlimited="true"] .menubar-pp-infinity {
+          opacity: 1;
+          transform: scale(1);
+          transition-delay: 80ms;
+          animation: menubar-pp-glow 2s ease-in-out infinite;
+        }
+        .menubar-pp-delta {
+          display: inline-grid;
+          grid-template-columns: 0fr;
+          vertical-align: baseline;
+          opacity: 0;
+          transform: translateX(-4px);
+          transition: grid-template-columns var(--pp-ease), opacity 220ms ease, transform var(--pp-ease);
+        }
+        .menubar-pp-delta[data-visible="true"] {
+          grid-template-columns: 1fr;
+          opacity: 1;
+          transform: translateX(0);
+        }
         .menubar-pp-warning {
+          min-width: 0;
+          overflow: hidden;
+          white-space: nowrap;
           color: var(--c-error);
           font-weight: 600;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .menubar-pp,
+          .menubar-pp strong,
+          .menubar-pp-total,
+          .menubar-pp-infinity,
+          .menubar-pp-delta {
+            transition: opacity 120ms linear, color 120ms linear;
+            transform: none;
+          }
+          .menubar-pp[data-unlimited="true"] .menubar-pp-infinity {
+            animation: none;
+          }
         }
         .menubar-actions {
           grid-area: actions;
@@ -536,15 +619,9 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
         .spin {
           animation: spin 1s linear infinite;
         }
-        @keyframes pulse-glow {
-          0%, 100% { opacity: 0.8; text-shadow: 0 0 8px rgba(var(--c-primary-rgb), 0.4); }
-          50% { opacity: 1; text-shadow: 0 0 16px rgba(var(--c-primary-rgb), 0.8); }
-        }
-        .infinity-symbol {
-          display: inline-block;
-          animation: pulse-glow 2s ease-in-out infinite;
-          color: var(--c-primary);
-          font-weight: bold;
+        @keyframes menubar-pp-glow {
+          0%, 100% { text-shadow: 0 0 8px rgba(var(--c-primary-rgb), 0.4); }
+          50% { text-shadow: 0 0 16px rgba(var(--c-primary-rgb), 0.8); }
         }
 
         /* Hamburger button - hidden on desktop */

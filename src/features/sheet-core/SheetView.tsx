@@ -73,7 +73,11 @@ export function SheetView({
       <NotesPanel />
 
       {/* PP Summary Footer */}
-      <div className="pp-summary-footer">
+      <div
+        className="pp-summary-footer"
+        data-unlimited={!pp.isBudgetEnforced}
+        data-over={pp.isBudgetEnforced && isOver}
+      >
         <div className="pp-summary-item">
           <span className="pp-summary-label">{t('summary.abilities')}</span>
           <span className="pp-summary-value">{pp.abilitiesCost}</span>
@@ -105,18 +109,46 @@ export function SheetView({
         <div className="pp-summary-item">
           <span className="pp-summary-label">{t('summary.remaining')}</span>
           <span
-            className={`pp-summary-value ${pp.isBudgetEnforced && isOver ? 'pp-summary-value--error' : 'pp-summary-value--success'}`}
+            className={`pp-summary-value pp-summary-morph ${
+              !pp.isBudgetEnforced
+                ? 'pp-summary-value--primary'
+                : isOver
+                  ? 'pp-summary-value--error'
+                  : 'pp-summary-value--success'
+            }`}
           >
-            {pp.isBudgetEnforced ? pp.remaining : <span className="infinity-symbol">∞</span>}
+            <span className="pp-summary-num" aria-hidden={!pp.isBudgetEnforced}>
+              {pp.remaining}
+            </span>
+            <span
+              className="pp-summary-infinity"
+              role="img"
+              aria-label="∞"
+              aria-hidden={pp.isBudgetEnforced}
+            >
+              <svg viewBox="0 0 28 16" width="24" height="14" fill="none" aria-hidden="true">
+                <path
+                  d="M14 8 C10.8 2.4 4.5 2.4 4.5 8 S10.8 13.6 14 8 S23.5 2.4 23.5 8 S17.2 13.6 14 8"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
           </span>
         </div>
       </div>
 
-      <div className="pp-progress-bar">
+      <div
+        className="pp-progress-bar"
+        data-unlimited={!pp.isBudgetEnforced}
+        data-over={pp.isBudgetEnforced && isOver}
+      >
         <div
-          className={`pp-progress-fill ${!pp.isBudgetEnforced ? 'pp-progress-fill--limitless' : ''}`}
+          className="pp-progress-fill"
           style={{ width: pp.isBudgetEnforced ? `${Math.min(100, pct)}%` : '100%' }}
           data-over={pp.isBudgetEnforced && isOver}
+          data-unlimited={!pp.isBudgetEnforced}
         />
       </div>
 
@@ -127,23 +159,6 @@ export function SheetView({
           gap: var(--s-lg);
           padding-bottom: var(--s-3xl);
           animation: fadeIn 0.3s ease;
-        }
-        @keyframes pulse-glow {
-          0%, 100% { opacity: 0.8; text-shadow: 0 0 8px rgba(var(--c-primary-rgb), 0.4); }
-          50% { opacity: 1; text-shadow: 0 0 16px rgba(var(--c-primary-rgb), 0.8); }
-        }
-        .infinity-symbol {
-          display: inline-block;
-          animation: pulse-glow 2s ease-in-out infinite;
-          color: var(--c-primary);
-          font-weight: bold;
-        }
-        .pp-progress-fill--limitless {
-          animation: pulse-glow-bar 2s ease-in-out infinite;
-        }
-        @keyframes pulse-glow-bar {
-          0%, 100% { opacity: 0.8; }
-          50% { opacity: 1; }
         }
 
         /* Mobile responsive layout */

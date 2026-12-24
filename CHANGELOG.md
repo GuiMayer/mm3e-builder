@@ -10,6 +10,12 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.26.3] - 2026-12-23
+
+### Changed
+
+- Synchronize `enforcePPBudget` toggle animations across the Menu Bar PP counter (`135 / 90 PP (-45)` ↔ `135 / ∞ PP` with in-place morph and horizontal delta collapse) and the footer PP summary + progress bar (smooth color transitions, vector `∞` morph, gradient crossfade, and unlimited-mode shimmer), respecting `prefers-reduced-motion`.
+
 ## [1.26.2] - 2026-12-23
 
 ### Added
