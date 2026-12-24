@@ -1,4 +1,4 @@
-export type ToastType = 'info' | 'success' | 'error' | 'loading' | 'warning';
+export type ToastType = 'info' | 'success' | 'error' | 'loading' | 'warning' | 'dice';
 export type ToastStatus = 'entering' | 'open' | 'exiting';
 
 export interface ToastAction {
@@ -40,6 +40,8 @@ export interface ToastSnapshot {
 
 export const DEFAULT_MAX_VISIBLE = 3;
 export const MOBILE_MAX_VISIBLE = 2;
+export const DEFAULT_MAX_VISIBLE_DICE = 5;
+export const MOBILE_MAX_VISIBLE_DICE = 2;
 export const MAX_QUEUED = 10;
 export const EXIT_DURATION_MS = 230;
 export const REDUCED_EXIT_DURATION_MS = 130;
@@ -48,6 +50,7 @@ const DEFAULT_PRIORITIES: Record<ToastType, number> = {
   loading: 3,
   error: 2,
   warning: 1,
+  dice: 1,
   success: 0,
   info: 0,
 };
@@ -55,7 +58,7 @@ const DEFAULT_PRIORITIES: Record<ToastType, number> = {
 function resolveDefaultDuration(type: ToastType, duration?: number): number {
   if (duration !== undefined) return duration;
   if (type === 'loading') return 0;
-  if (type === 'error' || type === 'warning') return 5000;
+  if (type === 'error' || type === 'warning' || type === 'dice') return 5000;
   return 3000;
 }
 
@@ -71,6 +74,7 @@ function resolveExitDuration(): number {
 
 let idCounter = 0;
 let maxVisible = DEFAULT_MAX_VISIBLE;
+let maxVisibleDice = DEFAULT_MAX_VISIBLE_DICE;
 let exitDurationOverride: number | null = null;
 let visible: ManagedToast[] = [];
 let queued: ManagedToast[] = [];
@@ -107,16 +111,20 @@ function sortQueued(): void {
   });
 }
 
-function getActiveVisibleCount(): number {
+function getActiveNonDiceVisibleCount(): number {
   let count = 0;
   for (const item of visible) {
-    if (item.status !== 'exiting') count += 1;
+    if (item.type !== 'dice' && item.status !== 'exiting') count += 1;
   }
   return count;
 }
 
+function getActiveDiceVisible(): ManagedToast[] {
+  return visible.filter((item) => item.type === 'dice' && item.status !== 'exiting');
+}
+
 function promoteQueued(): void {
-  while (queued.length > 0 && getActiveVisibleCount() < maxVisible) {
+  while (queued.length > 0 && getActiveNonDiceVisibleCount() < maxVisible) {
     const next = queued.shift()!;
     visible.push({ ...next, status: 'entering', updatedAt: Date.now() });
   }
@@ -260,7 +268,19 @@ export function enqueueToast(
     onDismissed: options?.onDismissed,
   };
 
-  if (getActiveVisibleCount() < maxVisible) {
+  // Dice rolls are user-triggered and immediate: evict the oldest active roll instead of queueing.
+  if (type === 'dice') {
+    const activeDice = getActiveDiceVisible();
+    while (activeDice.length >= maxVisibleDice) {
+      const oldest = activeDice.shift()!;
+      beginExit(oldest.id);
+    }
+    visible.push(newToast);
+    emit();
+    return newToast.id;
+  }
+
+  if (getActiveNonDiceVisibleCount() < maxVisible) {
     visible.push(newToast);
     emit();
     return newToast.id;
@@ -273,7 +293,7 @@ export function enqueueToast(
   if (newToast.priority >= DEFAULT_PRIORITIES.error) {
     let victim: ManagedToast | undefined;
     for (const candidate of visible) {
-      if (candidate.status === 'exiting' || candidate.type === 'loading') continue;
+      if (candidate.status === 'exiting' || candidate.type === 'loading' || candidate.type === 'dice') continue;
       if (candidate.priority >= newToast.priority) continue;
       if (
         !victim ||
@@ -368,10 +388,12 @@ export function dismissToastById(idOrKey: string): void {
   }
 }
 
-export function setMaxVisibleToasts(limit: number): void {
+export function setMaxVisibleToasts(limit: number, diceLimit?: number): void {
   const nextLimit = Math.max(1, Math.floor(limit));
-  if (nextLimit === maxVisible) return;
+  const nextDiceLimit = diceLimit !== undefined ? Math.max(1, Math.floor(diceLimit)) : maxVisibleDice;
+  if (nextLimit === maxVisible && nextDiceLimit === maxVisibleDice) return;
   maxVisible = nextLimit;
+  maxVisibleDice = nextDiceLimit;
   promoteQueued();
   emit();
 }
@@ -409,6 +431,7 @@ export function resetToastStore(): void {
   visible = [];
   queued = [];
   maxVisible = DEFAULT_MAX_VISIBLE;
+  maxVisibleDice = DEFAULT_MAX_VISIBLE_DICE;
   exitDurationOverride = null;
   idCounter = 0;
   listeners.clear();

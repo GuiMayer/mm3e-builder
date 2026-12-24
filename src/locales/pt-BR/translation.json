@@ -378,6 +378,8 @@
   "dice.empty": "Role um d20 aqui ou pela ficha.",
   "dice.limit": "Rolagens guardadas",
   "dice.keepHistory": "Manter histórico entre sessões",
+  "dice.showSettings": "Mostrar configurações de rolagem",
+  "dice.hideSettings": "Ocultar configurações de rolagem",
   "dice.historyLocal": "Histórico salvo neste navegador. O limite também é lembrado.",
   "dice.sessionOnly": "Histórico somente nesta sessão; o limite é lembrado ao reabrir.",
   "dice.invalidLimit": "Digite um número inteiro positivo.",

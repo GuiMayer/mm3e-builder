@@ -1,11 +1,11 @@
 .desktop-settings {
-  position: absolute;
-  z-index: 1000;
-  top: calc(100% + var(--s-sm));
-  right: 0;
+  position: fixed;
+  z-index: 300;
+  top: var(--settings-top, 4rem);
+  right: var(--settings-right, 1rem);
   width: 26rem;
   max-width: calc(100vw - 2rem);
-  max-height: calc(100dvh - 6rem);
+  max-height: calc(100dvh - var(--settings-top, 4rem) - 1rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

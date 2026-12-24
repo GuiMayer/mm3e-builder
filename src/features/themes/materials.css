@@ -56,10 +56,13 @@
   border-color: var(--material-edge);
   box-shadow: var(--material-shadow);
 }
-:root[data-style="glass"] :is(.menubar, .desktop-settings, .mobile-drawer, .modal-content) {
+:root[data-style="glass"][data-scheme] :is(.menubar, .desktop-settings, .mobile-drawer, .modal-content) {
   background: var(--c-surface-glass);
   -webkit-backdrop-filter: var(--material-filter);
   backdrop-filter: var(--material-filter);
+}
+:root[data-style="glass"][data-scheme] .desktop-settings {
+  box-shadow: var(--material-shadow), 0 18px 48px rgba(4, 16, 38, .28);
 }
 :root[data-style="glass"] .modal-overlay {
   background: transparent;
@@ -85,7 +88,7 @@
 :root[data-style="glass"][data-scheme="light"] .modal-content {
   background: linear-gradient(135deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .08)), color-mix(in srgb, var(--c-surface) 88%, transparent);
 }
-:root[data-style="glass"]:has(.modal-overlay) :is(.menubar, .character-tabs, .app-main):not(:has(.modal-overlay)) {
+:root[data-style="glass"]:has(.modal-overlay) :is(.menubar, .desktop-settings, .character-tabs, .app-main):not(:has(.modal-overlay)) {
   filter: blur(7px);
 }
 :root[data-style="glass"] :is(.hero-stat-card, .ability-card, .character-tab:not(.character-tab--active)) {
@@ -131,7 +134,7 @@
   box-shadow: inset 0 -3px var(--c-primary);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root[data-style="glass"] :is(.menubar, .desktop-settings, .mobile-drawer, .modal-content) {
+  :root[data-style="glass"][data-scheme] :is(.menubar, .desktop-settings, .mobile-drawer, .modal-content) {
     background: var(--c-surface);
   }
   :root[data-style="glass"][data-scheme] .modal-content {
@@ -143,8 +146,9 @@
     --material-filter: none;
     --material-face: linear-gradient(118deg, rgba(var(--c-primary-rgb), .13), transparent 54%, rgba(var(--c-accent-rgb), .08)), var(--c-surface);
   }
-  :root[data-style="glass"] :is(.menubar, .desktop-settings, .mobile-drawer, .modal-content) {
+  :root[data-style="glass"][data-scheme] :is(.menubar, .desktop-settings, .mobile-drawer, .modal-content) {
     background: var(--c-surface);
+    -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   :root[data-style="glass"] .modal-overlay { backdrop-filter: none; }
@@ -152,7 +156,7 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  :root[data-style="glass"]:has(.modal-overlay) :is(.menubar, .character-tabs, .app-main) {
+  :root[data-style="glass"]:has(.modal-overlay) :is(.menubar, .desktop-settings, .character-tabs, .app-main) {
     filter: none;
   }
   :root[data-style="glass"][data-scheme] .modal-content {

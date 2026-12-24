@@ -1,7 +1,7 @@
 import { snapshotReviewPayload, applySnapshotReview } from '../lib/modifierSourceRecovery';
 import { validateImportedReferences } from '../../services/character-file/validateImportedReferences';
 import { clearPortraits } from '../../services/storage/portraitStorage';
-import { lazy, Suspense, useState, useRef, useEffect, useImperativeHandle, useId, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useState, useRef, useEffect, useLayoutEffect, useImperativeHandle, useId, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppView } from '../../app/App';
 
@@ -108,6 +108,7 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const settingsPanelRef = useRef<HTMLElement>(null);
   const dialog = useAppDialog();
   function openThemeEditor() { setSettingsOpen(false); setDrawerOpen(false); setThemeEditorOpen(true); }
   function closeThemeEditor() {
@@ -145,14 +146,42 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
 
   // Close dropdown on outside click
   useEffect(() => {
+    if (!settingsOpen) return;
     function handleClick(e: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setSettingsOpen(false);
+      const target = e.target as Node;
+      if (dropdownRef.current?.contains(target) || settingsPanelRef.current?.contains(target)) {
+        return;
       }
+      setSettingsOpen(false);
     }
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
-  }, []);
+  }, [settingsOpen]);
+
+  useLayoutEffect(() => {
+    if (!settingsOpen) return;
+    function positionPanel(closeIfHidden: boolean) {
+      const trigger = settingsTriggerRef.current;
+      const panel = settingsPanelRef.current;
+      if (!trigger || !panel) return;
+      const rect = trigger.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) {
+        if (closeIfHidden) setSettingsOpen(false);
+        return;
+      }
+      panel.style.setProperty('--settings-top', `${Math.round(rect.bottom + 8)}px`);
+      panel.style.setProperty('--settings-right', `${Math.max(16, Math.round(window.innerWidth - rect.right))}px`);
+    }
+    const onResize = () => positionPanel(true);
+    const onScroll = () => positionPanel(false);
+    positionPanel(false);
+    window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [settingsOpen]);
 
   function handleLanguageChange(lang: string) {
     setLanguage(lang);
@@ -376,15 +405,6 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
           >
             <Settings size={18} />
           </button>
-
-          {settingsOpen && (
-            <DesktopSettingsPanel id={desktopSettingsId}
-              themeControl={<ThemeSelector theme={theme} onThemeChange={handleThemeChange} themes={THEMES} onCustomize={openThemeEditor} />}
-              languageControl={<LanguageSelector language={language} onLanguageChange={handleLanguageChange} languages={LANGUAGES} label={t('menu.language')} />}
-              campaignMode={campaignMode} canChangeCampaign={Boolean(activeCharacterId)} onCampaign={handleCampaignModeToggle}
-              onBackup={() => openTransfer('full')} onExportDraft={() => openTransfer('custom')} onImportDraft={importHere} onClearDraft={handleClearDraft}
-              onClose={() => { setSettingsOpen(false); settingsTriggerRef.current?.focus(); }} />
-          )}
         </div>
       </nav>
 
@@ -686,6 +706,22 @@ export function MenuBar({ transferRef, activeView, onViewChange, onExportPDF, is
         }
       `}</style>
       </header>
+      {settingsOpen && (
+        <DesktopSettingsPanel
+          id={desktopSettingsId}
+          panelRef={settingsPanelRef}
+          themeControl={<ThemeSelector theme={theme} onThemeChange={handleThemeChange} themes={THEMES} onCustomize={openThemeEditor} />}
+          languageControl={<LanguageSelector language={language} onLanguageChange={handleLanguageChange} languages={LANGUAGES} label={t('menu.language')} />}
+          campaignMode={campaignMode}
+          canChangeCampaign={Boolean(activeCharacterId)}
+          onCampaign={handleCampaignModeToggle}
+          onBackup={() => openTransfer('full')}
+          onExportDraft={() => openTransfer('custom')}
+          onImportDraft={importHere}
+          onClearDraft={handleClearDraft}
+          onClose={() => { setSettingsOpen(false); settingsTriggerRef.current?.focus(); }}
+        />
+      )}
     </>
   );
 }

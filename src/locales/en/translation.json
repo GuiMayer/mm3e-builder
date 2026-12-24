@@ -378,6 +378,8 @@
   "dice.empty": "Roll a d20 here or from your sheet.",
   "dice.limit": "Rolls kept",
   "dice.keepHistory": "Keep history between sessions",
+  "dice.showSettings": "Show roll settings",
+  "dice.hideSettings": "Hide roll settings",
   "dice.historyLocal": "History saved in this browser. The limit is remembered too.",
   "dice.sessionOnly": "History lasts for this session only; the limit is remembered when reopening.",
   "dice.invalidLimit": "Enter a positive whole number.",

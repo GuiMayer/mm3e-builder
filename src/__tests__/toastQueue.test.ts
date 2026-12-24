@@ -217,4 +217,65 @@ describe('toastStore smart queue', () => {
     expect(getToastSnapshot().visible).toHaveLength(3);
     expect(getToastSnapshot().queuedCount).toBe(1);
   });
+
+  it('shows dice rolls immediately (5 desktop / 2 mobile) by evicting the oldest roll without affecting other toasts', () => {
+    for (let i = 1; i <= 5; i += 1) {
+      enqueueToast(`d20 (10) + 5 = 15 #${i}`, 'dice', undefined, {
+        title: 'Acrobatics',
+        dedupeKey: `dice-roll-${i}`,
+      });
+    }
+    expect(getToastSnapshot().visible).toHaveLength(5);
+    expect(getToastSnapshot().visible.every((t) => t.duration === 5000)).toBe(true);
+    expect(getToastSnapshot().queuedCount).toBe(0);
+
+    // 6th roll immediately shows and starts exiting roll #1 (no queueing).
+    enqueueToast('d20 (10) + 5 = 15 #6', 'dice', 5000, {
+      title: 'Acrobatics',
+      dedupeKey: 'dice-roll-6',
+    });
+    expect(getToastSnapshot().visible.find((t) => t.dedupeKey === 'dice-roll-1')?.status).toBe('exiting');
+    expect(getToastSnapshot().visible.find((t) => t.dedupeKey === 'dice-roll-6')?.status).toBe('entering');
+    expect(getToastSnapshot().queuedCount).toBe(0);
+
+    vi.advanceTimersByTime(200);
+    expect(getToastSnapshot().visible.map((t) => t.dedupeKey)).toEqual([
+      'dice-roll-2',
+      'dice-roll-3',
+      'dice-roll-4',
+      'dice-roll-5',
+      'dice-roll-6',
+    ]);
+
+    // Non-dice pool remains independent with its own maxVisible (3 desktop).
+    enqueueToast('Warn 1', 'warning');
+    enqueueToast('Warn 2', 'warning');
+    enqueueToast('Warn 3', 'warning');
+    enqueueToast('Warn 4', 'warning');
+    expect(getToastSnapshot().queuedCount).toBe(1);
+    expect(getToastSnapshot().visible.filter((t) => t.type === 'dice')).toHaveLength(5);
+    expect(getToastSnapshot().visible.filter((t) => t.type === 'warning')).toHaveLength(3);
+
+    // Mobile cap (2 dice / 2 standard): 3rd roll immediately exits oldest dice toast.
+    resetToastStore();
+    configureToastStoreForTests({ exitDurationMs: 200 });
+    setMaxVisibleToasts(2, 2);
+    enqueueToast('Roll A', 'dice', 5000, { dedupeKey: 'dice-roll-a' });
+    enqueueToast('Roll B', 'dice', 5000, { dedupeKey: 'dice-roll-b' });
+    enqueueToast('Roll C', 'dice', 5000, { dedupeKey: 'dice-roll-c' });
+    expect(getToastSnapshot().visible.find((t) => t.dedupeKey === 'dice-roll-a')?.status).toBe('exiting');
+    expect(getToastSnapshot().visible.find((t) => t.dedupeKey === 'dice-roll-c')?.status).toBe('entering');
+    expect(getToastSnapshot().queuedCount).toBe(0);
+
+    const html = renderToStaticMarkup(
+      createElement(Toast, {
+        toast: { id: 'd1', type: 'dice', title: 'Acrobatics', message: 'd20 (10) + 5 = 15', status: 'open' },
+        onDismiss: () => {},
+      }),
+    );
+    expect(html).toContain('toast--dice');
+    expect(html).toContain('role="status"');
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain('<svg');
+  });
 });

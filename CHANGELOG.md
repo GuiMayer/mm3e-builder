@@ -10,6 +10,19 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.26.4] - 2026-12-23
+
+### Added
+
+- Integrate dice roll notifications into the unified toast system with an independent immediate pool (up to 5 visible on desktop, 2 on mobile, 5-second auto-dismiss, immediately evicting the oldest active roll on overflow without affecting warning or other toasts).
+- Add a minimalist centered triangle collapse toggle between the dice roll history and the settings footer (collapsed by default to maximize history space, with smooth CSS Grid transition and bilingual accessibility labels).
+
+### Fixed
+
+- Render the desktop Settings panel outside `<header className="menubar">` with fixed viewport anchoring so glassmorphism `backdrop-filter` blurs only the content behind the panel instead of being isolated by the menubar's Backdrop Root.
+- Fix CSS selector specificity in `materials.css` so glass surface tints and reduced-transparency / `@supports not` fallbacks reliably override the base non-solid surface rule.
+- Reduce `--c-surface-glass` opacity by 10 percentage points in Dark Glass (`0.83 → 0.73`) and Light Glass (`0.82 → 0.72`) so the frosted backdrop reads clearly across mid-contrast content.
+
 ## [1.26.3] - 2026-12-23
 
 ### Changed

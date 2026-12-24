@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type ReactNode, type Ref } from 'react';
 import { ChevronDown, Download, Trash2, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { UsageStatisticsSettings } from '../../features/usage-statistics/UsageStatisticsSettings';
@@ -28,7 +28,7 @@ function SettingsSwitch({ label, checked, onChange, hint, disabled }: {
 
 export function DesktopSettingsPanel({
   themeControl, languageControl, campaignMode, canChangeCampaign, onCampaign,
-  onBackup, onExportDraft, onImportDraft, onClearDraft, onClose, id,
+  onBackup, onExportDraft, onImportDraft, onClearDraft, onClose, id, panelRef,
 }: {
   themeControl: ReactNode;
   languageControl: ReactNode;
@@ -41,6 +41,7 @@ export function DesktopSettingsPanel({
   onClearDraft: () => void;
   onClose: () => void;
   id: string;
+  panelRef?: Ref<HTMLElement>;
 }) {
   const { t } = useTranslation();
   const headingId = useId();
@@ -52,7 +53,7 @@ export function DesktopSettingsPanel({
   const isEnabled = (key: typeof ruleKeys[number]) => rules?.[key] ?? DEFAULT_VALIDATION_RULES[key];
   const activeCount = ruleKeys.filter(isEnabled).length + Number(absentAbilities);
 
-  return <section className="desktop-settings" id={id} aria-labelledby={headingId} onKeyDown={event => {
+  return <section ref={panelRef} className="desktop-settings" id={id} aria-labelledby={headingId} onKeyDown={event => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     event.stopPropagation();
     onClose();

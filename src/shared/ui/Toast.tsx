@@ -7,9 +7,12 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { TriangleAlert, ArrowRight, CheckCircle, XCircle, Info, Loader2, X } from 'lucide-react';
+import { D20Icon } from '../../features/dice-roller/D20Icon';
 import {
   DEFAULT_MAX_VISIBLE,
+  DEFAULT_MAX_VISIBLE_DICE,
   MOBILE_MAX_VISIBLE,
+  MOBILE_MAX_VISIBLE_DICE,
   markToastOpen,
   setMaxVisibleToasts,
   type ManagedToast,
@@ -30,6 +33,7 @@ interface ToastProps {
 
 const ICONS: Record<ToastType, React.ReactNode> = {
   warning: <TriangleAlert size={19} />,
+  dice: <D20Icon size={19} />,
   info: <Info size={20} />,
   success: <CheckCircle size={20} />,
   error: <XCircle size={20} />,
@@ -170,7 +174,11 @@ export function ToastViewport() {
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const query = window.matchMedia('(max-width: 768px)');
-    const sync = () => setMaxVisibleToasts(query.matches ? MOBILE_MAX_VISIBLE : DEFAULT_MAX_VISIBLE);
+    const sync = () =>
+      setMaxVisibleToasts(
+        query.matches ? MOBILE_MAX_VISIBLE : DEFAULT_MAX_VISIBLE,
+        query.matches ? MOBILE_MAX_VISIBLE_DICE : DEFAULT_MAX_VISIBLE_DICE,
+      );
     sync();
     query.addEventListener('change', sync);
     return () => query.removeEventListener('change', sync);
