@@ -314,11 +314,6 @@ export function App() {
             outline: 2px solid var(--c-primary);
             outline-offset: 2px;
           }
-
-          /* Optimize app-main padding for mobile */
-          .app-main {
-            padding: var(--s-sm);
-          }
         }
       `}</style>
     </ErrorBoundary>

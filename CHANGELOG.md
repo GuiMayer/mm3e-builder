@@ -10,6 +10,18 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.32.1] - 2026-12-28
+
+### Changed
+
+- Unify page width, responsive container padding, shared page headers (`PageHeader`), and standardized `44px` search bars with focus-returning clear controls (`PageSearch`) across Resources, Power Library, and References.
+- Simplify the embedded Power Library header while keeping usage/backup guidance near search, and increase mobile touch targets on Resources creation buttons.
+
+### Fixed
+
+- Constrain the embedded Power Library workspace to `100dvh` with internal result scrolling so desktop, ultrawide, and mobile views avoid extra page scroll.
+- Add a Playwright layout regression check (`npm run test:layout`) covering alignment, overflow, search focus, and Power Library height across all 14 themes and 7 viewports.
+
 ## [1.32.0] - 2026-12-28
 
 ### Added

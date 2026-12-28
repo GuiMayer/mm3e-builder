@@ -1,8 +1,9 @@
+import { PageHeader, PageSearch } from '../../shared/ui/PageHeader';
 import { useViewState } from '../../shared/hooks/viewSession';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { replaceResourcePower } from '../../shared/lib/powerEditing';
-import { Archive, CircleCheck, Copy, Edit3, Plus, Search, Trash2, Wand2, X } from 'lucide-react';
+import { Archive, CircleCheck, Copy, Edit3, Plus, Trash2, Wand2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ICharacter, ICharacterPower, IResource, IResourceFeature, IVehicleResource, IHeadquartersResource, ResourceType } from '../../entities/types';
 import { getResourcePricingStrength } from '../../shared/lib/pricingStrength';
@@ -135,10 +136,12 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     else if (current?.type === 'headquarters') useResourcesStore.getState().updateResource({ ...current, effects: current.effects.filter((power) => power.id !== id) });
   }
   return <div className="resources-view">
-    <header className="resources-view__header"><div><h1><Archive size={21} /> {t('resources.title')}</h1><p>{t('resources.libraryHint')}</p></div><div className="resources-view__new">{TYPES.map((type) => <Button key={type} size="sm" variant="secondary" onClick={() => setEditing({ resource: makeResource(type, character.header.powerLevel), isNew: true })}><Plus size={14} /> {t(`resources.type.${type}`)}</Button>)}</div></header>
+    <PageHeader title={t('resources.title')} icon={Archive} description={t('resources.libraryHint')}>
+      <div className="resources-view__new">{TYPES.map((type) => <Button key={type} size="sm" variant="secondary" onClick={() => setEditing({ resource: makeResource(type, character.header.powerLevel), isNew: true })}><Plus size={14} /> {t(`resources.type.${type}`)}</Button>)}</div>
+    </PageHeader>
     {resources.some(needsResourceReview) && <div className="resource-notice"><p>{t('resources.review.pending')}</p><Button size="sm" onClick={() => setReview(true)}>{t('resources.review.title')}</Button></div>}
     <div className="resources-view__filters" role="search" aria-label={t('resources.searchPlaceholder')} onChangeCapture={() => setHiddenId(undefined)}>
-      <label className="resources-view__search"><Search size={18} aria-hidden="true"/><input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={t('resources.librarySearchPlaceholder')} placeholder={t('resources.librarySearchPlaceholder')}/></label>
+      <PageSearch value={query} onChange={value => { setQuery(value); setHiddenId(undefined); }} label={t('resources.librarySearchPlaceholder')} />
       <label className="resources-view__filter"><span>{t('resources.typeLabel')}</span><select className="app-select" value={typeFilter} aria-label={t('resources.filterLabel')} onChange={event => setTypeFilter(event.target.value as ResourceTypeFilter)}><option value="all">{t('resources.allTypes')}</option>{TYPES.map(type => <option value={type} key={type}>{t(`resources.type.${type}`)}</option>)}</select></label>
       <label className="resources-view__filter"><span>{t('resources.costMode')}</span><select className="app-select" value={acquisitionFilter} onChange={event => setAcquisitionFilter(event.target.value as ResourceAcquisitionFilter)}><option value="all">{t('resources.allAcquisitions')}</option><option value="equipment">{t('resources.costMode.equipment')}</option><option value="device">{t('resources.costMode.device')}</option></select></label>
     </div>

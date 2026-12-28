@@ -1,8 +1,9 @@
+import { PageHeader, PageSearch } from '../../shared/ui/PageHeader';
 import { useViewState, type LibrarySection } from '../../shared/hooks/viewSession';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
 import { lazy, Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Search } from 'lucide-react';
+import { ArrowLeft, Grid2X2 } from 'lucide-react';
 import type { ICharacterPower } from '../../entities/types';
 import { useCharactersStore } from '../../store/charactersStore';
 import { useResourcesStore } from '../../store/resourcesStore';
@@ -86,22 +87,23 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
     } catch { setError('bundle.exportError'); }
   };
   return <div className="personal-library">
-    <h1>{t('personalLibrary.title')}</h1>
+    <PageHeader title={t('personalLibrary.title')} icon={Grid2X2}>
     <nav className="personal-library-tabs" aria-label={t('personalLibrary.sources')}>{(['profiles', 'characters', 'models'] as const).map(value => <button key={value} type="button" aria-pressed={section === value} onClick={() => { setSection(value); setMessage(null); setError(null); }}>{t(`personalLibrary.${value}`)}</button>)}</nav>
+    </PageHeader>
     {(error || library.error) && <div role="alert"><p>{t(error ?? library.error!)}</p>{library.error && <div className="personal-actions"><button onClick={() => { library.reload(); setError(null); }}>{t('personalLibrary.reload')}</button>{library.source !== null && <button onClick={() => void exportOriginal()}>{t('personalLibrary.exportOriginal')}</button>}</div>}</div>}
     {message && <p role="status">{t(message)}</p>}
     <LibraryPane key={section} section={section}>
     {section === 'profiles' ? <PowerLibraryDialog embedded strength={0} strengthForPower={strengthForPower} costUnit="PP" onUse={usePower}/> : <div className="power-library-embedded">
       <div className={`power-library-dialog ${section === 'models' ? currentModel ? 'power-library-dialog--detail' : '' : currentPower ? 'power-library-dialog--detail' : ''}`}>
-      <header><div><h2>{t(`personalLibrary.${section}`)}</h2><p>{t(section === 'models' ? 'personalLibrary.backupNotice' : 'personalLibrary.charactersHelp')}</p></div>
+      <header><div><p>{t(section === 'models' ? 'personalLibrary.backupNotice' : 'personalLibrary.charactersHelp')}</p></div>
         {section === 'models' && <div className="personal-browser-actions">
           <button disabled={library.error === 'personalLibrary.readError'} onClick={() => { setEditor(null); setCompositionOpen(true); }}>{t('personalLibrary.create')}</button>
           <button disabled={!library.models.length || library.error === 'personalLibrary.readError'} onClick={() => onTransfer('models')}>{t('personalLibrary.export')}</button>
           <button disabled={library.error === 'personalLibrary.readError'} onClick={() => onTransfer('import')}>{t('personalLibrary.import')}</button>
         </div>}
       </header>
-      <div className="power-library-filters"><label className="power-library-search"><Search size={17}/><input value={query} onChange={event => setQuery(event.target.value)} aria-label={t(section === 'models' ? 'personalLibrary.searchModels' : 'personalLibrary.searchPowers')} placeholder={t(section === 'models' ? 'personalLibrary.searchModels' : 'personalLibrary.searchPowers')}/></label>
-        {(query || (section === 'characters' && characterFilter)) && <button className="library-clear" onClick={() => { setQuery(''); if (section === 'characters') setCharacterFilter(''); }}>{t('resources.clearFilters')}</button>}
+      <div className="power-library-filters"><PageSearch value={query} onChange={setQuery} label={t(section === 'models' ? 'personalLibrary.searchModels' : 'personalLibrary.searchPowers')} />
+        {(section === 'characters' && characterFilter) && <button className="library-clear" onClick={() => { setQuery(''); if (section === 'characters') setCharacterFilter(''); }}>{t('resources.clearFilters')}</button>}
         {section === 'characters' && <select className="app-select" value={characterFilter} aria-label={t('personalLibrary.characters')} onChange={event => setCharacterFilter(event.target.value)}><option value="">{t('personalLibrary.allCharacters')}</option>{tabs.map(tab => <option key={tab.id} value={tab.id}>{tab.character.header.name || t('tabs.unnamed')}</option>)}</select>}
       </div>
       <div className={`power-library-workspace ${section === 'models' ? 'power-library-workspace--no-sidebar' : ''}`}>

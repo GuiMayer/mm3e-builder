@@ -1,3 +1,4 @@
+import { PageSearch } from '../../shared/ui/PageHeader';
 import type { PricingStrength } from '../../shared/lib/strengthContributions';
 import { useViewState } from '../../shared/hooks/viewSession';
 import { lazy, Suspense, useEffect, useEffectEvent, useDeferredValue, useId, useRef, useState } from 'react';
@@ -115,12 +116,13 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
   };
 
   return <div className={embedded ? 'power-library-embedded' : 'power-library-overlay'} onClick={embedded ? undefined : onClose}>
-    <div ref={contentRef} role={embedded ? undefined : 'dialog'} aria-modal={embedded ? undefined : true} aria-labelledby={titleId} tabIndex={-1} className={`power-library-dialog ${draft || status !== 'idle' ? 'power-library-dialog--detail' : ''}`} onClick={event => event.stopPropagation()}>
-      <header><div><h2 id={titleId}>{t(embedded ? 'personalLibrary.profiles' : 'powerLibrary.title')}</h2><p>{embedded ? targetName : t('powerLibrary.target', { name: targetName })}</p></div>{!embedded && <button type="button" aria-label={t('builder.close')} onClick={onClose}><X size={20}/></button>}</header>
+    <div ref={contentRef} role={embedded ? undefined : 'dialog'} aria-modal={embedded ? undefined : true} aria-labelledby={embedded ? undefined : titleId} tabIndex={-1} className={`power-library-dialog ${draft || status !== 'idle' ? 'power-library-dialog--detail' : ''}`} onClick={event => event.stopPropagation()}>
+      <header><div>{!embedded && <h2 id={titleId}>{t('powerLibrary.title')}</h2>}<p>{embedded ? targetName : t('powerLibrary.target', { name: targetName })}</p></div>{!embedded && <button type="button" aria-label={t('builder.close')} onClick={onClose}><X size={20}/></button>}</header>
       {!embedded && <nav className="personal-library-tabs" aria-label={t('personalLibrary.sources')}><button type="button" aria-pressed={source === 'profiles'} onClick={() => setSource('profiles')}>{t('personalLibrary.profiles')}</button><button type="button" aria-pressed={source === 'models'} onClick={() => setSource('models')}>{t('personalLibrary.models')}</button></nav>}
       {source === 'models' && power && target ? <Suspense fallback={<p>{t('common.loading')}</p>}><PersonalModelPicker power={power} target={target} strength={strength} strengthForPower={strengthForPower} costUnit={costUnit} onApply={(recipe, name) => onApply?.(recipe, name)}/></Suspense> : <>
-      <div className="power-library-filters"><label className="power-library-search"><Search size={17}/><input value={query} placeholder={t('powerLibrary.search')} aria-label={t('powerLibrary.search')} onChange={event => setQuery(event.target.value)}/></label>
-        {embedded && (query || profile) && <button className="library-clear" type="button" onClick={() => { setQuery(''); setProfile(''); }}>{t('resources.clearFilters')}</button>}
+      <div className="power-library-filters">
+        {embedded ? <PageSearch value={query} onChange={setQuery} label={t('powerLibrary.search')} /> : <label className="power-library-search"><Search size={17}/><input value={query} placeholder={t('powerLibrary.search')} aria-label={t('powerLibrary.search')} onChange={event => setQuery(event.target.value)}/></label>}
+        {embedded && profile && <button className="library-clear" type="button" onClick={() => { setQuery(''); setProfile(''); }}>{t('resources.clearFilters')}</button>}
         <select className="app-select" aria-label={t('powerLibrary.profile')} value={profile} onChange={event => setProfile(event.target.value)}><option value="">{t('powerLibrary.allProfiles')}</option>{POWER_PROFILES.filter(item => POWER_LIBRARY_INDEX.some(entry => entry.profileId === item.id)).map(item => <option value={item.id} key={item.id}>{libraryText(item.name, language)}</option>)}</select></div>
       <div className="power-library-workspace">
         <nav className="power-library-profiles" aria-label={t('powerLibrary.profile')}><button type="button" aria-pressed={!profile} onClick={() => setProfile('')}>{t('powerLibrary.allProfiles')}</button>{POWER_PROFILES.filter(item => POWER_LIBRARY_INDEX.some(entry => entry.profileId === item.id)).map(item => <button type="button" key={item.id} aria-pressed={item.id === profile} onClick={() => setProfile(item.id)}>{libraryText(item.name, language)}</button>)}</nav>

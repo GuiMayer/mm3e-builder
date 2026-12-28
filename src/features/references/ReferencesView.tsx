@@ -1,8 +1,9 @@
+import { PageHeader, PageSearch } from '../../shared/ui/PageHeader';
 import { useViewState } from '../../shared/hooks/viewSession';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ChevronDown, ChevronUp, ChevronRight, Search, Star, X } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, ChevronRight, Star } from 'lucide-react';
 import { BASIC_CONDITIONS, COMBINED_CONDITIONS, CONDITIONS } from '../../data/conditions';
 import { NumberInput } from '../../shared/ui/NumberInput';
 import { BENCHMARK_SECTION, REFERENCE_SECTIONS, getSizeSection, referenceText, type ReferenceSection } from './referenceCatalog';
@@ -192,9 +193,10 @@ export function ReferencesView() {
   }
   function toggle(id: string) { const update = (previous: Set<string>) => { const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next; }; if (searching) setSearchCollapsed(update); else setExpanded(update); }
   return <div className="references-view">
-    <header className="reference-header" ref={headerRef}><div><h1><BookOpen size={24}/> {t('ref.title')}</h1><p>{t('ref119.subtitle')}</p></div>
-      <label className="reference-search"><span className="sr-only">{t(category === 'favorites' ? 'ref119.favoriteSearch' : 'ref119.search')}</span><Search size={18}/><input type="search" aria-label={t(category === 'favorites' ? 'ref119.favoriteSearch' : 'ref119.search')} placeholder={t(category === 'favorites' ? 'ref119.favoriteSearchPlaceholder' : 'ref119.searchPlaceholder')} value={query} onChange={event => { setQuery(event.target.value); setSearchCollapsed(new Set()); }}/>{query && <button type="button" aria-label={t('ref119.clearSearch')} onClick={() => setQuery('')}><X size={17}/></button>}</label>
-    </header>
+    <PageHeader title={t('ref.title')} icon={BookOpen} description={t('ref119.subtitle')} headerRef={headerRef} />
+    <PageSearch value={query} onChange={value => { setQuery(value); setSearchCollapsed(new Set()); }}
+      label={t(category === 'favorites' ? 'ref119.favoriteSearch' : 'ref119.search')}
+      placeholder={t(category === 'favorites' ? 'ref119.favoriteSearchPlaceholder' : 'ref119.searchPlaceholder')} />
     <div className="reference-layout"><nav className="reference-nav" aria-label={t('ref119.topics')}>{referenceCategories(favorites).map(item => <button type="button" key={item} ref={item === 'quick' ? quickCategoryRef : item === 'favorites' ? favoriteCategoryRef : undefined} aria-pressed={item === category && (!searching || category === 'favorites')} onClick={() => chooseCategory(item)}>{t(`ref119.category.${item}`)}</button>)}</nav>
       <div className="reference-content"><div className="reference-toolbar"><p role="status">{searching ? t(category === 'favorites' ? 'ref119.favoriteSearchResults' : 'ref119.searchResults', { count: sections.length }) : t(`ref119.category.${category}`)}</p><div><button type="button" onClick={() => searching ? setSearchCollapsed(new Set()) : setExpanded(new Set(sections.map(section => section.id)))}>{t('ref119.expandAll')}</button><button type="button" onClick={() => searching ? setSearchCollapsed(new Set(sections.map(section => section.id))) : setExpanded(new Set())}>{t('ref119.collapseAll')}</button></div></div>
         {!sections.length && <p className="reference-empty">{t(category === 'favorites' ? 'ref119.noFavoriteResults' : 'ref119.noResults')}</p>}

@@ -1,0 +1,144 @@
+// Run after npm run build. Install the test browser with npx playwright-core install firefox.
+import { firefox } from 'playwright-core';
+import { preview } from 'vite';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const themes = [
+  'dark-knight',
+  'light-print',
+  'dark-glass',
+  'light-glass',
+  'dark-minimalist',
+  'light-minimalist',
+  'dark-comic',
+  'light-comic',
+  'arc-reactor',
+  'cyberpunk',
+  'dark-retro',
+  'light-retro',
+  'dark-high-contrast',
+  'light-high-contrast',
+];
+const character = JSON.parse(readFileSync('docs/examples/Apollo.json', 'utf8')).character;
+const browser = await firefox.launch();
+const server = await preview({ preview: { host: '127.0.0.1', open: false } });
+const baseline = new Map();
+const url = server.resolvedUrls.local[0];
+
+async function check(theme, width, height) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    locale: 'en-US',
+    reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(15000);
+  try {
+    await page.addInitScript(
+      ({ theme, character }) => {
+        localStorage.setItem('mm3e:feedback-introduction-seen', '1');
+        const id = crypto.randomUUID();
+        localStorage.setItem(
+          'mm3e-app-preferences',
+          JSON.stringify({ state: { theme, analyticsEnabled: false }, version: 0 }),
+        );
+        localStorage.setItem(
+          'mm3e-draft-characters',
+          JSON.stringify({
+            version: 1,
+            activeCharacterId: id,
+            savedAt: new Date().toISOString(),
+            characters: [{ id, character, label: 'Apollo', lastModified: Date.now() }],
+          }),
+        );
+      },
+      { theme, character },
+    );
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await page.locator('.hero-name-input').first().waitFor();
+    await page.getByRole('button', { name: 'OK', exact: true }).click();
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
+    const layout = [];
+    const measure = async (selector) => {
+      const box = await page.locator(selector).first().boundingBox();
+      assert.ok(box, selector);
+      return [box.x, box.y, box.width, box.height].map(Math.round);
+    };
+    const sheet = await measure('.app-main');
+    layout.push([sheet[0], sheet[2]]);
+    for (const [tab, selector] of [
+      ['Resources', '.resources-view'],
+      ['Power library', '.power-library-embedded'],
+      ['References', '.reference-grid'],
+    ]) {
+      await page.getByRole('button', { name: tab, exact: true }).first().click();
+      await page.locator(selector).waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const main = await measure('.app-main');
+      assert.deepEqual([main[0], main[2]], layout[0], tab + ' page bounds');
+      const title = await measure('.page-header h1'),
+        search = await measure('.page-search');
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+        0,
+        tab + ' overflow',
+      );
+      assert.equal(search[3], 44, tab + ' search height');
+      if (layout.length > 1) assert.deepEqual(title.slice(0, 2), layout[1].slice(0, 2), tab + ' alignment');
+      layout.push([title[0], title[1], title[3]], search);
+      if (tab === 'Power library') {
+        for (let i = 0; i < 3; i++) {
+          await page.locator('.personal-library-tabs button').nth(i).click();
+          await page.locator('.power-library-workspace').waitFor();
+          if (i === 0) {
+            const scroll = await page.locator('.power-library-results').evaluate((el) => {
+              el.scrollTop = 100;
+              return [el.scrollTop, window.scrollY];
+            });
+            assert.ok(scroll[0] > 0 && scroll[1] === 0, 'results should scroll independently');
+          }
+          const space = await measure('.power-library-workspace');
+          assert.ok(space[3] >= 219, 'workspace inaccessible');
+          assert.equal(
+            await page.evaluate(() => document.documentElement.scrollHeight - innerHeight),
+            0,
+            'extra page scroll ' + i,
+          );
+          layout.push(space);
+        }
+      }
+      const input = page.locator('.page-search input');
+      await input.fill('test');
+      await page.locator('.page-search button').click();
+      assert.equal(await input.inputValue(), '');
+      assert.ok(await input.evaluate((el) => el === document.activeElement));
+    }
+    const key = width + 'x' + height;
+    if (!baseline.has(key)) baseline.set(key, layout);
+    assert.deepEqual(layout, baseline.get(key), theme + ' ' + key);
+    console.log('Passed', theme, key);
+  } finally {
+    await page.close();
+  }
+}
+try {
+  for (const [width, height] of [
+    [1366, 768],
+    [390, 844],
+    [2560, 1080],
+    [1280, 720],
+    [1440, 900],
+    [768, 1024],
+    [320, 768],
+  ]) {
+    await check(themes[0], width, height);
+    if (width === 1366 || width === 390)
+      for (let i = 1; i < themes.length; i += 3)
+        await Promise.all(themes.slice(i, i + 3).map((theme) => check(theme, width, height)));
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}

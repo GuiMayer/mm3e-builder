@@ -1,8 +1,33 @@
-.personal-library { max-width: 1800px; margin: 0 auto; }
-.personal-library > h1 { margin: 0 0 16px; font-size: 1.3rem; }
+/* The menu and page header take their natural height. Only the workspace
+   grows, with a minimum that keeps the page scrollable in short windows. */
+.app-root:has(.app-main > .personal-library) { height: 100dvh; }
+.app-main:has(> .personal-library),
+.personal-library,
+.power-library-embedded {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+.personal-library .page-header .personal-library-tabs { padding: 0; border: 0; }
+.personal-library .page-header button { min-height: 44px; }
+.power-library-embedded .power-library-dialog {
+  width: 100%;
+  height: auto;
+  flex: 1 0 auto;
+}
+.power-library-embedded .power-library-workspace {
+  flex: 1 0 220px;
+  height: 0;
+  min-height: 220px;
+}
+.power-library-embedded .power-library-filters { gap: 8px; flex-wrap: wrap; }
+.power-library-embedded .page-search { flex: 1 1 180px; }
+@media (max-width: 760px) {
+  .personal-library > .page-header { align-items: stretch; }
+}
 .personal-library-tabs, .personal-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .personal-library-tabs { padding: 10px 16px; border-bottom: 1px solid var(--c-border); }
-.personal-library > .personal-library-tabs { border-bottom: 0; }
 .personal-library-tabs button, .personal-actions button { border: 1px solid var(--c-border); background: var(--c-surface-elevated); color: var(--c-text); border-radius: var(--r-md); padding: 10px 14px; cursor: pointer; }
 .personal-library-tabs button[aria-pressed="true"] { color: var(--c-primary); border-color: var(--c-primary); background: var(--c-primary-muted); }
 .personal-library button:disabled { opacity: .5; cursor: default; }
@@ -18,15 +43,10 @@
 .personal-alternate { margin: 12px 0; }
 .personal-alternate > summary { cursor: pointer; padding: 8px 0; color: var(--c-primary); }
 .personal-actions { margin: 16px 0; }
-.power-library-embedded .power-library-dialog { width: 100%; height: min(850px, 82dvh); }
-.power-library-embedded .power-library-dialog > header { flex-wrap:wrap; min-height:96px; }
+.power-library-embedded .power-library-dialog > header { flex-wrap:wrap; gap:8px; padding-block:12px; }
 .power-library-embedded .power-library-dialog > header > div:first-child { flex:1 1 280px; min-width:0; }
-.power-library-embedded .power-library-dialog > header h2 { line-height:1.3; }
-.power-library-embedded .power-library-dialog > header p { min-height:2.4rem; line-height:1.5; }
+.power-library-embedded .power-library-dialog > header p { margin:0; line-height:1.5; }
 .power-library-embedded .power-library-dialog > header,.power-library-embedded .power-library-filters { flex-shrink:0; }
-.power-library-embedded .power-library-search { min-height:44px; }
-.power-library-embedded .power-library-search input { height:42px; padding-block:0; font:inherit; font-size:.85rem; }
-.power-library-embedded .power-library-search svg { flex-shrink:0; color:var(--c-text-secondary); }
 .power-library-embedded .power-library-filters > select { min-height:44px; }
 .personal-browser-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .power-library-dialog > header .personal-browser-actions button { border:1px solid var(--c-border); background:var(--c-surface-elevated); color:var(--c-text); border-radius:var(--r-md); padding:10px 14px; cursor:pointer; }
@@ -63,5 +83,5 @@
   .personal-picker--detail .personal-picker-workspace .power-library-preview { display: block; }
   .personal-browser-actions button { min-height:44px; }
   .personal-editor { max-height: 100dvh; border-radius: 0; padding: 14px; }
-  .power-library-embedded .power-library-dialog { height: 76dvh; border-radius: var(--r-md); }
+  .power-library-embedded .power-library-dialog { border-radius: var(--r-md); }
 }
