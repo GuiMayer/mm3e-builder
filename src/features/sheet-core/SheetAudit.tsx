@@ -1,3 +1,5 @@
+import { SlidersHorizontal } from 'lucide-react';
+import { SheetRulesDialog } from '../../shared/ui/RuleEditor';
 import { useState } from 'react';
 import { ArrowUpRight, ChevronRight, CircleCheck, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +36,8 @@ export function SheetAudit({
   alerts: AuditWarning[];
 }) {
   const { t, i18n } = useTranslation();
-  const { character: c } = useActiveCharacter();
+  const { character: c, characterId } = useActiveCharacter();
+  const [showRules,setShowRules] = useState(false);
   const resources = useResourcesStore((s) => s.resources);
   const skills = useLocalizedData(SKILL_DEFS);
   const advantages = useLocalizedData(ADVANTAGE_DEFS);
@@ -84,6 +87,7 @@ export function SheetAudit({
   return (
     <div className="sheet-audit">
       <Modal isOpen compact title={t('audit.title') + ' · ' + c.header.name} onClose={close}>
+        <button type="button" className="cfg-audit" onClick={()=>setShowRules(true)}><SlidersHorizontal size={15}/>{t('menu.validationRules')}</button>
         <div className="audit-switch">
           <i style={{ transform: 'translateX(' + tabs.indexOf(tab) * 100 + '%)' }} />
           {tabs.map((key) => (
@@ -296,6 +300,7 @@ export function SheetAudit({
           )}
         </div>
       </Modal>
+      {showRules && characterId && <SheetRulesDialog tabId={characterId} close={()=>setShowRules(false)}/>}
       {detail && <PowerPrice {...detail} onClose={() => setDetail(undefined)} />}
     </div>
   );

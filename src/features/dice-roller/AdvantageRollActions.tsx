@@ -2,7 +2,7 @@ import { useTraitValues } from '../../shared/hooks/useTraitValues';
 import { circumstanceBonus } from '../../shared/lib/traitValues';
 import { getSkillTrainingWarning } from '../../shared/lib/skillEligibility';
 import { formatDiagnostic } from '../../shared/lib/formatDiagnostic';
-import { useAppStore } from '../../store/appStore';
+import { useValidationRules } from '../../shared/hooks/useValidationRules';
 import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ICharacter, ICharacterAdvantage, ISkillDef } from '../../entities/types';
@@ -19,7 +19,7 @@ export function AdvantageRollActions({ advantage, name, character, skillDefs }: 
   skillDefs: ISkillDef[];
 }) {
   const { t, i18n } = useTranslation();
-  const trainingWarnings = useAppStore(state => state.validationRules?.enforceTrainedOnlySkills ?? false);
+  const trainingWarnings = useValidationRules().enforceTrainedOnlySkills;
   const checks = advantageSkillChecks(advantage, character.skills, skillDefs);
   const choices = checks.map(({ skill, definition, routine }) => {
     const check = calculateSkillCheck(character, skill, definition);

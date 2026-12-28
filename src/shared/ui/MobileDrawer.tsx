@@ -1,12 +1,7 @@
 import { useEffect } from 'react';
-import { X, Eraser, Download, Upload, FileSpreadsheet, FileText, BookOpen, Shield, ShieldOff, Trash2, Loader2, Undo2, Redo2 } from 'lucide-react';
+import { X, Eraser, Download, Upload, FileSpreadsheet, FileText, Settings, Loader2, Undo2, Redo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ThemeSelector } from './ThemeSelector';
-import { LanguageSelector } from './LanguageSelector';
-import { UsageStatisticsSettings } from '../../features/usage-statistics/UsageStatisticsSettings';
 import { SettingsFeedbackFooter } from './FeedbackLink';
-import type { IValidationRules } from '../../entities/types';
-
 interface MobileDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -20,25 +15,10 @@ interface MobileDrawerProps {
   onExportExcel: () => void;
   onExportPDF: () => void;
   isGeneratingPreview: boolean;
-  theme: string;
-  onThemeChange: (theme: string) => void;
-  onCustomizeTheme: () => void;
-  themes: Array<{ id: string; label: string }>;
-  language: string;
-  onLanguageChange: (lang: string) => void;
-  languages: Array<{ id: string; label: string }>;
-  campaignMode: boolean;
-  onCampaignModeToggle: () => void;
-  validationRules: IValidationRules | undefined;
-  onValidationRulesChange: (rules: Partial<IValidationRules>) => void;
-  onClearDraft: () => void;
-  onBackup?: () => void;
-  onExportDraft: () => void;
-  onImportDraft: () => void;
+  onSettings: () => void;
   actionsDisabled: boolean;
   canClear: boolean;
   canExportDocuments: boolean;
-  canChangeCampaign?: boolean;
 }
 
 export function MobileDrawer({
@@ -54,24 +34,10 @@ export function MobileDrawer({
   onExportExcel,
   onExportPDF,
   isGeneratingPreview,
-  theme,
-  onThemeChange,
-  onCustomizeTheme,
-  themes,
-  language,
-  onLanguageChange,
-  languages,
-  campaignMode,
-  onCampaignModeToggle,
-  validationRules,
-  onValidationRulesChange,
-  onClearDraft,
-  onBackup, onExportDraft,
-  onImportDraft,
+  onSettings,
   actionsDisabled,
   canClear,
   canExportDocuments,
-  canChangeCampaign = true,
 }: MobileDrawerProps) {
   const { t } = useTranslation();
 
@@ -167,141 +133,10 @@ export function MobileDrawer({
 
           <div className="mobile-drawer-divider" />
 
-          {/* Theme Section */}
-          <div className="mobile-drawer-section">
-            <span className="mobile-drawer-label">{t('menu.theme')}</span>
-            <ThemeSelector theme={theme} onThemeChange={onThemeChange} themes={themes} onCustomize={onCustomizeTheme} />
-          </div>
-
+          <button className="mobile-drawer-item" onClick={() => handleAction(onSettings)}>
+            <Settings size={20} /><span>{t('menu.settings')}</span>
+          </button>
           <div className="mobile-drawer-divider" />
-
-          {/* Language Section */}
-          <div className="mobile-drawer-section">
-            <span className="mobile-drawer-label">{t('menu.language')}</span>
-            <LanguageSelector language={language} onLanguageChange={onLanguageChange} languages={languages} />
-          </div>
-
-          <div className="mobile-drawer-divider" />
-
-          {/* Campaign Mode Section */}
-          <div className="mobile-drawer-section">
-            <span className="mobile-drawer-label">{t('menu.campaignMode')}</span>
-            <button
-              className={`mobile-drawer-item ${campaignMode ? 'active' : ''}`}
-              onClick={onCampaignModeToggle}
-              disabled={!canChangeCampaign}
-            >
-              <BookOpen size={20} />
-              <span>
-                {campaignMode ? t('menu.campaignMode.active') : t('menu.campaignMode.disabled')}
-              </span>
-            </button>
-            <span className="mobile-drawer-hint">
-              {t('menu.campaignMode.hint')}
-            </span>
-          </div>
-
-          <div className="mobile-drawer-divider" />
-
-          {/* Validation Rules Section */}
-          <div className="mobile-drawer-section">
-            <span className="mobile-drawer-label">{t('menu.validationRules')}</span>
-            <button
-              className="mobile-drawer-item"
-              onClick={() => onValidationRulesChange({ ...validationRules, enforcePLLimits: !(validationRules?.enforcePLLimits ?? true) })}
-            >
-              {(validationRules?.enforcePLLimits ?? true) ? <Shield size={20} /> : <ShieldOff size={20} />}
-              <span>
-                {t('menu.validationRules.enforcePLLimits')}: <strong>{(validationRules?.enforcePLLimits ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-              </span>
-            </button>
-            <button
-              className="mobile-drawer-item"
-              onClick={() => onValidationRulesChange({ ...validationRules, enforcePPBudget: !(validationRules?.enforcePPBudget ?? true) })}
-            >
-              {(validationRules?.enforcePPBudget ?? true) ? <Shield size={20} /> : <ShieldOff size={20} />}
-              <span>
-                {t('menu.validationRules.enforcePPBudget')}: <strong>{(validationRules?.enforcePPBudget ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-              </span>
-            </button>
-            <button
-              className="mobile-drawer-item"
-              onClick={() => onValidationRulesChange({ ...validationRules, enforceMinimumAbilityScore: !(validationRules?.enforceMinimumAbilityScore ?? true) })}
-            >
-              {(validationRules?.enforceMinimumAbilityScore ?? true) ? <Shield size={20} /> : <ShieldOff size={20} />}
-              <span>
-                {t('menu.validationRules.enforceMinimumAbilityScore')}: <strong>{(validationRules?.enforceMinimumAbilityScore ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-              </span>
-            </button>
-            <button
-              className="mobile-drawer-item"
-              onClick={() => onValidationRulesChange({ ...validationRules, enforceAlternateEffectCap: !(validationRules?.enforceAlternateEffectCap ?? true) })}
-            >
-              {(validationRules?.enforceAlternateEffectCap ?? true) ? <Shield size={20} /> : <ShieldOff size={20} />}
-              <span>
-                {t('menu.validationRules.enforceAlternateEffectCap')}: <strong>{(validationRules?.enforceAlternateEffectCap ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-              </span>
-            </button>
-            <button
-              className="mobile-drawer-item"
-              onClick={() => onValidationRulesChange({ ...validationRules, enforceEquipmentPPLimit: !(validationRules?.enforceEquipmentPPLimit ?? true) })}
-            >
-              {(validationRules?.enforceEquipmentPPLimit ?? true) ? <Shield size={20} /> : <ShieldOff size={20} />}
-              <span>
-                {t('menu.validationRules.enforceEquipmentPPLimit')}: <strong>{(validationRules?.enforceEquipmentPPLimit ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-              </span>
-            </button>
-            <button
-              className="mobile-drawer-item"
-              onClick={() => onValidationRulesChange({ enforceDuplicateModifiers: !(validationRules?.enforceDuplicateModifiers ?? true) })}
-            >
-              {(validationRules?.enforceDuplicateModifiers ?? true) ? <Shield size={20} /> : <ShieldOff size={20} />}
-              <span>
-                {t('menu.validationRules.enforceDuplicateModifiers')}: <strong>{(validationRules?.enforceDuplicateModifiers ?? true) ? t('menu.strictMode.active') : t('menu.strictMode.disabled')}</strong>
-              </span>
-            </button>
-            <button
-              className="mobile-drawer-item"
-              onClick={() => {
-                const enabled = (validationRules?.enforceAbsentAbilityRestrictions ?? false)
-                  || (validationRules?.enforceSkillAbilityRequirements ?? false);
-                onValidationRulesChange({
-                  enforceAbsentAbilityRestrictions: !enabled,
-                  enforceSkillAbilityRequirements: !enabled,
-                });
-              }}
-            >
-              {((validationRules?.enforceAbsentAbilityRestrictions ?? false)
-                || (validationRules?.enforceSkillAbilityRequirements ?? false))
-                ? <Shield size={20} />
-                : <ShieldOff size={20} />}
-              <span>
-                {t('menu.validationRules.absentAbilityWarnings')}: <strong>
-                  {((validationRules?.enforceAbsentAbilityRestrictions ?? false)
-                    || (validationRules?.enforceSkillAbilityRequirements ?? false))
-                    ? t('menu.strictMode.active')
-                    : t('menu.strictMode.disabled')}
-                </strong>
-              </span>
-            </button>
-          </div>
-
-          <div className="mobile-drawer-divider" />
-
-          {/* Clear Draft Section */}
-          <div className="mobile-drawer-section">
-            <span className="mobile-drawer-label">{t('transfer.title')}</span>
-            <button className="mobile-drawer-item" onClick={() => handleAction(onExportDraft)}><Download size={20} /><span>{t('transfer.export')}</span></button>
-            <button className="mobile-drawer-item" onClick={() => handleAction(onBackup ?? onExportDraft)}><Download size={20} /><span>{t('transfer.backup')}</span></button>
-            <button className="mobile-drawer-item" onClick={() => handleAction(onImportDraft)}><Upload size={20} /><span>{t('transfer.import')}</span></button>
-            <button className="mobile-drawer-item mobile-drawer-item--danger" onClick={onClearDraft}>
-              <Trash2 size={20} />
-              <span>{t('draft.clearAction')}</span>
-            </button>
-            <span className="mobile-drawer-hint">{t('transfer.hint')}</span>
-          </div>
-          <div className="mobile-drawer-divider" />
-          <div className="mobile-drawer-section"><UsageStatisticsSettings /></div>
           <SettingsFeedbackFooter />
         </div>
       </div>

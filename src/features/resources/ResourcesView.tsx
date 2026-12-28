@@ -43,9 +43,12 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
   initialCreateType?: ResourceType;
 }) {
   const { t, i18n } = useTranslation();
-  const { character } = useActiveCharacter();
+  const { character, characterId } = useActiveCharacter();
+  const [ownerId, setOwnerId] = useState(initialEditTarget || initialCreateType ? characterId : null);
   const resources = useResourcesStore((state) => state.resources);
-  const validationRules = useAppStore((state) => state.validationRules);
+  const defaults = useAppStore(state => state.validationRules);
+  const owner = useCharactersStore(state => state.tabs.find(tab => tab.id === ownerId)?.character);
+  const validationRules = owner?.validationRules ?? defaults;
   const saveError = useResourcesStore((state) => state.storageError);
   const [editing, setEditing] = useState<{ resource: IResource; isNew: boolean } | null>(() => {
     if (initialCreateType) return { resource: makeResource(initialCreateType, character.header.powerLevel), isNew: true };
@@ -83,6 +86,8 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: 'center' });
   }, [hasFilters, search]);
+  // Forget the source sheet once its editor closes. Library entries use app defaults.
+  if (ownerId && !editing && !powerTarget) setOwnerId(null);
   const targetResource = resources.find((resource) => resource.id === powerTarget?.resourceId);
   const currentPower = targetResource && (targetResource.type === 'vehicle' ? powerTarget?.kind === 'movement' ? targetResource.movement : targetResource.systems.find((power) => power.id === powerTarget?.powerId) : targetResource.type === 'headquarters' ? targetResource.effects.find((power) => power.id === powerTarget?.powerId) : targetResource.power);
   const builderContext = useMemo(() => targetResource && powerTarget ? { resource: targetResource, kind: powerTarget.kind, effectId: powerTarget.powerId } : undefined, [targetResource, powerTarget]);
@@ -168,7 +173,7 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
       </article>;
     })}{!ordered.length && <p className="resources-view__empty">{t(resources.length ? 'resources.noResults' : 'resources.libraryEmpty')}</p>}</div>
     {editing && <ResourceEditor resource={editing.resource} isNew={editing.isNew} character={character} resources={resources} onClose={() => setEditing(null)} onSave={save}/>}
-    {builderContext && <PowerBuilderOverlay key={`${builderContext.resource.id}:${builderContext.kind}:${powerTarget?.powerId ?? 'new'}`} existingPower={currentPower && !currentPower.components.length ? { ...currentPower, components: blankPower().components } : currentPower} resourceContext={builderContext} saveError={saveError} equipmentMode={!isDeviceResource(builderContext.resource)} onSave={savePower} onClose={() => setPowerTarget(null)}/>}
+    {builderContext && <PowerBuilderOverlay sourceCharacterId={ownerId} key={`${builderContext.resource.id}:${builderContext.kind}:${powerTarget?.powerId ?? 'new'}`} existingPower={currentPower && !currentPower.components.length ? { ...currentPower, components: blankPower().components } : currentPower} resourceContext={builderContext} saveError={saveError} equipmentMode={!isDeviceResource(builderContext.resource)} onSave={savePower} onClose={() => setPowerTarget(null)}/>}
     {review && <ResourceReviewDialog resources={resources} character={character} onClose={() => setReview(false)}/>}
   </div>;
 }

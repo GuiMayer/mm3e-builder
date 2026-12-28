@@ -73,6 +73,7 @@ export interface RosterEntry {
   groupId: string | null;
   groupName: string | null;
   summary: CharacterPointSummary;
+  budgetEnabled: boolean;
   isOverBudget: boolean;
 }
 
@@ -114,7 +115,8 @@ export function buildRosterEntries(
       groupId: group?.id ?? null,
       groupName: group?.name ?? null,
       summary,
-      isOverBudget: enforcePPBudget && summary.remaining < 0,
+      budgetEnabled: tab.character.validationRules?.enforcePPBudget ?? enforcePPBudget,
+      isOverBudget: (tab.character.validationRules?.enforcePPBudget ?? enforcePPBudget) && summary.remaining < 0,
     };
   });
 }

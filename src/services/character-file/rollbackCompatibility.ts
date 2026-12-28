@@ -1,9 +1,11 @@
 import { z } from 'zod';
-import { VariableReservesSchema } from '../../entities/schemas';
+import { CharacterSchema, VariableReservesSchema } from '../../entities/schemas';
 import type { ICharacter } from '../../entities/types';
 
 // Published builds strip unknown object fields but keep powerUsage entries and
 // their string branch IDs. No actual power source uses this reserved key.
+// Separate key: older builds consume and rewrite the v1 extensions payload.
+const RULES_KEY = 'mm3e:sheet-rules:v1';
 const COMPATIBILITY_KEY = 'mm3e:character-extensions:v1';
 const ExtensionsSchema = z.object({
   variables: z.record(z.string(), VariableReservesSchema),
@@ -12,6 +14,10 @@ const ExtensionsSchema = z.object({
 
 /** Serializes newer fields once, in a slot that survives a save in older builds. */
 export function encodeRollbackCompatibleCharacter(character: ICharacter): ICharacter {
+  if (character.validationRules && !character.powerUsage?.[RULES_KEY]) {
+    character = { ...character, powerUsage: { ...character.powerUsage,
+      [RULES_KEY]: { branchId: JSON.stringify(character.validationRules) } } };
+  }
   const variables: z.infer<typeof ExtensionsSchema>['variables'] = Object.fromEntries(
     Object.entries(character.powerUsage ?? {}).flatMap(([key, usage]) =>
       usage.variable ? [[key, usage.variable]] : []),
@@ -39,6 +45,19 @@ export function encodeRollbackCompatibleCharacter(character: ICharacter): IChara
 }
 
 export function restoreRollbackCompatibleCharacter(character: ICharacter): ICharacter {
+  const saved = character.powerUsage?.[RULES_KEY]?.branchId;
+  if (saved) {
+    const powerUsage = { ...character.powerUsage };
+    delete powerUsage[RULES_KEY];
+    let rules = character.validationRules;
+    if (!rules) {
+      try {
+        const parsed = CharacterSchema.shape.validationRules.safeParse(JSON.parse(saved));
+        if (parsed.success) rules = parsed.data;
+      } catch { /* Ignore a malformed extension without losing the character. */ }
+    }
+    character = { ...character, validationRules: rules, powerUsage: Object.keys(powerUsage).length ? powerUsage : undefined };
+  }
   const payload = character.powerUsage?.[COMPATIBILITY_KEY]?.branchId;
   if (!payload) return character;
 

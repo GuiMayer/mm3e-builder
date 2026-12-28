@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useActiveCharacter } from './useActiveCharacter';
-import { useAppStore } from '../../store/appStore';
+import { useValidationRules } from './useValidationRules';
 import { POWER_DEFS, SKILL_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { deriveCharacterDefenses } from '../lib/derivedDefenses';
 import { buildTargetedEffectProfiles } from '../lib/offenseSummary';
@@ -50,7 +50,7 @@ export function usePLValidation(): CharacterValidationNotice[] {
 
 export function useSheetAudit() {
   const { character: original } = useActiveCharacter();
-  const validationRules = useAppStore((s) => s.validationRules);
+  const validationRules = useValidationRules();
   const resources = useResourcesStore((state) => state.resources);
   const skillDefs = useLocalizedData(SKILL_DEFS);
 
@@ -71,7 +71,7 @@ export function collectSheetAudit(
   validationRules?: Partial<IValidationRules>,
 ) {
   const checks: LimitCheck[] = [];
-  const activeRules = getActiveValidationRules(validationRules);
+  const activeRules = getActiveValidationRules(validationRules ?? original.validationRules);
   const notices: CharacterValidationNotice[] = collectAbsentAbilityWarnings(original, skillDefs, activeRules);
   if (!activeRules.enforcePLLimits) return { notices, checks };
 

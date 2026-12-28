@@ -1,3 +1,4 @@
+import { getActiveValidationRules } from '../shared/lib/validationRules';
 import { z } from 'zod';
 import {
   parseDraftBundle,
@@ -128,8 +129,15 @@ export function decodeTransfer(text: string): Transfer {
     ].every((k) => Object.hasOwn(preferences, k))
   )
     throw new I18nError('bundle.invalid');
+  const draft = parseDraftBundle(raw.draft);
+  // Resolve legacy rules before the user can deselect the app preferences.
+  if (preferences.validationRules) {
+    for (const tab of draft.tabs) {
+      tab.character.validationRules ??= { ...preferences.validationRules };
+    }
+  }
   return {
-    ...parseDraftBundle(raw.draft),
+    ...draft,
     models: parsePersonalLibrary(raw.models),
     preferences,
     kind: raw.kind,
@@ -315,8 +323,8 @@ export function mergeData(
       if (
         (!portrait || samePhotos.has(id)) &&
         same(
-          { ...local, equipment: local.equipment ?? [] },
-          { ...character, equipment: character.equipment ?? [] },
+          { ...local, validationRules: getActiveValidationRules(local.validationRules ?? base.preferences.validationRules), equipment: local.equipment ?? [] },
+          { ...character, validationRules: getActiveValidationRules(character.validationRules ?? incoming.preferences.validationRules ?? base.preferences.validationRules), equipment: character.equipment ?? [] },
         )
       )
         continue;

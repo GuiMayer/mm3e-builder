@@ -10,7 +10,7 @@ import { PowerCompositionPreview, ModelRankInputs } from './PowerCompositionPrev
 import { applyPowerTemplate, canApplyPowerTemplate } from './powerTemplateApplication';
 import { calculatePowerPricing } from '../../shared/lib/mathEngine';
 import type { PowerLibraryTarget } from './types';
-import { DEFAULT_VALIDATION_RULES } from '../../shared/lib/validationRules';
+import { useValidationRules } from '../../shared/hooks/useValidationRules';
 import { getBlockingPowerSaveIssues } from '../power-builder/powerSavePolicy';
 import { formatDiagnostic } from '../../shared/lib/formatDiagnostic';
 
@@ -30,7 +30,8 @@ export function PersonalModelDetail({ model, strength, costUnit = 'PP', strength
     catch { return { power: null, error: 'personalLibrary.invalidRank' }; }
   }, [model, ranks]);
   const power = preview.power;
-  const issues = power ? getBlockingPowerSaveIssues(power, DEFAULT_VALIDATION_RULES, { powerDefs: POWER_DEFS, modifierDefs: MODIFIER_DEFS }) : [];
+  const rules = useValidationRules();
+  const issues = power ? getBlockingPowerSaveIssues(power, rules, { powerDefs: POWER_DEFS, modifierDefs: MODIFIER_DEFS }) : [];
   const allowed = power && (!compatible || compatible(power));
   const pricing = power && footer ? calculatePowerPricing(power, POWER_DEFS, MODIFIER_DEFS, strengthForPower?.(power) ?? strength) : null;
   const useButton = <button type="button" className="power-library-apply" disabled={disabled || !allowed} onClick={() => { if (power) onUse(power); }}>{t(footer ? 'personalLibrary.useCharacter' : 'personalLibrary.use')}</button>;

@@ -1,3 +1,6 @@
+import { SlidersHorizontal } from 'lucide-react';
+import { ruleDifferences } from '../../shared/lib/ruleGroups';
+import { SheetRulesDialog } from '../../shared/ui/RuleEditor';
 import { lazy, Suspense, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -84,7 +87,7 @@ function toggleSetMember(prev: Set<string>, id: string): Set<string> {
 
 function formatPPReadout(entry: RosterEntry, enforcePPBudget: boolean, ppLabel: string) {
   if (!enforcePPBudget) {
-    return `${entry.summary.totalSpent} / ∞ ${ppLabel}`;
+    return `${entry.summary.totalSpent} ${ppLabel} · ∞`;
   }
   const base = `${entry.summary.totalSpent} / ${entry.summary.totalAvailable} ${ppLabel}`;
   return entry.summary.remaining < 0 ? `${base} (${entry.summary.remaining})` : base;
@@ -131,6 +134,7 @@ export function CharacterRosterModal({
   const [sortMode, setSortMode] = useState<RosterSortMode>(loadRosterSortPreference);
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
+  const [ruleTarget, setRuleTarget] = useState<string>();
   const [creatingCharacter, setCreatingCharacter] = useState(false);
 
   const [creatingGroup, setCreatingGroup] = useState(false);
@@ -394,6 +398,8 @@ export function CharacterRosterModal({
   }
 
   function renderCharacterActions(entry: RosterEntry) {
+    const differences = ruleDifferences(entry.tab.character.validationRules, validationRules);
+    const ruleTitle = t('menu.validationRules') + (differences.length ? ' · '+differences.map(k=>t(`cfg.${k}`)).join(', ') : '');
     const isMenuOpen = groupMenu?.entryKey === entry.key;
     const groupTitle = entry.groupName
       ? `${t('roster.assignGroup')}: ${entry.groupName}`
@@ -414,6 +420,9 @@ export function CharacterRosterModal({
         <button
           type="button"
           className="roster-icon-btn"
+          title={ruleTitle} aria-label={ruleTitle+' · '+entry.name} data-rules={differences.length?'custom':'default'}
+          onClick={() => setRuleTarget(entry.tab.id)}><SlidersHorizontal size={15}/></button>
+        <button type="button" className="roster-icon-btn"
           title={t('tabs.duplicateCharacter')}
           aria-label={t('tabs.duplicateCharacter') + ' · ' + entry.name}
           onClick={(e) => handleDuplicateCharacter(e, entry)}
@@ -560,7 +569,7 @@ export function CharacterRosterModal({
         <div className="roster-list-meta">
           <span className="roster-pill">{plShort} {entry.powerLevel}</span>
           <span className={`roster-pp ${entry.isOverBudget ? 'roster-pp--over' : ''}`}>
-            {formatPPReadout(entry, enforcePPBudget, ppLabel)}
+            {formatPPReadout(entry, entry.budgetEnabled, ppLabel)}
           </span>
           <span className="roster-powers-count">{t('roster.powersCount', { count: entry.powerCount })}</span>
         </div>
@@ -622,11 +631,11 @@ export function CharacterRosterModal({
         <div className="roster-budget">
           <div className="roster-budget-text">
             <span className={`roster-pp ${entry.isOverBudget ? 'roster-pp--over' : ''}`}>
-              {formatPPReadout(entry, enforcePPBudget, ppLabel)}
+              {formatPPReadout(entry, entry.budgetEnabled, ppLabel)}
             </span>
             <span className="roster-powers-count">{t('roster.powersCount', { count: entry.powerCount })}</span>
           </div>
-          {enforcePPBudget && (
+          {entry.budgetEnabled && (
             <div className="roster-budget-bar" aria-hidden="true">
               <span
                 className={entry.isOverBudget ? 'roster-budget-fill roster-budget-fill--over' : 'roster-budget-fill'}
@@ -690,11 +699,11 @@ export function CharacterRosterModal({
           <div className="roster-budget">
             <div className="roster-budget-text">
               <span className={`roster-pp ${entry.isOverBudget ? 'roster-pp--over' : ''}`}>
-                {formatPPReadout(entry, enforcePPBudget, ppLabel)}
+                {formatPPReadout(entry, entry.budgetEnabled, ppLabel)}
               </span>
               <span className="roster-powers-count">{t('roster.powersCount', { count: entry.powerCount })}</span>
             </div>
-            {enforcePPBudget && (
+            {entry.budgetEnabled && (
               <div className="roster-budget-bar" aria-hidden="true">
                 <span
                   className={entry.isOverBudget ? 'roster-budget-fill roster-budget-fill--over' : 'roster-budget-fill'}
@@ -1147,6 +1156,7 @@ export function CharacterRosterModal({
         </div>
       )}
 
+      {ruleTarget && <SheetRulesDialog tabId={ruleTarget} close={()=>setRuleTarget(undefined)}/>}
       {creatingCharacter && (
         <Suspense fallback={null}>
           <CharacterCreationDialog

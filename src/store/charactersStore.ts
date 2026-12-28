@@ -1,3 +1,5 @@
+import { useAppStore } from './appStore';
+import { getActiveValidationRules } from '../shared/lib/validationRules';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { ICharacter } from '../entities/types';
@@ -48,10 +50,15 @@ function getPersistedRevision(tab: CharacterTab): number {
   return tab.persistedRevision ?? (tab.isDirty ? 0 : getRevision(tab));
 }
 
+// Freeze inherited rules at the point a sheet enters the workspace.
+function withSheetRules(character: ICharacter): ICharacter {
+  return { ...character, validationRules: getActiveValidationRules(character.validationRules ?? useAppStore.getState().validationRules) };
+}
+
 function normalizeTabRuntimeState(tab: CharacterTab): CharacterTab {
   const revision = getRevision(tab);
   const persistedRevision = getPersistedRevision(tab);
-  return { ...tab, revision, persistedRevision, isDirty: revision !== persistedRevision };
+  return { ...tab, character: withSheetRules(tab.character), revision, persistedRevision, isDirty: revision !== persistedRevision };
 }
 
 function markTabDirty(tab: CharacterTab): CharacterTab {
@@ -134,7 +141,7 @@ export const useCharactersStore = create<CharactersStoreState>()(
 
       addCharacter: (character) => {
         const newId = createId();
-        const baseCharacter = createDefaultCharacter(character);
+        const baseCharacter = withSheetRules(createDefaultCharacter(character));
 
         // Ensure character has characterId for cross-device sync
         // If already exists (from import), preserve it
@@ -263,7 +270,7 @@ export const useCharactersStore = create<CharactersStoreState>()(
 
       replaceCharacter: (id, character) => {
         if (!get().tabs.some(tab => tab.id === id)) return false;
-        const replacement = createDefaultCharacter(structuredClone(character));
+        const replacement = withSheetRules(createDefaultCharacter(structuredClone(character)));
         set(state => {
           const tab = state.tabs.find(candidate => candidate.id === id);
           const sheetLoadVersion = state.sheetLoadVersion + 1;

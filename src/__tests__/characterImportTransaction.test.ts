@@ -1,3 +1,5 @@
+import { DEFAULT_VALIDATION_RULES } from '../shared/lib/validationRules';
+import { encodeRollbackCompatibleCharacter } from '../services/character-file/rollbackCompatibility';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDefaultCharacter } from '../entities/characterDefaults';
@@ -52,19 +54,20 @@ describe('character import transaction', () => {
     const draft = imported();
     commitCharacterImport(draft.character, draft.resources, false, id);
     const replacement = useCharactersStore.getState().getCharacterById(id)!.character;
-    expect(replacement).toEqual(draft.character);
+    const expected = { ...draft.character, validationRules: DEFAULT_VALIDATION_RULES };
+    expect(replacement).toEqual(expected);
     expect(replacement).not.toBe(draft.character);
     expect(replacement.notes).toBeUndefined();
     expect(replacement.traitModifiers).toBeUndefined();
     expect(replacement.powerUsage).toBeUndefined();
     expect(replacement.header.portraitUrl).toBeUndefined();
     expect(useCharactersStore.getState().getCharacterById(other)).toEqual(otherBefore);
-    expect(JSON.parse(values.get('mm3e-draft-characters')!).characters.find((tab: { id: string }) => tab.id === id).character).toEqual(JSON.parse(JSON.stringify(draft.character)));
-    expect(loadDraftMulti()?.tabs.find(tab => tab.id === id)?.character).toEqual(normalizeCharacter(JSON.parse(JSON.stringify(draft.character))));
+    expect(JSON.parse(values.get('mm3e-draft-characters')!).characters.find((tab: { id: string }) => tab.id === id).character).toEqual(JSON.parse(JSON.stringify(encodeRollbackCompatibleCharacter(expected))));
+    expect(loadDraftMulti()?.tabs.find(tab => tab.id === id)?.character).toEqual(normalizeCharacter(JSON.parse(JSON.stringify(expected))));
     useCharactersStore.getState().undoCharacter(id);
     expect(useCharactersStore.getState().getCharacterById(id)?.character).toEqual(before);
     useCharactersStore.getState().redoCharacter(id);
-    expect(useCharactersStore.getState().getCharacterById(id)?.character).toEqual(draft.character);
+    expect(useCharactersStore.getState().getCharacterById(id)?.character).toEqual(expected);
     draft.character.advantages.length = 0;
     expect(replacement.advantages.length).toBeGreaterThan(0);
   });
@@ -76,7 +79,7 @@ describe('character import transaction', () => {
     commitCharacterImport(draft, [], false);
     expect(useCharactersStore.getState().tabs[0]).toEqual(before);
     expect(useCharactersStore.getState().tabs[1].character).toMatchObject(draft);
-    expect(loadDraftMulti()?.tabs[1].character).toEqual(normalizeCharacter(JSON.parse(JSON.stringify(draft))));
+    expect(loadDraftMulti()?.tabs[1].character).toEqual(normalizeCharacter(JSON.parse(JSON.stringify({ ...draft, validationRules: DEFAULT_VALIDATION_RULES }))));
   });
 
   it('preserves a newer external resource library and its conflict error when upsert is rejected', () => {
@@ -153,6 +156,6 @@ describe('character import transaction', () => {
       commitCharacterImport(next, [], false, useCharactersStore.getState().tabs[0].id);
     })).rejects.toThrow();
     expect(await (await getPortrait('hero'))?.image.text()).toBe('old');
-    expect(useCharactersStore.getState().tabs[0].character).toEqual(character);
+    expect(useCharactersStore.getState().tabs[0].character).toEqual({ ...character, validationRules: DEFAULT_VALIDATION_RULES });
   });
 });

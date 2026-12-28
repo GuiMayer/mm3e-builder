@@ -9,7 +9,7 @@ import {
 } from '../../../shared/lib/mathEngine';
 import { getAffectedRanks } from '../../../shared/lib/componentRanks';
 import { NumberInput } from '../../../shared/ui/NumberInput';
-import { useAppStore } from '../../../store/appStore';
+import { useValidationRules } from '../../../shared/hooks/useValidationRules';
 
 interface ModifierParameterControlsProps {
   applied: IAppliedModifier;
@@ -35,7 +35,7 @@ export function ModifierParameterControls({
   const applicationLabel = `${definition.name}${applicationNumber ? ` (#${applicationNumber})` : ''}`;
   const subtypeId = getSelectedModifierSubtypeId(applied, definition);
   const durationSteps = definition.id === 'increased_duration';
-  const showRankLimits = useAppStore(state => state.validationRules?.enforceModifierMaxRanks ?? true);
+  const showRankLimits = useValidationRules().enforceModifierMaxRanks;
   const maxRanks = showRankLimits ? definition.maxRanks : undefined;
   const cost = definition.costType === 'per_rank'
     ? getPerRankModifierCost(applied, definition, effectAction)

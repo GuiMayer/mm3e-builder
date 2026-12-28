@@ -60,6 +60,7 @@ export function sanitizeCharacterForExport(
     resourceLinks: Array.isArray(character.resourceLinks) ? character.resourceLinks : [],
     notes: character.notes,
     manualOffenseRows: character.manualOffenseRows,
+    validationRules: character.validationRules,
     campaignMode: character.campaignMode || false,
     ppLog: character.ppLog,
     campaign: character.campaign,

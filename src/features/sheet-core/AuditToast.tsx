@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dismissToastById, enqueueToast } from '../../shared/lib/toastStore';
 import { useCharactersStore } from '../../store/charactersStore';
-import { useAppStore } from '../../store/appStore';
+import { useValidationRules } from '../../shared/hooks/useValidationRules';
 import {
   AUDIT_WARNING_CATEGORIES,
   type AuditWarning,
@@ -26,7 +26,7 @@ export function AuditToast({
   const { t, i18n } = useTranslation();
   const active = useCharactersStore((s) => s.activeCharacterId);
   const load = useCharactersStore((s) => s.sheetLoadVersion);
-  const rules = useAppStore((s) => s.validationRules);
+  const rules = useValidationRules();
   const scope = JSON.stringify([active, load, rules]);
   const ids = alerts.map((item) => item.id);
   const [state, setState] = useState(() => nextWarningState(undefined, scope, ids));

@@ -457,6 +457,7 @@ export interface ICharacter {
   resourceLinks?: ICharacterResourceLink[];
   notes?: string;                // F-14: background & notes
   manualOffenseRows?: IManualOffenseRow[]; // F-13: custom attack rows
+  validationRules?: Partial<IValidationRules>;
   campaignMode?: boolean;        // F-17: opt-in PP advancement tracking (default: false)
   ppLog?: IPPLogEntry[];         // F-17: PP award log (only used when campaignMode = true)
   campaign?: ICampaign;

@@ -4,14 +4,22 @@ import type { ICharacter, IValidationRules } from '../entities/types';
 import { DEFAULT_VALIDATION_RULES } from '../shared/lib/validationRules';
 import { usePLValidation } from '../shared/hooks/usePLValidation';
 const state = vi.hoisted(() => ({ character: null as unknown as ICharacter, rules: null as unknown as IValidationRules }));
-vi.mock('react', async original => ({ ...await original<typeof import('react')>(), useMemo: (factory: () => unknown) => factory() }));
-vi.mock('../shared/hooks/useActiveCharacter', () => ({ useActiveCharacter: () => ({ character: state.character }) }));
+vi.mock('react', async original => ({ ...await original<typeof import('react')>(), useContext: () => null, useMemo: (factory: () => unknown) => factory() }));
+vi.mock('../shared/hooks/useActiveCharacter', () => ({ useCharacterSelector: (select: (character: ICharacter) => unknown) => select(state.character), useActiveCharacter: () => ({ character: state.character }) }));
 vi.mock('../store/appStore', () => ({ useAppStore: (selector: (data: unknown) => unknown) => selector({ validationRules: state.rules }) }));
 vi.mock('../store/resourcesStore', () => ({ useResourcesStore: (selector: (data: unknown) => unknown) => selector({ resources: [] }) }));
 vi.mock('../shared/hooks/useLocalizedData', () => ({ useLocalizedData: (defs: unknown) => defs }));
 beforeEach(() => { state.character = createDefaultCharacter(); state.rules = { ...DEFAULT_VALIDATION_RULES }; });
 
 describe('PL validation audit (Handbook p.24)', () => {
+  it('uses the sheet setting in both directions even when application defaults disagree', () => {
+    state.character.abilities.pre = 30;
+    state.character.validationRules = { enforcePLLimits: false };
+    expect(usePLValidation().some(notice => notice.rule === 'validation.skill')).toBe(false);
+    state.rules.enforcePLLimits = false;
+    state.character.validationRules = { enforcePLLimits: true };
+    expect(usePLValidation().some(notice => notice.rule === 'validation.skill')).toBe(true);
+  });
   it('checks the total for untrained skills, including abilities with no purchased skill row', () => {
     state.character.header.powerLevel = 5;
     state.character.abilities.pre = 16;

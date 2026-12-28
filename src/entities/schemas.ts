@@ -1,3 +1,4 @@
+import { DEFAULT_VALIDATION_RULES } from '../shared/lib/validationRules';
 import { z } from 'zod';
 
 /* ================================================
@@ -243,6 +244,9 @@ export const CharacterSchema = z.object({
   resourceLinks: z.array(CharacterResourceLinkSchema).optional().default([]),
   notes: z.string().optional(),            // F-14: background & notes
   manualOffenseRows: z.array(ManualOffenseRowSchema).optional(), // F-13
+  validationRules: z.record(z.string(), z.boolean()).transform(values => Object.fromEntries(
+    Object.entries(values).filter(([key]) => Object.hasOwn(DEFAULT_VALIDATION_RULES, key)),
+  )).optional(),
   campaignMode: z.boolean().optional(),    // F-17: opt-in mode (default off)
   ppLog: z.array(PPLogEntrySchema).optional(), // F-17: PP award log
   campaign: z.object({ version: z.literal(1), initialPP: z.number().min(0), initialPowerLevel: z.number().int().min(1) }).optional(),

@@ -39,6 +39,10 @@ describe('Desktop settings glass backdrop fix', () => {
 
     expect(html).toContain('class="desktop-settings"');
     expect(html).toContain('id="settings-test"');
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-modal="true"');
+    expect(html).not.toContain('data-page="sheet"');
+    expect(html).toContain('data-page="defaults"');
   });
 
   it('mounts DesktopSettingsPanel outside <header className="menubar"> to avoid nested Backdrop Root', () => {
@@ -53,25 +57,20 @@ describe('Desktop settings glass backdrop fix', () => {
     expect(headerEnd).toBeGreaterThan(headerStart);
     expect(panelMount).toBeGreaterThan(headerEnd);
 
-    expect(menuBarSource).toContain('panelRef={settingsPanelRef}');
-    expect(menuBarSource).toContain('dropdownRef.current?.contains(target) || settingsPanelRef.current?.contains(target)');
-    expect(menuBarSource).toContain("panel.style.setProperty('--settings-top'");
-    expect(menuBarSource).toContain("panel.style.setProperty('--settings-right'");
-    expect(menuBarSource).toContain('rect.width === 0 && rect.height === 0');
-    expect(panelSource).toContain('<section ref={panelRef} className="desktop-settings"');
+    expect(panelSource).toContain('useDialogFocus(');
+
   });
 
   it('positions .desktop-settings fixed above .dice-panel and .menubar and below modals', () => {
     const css = readSource('src/shared/ui/desktopSettingsPanel.css');
-    const blockMatch = css.match(/\.desktop-settings\s*\{([^}]*)\}/);
+    const blockMatch = css.match(/\.cfg-overlay\s*\{([^}]*)\}/);
     expect(blockMatch).not.toBeNull();
     const block = blockMatch![1];
 
     expect(block).toContain('position: fixed;');
     expect(block).toContain('z-index: 300;');
-    expect(block).toContain('top: var(--settings-top, 4rem);');
-    expect(block).toContain('right: var(--settings-right, 1rem);');
-    expect(block).toContain('max-height: calc(100dvh - var(--settings-top, 4rem) - 1rem);');
+    expect(block).toContain('inset: 0;');
+    expect(css).toContain('100dvh');
   });
 
   it('keeps [data-scheme] specificity on glass surface and fallback rules in materials.css', () => {

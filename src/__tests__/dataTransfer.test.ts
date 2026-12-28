@@ -85,6 +85,20 @@ const media = (name: string) => {
   return { image, thumbnail: image, width: 1, height: 1 };
 };
 describe('portable backups and selective transfer', () => {
+  it('resolves legacy preferences before selective import while preserving explicit sheet rules', () => {
+    const data = sample();
+    data.preferences.validationRules = { ...DEFAULT_VALIDATION_RULES, enforcePPBudget: false };
+    data.tabs[1].character.validationRules = { ...DEFAULT_VALIDATION_RULES };
+    const decoded = decodeTransfer(encodeTransfer(data, false));
+    const selected = subset(decoded, {
+      tabs: data.tabs.map(t => t.id), resources: [], preferences: [], models: [], portraits: false,
+    });
+    expect(selected.preferences).toEqual({});
+    expect(selected.tabs.map(t => t.character.validationRules?.enforcePPBudget)).toEqual([false, true, false]);
+    expect(mergeData(data, decoded).conflicts).toEqual([]);
+    decoded.tabs[1].character.validationRules!.enforcePPBudget = false;
+    expect(mergeData(data, decoded).conflicts).toHaveLength(1);
+  });
   it('limits the appendix to unique dependencies plus explicitly selected extras', () => {
     const d = sample();
     const s = subset(d, {
@@ -108,9 +122,11 @@ describe('portable backups and selective transfer', () => {
       preferences: [],
       portraits: false,
     });
+    s.tabs[0].character.validationRules = { ...DEFAULT_VALIDATION_RULES, enforcePLLimits: false };
     const { blob, name } = await makeDownload(s, false, 'en');
     const file = new File([blob], name);
     expect((await readTransfer(file)).type).toBe('character');
+    expect((await importCharacterJSON(file)).validationRules?.enforcePLLimits).toBe(false);
     expect((await importCharacterJSON(file)).resourceLinks?.[0].alternateActive).toBe(false);
     expect(JSON.parse(await file.text()).appendix.resources.items).toHaveLength(1);
   });

@@ -45,7 +45,8 @@ import { createDefaultCharacter } from '../../entities/characterDefaults';
 import { BudgetPreview } from './components/BudgetPreview';
 import type { BudgetEditTarget } from './budgetProjection';
 import { useAppStore } from '../../store/appStore';
-import { DEFAULT_VALIDATION_RULES } from '../../shared/lib/validationRules';
+import { BuilderRules } from '../../shared/hooks/useValidationRules';
+import { getActiveValidationRules } from '../../shared/lib/validationRules';
 import { EffectCombobox } from '../../shared/ui/EffectCombobox';
 import { VariableCostSelector } from './components/VariableCostSelector';
 import { containsVariable } from '../../shared/lib/powerUsage';
@@ -130,7 +131,9 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   const powerLevel = character.header.powerLevel;
   const isHQEffect = resourceContext?.kind === 'headquarters-effect';
   const costUnit = equipmentMode && !isHQEffect ? 'EP' : 'PP';
-  const validationRules = useAppStore((s) => s.validationRules) ?? DEFAULT_VALIDATION_RULES;
+  const defaults = useAppStore(s => s.validationRules);
+  const ruleSource = templateMode || (resourceContext && !sourceCharacterId) ? defaults : activeCharacter.validationRules ?? defaults;
+  const validationRules = useMemo(() => getActiveValidationRules(ruleSource), [ruleSource]);
 
   // Build initial state — if existing power has legacy format, migration handles it at store level
   const [power, setPower] = useState<ICharacterPower>(() =>
@@ -658,6 +661,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   const hasWarnings = saveError || resourceWarnings.length || plViolation || semanticWarnings.length
     || pricingDiagnostics.length || aeValidations.some(item => !item.valid);
   return (
+    <BuilderRules.Provider value={validationRules}>
     <div ref={overlayRef} className="builder-overlay" data-structured={desktop || undefined} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-history-shortcuts-disabled>
       <DndContext sensors={sensors} collisionDetection={collisionDetection} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel} accessibility={{ announcements, screenReaderInstructions: { draggable: t('builder.dragInstructions') } }}>
         {/* Top Bar */}
@@ -1809,5 +1813,6 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
         }
       `}</style>
     </div>
+    </BuilderRules.Provider>
   );
 }

@@ -78,8 +78,6 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
   const setTheme = useAppStore((s) => s.setTheme);
   const language = useAppStore((s) => s.language);
   const setLanguage = useAppStore((s) => s.setLanguage);
-  const validationRules = useAppStore((s) => s.validationRules);
-  const setValidationRules = useAppStore((s) => s.setValidationRules);
   const useLegacyPdfExporter = useAppStore((s) => s.useLegacyPdfExporter);
   const { character, characterId, exists } = useActiveCharacter();
   const activeCharacterId = useCharactersStore((s) => s.activeCharacterId);
@@ -118,8 +116,6 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const characterBadgeRef = useRef<HTMLButtonElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const settingsPanelRef = useRef<HTMLElement>(null);
   const dialog = useAppDialog();
   function openThemeEditor() { setSettingsOpen(false); setDrawerOpen(false); setThemeEditorOpen(true); }
   function closeThemeEditor() {
@@ -156,20 +152,6 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
     });
   }, [useLegacyPdfExporter]);
 
-  // Close dropdown on outside click
-  useEffect(() => {
-    if (!settingsOpen) return;
-    function handleClick(e: MouseEvent) {
-      const target = e.target as Node;
-      if (dropdownRef.current?.contains(target) || settingsPanelRef.current?.contains(target)) {
-        return;
-      }
-      setSettingsOpen(false);
-    }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [settingsOpen]);
-
   useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header) return;
@@ -186,31 +168,6 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
       window.removeEventListener('resize', syncHeight);
     };
   }, []);
-
-  useLayoutEffect(() => {
-    if (!settingsOpen) return;
-    function positionPanel(closeIfHidden: boolean) {
-      const trigger = settingsTriggerRef.current;
-      const panel = settingsPanelRef.current;
-      if (!trigger || !panel) return;
-      const rect = trigger.getBoundingClientRect();
-      if (rect.width === 0 && rect.height === 0) {
-        if (closeIfHidden) setSettingsOpen(false);
-        return;
-      }
-      panel.style.setProperty('--settings-top', `${Math.round(rect.bottom + 8)}px`);
-      panel.style.setProperty('--settings-right', `${Math.max(16, Math.round(window.innerWidth - rect.right))}px`);
-    }
-    const onResize = () => positionPanel(true);
-    const onScroll = () => positionPanel(false);
-    positionPanel(false);
-    window.addEventListener('resize', onResize);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [settingsOpen]);
 
   function handleLanguageChange(lang: string) {
     setLanguage(lang);
@@ -315,24 +272,10 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
         onExportExcel={exportExcel}
         onExportPDF={onExportPDF}
         isGeneratingPreview={isGeneratingPreview}
-        theme={theme}
-        onThemeChange={handleThemeChange}
-        onCustomizeTheme={openThemeEditor}
-        themes={THEMES}
-        language={language}
-        onLanguageChange={handleLanguageChange}
-        languages={LANGUAGES}
-        campaignMode={campaignMode}
-        onCampaignModeToggle={handleCampaignModeToggle}
-        validationRules={validationRules}
-        onValidationRulesChange={setValidationRules}
-        onClearDraft={handleClearDraft}
-        onBackup={() => openTransfer('full')} onExportDraft={() => openTransfer('custom')}
-        onImportDraft={importHere}
+        onSettings={() => setSettingsOpen(true)}
         actionsDisabled={activeView === 'references'}
         canClear={activeView === 'sheet' && hasOpenCharacter}
         canExportDocuments={activeView === 'sheet' && hasOpenCharacter}
-        canChangeCampaign={hasOpenCharacter}
       />
 
       <CharacterImportConflictDialog
@@ -467,8 +410,8 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
           style={{ display: 'none' }}
         />
 
-        {/* Settings Dropdown */}
-        <div className="menubar-dropdown-wrapper" ref={dropdownRef}>
+        {/* Settings dialog trigger */}
+        <div className="menubar-dropdown-wrapper">
           <button
             className="menubar-btn"
             ref={settingsTriggerRef}
@@ -849,7 +792,7 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
       {settingsOpen && (
         <DesktopSettingsPanel
           id={desktopSettingsId}
-          panelRef={settingsPanelRef}
+          tabId={hasOpenCharacter ? characterId : null}
           themeControl={<ThemeSelector theme={theme} onThemeChange={handleThemeChange} themes={THEMES} onCustomize={openThemeEditor} />}
           languageControl={<LanguageSelector language={language} onLanguageChange={handleLanguageChange} languages={LANGUAGES} label={t('menu.language')} />}
           campaignMode={campaignMode}
@@ -859,7 +802,7 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
           onExportDraft={() => openTransfer('custom')}
           onImportDraft={importHere}
           onClearDraft={handleClearDraft}
-          onClose={() => { setSettingsOpen(false); settingsTriggerRef.current?.focus(); }}
+          onClose={() => { setSettingsOpen(false); (window.innerWidth <= 768 ? mobileTriggerRef : settingsTriggerRef).current?.focus(); }}
         />
       )}
       {rosterOpen && (

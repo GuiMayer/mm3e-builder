@@ -4,7 +4,7 @@ import { useTraitValues } from '../../shared/hooks/useTraitValues';
 import { circumstanceBonus } from '../../shared/lib/traitValues';
 import { TraitModifiersControl } from '../trait-modifiers/TraitModifiersControl';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
-import { useAppStore } from '../../store/appStore';
+import { useValidationRules } from '../../shared/hooks/useValidationRules';
 import type { AbilityKey } from '../../entities/types';
 import { useTranslation } from 'react-i18next';
 import { getActiveValidationRules } from '../../shared/lib/validationRules';
@@ -22,7 +22,7 @@ function AbilitiesPanelComponent({ cost }: { cost: number }) {
   const { setAbility, toggleAbsentAbility } = useCharacterActions();
   const abilities = character.abilities;
   const absentAbilities = character.absentAbilities;
-  const validationRules = useAppStore((s) => s.validationRules);
+  const validationRules = useValidationRules();
   
   const activeRules = getActiveValidationRules(validationRules);
   const minAbilityScore = activeRules.enforceMinimumAbilityScore ? -5 : -Infinity;

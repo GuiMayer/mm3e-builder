@@ -1,10 +1,16 @@
-import { Sun, Moon, Palette } from 'lucide-react';
+import { Check, Palette, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useCustomThemeStore } from '../../features/themes/customThemeStore';
-import { activatePalette, isDarkPalette, paletteList, presetSelection, THEME_STYLES } from '../../features/themes/themeModel';
+import {
+  activatePalette,
+  cssColor,
+  paletteList,
+  presetSelection,
+  THEME_STYLES,
+} from '../../features/themes/themeModel';
 import { useState } from 'react';
 import { resolvedThemeId } from '../../features/themes/applyTheme';
-import '../../features/themes/customTheme.css';
+import { presetPalette } from '../../features/themes/simplePalette';
 
 interface Theme {
   id: string;
@@ -18,26 +24,23 @@ interface ThemeSelectorProps {
   onCustomize: () => void;
 }
 
-/**
- * Theme selector dropdown component.
- * Displays available themes and applies the selected theme.
- */
 export function ThemeSelector({ theme, onThemeChange, themes, onCustomize }: ThemeSelectorProps) {
   const { t } = useTranslation();
-  const palette = useCustomThemeStore(s => s.palette);
+  const palette = useCustomThemeStore((s) => s.palette);
   const [error, setError] = useState(false);
   const selected = resolvedThemeId(theme, palette);
   const preset = presetSelection(selected);
-  const isDark = selected === 'custom' && palette ? isDarkPalette(palette) : preset?.scheme !== 'light';
   const options = [...themes];
   if (preset && selected !== preset.base) {
     options.push({ id: selected, label: t('theme.custom') + ' · ' + THEME_STYLES[preset.style] });
   }
   const saved = paletteList(palette);
-  saved.forEach((item, index) => options.push({
-    id: index ? 'saved-' + index : 'custom',
-    label: (item.name ?? t('theme.custom')) + ' · ' + THEME_STYLES[item.style ?? 'solid'],
-  }));
+  saved.forEach((item, index) =>
+    options.push({
+      id: index ? 'saved-' + index : 'custom',
+      label: (item.name ?? t('theme.custom')) + ' · ' + THEME_STYLES[item.style ?? 'solid'],
+    }),
+  );
   function select(value: string) {
     setError(false);
     if (!value.startsWith('saved-')) return onThemeChange(value);
@@ -47,18 +50,39 @@ export function ThemeSelector({ theme, onThemeChange, themes, onCustomize }: The
   }
 
   return (
-    <div className="theme-selector-row"><div className="menubar-setting">
-      <label>
-        {isDark ? <Moon size={14} /> : <Sun size={14} />}
-        <select aria-label={t('menu.theme')} value={selected} onChange={(e) => select(e.target.value)}>
-          {options.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      {error && <span role="alert">{t('theme.saveError')}</span>}
-    </div><button className="theme-custom-button" type="button" aria-label={t('theme.customize')} title={t('theme.customize')} onClick={onCustomize}><Palette size={20} /></button></div>
+    <>
+      <div className="cfg-themes" role="group" aria-label={t('menu.theme')}>
+        {options.map((option) => {
+          const fixed = presetSelection(option.id);
+          const colors = fixed
+            ? presetPalette(fixed.base, fixed.style).colors
+            : saved[option.id === 'custom' ? 0 : Number(option.id.slice(6))]?.colors;
+          return (
+            <button
+              type="button"
+              key={option.id}
+              aria-pressed={selected === option.id}
+              onClick={() => select(option.id)}
+            >
+              {colors && (
+                <span aria-hidden="true" className="cfg-swatches">
+                  {[colors.bg, colors.primary, colors.accent].map((color, i) => (
+                    <i key={i} style={{ backgroundColor: cssColor(color) }} />
+                  ))}
+                </span>
+              )}
+              <span>{option.label}</span>
+              {selected === option.id && <Check size={15} />}
+            </button>
+          );
+        })}
+      </div>
+      {error && <p role="alert">{t('theme.saveError')}</p>}
+      <button type="button" className="cfg-action" onClick={onCustomize}>
+        <Palette size={17} />
+        {t('theme.customize')}
+        <ChevronRight size={16} />
+      </button>
+    </>
   );
 }

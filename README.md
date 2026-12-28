@@ -29,7 +29,7 @@ in [Version history](docs/releases/version-history.md).
 | **Quick rule references** | Look up [conditions, combat actions, and measurement/rank tables](docs/guides/references.md) without leaving the app, with search, metric/imperial switching, and rank extrapolation. |
 | **Portraits & themes** | Add [local or remote portraits](docs/guides/character-portraits.md) (with display fit and optional PDF inclusion) and switch between Solid, Dark/Light Glass, Retro, Minimalist, or a [custom saved palette](docs/guides/custom-themes.md). |
 | **Exports & backups** | Export compact selectable-text PDFs (or the optional official fillable PDF form), Excel spreadsheets, standalone character JSON, full-Draft JSONL backups, or portable ZIP bundles with local portraits. |
-| **Quality of Life (QoL)** | Per-session Undo/Redo (`Ctrl+Z` / `Ctrl+Shift+Z`, including restoring closed tabs), auto-save with unsaved-change indicators, smart non-blocking toast queues, per-table toggleable validation rules (including unlimited PP budget), bilingual EN/PT-BR interface, responsive mobile layout, and 100% local private storage. |
+| **Quality of Life (QoL)** | Per-session Undo/Redo (`Ctrl+Z` / `Ctrl+Shift+Z`, including restoring closed tabs), auto-save with unsaved-change indicators, smart non-blocking toast queues, per-character validation rules with defaults for new sheets (including unlimited PP budget), a responsive settings dialog, bilingual EN/PT-BR interface, responsive mobile layout, and 100% local private storage. |
 
 Calculations share canonical modules across the sheet and all exports. Generic
 modifier choices stay under player/GM control; effect-specific modifiers keep
@@ -120,7 +120,7 @@ e commits estão no [Histórico de versões](docs/releases/version-history.md).
 | **Referências rápidas** | Consulte [condições, ações de combate e tabela de medidas/graduações](docs/guides/references.md) sem sair do app, com busca, alternância métrico/imperial e extrapolação de graduações. |
 | **Retratos e temas** | Adicione [retratos locais ou por URL](docs/guides/character-portraits.md) (com enquadramento e inclusão opcional no PDF) e personalize o visual entre Solid, Dark/Light Glass, Retro, Minimalist ou [paleta própria](docs/guides/custom-themes.md). |
 | **Exportações e backups** | Exporte PDF compacto com texto selecionável (ou o formulário PDF oficial opcional), planilhas Excel, JSON individual, backup JSONL completo ou pacote ZIP portável com retratos locais. |
-| **Qualidade de vida (QoL)** | Desfazer/Refazer por sessão (`Ctrl+Z` / `Ctrl+Shift+Z`, inclusive restaurando abas fechadas), salvamento automático com indicador de alterações não salvas, fila inteligente de notificações não-intrusivas, regras de validação ligáveis/desligáveis por mesa (como orçamento ilimitado de PP), interface bilíngue EN/PT-BR, layout responsivo para celular e armazenamento 100% local e privado. |
+| **Qualidade de vida (QoL)** | Desfazer/Refazer por sessão (`Ctrl+Z` / `Ctrl+Shift+Z`, inclusive restaurando abas fechadas), salvamento automático com indicador de alterações não salvas, fila inteligente de notificações não-intrusivas, regras de validação por personagem com padrões para novas fichas (como orçamento ilimitado de PP), configurações em modal responsivo, interface bilíngue EN/PT-BR, layout responsivo para celular e armazenamento 100% local e privado. |
 
 Os cálculos compartilham módulos canônicos entre a ficha e todas as
 exportações. Extras e flaws genéricos ficam a critério do jogador/narrador;

@@ -3,9 +3,8 @@ import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { auditWarnings } from './auditWarnings';
 import { AuditToast } from './AuditToast';
 import { useState } from 'react';
-import { useAppStore } from '../../store/appStore';
+import { useValidationRules } from '../../shared/hooks/useValidationRules';
 import { useResourcesStore } from '../../store/resourcesStore';
-import { getActiveValidationRules } from '../../shared/lib/validationRules';
 import { SheetAudit, type AuditTab } from './SheetAudit';
 import { allAlternateWarnings } from './auditCosts';
 import './audit.css';
@@ -42,7 +41,7 @@ export function SheetView({
   const audit = useSheetAudit();
   const { character } = useActiveCharacter();
   const resources = useResourcesStore((s) => s.resources);
-  const enabled = useAppStore((s) => getActiveValidationRules(s.validationRules).enforceAlternateEffectCap);
+  const enabled = useValidationRules().enforceAlternateEffectCap;
   const pp = useCalculatedPP();
 
   const alternates = allAlternateWarnings(character, resources, pp, enabled);

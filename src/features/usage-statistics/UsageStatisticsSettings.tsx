@@ -2,9 +2,9 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../../store/appStore';
 import { analyticsEnabledAtStartup } from './startup';
-import './usageStatisticsSettings.css';
+import { ChartColumn, ExternalLink, LockKeyhole, ShieldCheck } from 'lucide-react';
 
-export function UsageStatisticsSettings({ description }: { description?: string } = {}) {
+export function UsageStatisticsSettings() {
   const { t } = useTranslation();
   const id = useId();
   const enabled = useAppStore((s) => s.analyticsEnabled !== false);
@@ -12,18 +12,43 @@ export function UsageStatisticsSettings({ description }: { description?: string 
   const pending = enabled !== analyticsEnabledAtStartup;
 
   return (
-    <section className="analytics-settings" aria-labelledby={`${id}-title`}>
-      <span className="analytics-settings-title" id={`${id}-title`}>{t('analytics.title')}</span>
-      <label className="analytics-settings-control">
-        <span>{t('analytics.allow')}</span>
-        <input type="checkbox" role="switch" checked={enabled}
-          aria-describedby={`${id}-description${pending ? ` ${id}-pending` : ''}`}
-          onChange={(event) => setEnabled(event.target.checked)} />
+    <>
+      <label className="cfg-summary cfg-switch desktop-settings__toggle">
+        <ChartColumn size={18} />
+        <div>
+          <b>{t('analytics.allow')}</b>
+          <small>{t('cfg.analyticsScope')}</small>
+        </div>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={enabled}
+          aria-describedby={pending ? id : undefined}
+          onChange={(event) => setEnabled(event.target.checked)}
+        />
       </label>
-      <p className="analytics-settings-hint" id={`${id}-description`}>{description ?? t('analytics.description')}</p>
-      <a className="analytics-settings-link" href="https://www.cloudflare.com/trust-hub/gdpr/"
-        target="_blank" rel="noopener noreferrer">{t('analytics.privacy')}</a>
-      {pending && <p className="analytics-settings-hint" id={`${id}-pending`} role="status">{t('analytics.pending')}</p>}
-    </section>
+      {pending && (
+        <p className="cfg-note" id={id} role="status">
+          {t('analytics.pending')}
+        </p>
+      )}
+      <section className="cfg-group cfg-options">
+        <h3>
+          <ShieldCheck size={16} />
+          {t('cfg.protection')}
+        </h3>
+        <p className="cfg-note">{t('cfg.privateHint')}</p>
+        <a
+          className="cfg-action"
+          href="https://www.cloudflare.com/trust-hub/gdpr/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <LockKeyhole size={16} />
+          {t('analytics.privacy')}
+          <ExternalLink size={15} />
+        </a>
+      </section>
+    </>
   );
 }

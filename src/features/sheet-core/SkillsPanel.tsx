@@ -1,7 +1,7 @@
 import { useSectionCost } from './SectionCost';
 import { getSkillTrainingWarning } from '../../shared/lib/skillEligibility';
 import { formatDiagnostic } from '../../shared/lib/formatDiagnostic';
-import { useAppStore } from '../../store/appStore';
+import { useValidationRules } from '../../shared/hooks/useValidationRules';
 import { Tooltip } from '../../shared/ui/Tooltip';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
 import { memo, useState, useMemo, useRef, useEffect } from 'react';
@@ -40,7 +40,7 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
   const [addedBonuses, setAddedBonuses] = useState<Set<string>>(new Set());
   const { setSkills } = useCharacterActions();
   const skills = effective.skills;
-  const trainingWarnings = useAppStore(state => state.validationRules?.enforceTrainedOnlySkills ?? false);
+  const trainingWarnings = useValidationRules().enforceTrainedOnlySkills;
 
   const [showSelector, setShowSelector]     = useState(false);
   const [searchTerm, setSearchTerm]         = useState('');

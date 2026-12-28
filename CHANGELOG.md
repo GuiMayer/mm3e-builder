@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.31.0] - 2026-12-28
+
+### Added
+
+- Each character keeps its own validation rules. New sheets copy the application defaults, and older saves inherit their saved preferences when available.
+- Settings now group sheet and application options in a responsive dialog with redesigned appearance, campaign, data, privacy and about pages. Inspect or change rules from the roster and sheet audit, and see each character’s own PP limit in the roster.
+
 ## [1.30.2] - 2026-12-28
 
 ### Changed
