@@ -691,6 +691,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Keep the attribute tint on light surfaces without using it as text ink. */
 :root[data-style="glass"],
+:root[data-style="high-contrast"],
 :root[data-scheme="light"] { --skill-badge-ink: var(--c-text); }
 ::view-transition-old(root),
 ::view-transition-new(root) {

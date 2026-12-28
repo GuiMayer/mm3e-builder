@@ -244,6 +244,28 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
+:root[data-style="comic"] .toast {
+  background: var(--c-surface);
+  border-color: var(--comic-ink);
+  box-shadow: inset 0 0 0 1px var(--comic-ink), 3px 3px 0 var(--comic-shadow);
+  border-radius: var(--r-md);
+}
+
+:root[data-style="tactical"] .toast {
+  background: var(--material-face);
+  border-color: var(--material-edge);
+  box-shadow: inset 0 1px 0 rgba(var(--c-primary-rgb), .24), 0 8px 24px #0006;
+  border-radius: var(--r-md);
+}
+
+:root[data-style="high-contrast"] .toast {
+  background: var(--c-surface);
+  border-color: var(--c-border);
+  box-shadow: inset 0 0 0 1px var(--c-border);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root[data-style="glass"] .toast {
     background: var(--c-surface-elevated);

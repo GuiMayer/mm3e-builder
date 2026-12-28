@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyTheme } from '../features/themes/applyTheme';
 import { applyThemeWithTransition } from '../shared/hooks/useTheme';
 import {
-  activatePalette, contrast, createCustomTheme, isDarkPalette, paletteList,
+  activatePalette, contrast, contrastIssues, createCustomTheme, isDarkPalette, paletteList,
   PRESET_THEMES, presetSelection, STYLE_IDS, validateCustomTheme,
 } from '../features/themes/themeModel';
 import { generatePalette, presetPalette } from '../features/themes/simplePalette';
@@ -54,8 +54,13 @@ describe('Appearance', () => {
     } } as unknown as HTMLElement;
     const variables = new Map<string, string>();
     expect(PRESET_THEMES.map(item => item.label)).toEqual([
-      'Dark Knight', 'Arc Reactor', 'Cyberpunk', 'Light Print', 'Dark Glass', 'Light Glass',
+      'Dark Knight', 'Light Print',
+      'Dark Glass', 'Light Glass',
       'Dark Minimalist', 'Light Minimalist',
+      'Comic Noir', 'Comic Page',
+      'Arc Reactor', 'Cyberpunk',
+      'Dark Retro', 'Light Retro',
+      'Dark High Contrast', 'Light High Contrast',
     ]);
     for (const { id, style, scheme } of PRESET_THEMES) {
       const copy = presetPalette(id);
@@ -80,6 +85,43 @@ describe('Appearance', () => {
     expect(validateCustomTheme({ ...base, style: 'unknown' })).toBeNull();
     expect(validateCustomTheme({ ...base, seeds: { ...base.seeds, bg: 'url(example)' } })).toBeNull();
     expect(validateCustomTheme({ ...base, saved: [base] })).toBeNull();
+  });
+
+  it('standardizes two presets per style family and migrates tactical presets while keeping legacy overrides', () => {
+    for (const style of STYLE_IDS) {
+      const presets = PRESET_THEMES.filter(item => item.style === style);
+      expect(presets, `style "${style}" should have exactly 2 presets`).toHaveLength(2);
+    }
+    expect(presetSelection('arc-reactor')?.style).toBe('tactical');
+    expect(presetSelection('cyberpunk')?.style).toBe('tactical');
+    expect(presetSelection('solid:arc-reactor')?.style).toBe('solid');
+    expect(presetSelection('solid:cyberpunk')?.style).toBe('solid');
+    expect(parsePreferences({ theme: 'solid:arc-reactor' }).theme).toBe('solid:arc-reactor');
+    expect(parsePreferences({ theme: 'solid:cyberpunk' }).theme).toBe('solid:cyberpunk');
+  });
+
+  it('keeps Comic bar override specific enough to beat the shared material shadow rule', () => {
+    const css = readFileSync(resolve(__dirname, '../features/themes/materials.css'), 'utf8');
+    const shared = css.indexOf(':root[data-style]:not([data-style="solid"])');
+    const comicBar = css.indexOf(':root[data-style="comic"][data-scheme] :is(.menubar, .character-tabs)');
+    expect(shared).toBeGreaterThan(-1);
+    expect(comicBar).toBeGreaterThan(shared);
+    expect(css).toContain(':root[data-style="comic"][data-scheme] .character-tabs-shell[data-collapsed="true"] .character-tabs');
+  });
+
+  it('meets WCAG AAA (7:1) contrast on High Contrast presets with zero contrast issues', () => {
+    for (const id of ['dark-high-contrast', 'light-high-contrast'] as const) {
+      const palette = presetPalette(id);
+      expect(contrastIssues(palette)).toEqual([]);
+      const c = palette.colors;
+      for (const bg of [c.bg, c.surface, c['surface-elevated']]) {
+        for (const fg of [c.text, c['text-secondary'], c['text-muted'], c.primary, c.accent, c.success, c.warning, c.error, c.info] as const) {
+          expect(contrast(fg, bg), `${id}: contrast on ${bg.hex}`).toBeGreaterThanOrEqual(7);
+        }
+      }
+      expect(contrast(c['action-text'], c.primary), `${id}: action-text on primary`).toBeGreaterThanOrEqual(7);
+      expect(contrast(c['danger-text'], c.error), `${id}: danger-text on error`).toBeGreaterThanOrEqual(7);
+    }
   });
 
   it('derives legible colors in both modes while preserving the four original choices', () => {

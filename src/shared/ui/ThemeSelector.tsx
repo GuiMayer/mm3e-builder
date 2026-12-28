@@ -1,4 +1,4 @@
-import { Check, Palette, ChevronRight, Layers, Droplets, Minus, Monitor } from 'lucide-react';
+import { Check, Palette, ChevronRight, Layers, Droplets, Minus, Monitor, Zap, Crosshair, Contrast } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useCustomThemeStore } from '../../features/themes/customThemeStore';
 import {
@@ -13,7 +13,16 @@ import { useState } from 'react';
 import { resolvedThemeId } from '../../features/themes/applyTheme';
 import { presetPalette } from '../../features/themes/simplePalette';
 
-const familyIcons = { solid: Layers, glass: Droplets, minimalist: Minus, retro: Monitor, mine: Palette };
+const familyIcons = {
+  solid: Layers,
+  glass: Droplets,
+  minimalist: Minus,
+  comic: Zap,
+  tactical: Crosshair,
+  retro: Monitor,
+  'high-contrast': Contrast,
+  mine: Palette,
+};
 
 interface Theme {
   id: string;

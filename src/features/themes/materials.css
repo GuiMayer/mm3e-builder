@@ -44,6 +44,52 @@
   --material-filter: none;
   --f-heading: 'Trebuchet MS', Arial, sans-serif;
 }
+[data-style="comic"] {
+  --r-sm: 2px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --comic-ink: #141418;
+  --comic-shadow: #141418;
+  --material-canvas: radial-gradient(circle, rgba(20, 20, 24, .065) 1px, transparent 1.25px);
+  --material-face: var(--c-surface);
+  --material-edge: var(--comic-ink);
+  --material-shadow: inset 0 0 0 1px var(--comic-ink), 4px 4px 0 var(--comic-shadow);
+  --material-control: none;
+  --material-filter: none;
+  --shadow-glow: none;
+}
+[data-style="comic"][data-scheme="dark"] {
+  --comic-ink: color-mix(in srgb, var(--c-text) 78%, var(--c-primary));
+  --comic-shadow: #000000;
+  --material-canvas: radial-gradient(circle, rgba(var(--c-primary-rgb), .08) 1px, transparent 1.25px);
+}
+[data-style="tactical"] {
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --f-heading: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --material-canvas:
+    linear-gradient(to right, rgba(var(--c-primary-rgb), .055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--c-primary-rgb), .055) 1px, transparent 1px),
+    radial-gradient(ellipse 75% 45% at 50% 0%, rgba(var(--c-primary-rgb), .14), transparent 72%);
+  --material-face: linear-gradient(180deg, color-mix(in srgb, var(--c-surface-elevated) 55%, var(--c-surface)), var(--c-surface) 48px);
+  --material-edge: color-mix(in srgb, var(--c-primary) 28%, var(--c-border));
+  --material-shadow: inset 0 1px 0 rgba(var(--c-primary-rgb), .24), 0 4px 16px #0004;
+  --material-control: none;
+  --material-filter: none;
+}
+[data-style="high-contrast"] {
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --material-canvas: none;
+  --material-face: var(--c-surface);
+  --material-edge: var(--c-border);
+  --material-shadow: inset 0 0 0 1px var(--c-border);
+  --material-control: none;
+  --material-filter: none;
+  --shadow-glow: none;
+}
 
 :root[data-style]:not([data-style="solid"]) body {
   background-image: var(--material-canvas);
@@ -116,9 +162,9 @@
   backdrop-filter: none;
 }
 :root[data-style="retro"] :is(.hero-stat-card, .ability-card, .character-tab, .panel-cost, .number-input-btn),
-:root[data-style]:not([data-style="solid"]) :is(.character-tabs-action, .theme-save, .btn--primary),
-.theme-preview:not([data-style="solid"]) .theme-preview-actions > span,
-.material-sample:not([data-style="solid"]) .sample-panel b {
+:root:is([data-style="glass"], [data-style="retro"]) :is(.character-tabs-action, .theme-save, .btn--primary),
+.theme-preview:is([data-style="glass"], [data-style="retro"]) .theme-preview-actions > span,
+.material-sample:is([data-style="glass"], [data-style="retro"]) .sample-panel b {
   background-image: var(--material-control);
   box-shadow: inset 0 1px #ffffff30, 0 1px 2px #0004;
 }
@@ -141,6 +187,114 @@
   border-color: var(--c-primary);
   box-shadow: inset 0 -3px var(--c-primary);
 }
+:root[data-style="comic"] body,
+.material-sample[data-style="comic"],
+.theme-preview[data-style="comic"] {
+  background-size: 12px 12px;
+}
+:root[data-style="comic"][data-scheme] :is(.menubar, .character-tabs) {
+  backdrop-filter: none;
+  box-shadow: inset 0 -1px 0 var(--comic-ink);
+}
+:root[data-style="comic"][data-scheme] .character-tabs-shell[data-collapsed="true"] .character-tabs {
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+:root[data-style="comic"] .character-tabs-collapse-toggle {
+  top: 7px;
+}
+:root[data-style="comic"] .character-tabs-container {
+  padding: 1px 3px 3px 1px;
+}
+:root[data-style="comic"] .character-tab:not(.character-tab--active):hover {
+  border-color: var(--comic-ink);
+}
+:root[data-style="comic"] :is(.hero-stat-card, .ability-card, .panel-cost, .sheet-start-action) {
+  border-color: var(--comic-ink);
+  box-shadow: inset 0 0 0 1px var(--comic-ink), 2px 2px 0 var(--comic-shadow);
+}
+:root[data-style="comic"] :is(.character-tabs-action, .theme-save, .btn--primary),
+.theme-preview[data-style="comic"] .theme-preview-actions > span,
+.material-sample[data-style="comic"] .sample-panel b {
+  border: 1px solid var(--comic-ink);
+  box-shadow: inset 0 0 0 1px var(--comic-ink), 2px 2px 0 var(--comic-shadow);
+  font-weight: 700;
+}
+:root[data-style="comic"] .character-tab--active {
+  border-color: var(--comic-ink);
+  box-shadow: inset 0 0 0 1px var(--comic-ink), 2px 2px 0 var(--comic-shadow);
+  font-weight: 700;
+}
+:root[data-style="comic"] .panel-title {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+:root[data-style="comic"] :is(.number-input-wrapper, .hero-meta-field input, textarea, select),
+.theme-preview[data-style="comic"] .theme-preview-card input {
+  border-color: var(--comic-ink);
+  box-shadow: 2px 2px 0 var(--comic-shadow);
+}
+
+:root[data-style="tactical"] body,
+.material-sample[data-style="tactical"],
+.theme-preview[data-style="tactical"] {
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+:root[data-style="tactical"] :is(.menubar, .character-tabs, .modal-header) {
+  backdrop-filter: none;
+  border-color: var(--material-edge);
+}
+:root[data-style="tactical"] :is(.panel-title, .menubar-title) {
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+:root[data-style="tactical"] :is(.hero-stat-card, .ability-card, .character-tab, .panel-cost, .sheet-start-action) {
+  border-color: var(--material-edge);
+  box-shadow: inset 0 1px 0 rgba(var(--c-primary-rgb), .16);
+}
+:root[data-style="tactical"] .character-tab--active {
+  border-color: var(--c-primary);
+  box-shadow: inset 0 -2px 0 var(--c-primary), 0 0 12px rgba(var(--c-primary-rgb), .18);
+}
+:root[data-style="tactical"] :is(.character-tabs-action, .theme-save, .btn--primary),
+.theme-preview[data-style="tactical"] .theme-preview-actions > span,
+.material-sample[data-style="tactical"] .sample-panel b {
+  border: 1px solid var(--c-primary);
+  box-shadow: 0 0 12px rgba(var(--c-primary-rgb), .24);
+}
+:root[data-style="tactical"] :is(.number-input-wrapper, .hero-meta-field input, textarea, select),
+.theme-preview[data-style="tactical"] .theme-preview-card input {
+  border-color: var(--material-edge);
+}
+
+:root[data-style="high-contrast"] :is(.menubar, .character-tabs, .desktop-settings, .mobile-drawer, .modal-content, .modal-overlay) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-style="high-contrast"] :is(.header-panel, .panel, .ability-card, .hero-stat-card, .character-tab, .sheet-start-action, .menubar-character-badge, .number-input-wrapper, .hero-meta-field input, textarea, select) {
+  border-color: var(--c-border);
+  box-shadow: inset 0 0 0 1px var(--c-border);
+}
+:root[data-style="high-contrast"] :is(.character-tab--active, .menubar-tab--active, .targeted-filter--active) {
+  border-color: var(--c-primary);
+  box-shadow: inset 0 0 0 1px var(--c-primary);
+}
+:root[data-style="high-contrast"] :is(.character-tabs-action, .theme-save, .btn--primary) {
+  border: 1px solid var(--c-text);
+  box-shadow: inset 0 0 0 1px var(--c-text);
+  font-weight: 700;
+}
+:root[data-style="high-contrast"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--c-primary) !important;
+  outline-offset: 2px !important;
+}
+.theme-preview[data-style="high-contrast"] .theme-preview-card,
+.material-sample[data-style="high-contrast"] .sample-panel {
+  border-color: var(--c-border);
+  box-shadow: inset 0 0 0 1px var(--c-border);
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root[data-style="glass"][data-scheme] :is(.menubar, .character-tabs, .desktop-settings, .mobile-drawer, .modal-content, .character-tabs-shell[data-collapsed="true"] .character-tabs-collapse-toggle) {
     background: var(--c-surface);

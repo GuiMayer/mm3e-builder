@@ -2,13 +2,19 @@ import { PRESET_PALETTES, type PresetTheme } from './presetPalettes';
 
 export const PRESET_THEMES = [
   { id: 'dark-knight', label: 'Dark Knight', style: 'solid', scheme: 'dark' },
-  { id: 'arc-reactor', label: 'Arc Reactor', style: 'solid', scheme: 'dark' },
-  { id: 'cyberpunk', label: 'Cyberpunk', style: 'solid', scheme: 'dark' },
   { id: 'light-print', label: 'Light Print', style: 'solid', scheme: 'light' },
   { id: 'dark-glass', label: 'Dark Glass', style: 'glass', scheme: 'dark' },
   { id: 'light-glass', label: 'Light Glass', style: 'glass', scheme: 'light' },
   { id: 'dark-minimalist', label: 'Dark Minimalist', style: 'minimalist', scheme: 'dark' },
   { id: 'light-minimalist', label: 'Light Minimalist', style: 'minimalist', scheme: 'light' },
+  { id: 'dark-comic', label: 'Comic Noir', style: 'comic', scheme: 'dark' },
+  { id: 'light-comic', label: 'Comic Page', style: 'comic', scheme: 'light' },
+  { id: 'arc-reactor', label: 'Arc Reactor', style: 'tactical', scheme: 'dark' },
+  { id: 'cyberpunk', label: 'Cyberpunk', style: 'tactical', scheme: 'dark' },
+  { id: 'dark-retro', label: 'Dark Retro', style: 'retro', scheme: 'dark' },
+  { id: 'light-retro', label: 'Light Retro', style: 'retro', scheme: 'light' },
+  { id: 'dark-high-contrast', label: 'Dark High Contrast', style: 'high-contrast', scheme: 'dark' },
+  { id: 'light-high-contrast', label: 'Light High Contrast', style: 'high-contrast', scheme: 'light' },
 ] as const;
 export const COLOR_GROUPS = ['highlights', 'surfaces', 'text', 'borders', 'states', 'effects', 'abilities', 'categories'] as const;
 export const COLOR_ROLES = [
@@ -26,7 +32,15 @@ export const COLOR_ROLES = [
 ] as const;
 export type ColorRole = typeof COLOR_ROLES[number][0];
 export interface ThemeColor { hex: string; alpha: number }
-export const THEME_STYLES = { solid: 'Solid', glass: 'Glass', retro: 'Retro', minimalist: 'Minimalist' } as const;
+export const THEME_STYLES = {
+  solid: 'Solid',
+  glass: 'Glass',
+  minimalist: 'Minimalist',
+  comic: 'Comic',
+  tactical: 'Tactical',
+  retro: 'Retro',
+  'high-contrast': 'High Contrast',
+} as const;
 export type ThemeStyle = keyof typeof THEME_STYLES;
 export const STYLE_IDS = Object.keys(THEME_STYLES) as ThemeStyle[];
 export const SEED_ROLES = ['primary', 'surface', 'accent', 'bg'] as const;
@@ -87,7 +101,7 @@ function parsePresetColor(value: string): ThemeColor {
 export function createCustomTheme(baseTheme: PresetTheme): CustomTheme {
   const base = PRESET_PALETTES[baseTheme];
   const extras: Record<string, string> = {
-    'action-text': base['text-inverse'], 'danger-text': ['dark-glass', 'dark-minimalist'].includes(baseTheme) ? base['text-inverse'] : '#FFFFFF',
+    'action-text': base['text-inverse'], 'danger-text': ['dark-glass', 'dark-minimalist', 'dark-comic', 'dark-retro', 'dark-high-contrast'].includes(baseTheme) ? base['text-inverse'] : '#FFFFFF',
     overlay: 'rgba(0, 0, 0, 0.6)', shadow: 'rgba(0, 0, 0, 0.2)',
     'ability-agl': '#22D3EE', 'ability-str': '#F87171', 'ability-fgt': '#FB923C', 'ability-dex': '#60A5FA',
     'ability-pre': '#F472B6', 'ability-int': '#4ADE80', 'ability-awe': '#FBBF24', 'ability-sta': '#94A3B8',

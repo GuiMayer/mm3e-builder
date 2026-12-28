@@ -10,6 +10,18 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.32.0] - 2026-12-28
+
+### Added
+
+- Standardize Appearance into 7 theme families with 2 presets each (14 presets total): Solid, Glass, Minimalist, Comic (`Comic Noir`, `Comic Page`), Tactical (`Arc Reactor`, `Cyberpunk`), Retro (`Dark Retro`, `Light Retro`), and High Contrast (`Dark High Contrast`, `Light High Contrast` meeting WCAG AAA 7:1 contrast).
+- Add dedicated Comic, Tactical, and High Contrast material styles, Appearance family cards/icons, custom theme editor samples, and toast integrations.
+
+### Changed
+
+- Migrate `Arc Reactor` and `Cyberpunk` to the new Tactical style while keeping legacy `solid:*` preference overrides compatible.
+- Refine the Comic character bar so inactive tabs stay lightweight while the active tab and selector button retain crisp ink outlines and hard shadows without clipping.
+
 ## [1.31.5] - 2026-12-28
 
 ### Fixed

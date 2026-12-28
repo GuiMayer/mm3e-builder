@@ -329,6 +329,9 @@
 .cfg-themes [data-family=glass] h3 { font-family: var(--f-body); font-weight: 500; }
 .cfg-themes [data-family=minimalist] h3 { font-family: var(--f-body); font-weight: 300; letter-spacing: .06em; }
 .cfg-themes [data-family=retro] h3 { font-family: 'Trebuchet MS', Arial, sans-serif; font-weight: 700; }
+.cfg-themes [data-family=comic] h3 { font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.cfg-themes [data-family=tactical] h3 { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 14px; text-transform: uppercase; letter-spacing: .07em; }
+.cfg-themes [data-family="high-contrast"] h3 { font-weight: 800; letter-spacing: .01em; }
 .cfg-themes [data-finish=glass] {
   background: linear-gradient(115deg, color-mix(in srgb, var(--c-primary) 16%, transparent), transparent 75%),
     linear-gradient(155deg, #ffffff18, #ffffff05 55%, #ffffff14);
@@ -336,10 +339,26 @@
   border-color: color-mix(in srgb, var(--c-primary) 24%, var(--c-border));
 }
 .cfg-themes [data-finish=minimalist] { background: transparent; border-radius: 5px; }
+.cfg-themes [data-finish=comic] {
+  border-radius: 4px;
+  border-color: var(--c-text);
+  box-shadow: 2px 2px 0 var(--c-text);
+}
+.cfg-themes [data-finish=tactical] {
+  border-radius: 3px;
+  border-color: color-mix(in srgb, var(--c-primary) 38%, var(--c-border));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-primary) 9%, var(--c-surface-elevated)), var(--c-surface-elevated));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-primary) 28%, transparent);
+}
 .cfg-themes [data-finish=retro] {
   background: linear-gradient(#ffffff20, transparent 48%, #0000000c 50%, #00000018), var(--c-surface-elevated);
   box-shadow: inset 0 1px #ffffff55, 0 2px 2px #0002;
   border-radius: 6px;
+}
+.cfg-themes [data-finish="high-contrast"] {
+  border-radius: 5px;
+  border-color: var(--c-text);
+  box-shadow: inset 0 0 0 1px var(--c-text);
 }
 .cfg-options button[aria-pressed=true] { background: var(--c-primary-muted); border-color: var(--c-primary); color: var(--c-text); }
 .cfg-options button[aria-pressed]:hover { border-color: var(--c-primary); color: var(--c-text); }
