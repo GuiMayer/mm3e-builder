@@ -11,7 +11,6 @@
   <a href="LICENSE"><img alt="License: GPLv3" src="https://img.shields.io/badge/license-GPLv3-blue?style=flat"></a>
   <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/github/package-json/v/GuiMayer/mm3e-builder?style=flat"></a>
   <a href="https://github.com/GuiMayer/mm3e-builder/actions/workflows/deploy.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/GuiMayer/mm3e-builder/deploy.yml?branch=main&amp;style=flat"></a>
-  <a href="src/__tests__/README.md"><img alt="Tests passed in the published build" src="https://guimayer.github.io/mm3e-builder/tests.svg"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat"></a>
 </p>
 
@@ -101,3 +100,7 @@ npm run preview
 The example portraits use public domain photographs from The Metropolitan Museum of Art. The works are [Head of a marble statue of Apollo](https://www.metmuseum.org/art/collection/search/246995), [Marble head of Athena](https://www.metmuseum.org/art/collection/search/248642) and [Marble head of a god, probably Dionysos](https://www.metmuseum.org/art/collection/search/251347).
 
 The code is licensed under [GNU GPL v3](LICENSE). This noncommercial fan project is unaffiliated with Green Ronin Publishing. Mutants & Masterminds and sourcebook content belong to their respective rights holders. The code license does not grant redistribution rights to those works.
+
+<p align="center">
+  <a href="src/__tests__/README.md"><img alt="Tests passed in the published build" src="https://guimayer.github.io/mm3e-builder/tests.svg"></a>
+</p>
