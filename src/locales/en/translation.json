@@ -329,6 +329,7 @@
   "rulesInfo.duration.sustained": "Sustained",
   "rulesInfo.duration.continuous": "Continuous",
   "rulesInfo.duration.permanent": "Permanent",
+  "theme.mine": "My themes",
   "theme.custom": "Custom theme",
   "theme.customize": "Customize theme",
   "theme.editorTitle": "Appearance",

@@ -25,6 +25,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { UsageStatisticsSettings } from '../../features/usage-statistics/UsageStatisticsSettings';
 import { useAppStore } from '../../store/appStore';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { useCharactersStore } from '../../store/charactersStore';
 import { useCalculatedPP } from '../hooks/useCalculatedPP';
@@ -39,6 +40,7 @@ const pages = {
   campaign: [BookOpen, 'menu.campaignMode'],
   defaults: [SlidersHorizontal, 'cfg.defaults'],
   appearance: [Palette, 'menu.settings.appearance'],
+  language: [Globe, 'menu.language'],
   data: [Database, 'menu.settings.exportData'],
   privacy: [LockKeyhole, 'menu.settings.privacy'],
   about: [Info, 'cfg.about'],
@@ -84,7 +86,9 @@ export function DesktopSettingsPanel({
   const legacyPdf = useAppStore((state) => state.useLegacyPdfExporter);
   const setLegacyPdf = useAppStore((state) => state.setUseLegacyPdfExporter);
   const [current, setPage] = useState<Page>('sheet');
-  const [menu, setMenu] = useState(false);
+  const mobile = useIsMobile();
+  const [showMenu, setMenu] = useState(true);
+  const menu = mobile && showMenu;
   const [hasNavigated, setHasNavigated] = useState(false);
   const page = !character && (current === 'sheet' || current === 'campaign') ? 'defaults' : current;
   const title = t(pages[page][1]);
@@ -106,7 +110,7 @@ export function DesktopSettingsPanel({
         key={key}
         type="button"
         data-page={key}
-        aria-current={page === key ? 'page' : undefined}
+        aria-current={!menu && page === key ? 'page' : undefined}
         onClick={() => choose(key)}
       >
         <Icon size={17} />
@@ -160,7 +164,7 @@ export function DesktopSettingsPanel({
               onClick={() => {
                 setMenu(true);
                 requestAnimationFrame(() =>
-                  panel.current?.querySelector<HTMLButtonElement>('nav [aria-current]')?.focus(),
+                  panel.current?.querySelector<HTMLButtonElement>(`nav [data-page=${page}]`)?.focus(),
                 );
               }}
             >
@@ -189,6 +193,7 @@ export function DesktopSettingsPanel({
             <h3>{t('cfg.app')}</h3>
             {link('defaults')}
             {link('appearance')}
+            {link('language')}
             {link('data')}
             {link('privacy')}
             {link('about')}
@@ -209,23 +214,9 @@ export function DesktopSettingsPanel({
               </button>
             )}
             {page === 'appearance' && (
-              <>
-                <section className="cfg-group cfg-options">
-                  <h3>
-                    <Palette size={16} />
-                    {t('menu.theme')}
-                  </h3>
-                  {themeControl}
-                </section>
-                <section className="cfg-group cfg-options">
-                  <h3>
-                    <Globe size={16} />
-                    {t('menu.language')}
-                  </h3>
-                  {languageControl}
-                </section>
-              </>
+              <div className="cfg-options">{themeControl}</div>
             )}
+            {page === 'language' && <div className="cfg-options">{languageControl}</div>}
             {page === 'campaign' && character && (
               <>
                 <label className="cfg-summary cfg-switch desktop-settings__toggle">

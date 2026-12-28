@@ -10,6 +10,14 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.31.4] - 2026-12-28
+
+### Changed
+
+- Reorganize Appearance into Solid, Glass, Minimalist, Retro and saved theme families, with distinct headings and card finishes.
+- Move language selection to its own settings page.
+- Open mobile settings on the category list, with navigation back from each page.
+
 ## [1.31.3] - 2026-12-28
 
 ### Fixed

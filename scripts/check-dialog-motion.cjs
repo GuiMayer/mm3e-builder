@@ -100,7 +100,10 @@ async function check() {
           window.settingsMotion.push(event.target.closest('nav') ? 'menu' : 'page');
       });
     });
-    if (mobile) await click('.cfg-back');
+    if (mobile) {
+      await click('button[data-page=language]');
+      await click('.cfg-back');
+    }
     await click('button[data-page=appearance]');
     await wait(500);
     const transitions = await page.evaluate(() => window.settingsMotion);

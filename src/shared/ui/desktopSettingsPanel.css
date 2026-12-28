@@ -293,7 +293,7 @@
 .cfg-stats > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; font-size: 14px; }
 .cfg-stats > div + div { border-top: 1px solid var(--c-border); }
 .cfg-stats dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
-.cfg-choices, .cfg-themes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.cfg-choices, .cfg-theme-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .cfg-choices { grid-template-columns: repeat(auto-fit,minmax(min(115px,100%),1fr)); }
 .cfg-choices button, .cfg-themes button {
   min-height: 44px;
@@ -309,16 +309,47 @@
   cursor: pointer;
 }
 .cfg-themes button { display: flex; align-items: center; gap: 10px; text-align: start; min-height: 54px; }
-.cfg-themes svg { margin-left: auto; }
+.cfg-themes button svg { margin-left: auto; }
+.cfg-themes { display: grid; gap: 20px; }
+.cfg-themes [data-family] h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 9px;
+  font: 600 16px/20px 'Outfit', var(--f-body);
+  color: var(--c-text);
+}
+.cfg-themes [data-family] h3::after {
+  content: '';
+  flex: 1;
+  margin-left: 4px;
+  height: 1px;
+  background: var(--c-border);
+}
+.cfg-themes [data-family=glass] h3 { font-family: var(--f-body); font-weight: 500; }
+.cfg-themes [data-family=minimalist] h3 { font-family: var(--f-body); font-weight: 300; letter-spacing: .06em; }
+.cfg-themes [data-family=retro] h3 { font-family: 'Trebuchet MS', Arial, sans-serif; font-weight: 700; }
+.cfg-themes [data-finish=glass] {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--c-primary) 16%, transparent), transparent 75%),
+    linear-gradient(155deg, #ffffff18, #ffffff05 55%, #ffffff14);
+  box-shadow: inset 0 1px 0 #ffffff48;
+  border-color: color-mix(in srgb, var(--c-primary) 24%, var(--c-border));
+}
+.cfg-themes [data-finish=minimalist] { background: transparent; border-radius: 5px; }
+.cfg-themes [data-finish=retro] {
+  background: linear-gradient(#ffffff20, transparent 48%, #0000000c 50%, #00000018), var(--c-surface-elevated);
+  box-shadow: inset 0 1px #ffffff55, 0 2px 2px #0002;
+  border-radius: 6px;
+}
 .cfg-options button[aria-pressed=true] { background: var(--c-primary-muted); border-color: var(--c-primary); color: var(--c-text); }
 .cfg-options button[aria-pressed]:hover { border-color: var(--c-primary); color: var(--c-text); }
 .cfg-swatches { display: flex; flex-shrink: 0; }
 .cfg-swatches i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--c-border); }
 .cfg-swatches i + i { margin-left: -5px; }
-.cfg-themes + .cfg-action { margin-top: 6px; }
+.cfg-themes + .cfg-action { margin-top: 20px; border-color: var(--c-border); }
 @media (max-width: 520px) {
   .cfg-themes button { flex-direction: column; position: relative; align-items: flex-start; gap: 6px; }
-  .cfg-themes svg { position: absolute; right: 10px; top: 10px; }
+  .cfg-themes button svg { position: absolute; right: 10px; top: 10px; }
   .cfg-switch { padding: 12px; }
   .cfg-switch.desktop-settings__toggle input { flex-basis: 36px; height: 22px; }
 }

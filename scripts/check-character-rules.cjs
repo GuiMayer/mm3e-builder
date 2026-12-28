@@ -51,7 +51,7 @@ async function check() {
     await budget.click();
     assert.deepEqual(await budgets(), [false, true]);
     await capture('actual-desktop');
-    const pages = ['appearance', 'data', 'privacy', 'campaign', 'about'];
+    const pages = ['appearance', 'language', 'data', 'privacy', 'campaign', 'about'];
     for (const section of pages) {
       await page.locator('button[data-page=' + section + ']').click();
       if (process.env.CAPTURES)
@@ -63,8 +63,11 @@ async function check() {
         await themes.nth(1).click();
         assert.equal(await themes.nth(1).getAttribute('aria-pressed'), 'true');
         await themes.first().click();
+        assert.equal(await page.locator('.cfg-page [lang]').count(), 0);
+      } else if (section === 'language') {
+        assert.equal(await page.locator('.cfg-themes').count(), 0);
         await page.locator('.cfg-choices [lang=en]').click();
-        assert.equal(await page.locator('.cfg-page h2').textContent(), 'Appearance');
+        assert.equal(await page.locator('.cfg-page h2').textContent(), 'Language');
         await page.locator('.cfg-choices [lang="pt-BR"]').click();
       } else if (section === 'privacy') {
         const control = page.locator('.cfg-switch input');
@@ -95,6 +98,12 @@ async function check() {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('.menubar-hamburger').click();
     await page.locator('.mobile-drawer-item:has(.lucide-settings)').click();
+    await page.locator('nav button[data-page=language]').waitFor();
+    assert.equal(await page.locator('.cfg-page').isVisible(), false);
+    assert.equal(await page.locator('.cfg-body nav [aria-current]').count(), 0);
+    await page.mouse.move(0, 0);
+    await capture('settings-menu-mobile');
+    await page.locator('button[data-page=sheet]').click();
     assert.equal(await budget.isChecked(), false);
     await capture('actual-mobile');
     for (const section of [...pages, 'sheet']) {
@@ -112,14 +121,14 @@ async function check() {
       await page.locator('.cfg-back').click();
       await page.locator('button[data-page=' + section + ']').click();
       assert.ok(await page.locator('.cfg-page').evaluate((el) => el.scrollWidth <= el.clientWidth), section);
-      if (section === 'appearance') await page.locator('.cfg-choices [lang=en]').click();
+      if (section === 'language') await page.locator('.cfg-choices [lang=en]').click();
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('.cfg-back').click();
     await page.locator('button[data-page=sheet]').click();
     await page.locator('.cfg-footer button').click();
     await page.locator('.cfg-back').click();
-    await page.locator('button[data-page=appearance]').click();
+    await page.locator('button[data-page=language]').click();
     await page.locator('.cfg-choices [lang="pt-BR"]').click();
     assert.deepEqual(await budgets(), [true, true, false]);
     await page.keyboard.press('Escape');
