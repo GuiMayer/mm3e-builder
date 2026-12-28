@@ -1,6 +1,19 @@
 # Mutants & Masterminds 3e Character Builder
 
-[Open the app](https://guimayer.github.io/mm3e-builder/) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
+<p align="center">
+  <a href="https://guimayer.github.io/mm3e-builder/"><strong>Open Builder</strong></a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/GuiMayer/mm3e-builder/issues/new">Report a bug</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: GPLv3" src="https://img.shields.io/badge/license-GPLv3-blue?style=flat"></a>
+  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/github/package-json/v/GuiMayer/mm3e-builder?style=flat"></a>
+  <a href="https://github.com/GuiMayer/mm3e-builder/actions/workflows/deploy.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/GuiMayer/mm3e-builder/deploy.yml?branch=main&amp;style=flat"></a>
+  <a href="src/__tests__/README.md"><img alt="Tests passed in the published build" src="https://guimayer.github.io/mm3e-builder/tests.svg"></a>
+  <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat"></a>
+</p>
 
 Create and edit Mutants & Masterminds 3e character sheets in your browser. The builder calculates costs, checks Power Level limits and exports sheets to PDF, Excel or JSON. Characters are saved locally without an account.
 

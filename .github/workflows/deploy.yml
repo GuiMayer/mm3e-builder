@@ -45,10 +45,13 @@ jobs:
         run: npm run typecheck
 
       - name: Test
-        run: npm test -- --run
+        run: npm test -- --run --reporter=default --reporter=json --outputFile.json=test-results.json
 
       - name: Build
         run: npm run build
+
+      - name: Generate test count badge
+        run: node scripts/test-badge.mjs
 
       - name: Verify static build
         run: npm run build:verify
