@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { auditWarnings } from './auditWarnings';
@@ -52,7 +53,7 @@ export function SheetView({
   return (
     <div className="sheet">
       <HeaderPanel review={setTab} count={alerts.length} />
-      {tab && (
+      {tab && createPortal(
         <SheetAudit
           checks={audit.checks}
           pp={pp}
@@ -60,7 +61,8 @@ export function SheetView({
           setTab={setTab}
           close={() => setTab(undefined)}
           alerts={alerts}
-        />
+        />,
+        document.body,
       )}
       <AuditToast alerts={alerts} suppressed={Boolean(tab)} onReview={() => setTab('overview')} />
       <PPLogPanel />

@@ -182,7 +182,7 @@
   :root[data-style="glass"] [data-dialog-exit] .modal-overlay::before {
     animation: dialog-tint var(--dialog-exit) ease-in reverse forwards;
   }
-  :root[data-style="glass"]:has([data-replaced]) #root .modal-overlay::before {
+  :root[data-style="glass"]:has([data-replaced]) body > :not([data-dialog-exit]) .modal-overlay::before {
     animation: none;
   }
 }

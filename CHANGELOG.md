@@ -10,6 +10,12 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.31.5] - 2026-12-28
+
+### Fixed
+
+- Render the Sheet Audit modal in a document body portal so Glass themes blur the sheet behind it instead of keeping it inside `.app-main`, while preserving audit action button styles and dialog replacement transitions.
+
 ## [1.31.4] - 2026-12-28
 
 ### Changed

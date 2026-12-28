@@ -29,6 +29,7 @@
   text-decoration: underline;
 }
 .sheet .audit-action,
+.sheet-audit .audit-action,
 .sheet .cost-toggle {
   color: var(--c-primary);
   border: 1px solid var(--c-border);
@@ -47,7 +48,8 @@
 }
 .sheet .cost-toggle[aria-expanded='true'],
 .sheet .cost-toggle:hover,
-.sheet .audit-action:hover {
+.sheet .audit-action:hover,
+.sheet-audit .audit-action:hover {
   border-color: var(--c-primary);
 }
 .cost-toggle[aria-expanded='true'] svg {
