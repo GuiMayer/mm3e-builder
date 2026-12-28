@@ -1,238 +1,143 @@
-# Regras de cálculo
+# Calculation rules
 
-Este guia descreve os contratos de cálculo utilizados pelo aplicativo. A fonte
-normativa é o [Deluxe Hero's Handbook](<../sources/Mutants & Masterminds 3 - Heros Handbook Deluxe.md>),
-com complementos do Power Profiles para suas receitas. O catálogo contém
-configurações e descrições; não substitui a interpretação do jogador/narrador.
-Limitações verificadas estão em [Pendências](../PENDENCIAS.md).
+This guide describes the calculation contracts used by the application. The regulatory source is Deluxe Hero's Handbook, with Power Profiles add-ons for its recipes. The catalog contains settings and descriptions; does not replace the player/GM's interpretation. Verified limitations are in [Pending work](../PENDENCIAS.md).
 
-## Módulos canônicos
+## Canonical modules
 
-| Responsabilidade | Implementação |
+| Responsibility | Implementation |
 | --- | --- |
-| Preço de componentes, modificadores, arrays, Ativação e Removível | [mathEngine.ts](../../src/shared/lib/mathEngine.ts) |
-| Resumo de PP/EP do personagem | [pointSummary.ts](../../src/shared/lib/pointSummary.ts) |
-| Graduações efetivas e Dano baseado em Força | [componentRanks.ts](../../src/shared/lib/componentRanks.ts) |
-| Força compatível com a opção do array e seus componentes | [pricingStrength.ts](../../src/shared/lib/pricingStrength.ts) |
-| Cobrança de recursos e alocação dos vínculos | [resourceCalculations.ts](../../src/shared/lib/resourceCalculations.ts) |
-| Alcance e duração efetivos | [effectParameters.ts](../../src/shared/lib/effectParameters.ts) |
-| Diagnósticos de poderes importados/editados | [semanticValidation.ts](../../src/shared/lib/semanticValidation.ts) |
+| Price of components, modifiers, arrays, Activation and Removable | [mathEngine.ts](../../src/shared/lib/mathEngine.ts) |
+| Character PP/EP Summary | [pointSummary.ts](../../src/shared/lib/pointSummary.ts) |
+| effective ranks and Strength-based Damage | [componentRanks.ts](../../src/shared/lib/componentRanks.ts) |
+| Option-compatible strength of the array and its components | [pricingStrength.ts](../../src/shared/lib/pricingStrength.ts) |
+| Resource collection and link allocation | [resourceCalculations.ts](../../src/shared/lib/resourceCalculations.ts) |
+| Effective range and duration | [effectParameters.ts](../../src/shared/lib/effectParameters.ts) |
+| Imported/edited power diagnostics | [semanticValidation.ts](../../src/shared/lib/semanticValidation.ts) |
 
-Ficha, Builder e exportações devem reutilizar esses módulos. Não calcular preços
-por nome da receita nem manter fórmulas paralelas na interface ou nos exportadores.
+character sheet, Builder and exports must reuse these modules. Do not calculate prices by recipe name or maintain parallel formulas in the interface or in exporters.
 
-## Características e orçamento
+## Traits and budget
 
-| Categoria | Custo |
+| Category | Cost |
 | --- | --- |
-| Habilidades presentes | 2 PP por graduação; valores negativos reduzem o custo |
-| Habilidade ausente | −10 PP fixos, independentemente do valor preservado no arquivo |
-| Defesas compradas | 1 PP por graduação de Esquiva, Aparar, Fortitude ou Vontade |
-| Perícias | `ceil(soma das graduações compradas / 2)`; arredondar o total, não cada linha |
-| Vantagens | Soma das graduações, 1 PP por graduação |
-| Poderes | Preço dos poderes próprios mais a cobrança em PP de recursos vinculados |
-| Equipamento | Reserva de 5 EP por graduação da vantagem Equipamento |
+| Present abilities | 2 PP per rank; negative values reduce cost |
+| Absent ability | −10 fixed PP, regardless of the value preserved in the file |
+| Defenses purchased | 1 PP per Dodge, Parry, Fortitude or Will rank |
+| skills | `ceil(total purchased skill ranks / 2)`; round the total, not each line |
+| Advantages | Sum of ranks, 1 PP per rank |
+| Powers | Price of own powers plus PP charge for linked resources |
+| Equipment | 5 EP per rank of the Equipment advantage |
 
-Resistência não é comprada no bloco de defesas; deriva das características
-aplicáveis. Uma habilidade ausente tem valor efetivo zero nos cálculos derivados,
-sem apagar o valor original. Essa convenção numérica não concede a capacidade
-de realizar ações que exigem uma habilidade ausente.
+Toughness is derived from the applicable traits and cannot be purchased directly. A missing ability has an effective value of zero in derived calculations, without erasing the original value. This numerical convention does not grant the ability to perform actions that require a missing ability.
 
-Em modo padrão, PP disponíveis = NP atual × 15. Em campanha, PP disponíveis =
-base inicial fixa + soma dos lançamentos; elevar NP muda os limites, sem conceder
-PP automaticamente. Restante = disponíveis − gastos. Consultar
-[Modo campanha](../guides/campaign-mode.md) para revisão da base e migração.
+In standard mode, available PP = current PL × 15. In campaign, available PP = fixed initial base + sum of launches; raising PL changes the limits, without automatically granting PP. Remaining = available − expenses. See [Campaign Mode](../guides/campaign-mode.md) for base review and migration.
 
-`calculateCharacterPointSummary` agrega os valores canônicos. Dispositivos
-vinculados entram uma única vez em PP; equipamento legado e recursos pagos em
-EP entram na reserva de equipamento, sem copiar seus poderes para o personagem.
+`calculateCharacterPointSummary` adds the canonical values. Linked devices enter PP once; legacy equipment and resources paid in EP go into the equipment reserve, without copying their powers to the character.
 
-## Preço de componentes
+## Component Price
 
-Cada componente resolve seu efeito e os modificadores aplicados. A resolução
-considera a origem genérica ou específica, o subtipo e a opção de custo variável.
-`per_rank`, `flat` e `flat_ranked` são modalidades distintas:
+Each component resolves its effect and the applied modifiers. The resolution considers the generic or specific origin, the subtype and the variable cost option. `per_rank`, `flat` and `flat_ranked` are different modalities:
 
-- `per_rank`: altera o preço por graduação do efeito. A graduação do modificador
-  multiplica sua contribuição somente quando a definição admite essa progressão.
-- `flat`: soma ou desconta uma compra fixa.
-- `flat_ranked`: valor fixo multiplicado pelas graduações do modificador.
+- `per_rank`: changes the price per rank of the effect. The modifier's rank multiplies its contribution only when the definition admits this progression.
+- `flat`: adds or deducts a fixed purchase.
+- `flat_ranked`: fixed value multiplied by the modifier ranks.
 
-`affectedRanks` indica quantas graduações do efeito recebem uma aplicação;
-quando ausente, ela afeta todas. Não confundir esse campo com as graduações do
-modificador. Aplicações independentes do mesmo extra/flaw são calculadas
-separadamente, conforme [Política de modificadores](../guides/power-builder-modifier-policy.md).
+`affectedRanks` indicates how many ranks of the effect receive one application; when absent, it affects everyone. Do not confuse this field with modifier ranks. Independent applications of the same extra/flaw are calculated separately, according to [Modifier policy](../guides/power-builder-modifier-policy.md).
 
-### Progressão fracionária
+### Fractional progression
 
-Seja `t` o custo base ajustado por extras e flaws por graduação. Para bases
-fracionárias `b`, o motor usa a posição equivalente `t = 2 − 1/b` antes dos ajustes.
+Let `t` be the base cost adjusted for extras and flaws by rank. For `b` fractional bases, the engine uses the `t = 2 − 1/b` equivalent position before adjustments.
 
-| Posição ajustada | Preço |
+| Adjusted cost per rank | Price |
 | --- | --- |
-| `t >= 1` | `t` PP por graduação |
-| `t = 0` | 1 PP por 2 graduações |
-| `t = -1` | 1 PP por 3 graduações |
-| `t = -2` | 1 PP por 4 graduações |
-| `t < 1` | `ceil(graduações / (2 − t))` PP |
+| `t >= 1` | `t` PP per rank |
+| `t = 0` | 1 PP for 2 ranks |
+| `t = -1` | 1 PP for 3 ranks |
+| `t = -2` | 1 PP for 4 ranks |
+| `t < 1` | `ceil(ranks / (2 − t))` PP |
 
-O aplicativo não impõe um piso arbitrário de 1 PP/5 graduações. Modificadores
-parciais dividem o efeito em grupos de graduações com o mesmo preço; cada grupo
-fracionário é arredondado para cima. Somam-se os grupos e as compras fixas,
-respeitando o mínimo de 1 PP por componente.
+The application does not impose an arbitrary floor of 1 PP/5 ranks. Partial modifiers divide the effect into groups of ranks with the same price; each fractional group is rounded up. Groups and fixed purchases are added together, respecting the minimum of 1 PP per component.
 
-Exemplo: Dano 7 custa 7 PP. Área +1 por graduação aplicada apenas às primeiras
-quatro graduações resulta em `4 × 2 + 3 × 1 = 11 PP`, antes de compras fixas.
+Example: Damage 7 costs 7 PP. Area +1 per rank applied to only the first four ranks results in `4 × 2 + 3 × 1 = 11 PP`, before fixed purchases.
 
-Opções de custo variável podem representar preço por graduação ou pacote fixo.
-Uma Imunidade funcional de 10 PP não é uma compra de 10 PP por graduação. Sentidos
-estruturados preservam cada compra e seu escopo; não substituir essas compras
-por um preço final arbitrário.
+Variable cost options can represent price per rank or fixed package. A 10 PP functional Immunity is not a 10 PP per rank purchase. Structured senses preserve each purchase and its scope; do not replace these purchases with an arbitrary final price.
 
-### Dano baseado em Força
+### Strength-based damage
 
-A opção explícita soma a Força efetiva às graduações compradas de Dano para
-perfil e CD. O preço base da Força não é comprado novamente. Extras sobre sua
-contribuição podem gerar custo adicional; flaws não devolvem o preço da Força
-natural. `affectedRanks` continua limitando a incidência dos modificadores.
-Sem a opção, arquivos antigos usam somente as graduações do efeito.
+The explicit option adds the effective Strength to the purchased Damage ranks for profile and DC. The base price of Strength is not purchased again. Extras on your contribution may generate additional costs; flaws do not return the price of Natural Strength. `affectedRanks` continues to limit the incidence of modifiers. Without the option, old files only use effect ranks.
 
-O contexto de compra considera a Força natural e os aprimoramentos compatíveis
-com a opção calculada. Força aprimorada em outro alternativo estático do mesmo
-array não aumenta o preço dos extras. Componentes vinculados contribuem juntos;
-o custo comprado permanece estável ao ativar, desativar ou trocar opções.
-Afeta Somente Outros e Força apenas para levantamento não aumentam a Força do
-usuário nesses cálculos.
+The purchase context considers the natural Strength and improvements compatible with the calculated option. Enhanced Strength on another static alternative of the same array does not increase the price of extras. Linked components contribute together. The purchased cost remains stable when activating, deactivating or exchanging options. Affects Only Others and Strength for lifting only do not increase the user's Strength in these calculations.
 
-## Vinculados, alternativos e desconto global
+## Linked, alternative and global discount
 
-Os componentes vinculados do efeito principal são somados. O custo dos
-componentes de um alternativo é calculado integralmente para comparar com o
-orçamento principal; a cobrança pelo slot do array é separada.
+The linked components of the main effect are summed. The cost of the components of an alternative is calculated in full to compare with the main budget; the charge for the array slot is separate.
 
 ```text
-array = principal + alternativos estáticos × 1
-                  + alternativos dinâmicos × 2
-                  + (base dinâmica ? 1 : 0)
-após Ativação = max(1, array − desconto de Ativação)
-PP final = max(1, após Ativação − desconto Removível)
-EP final = após Ativação
+array = main + static alternates × 1
+                  + dynamic alternates × 2
+                  + (dynamic base ? 1 : 0)
+after Activation = max(1, array − Activation discount)
+final PP = max(1, after Activation − Removable discount)
+final EP = after Activation
 ```
 
-Um alternativo estático já custa +1 PP. Marcá-lo como dinâmico muda o slot para
-+2 PP, portanto acrescenta somente 1 PP ao total. A base dinâmica custa +1 PP.
+A static alternative already costs +1 PP. Marking it as dynamic changes the slot to +2 PP, so it only adds 1 PP to the total. The dynamic base costs +1 PP.
 
-Ativação global desconta 1 PP por ação de movimento ou 2 PP por ação padrão.
-Removível desconta `ceil(custo / 5)` PP; Facilmente removível desconta o dobro.
-O cálculo usa o custo após Ativação, incluindo os slots do array. Equipamento
-não recebe esse desconto novamente, pois sua aquisição já usa EP.
+Global activation discounts 1 PP per move action or 2 PP per standard action. Removable discounts `ceil(cost / 5)` PP; Easily removable discounts double. The calculation uses the cost after Activation, including array slots. Equipment does not receive this discount again, as its purchase already uses EP.
 
-A seleção de uso permite trocar opções e distribuir graduações de arrays
-dinâmicos. A prévia da alocação inclui os extras sobre a Força natural e sobre
-os aprimoramentos de Força efetivamente alocados, comparando o consumo com o
-orçamento principal. Exceder o orçamento gera um aviso; uso simultâneo e
-restrições ficcionais permanecem sob adjudicação da mesa.
+Usage selection allows you to swap options and distribute dynamic array ranks. The allocation preview includes extras on natural Strength and actually allocated Strength enhancements, comparing consumption with the main budget. Exceeding the budget generates a warning; Concurrent use and fictional restrictions remain at the discretion of the Board.
 
-## Limites de NP e diagnósticos
+## PL limits and diagnostics
 
-| Regra | Limite |
+| Rule | Limit |
 | --- | --- |
-| Ataque que exige teste | Bônus de ataque + graduação do efeito ≤ 2 × NP |
-| Efeito de Área ou Percepção sem teste de ataque | Graduação ≤ NP |
-| Esquiva e Resistência | Soma ≤ 2 × NP |
-| Aparar e Resistência | Soma ≤ 2 × NP |
-| Fortitude e Vontade | Soma ≤ 2 × NP |
-| Todas as perícias, incluindo Combate Corpo a Corpo e à Distância | Bônus total ≤ NP + 10 |
+| Attack requiring an attack check | Attack bonus + effect rank ≤ 2 × PL |
+| Area Effect or Perception without attack roll | rank ≤ PL |
+| Dodge and Toughness | Sum ≤ 2 × PL |
+| Parry and Toughness | Sum ≤ 2 × PL |
+| Fortitude and Will | Sum ≤ 2 × PL |
+| All skills, including Close Combat and Ranged Combat | Total bonus ≤ PL + 10 |
 
-As somas permitem compensações; não existe um teto isolado de NP para cada
-defesa. Bônus de perícia inclui habilidade, compra e outros ajustes aplicáveis.
-Perícias de ataque participam do limite ofensivo correspondente. Resistência
-Impenetrável protege uma resistência existente; não aumenta o bônus de defesa.
+The sums allow for compensations; there is no isolated PL ceiling for each defense. Skill bonuses include ability, purchase and other applicable adjustments. attack skills participate in the corresponding offensive limit. Impervious Toughness protects an existing resistance; Does not increase defense bonus.
 
-Preferências controlam diagnósticos específicos. Avisos de aplicabilidade,
-incompatibilidade e repetição de modificadores não são proibições de compra.
-O salvamento exige estrutura válida, efeito selecionado, fonte resolvível dos
-modificadores e configuração obrigatória. Não afirmar que todos os flags de
-validação estão integrados: as lacunas atuais constam em Pendências.
+Preferences control specific diagnoses. Notices of applicability, incompatibility and repetition of modifiers are not purchase prohibitions. Saving requires valid structure, selected effect, resolvable source of modifiers, and mandatory configuration. Do not claim that all validation flags are integrated: current gaps are listed in Pending.
 
-## Consultas e rolagens
+## Queries and rolls
 
-Dano usa CD 15 + graduação; Aflição e Enfraquecer usam CD 10 + graduação.
-Os efeitos manuais de Dano reconhecidos usam a mesma CD, preservando o texto
-original. Nulificar usa teste oposto contra a maior graduação entre o efeito
-alvo e Vontade (ou a resistência alternativa); contra o sujeito de um efeito,
-usa somente a graduação do efeito, sem CD fixa.
+Damage uses DC 15 + rank; Affliction and Weaken use DC 10 + rank. Recognized manual Damage effects use the same DC, preserving the original text. Nullify uses opposing roll against the highest rank between the target effect and Will (or the alternative resistance); against the subject of an effect, uses only the rank of the effect, with no fixed DC.
 
-Accurate e Inaccurate acumulam todas as aplicações, respeitando os respectivos
-escopos parciais. Perícias de combate incluem Close Attack ou Ranged Attack nos
-totais e rolagens. O aviso de limite de perícia inclui os modificadores de
-vantagens e perícias utilizáveis sem treinamento, excluindo circunstâncias.
-A consulta de dano recebe o total final da resistência: falhas de 1–5, 6–10,
-11–15 e 16+ representam um a quatro graus. A consulta não aplica condições nem
-simula recuperação. Medidas usam tabelas oficiais arredondadas e extrapolação
-por duplicação fora do intervalo publicado; ver [Referências](../guides/references.md).
+Accurate and Inaccurate accumulate all applications, respecting their respective partial scopes. combat skills include Close Attack or Ranged Attack in totals and rolls. The skill limit warning includes advantage modifiers and skills usable without training, excluding circumstances. The damage query receives the final resistance total: failures of 1–5, 6–10, 11–15, and 16+ represent one to four degrees. The query does not apply conditions or simulate recovery. Measurements use official rounded tables and extrapolation by doubling outside the published range; see [References](../guides/references.md).
 
-O [painel de dados](../guides/dice-roller.md) reutiliza os bônus derivados e registra o
-resultado da sessão. Não decide sucesso, crítico, elegibilidade ou dano nem
-altera a ficha.
+The [dice roller](../guides/dice-roller.md) reuses the derived bonuses and records the session result. It does not decide success, critical, eligibility or damage nor does it change the character sheet.
 
-## Compatibilidade e verificação
+## Compatibility and verification
 
-Definições legadas cujo preço difere de uma compra nova são preservadas por
-identificador. Uma correção de catálogo não autoriza conversão silenciosa das
-fichas. Os casos de Invocar e Cura estão em
-[Regras da biblioteca](power-library-rules.md); recursos têm revisão própria em
-[Recursos](../guides/resources.md).
+Legacy settings whose price differs from a new purchase are preserved by identifier. A catalog correction does not authorize silent conversion of character sheets. The Summon and Heal cases are in [Library Rules](power-library-rules.md); resources have their own review at [resources](../guides/resources.md).
 
-Testes devem comparar entradas mecânicas com resultados fundamentados na fonte,
-incluindo graduações parciais, frações, contexto de Força e exportações.
-Expectativas da biblioteca são dados de teste, nunca parâmetros do motor.
-Ver [Guia de testes](../../src/__tests__/README.md).
+Tests should compare mechanical inputs with source-based results, including partial ranks, fractions, Force context, and exports. Library expectations are test data, never engine parameters. See [testing guide](../../src/__tests__/README.md).
 
-## Parâmetros efetivos de ação e duração
+## Effective parameters of action and duration
 
-`effectParameters` deriva parâmetros sem gravar valores na ficha nem alterar
-o preço. A resolução usa a definição específica/genérica correspondente à
-origem do modificador. Referências do Builder, ficha, recursos e biblioteca
-usam a mesma resolução; combinações ambíguas exibem parâmetros provisórios.
+`effectParameters` derives parameters without writing values to the character sheet or changing the price. Resolution uses the specific/generic definition corresponding to the origin of the modifier. Builder, character sheet, resources and library references use the same resolution; Ambiguous combinations display tentative parameters.
 
-| Modificação | Transição / comportamento | Fonte |
+| Modification | Transition / behavior | Source |
 | --- | --- | --- |
-| Reação | Padrão ou livre → reação; custo usa a ação impressa original | Handbook, p. 196 |
-| Ação Aumentada | Reação → livre → movimento → padrão | Handbook, p. 200 |
-| Ação de Variável | Movimento, livre ou reação; respeita subtipo e tier legado | Handbook, Variável |
-| Duração Aumentada | Instantâneo → concentração → sustentado → contínuo; +1 PP/graduação por etapa | Interpretação do DC Adventures adotada pelo app; estende Handbook, p. 192 |
-| Concentração (falha) | Sustentado → concentração | Handbook, Modificadores |
-| Permanente (falha genérica) | Contínuo → permanente | Handbook, Modificadores |
-| Sustentado (genérico/Proteção/Imunidade/Membros Extras) | Permanente → sustentado | Handbook, p. 198 e efeitos específicos |
-| Anular: Concentração + Sustentado | Instantâneo → concentração → sustentado | Handbook, Anular |
-| Permanente específico de Criar/Crescimento/Insubstancial/Atributo Aprimorado | Sustentado → permanente, pelo preço específico preservado | Handbook, efeitos específicos |
+| Reaction | Standard or free → reaction; cost uses original printed action | Handbook, p. 196 |
+| Increased Action | Reaction → free → move → standard | Handbook, p. 200 |
+| Variable Action | Movement, free or reaction; respects legacy subtype and tier | Handbook, Variable |
+| Increased Duration | Instantaneous → concentration → sustained → continuous; +1 PP/rank per stage | Interpretation of DC Adventures adopted by the app; extends Handbook, p. 192 |
+| Concentration (flaw) | Sustained → concentration | Handbook, Modifiers |
+| Permanent (generic flaw) | Continuous → permanent | Handbook, Modifiers |
+| Sustained (generic/Protection/Immunity/Extra Limbs) | Permanent → sustained | Handbook, p. 198 and specific effects |
+| Nullify: Concentration + Sustained | Instant → concentration → sustained | Handbook, Nullify |
+| Permanent specific to Create/Growth/Insubstantial/Enhanced Trait | Sustained → permanent, for the specific price preserved | Handbook, specific effects |
 
-Transições válidas são compostas independentemente da ordem dos modificadores.
-Duração Aumentada permite selecionar uma, duas ou três etapas; aplicações
-independentes somam etapas. O percurso termina em Contínuo; compras excedentes,
-ciclos e destinos concorrentes exigem revisão do narrador. Sustentado genérico
-+0 continua exclusivo da transição Permanente → Sustentado. A aplicação
-genérica continua permitida. Registros sem `options.subtypeId` preservam uma
-etapa e +1 por graduação, independentemente de `ranks` legado; não há migração
-nem recálculo de preços antigos. O contexto e as receitas sustentadas estão nas
-[regras da biblioteca](power-library-rules.md#aflição-sustentada).
+Valid transitions are composed regardless of the order of modifiers. Increased Duration allows you to select one, two or three steps; independent applications add up steps. The route ends in Continuous; Surplus purchases, cycles, and competing destinations require GM review. Generic Sustained +0 remains exclusive to the Permanent → Sustained transition. Generic application remains permitted. Records without `options.subtypeId` preserve one step and +1 per rank, regardless of legacy `ranks`; there is no migration or recalculation of old prices. The context and supported recipes are in [library rules](power-library-rules.md#sustained-affliction).
 
-Ação de uso, manutenção e gatilho são apresentados separadamente. Ativação
-global não muda a ação do componente. Concentração específica de Aflição e
-Enfraquecer permite repetir testes mediante ação padrão; não é a falha genérica
-nem uma autorização automática para transformar Aflição em sustentada.
+Usage, maintenance and trigger actions are presented separately. Global activation does not change the component's action. Specific concentration of Affliction and Weaken allows repeating tests as a standard action; it is not the generic flaw nor an automatic authorization to transform Affliction into sustained.
 
-## Traços aprimorados e circunstâncias
+## Enhanced Traits and Circumstances
 
-[Modificadores de traços](../guides/trait-modifiers.md) descreve os destinos opcionais e o
-estado de uso. Traço Aprimorado usa a categoria do destino no catálogo; a projeção
-altera valores associados e treinamento sem recomprar graduações naturais. Arrays
-consideram a opção ativa ou alocação dinâmica, não a soma de todos os alternativos.
-Poderes antigos sem destino não são interpretados por notas.
+[Trait modifiers](../guides/trait-modifiers.md) describes the optional targets and usage state. Enhanced Dash uses the target category in the catalog; projection changes associated values and training without repurchasing natural ranks. Arrays consider the active option or dynamic allocation, not the sum of all alternatives. Ancient powers without destiny are not interpreted by notes.
 
-Circunstâncias novas aplicam-se somente ao âmbito registrado e não compram
-traços. `otherBonus` legado mantém sua interpretação histórica. O preço de extras
-de dano baseado em Força considera a capacidade comprada; ativação não altera
-PP. Consultas, referências e diagnóstico de origem não autorizam reprecificação
-automática de modificadores legados: a correção exige revisão e backup.
+New circumstances apply only to the registered scope and do not buy traits. Legacy `otherBonus` maintains its historical interpretation. The price of Strength-based damage extras takes into account the ability purchased; activation does not change PP. Queries, references and source diagnosis do not authorize automatic repricing of legacy modifiers: correction requires review and backup.

@@ -1,124 +1,50 @@
-# Modificadores de traços e aprimoramentos
+# Trait Modifiers and Enhancements
 
-## Controles da ficha
+## Character sheet controls
 
-Atributos, defesas e perícias oferecem um botão **+** que abre o modal
-**Ajustes**. O contador indica as fontes e circunstâncias associadas, inclusive
-as fontes desligadas e os alternativos fora de uso. Os cartões de atributos
-mostram o valor natural e a composição do teste: com natural 2 e aprimoramento
-5, o teste exibe `+5 = +7`; com circunstância +2, exibe `+5 +2 = +9`. A descrição
-do teste identifica cada parcela e acompanha a rolagem. Não há indicador
-efetivo separado nem listas permanentes de ajustes; a altura do cartão é
-independente dos aprimoramentos ativos. No modal, **Adicionar modificador** abre os campos
-opcionais. Um ajuste de circunstância registra valor,
-origem/condição, âmbito e estado ativo; pode ser editado, removido ou desligado.
-±2 e ±5 são orientações do Handbook para situações menores e maiores, sem
-limite artificial no editor. Um ajuste em teste não compra graduações, concede
-treinamento ou modifica todos os traços associados ao atributo.
+abilities, defenses and skills offer a **+** button that opens the modal
+**Adjustments**. The counter indicates sources and associated circumstances, including sources turned off and alternatives out of use. Ability cards show the natural value and composition of the test: with natural 2 and enhancement 5, the test displays `+5 = +7`; with circumstance +2, it displays `+5 +2 = +9`. The test description identifies each installment and accompanies the roll. There is no separate effective indicator or permanent adjustment lists; card height is independent of active enhancements. In the modal, **Add Modifier** opens the optional fields. A circumstance adjustment records value, origin/condition, scope, and active state; can be edited, removed or turned off. ±2 and ±5 are Handbook guidelines for minor and major situations, with no artificial limit in the editor. A test adjustment does not buy ranks, grant training, or modify all traits associated with the ability.
 
-Esquiva e Aparar permitem distinguir ajustes no teste de ajustes na defesa
-ativa. Modificadores novos de circunstância não são tratados como graduações
-para limites de NP. O usuário/narrador continua responsável pelas condições
-e exceções específicas da origem indicada.
+Dodge and Parry allow you to distinguish test adjustments from active defense adjustments. New circumstance modifiers are not treated as ranks for PL limits. The user/GM remains responsible for the specific conditions and exceptions of the indicated origin.
 
-O campo de perícia `otherBonus` conserva a interpretação histórica, inclusive
-valores negativos. Campos vazios ficam ocultos e podem ser adicionados pelo
-mesmo botão; entradas preenchidas continuam visíveis. Não há conversão
-automática desse bônus em circunstância ou aprimoramento. Perícias com bônus
-manual e zero graduações também aparecem no PDF preenchido.
+The `otherBonus` skill field retains historical interpretation, including negative values. Empty fields are hidden and can be added using the same button; completed entries remain visible. There is no automatic conversion of this bonus into a circumstance or improvement. skills with manual bonuses and zero ranks also appear in the completed PDF.
 
-## Aprimoramento por poder
+## Power enhancement
 
-A opção de aprimoramento cria um poder no Builder ou direciona um componente
-existente. Poderes com `enhancedTarget` aparecem automaticamente no modal do
-traço após salvar, sem copiar suas graduações para campos naturais. Cada fonte
-oferece referência rápida e edição do poder de origem. A graduação é editada
-na compra original; a ficha mostra o valor efetivo e a fonte com atalho para
-editar. Atributos/defesas/perícias mantêm
-campos de compra natural separados. O destino também pode ser uma perícia com
-especialização ainda não comprada naturalmente.
+The enhance option creates a power in the Builder or targets an existing component. Powers with `enhancedTarget` automatically appear in the trait modal after saving, without copying their ranks to natural fields. Each source offers quick reference and source power editing. The rank is edited upon original purchase; the character sheet shows the effective value and the font with a shortcut to edit. abilities/defenses/skills maintain separate natural draw fields. The target can also be a skill with a specialization not yet purchased naturally.
 
-Traço Aprimorado usa o custo do destino no catálogo: atributo 2 PP/graduação,
-defesa 1 PP/graduação, perícia 1 PP por duas graduações, antes dos modificadores
-e arredondamento canônico. Força natural 2 e aprimoramento 5 resultam em Força
-7 e custo total 14 PP. Não são cobradas novamente as cinco graduações como
-naturais. Agilidade afeta Esquiva, iniciativa e perícias; Luta afeta Aparar e
-ataques; Vigor afeta Fortitude e Resistência. Força aprimorada afeta dano
-baseado em Força. Atributos ausentes não ganham aplicação automática.
+Enhanced Trait uses the fate cost in the catalog: ability 2 PP/rank, defense 1 PP/rank, skill 1 PP for two ranks, before modifiers and canonical rounding. Natural Strength 2 and Enhancement 5 result in Strength 7 and total cost 14 PP. The five ranks are not charged again as natural. Agility affects Dodge, initiative and skills; Fighting affects Parry and attacks; Stamina affects Fortitude and Endurance. Enhanced Strength affects Strength-based damage. Missing abilities do not gain automatic application.
 
-Resistência não oferece compra natural direta. Criar um aprimoramento nessa
-linha abre Proteção; poderes e Rolamento Defensivo continuam fontes de
-Resistência. Ajustes de testes não equivalem a aumentar a defesa.
+Resistance does not offer direct natural purchase. Creating an enhancement in this line opens Protection; Powers and Defensive Rolling remain sources of Resistance. Test adjustments do not equate to increasing defense.
 
-O editor de Traço Aprimorado reúne categoria e destino. A seleção do destino
-define a categoria canônica de custo; a prévia usa o motor de preços existente.
-Perícias oferecem busca, especializações existentes e criação de uma nova
-especialização. A mesma interface atende efeitos básicos, Linked e alternativos.
-A categoria também permite conservar uma compra sem associação automática.
+The Enhanced Dash editor brings category and target together. Target selection defines the canonical cost category. The preview uses the existing pricing engine. skills offer searching, existing specializations, and creating a new specialization. The same interface serves basic, Linked and alternative effects. The category also allows you to save a purchase without automatic association.
 
-Definir pela primeira vez um destino em poder antigo sem associação apresenta
-custo atual/proposto e aviso sobre possível inclusão manual prévia do bônus. O sistema não deduz graduações
-naturais nem interpreta notas. Cancelar o diálogo ou o Builder não grava dados.
-Vantagens e extras de Traço Aprimorado conservam o preço, mas não recebem
-aplicação automática como atributos, defesas ou perícias.
+Defining a destination in old possession without association for the first time presents current/proposed cost and warning about possible manual prior inclusion of the bonus. The system does not deduce natural ranks or interpret grades. Cancel the dialog or the Builder does not write data. Enhanced Trait perks and extras retain their price, but do not receive automatic application like abilities, defenses or skills.
 
-## Estado de uso
+## Usage status
 
-O estado de uso é gerenciado no modal **Ajustes** de cada traço, incluindo
-fontes de Resistência como Proteção. Poderes, equipamentos legados e recursos
-associados também oferecem **Aprimoramentos**, permitindo gerenciar fontes
-sem destino e a transferência explícita de aprimoramentos de veículos/bases.
-A ficha não possui uma seção separada de uso.
+The usage state is managed in the **Adjustments** modal for each trait, including Resistance sources such as Protection. Powers, legacy equipment, and associated resources also provide **Enhancements**, allowing you to manage untargeted sources and explicitly transfer vehicle/base upgrades. The character sheet does not have a separate usage section.
 
-As fontes permanecem visíveis quando desligadas, sem alocação, em outra opção
-do array, destinadas ao recurso, com destino ausente/inválido ou substituídas
-por uma fonte mais forte. A aplicação manual de vantagens/extras é identificada
-separadamente. Os avisos de regras são exibidos junto da fonte.
-Poderes próprios começam ativos no efeito base. Alternativos comuns selecionam
-uma opção; componentes Linked dessa opção são simultâneos. Em arrays dinâmicos,
-a alocação permite distribuir graduações entre opções dinâmicas e compara seu
-custo canônico ao orçamento base. A prévia exibe PP alocados e orçamento;
-excesso gera aviso. Aprimoramentos Permanentes continuam ativos quando se desliga uma opção que também contém outros efeitos.
+Sources remain visible when turned off, unallocated, in another option in the array, assigned to the resource, with a missing/invalid destination or replaced by a stronger source. Manual application of perks/extras is identified separately. Rule warnings are displayed next to the source. Own powers start active at base effect. Common alternatives select an option; Linked components of this option are simultaneous. In dynamic arrays, allocation allows you to distribute ranks between dynamic options and compares their canonical cost to the base budget. The preview displays allocated PP and budget; Excess generates warning. Permanent Enhancements remain active when you turn off an option that also contains other effects.
 
-As escolhas pertencem ao personagem e à origem do poder. Veículos e bases não
-transferem aprimoramentos ao personagem sem escolha explícita. Equipamentos
-seguem a política existente de fonte mais forte; suas contribuições não se
-acumulam todas. Ligar, desligar e selecionar alternativos alteram valores em
-uso, sem recalcular o preço da compra salva. Extras de dano baseado em Força
-usam a capacidade de Força aprimorada comprada para precificação, independente
-do estado ativo, para evitar mudanças de PP ao alternar poderes.
+The choices pertain to the character and the origin of the power. Vehicles and bases do not transfer improvements to the character without explicit choice. Equipment follows the existing strongest source policy; your contributions do not all accumulate. Turning on, off and selecting alternates changes in-use values without recalculating the saved purchase price. Strength-based damage extras use the purchased Enhanced Strength ability for pricing, regardless of active state, to prevent PP changes when switching powers.
 
-Ficha, rolagens, avisos de NP, PDF e Excel usam projeções compartilhadas. Os
-resumos de pontos usam as compras originais. Exportações apresentam as fontes
-dos modificadores separadas dos valores naturais.
+character sheets, rolls, PL notices, PDF and Excel use shared projections. Point summaries use original purchases. Exports present the sources of modifiers separate from the natural values.
 
-## Persistência e compatibilidade
+## Persistence and compatibility
 
-Schema de personagem 2.3.0 acrescenta somente contratos opcionais:
+Character Schema 2.3.0 adds only optional contracts:
 
-- `components[].enhancedTarget`: destino de atributo, defesa ou perícia/subtipo.
-- `traitModifiers[]`: identidade, destino, valor, origem, âmbito e estado ativo.
-- `powerUsage`: escolhas por chave `power:<id>`, `equipment:<id>` ou
-  `resource:<resourceId>:<powerId>`, com opção, alocações e destinatário.
+- `components[].enhancedTarget`: target ability, defense or skill/subtype.
+- `traitModifiers[]`: identity, destination, value, origin, scope and active state.
+- `powerUsage`: choices by key `power:<id>`, `equipment:<id>` or `resource:<resourceId>:<powerId>`, with option, allocations and recipient.
 
-JSON, JSONL, rascunhos e recursos preservam esses campos. Duplicação troca
-identidades próprias e remapeia suas escolhas; referências a recursos
-compartilhados continuam compartilhadas. Abrir uma ficha antiga não cria esses
-campos. Aprimoramentos sem destino mantêm valores e custos legados e mostram
-aviso para revisão explícita. Importação do formato plano 1.0 preserva categoria
-de custo e configuração opcionais presentes no arquivo ao criar o componente.
+JSON, JSONL, drafts, and resources preserve these fields. Duplication swaps your own identities and remaps your choices; references to shared resources remain shared. Opening an old character sheet does not create these fields. Untargeted enhancements maintain legacy values and costs and show explicit review notice. Flat format 1.0 import preserves optional cost category and configuration present in the file when creating the component.
 
-## Fontes e manutenção
+## Sources and maintenance
 
-Handbook Deluxe: circunstâncias p. 15; atributos aprimorados p. 108; defesas e
-Resistência p. 110–111; perícias p. 112; Traço Aprimorado p. 158. A apresentação
-por botão é uma decisão de interface, mantendo a distinção entre compra e uso.
+Deluxe Handbook: circumstances p. 15; improved abilities p. 108; defenses and Resistance p. 110–111; skills p. 112; Enhanced Trait p. 158. Presentation by button is an interface decision, maintaining the distinction between purchase and use.
 
-`traitValues`, `powerUsage`, `traitTargets` e `pricingStrength` concentram as
-projeções. `traitContracts`, `traitValues`, `powerUsage` e `traitCompatibility`
-cobrem contratos, preços, propagação, arrays e importação/exportação histórica.
+`traitValues`, `powerUsage`, `traitTargets` and `pricingStrength` concentrate the projections. `traitContracts`, `traitValues`, `powerUsage`, and `traitCompatibility` cover contracts, pricing, seeding, arrays, and historical import/export.
 
-`traitSources` fornece um inventário somente de leitura das fontes e estados
-para os modais, incluindo fontes inativas. Seu cache acompanha a projeção
-compartilhada. `traitSources.test.ts` cobre a consulta sem alterações na ficha,
-arrays, permanentes, aplicação manual, recursos e política de armaduras.
+`traitSources` provides a read-only inventory of sources and states for modals, including inactive sources. Its cache tracks the shared projection. `traitSources.test.ts` covers read-only queries, arrays, permanent effects, manual activation, resources and armor rules.

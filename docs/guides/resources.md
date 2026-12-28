@@ -1,190 +1,88 @@
-# Recursos
+# Resources
 
-A biblioteca guarda recursos reutilizáveis; cada ficha mantém seus vínculos, sem
-copiar poderes para o personagem. A forma de aquisição define a cobrança:
-dispositivos usam PP; equipamento comum, veículos e bases usam EP. O mestre decide
-qual classificação é adequada à série.
+The library stores reusable resources; each character sheet maintains its links, without copying powers to the character. The form of acquisition defines the charge: devices use PP; Common equipment, vehicles and bases use EP. The GM decides which rank is appropriate for the series.
 
-A referência normativa é o [Hero's Handbook Deluxe fornecido](<../sources/Mutants & Masterminds 3 - Heros Handbook Deluxe.md>),
-pp. 135, 209–214, 221–223 e 226–230. Quando exemplos editoriais de veículos
-divergem das tabelas normativas, o cálculo usa as tabelas e fórmulas normativas.
+The normative reference is Deluxe Hero's Handbook, pp. 135, 209–214, 221–223 and 226–230. When editorial examples of vehicles differ from the normative tables, the calculation uses the normative tables and formulas.
 
-## Usar a biblioteca e vincular à ficha
+## Use the library and link to the character sheet
 
-Crie ou edite o recurso na aba **Recursos**, depois use **Adicionar recurso** na
-ficha. A seleção e os cartões acompanham a ordem alfabética do idioma ativo.
-Na aba **Recursos**, a busca encontra nomes, notas, características, descritores
-e efeitos dos poderes, incluindo movimento e efeitos alternativos. A busca ignora
-acentos e maiúsculas e reconhece os nomes dos efeitos em português e inglês.
-Combine os filtros de **Tipo** e **Forma de aquisição** (PP ou EP) para reduzir a
-lista; **Limpar filtros** restaura a visualização completa. Esses controles apenas
-filtram a biblioteca e não alteram recursos ou fichas salvas.
+Create or edit the resource in the **resources** tab, then use **Add resource** in the character sheet. The selection and cards follow the alphabetical order of the active language. In the **resources** tab, the search finds names, notes, characteristics, descriptors and effects of powers, including movement and alternative effects. The search ignores accents and capital letters and recognizes the names of effects in Portuguese and English. Combine the **Type** and **Acquisition method** (PP or EP) filters to reduce the list; **Clear filters** restores the full view. These controls only filter the library and do not change saved resources or character sheets.
 
-O atalho **Criar recurso** na seção de recursos da ficha abre um seletor de tipo
-e direciona para **Recursos** com o editor de criação correspondente aberto.
-O recurso só é salvo ao confirmar; depois, use **Adicionar recurso** para vinculá-lo.
-A biblioteca é compartilhada por todas as fichas deste navegador: editar um
-recurso vinculado altera sua apresentação e seus valores nas fichas associadas.
+The **Create resource** shortcut in the resources section of the character sheet opens a type selector and points to **resources** with the corresponding creation editor open. The resource is only saved when confirmed; then use **Add resource** to link it. The library is shared by all character sheets in this browser: editing a linked resource changes its presentation and values in the associated character sheets.
 
-O cartão mostra traços, características, notas, sistemas/efeitos e o custo.
-**Custo total** abre o detalhamento. Características têm nome, graduação e notas;
-edições preservam seus IDs. Alterar o tamanho de um veículo preserva os aumentos
-comprados sobre os valores básicos de Força, Defesa e Resistência.
+The card shows traits, characteristics, notes, systems/effects and the cost.
+**Total cost** opens the details. Characteristics have a name, rank and grades; edits preserve their IDs. Changing a vehicle's size preserves purchased increases to base Strength, Defense, and Endurance values.
 
-Na ficha e na biblioteca, o nome do poder, cada efeito e cada modificador abrem
-uma referência de regras ao clicar; passar o mouse também mostra a descrição.
-Efeitos alternativos, movimento de veículos, sistemas e efeitos de bases usam
-essa mesma consulta. O lápis ao lado do poder abre seu Builder; na ficha, o
-atalho muda para **Recursos** e abre diretamente o poder selecionado. O lápis
-no cabeçalho do recurso abre seus dados gerais. Consultar ou cancelar a edição
-não altera a ficha nem o recurso.
+In the character sheet and library, the name of the power, each effect and each modifier opens a rules reference when clicked; Hovering also shows the description. Alternate effects, vehicle movement, systems, and base effects all use this same query. The pencil next to the power opens your Builder; in the character sheet, the shortcut changes to **resources** and directly opens the selected power. The pencil in the resource header opens its general data. Consult or cancel the edit does not change the character sheet or the resource.
 
-**Duplicar recurso** (ícone de cópia no cartão da biblioteca) cria imediatamente
-um item independente e abre seus dados para renomear. O nome inicial recebe
-**(cópia)** e um número quando necessário. Cancelar essa edição mantém a cópia
-já criada. Poderes, componentes, efeitos alternativos e características recebem
-IDs novos; notas, modificadores, aquisição e configurações de bases são
-preservados. A cópia não é vinculada automaticamente a nenhuma ficha; editar
-seus poderes não modifica o original ou os vínculos existentes. Essas ações
-não exigem migração nem mudam o formato das fichas ou da biblioteca.
+**Duplicate resource** (copy icon on library card) immediately creates an independent item and opens its data for renaming. The initial name receives
+**(copy)** and a number when necessary. Canceling this edit keeps the copy already created. Powers, components, alternative effects and traits receive new IDs; notes, modifiers, acquisition and base configurations are preserved. The copy is not automatically linked to any character sheet; editing your powers does not change the original or existing bonds. These actions do not require migration or change the format of character sheets or the library.
 
-Em **Propriedade e custo**, o vínculo permite marcar um item como gratuito,
-definir uma contribuição em EP e atribuir um grupo alternativo. Um dispositivo
-não oferece divisão em EP. A informação das contribuições locais considera
-somente as fichas abertas; outros integrantes da campanha podem estar ausentes.
+Under **Ownership and Cost**, the link allows you to mark an item as free, set an EP contribution, and assign an alternative group. A device does not provide EP splitting. Information on local contributions only considers open character sheets; other campaign members may be absent.
 
-## Custos e contexto do Builder
+## Builder costs and context
 
-### Configurações de Variável
+### Variable Settings
 
-Na ficha, cada efeito Variável de um poder pessoal ou de um recurso equipado
-tem sua própria reserva de 5 PP por graduação. O Builder permite nomear a
-reserva e registrar seu escopo. O cartão mostra a configuração ativa e o uso
-da reserva. Use **Configurar Variável** ou **Trocar configuração** para abrir
-a lista completa e criar, editar, aplicar ou encerrar uma configuração.
+On the character sheet, each Variable effect of a personal power or equipped resource has its own pool of 5 PP per rank. Builder allows you to name the reservation and register its scope. The card shows the active configuration and reservation usage. Use **Set Variable** or **Switch Setting** to open the full list and create, edit, apply, or close a setting.
 
-Ao editar, **Usar da biblioteca** copia efeitos e modificadores para o mesmo
-Builder dos poderes comuns. O custo da configuração consome a reserva apenas
-quando aplicada. O total de compra continua contando o efeito Variável e os
-demais efeitos comprados no poder ou dispositivo. Uma configuração acima da
-reserva pode ser salva para revisão. Os avisos de NP da ficha seguem as
-preferências de validação.
+When editing, **Use from Library** copies effects and modifiers to the same Builder as common powers. The configuration cost consumes the reservation only when applied. The purchase total continues to count the Variable effect and other effects purchased on the power or device. A configuration above the reserve can be saved for review. Character sheet PL warnings follow validation preferences.
 
-O jogador decide quando reconfigurar e quando encerrar a manutenção conforme
-a ação e duração exibidas. Ao desvincular o recurso ou sair do ramo que
-oferece aquela fonte, a configuração deixa de contribuir e continua salva.
-O acompanhamento manual está disponível deixando a reserva sem alocação.
+The player decides when to reconfigure and when to end maintenance depending on the displayed action and duration. When unlinking the resource or leaving the branch that offers that source, the configuration stops contributing and remains saved. Manual tracking is available leaving the reservation unallocated.
 
-| Recurso | Cobrança e comportamento |
+| resources | Billing and behavior |
 |---|---|
-| Dispositivo | Custo do poder em PP, com a opção Removível/Facilmente removível. Entra uma única vez no total de PP; não consome a reserva de EP. |
-| Equipamento | Custo do efeito em EP, sem desconto Removível. A vantagem Equipamento fornece 5 EP por graduação. |
-| Veículo | Tamanho e aumentos dos traços + características + movimento + sistemas, em EP. O Builder de movimento e de sistemas usa a Força do veículo; o operador fornece os demais atributos de ataque. |
-| Base | Tamanho, +2 Resistência por EP, características e 1 EP por característica Efeito/Sistema de defesa. O custo subjacente do efeito é comparado com 2×NP. |
-| Item gratuito | Mantém seus efeitos e sua descrição, mas cobra zero na unidade correspondente. |
-| Grupo alternativo | Maior custo cobrado + 1 EP por adicional. A ficha guarda a identificação do grupo em seu vínculo. |
-| Base compartilhada | Sua contribuição é paga separadamente dos grupos de bases pessoais. |
+| Device | Power cost in PP, with the Removable/Easily removable option. Enter the total PP once; Does not consume EP pool. |
+| Equipment | Effect cost in EP, no discount Removable. The Equipment perk provides 5 EP per rank. |
+| Vehicle | Size and increases of traits + characteristics + movement + systems, in EP. The Motion and Systems Builder uses the vehicle's Strength; the operator provides the other attack abilities. |
+| Base | Size, +2 Resistance per EP, characteristics and 1 EP per characteristic Defense Effect/System. The underlying cost of the effect is compared to 2×PL. |
+| Free Item | It maintains its effects and description, but charges zero in the corresponding unit. |
+| Alternative group | Higher cost charged + 1 EP per additional. The character sheet stores the group identification in its link. |
+| Shared base | Your contribution is paid separately from personal base groups. |
 
-Em bases, escolha o NP da série ou o valor combinado com o mestre, o tipo da
-característica (**Efeito** ou **Sistema de defesa**) e o alvo (**Base**, **Ocupantes**
-ou **Ambos**). Sistemas de defesa recebem bônus de ataque igual ao NP da base.
-O Builder distingue o custo subjacente em PP do custo de 1 EP da característica.
-Os avisos de custo, NP e alvo são orientativos; não impedem salvar.
+In bases, choose the PL of the series or the value combined with the GM, the characteristic type (**Effect** or **Defense System**) and the target (**Base**, **Occupants** or **Both**). Defense systems receive an attack bonus equal to the base's PL. The Builder distinguishes the underlying PP cost from the 1 EP cost of the trait. Cost, PL and target warnings are for guidance; do not prevent saving.
 
-O movimento de veículos usa um poder completo: efeito, graduações,
-Extras/Flaws, Linked e modos alternativos. O movimento configurado substitui o
-custo da antiga Velocidade; não é somado a ele. Movimento já presente em sistemas
-pode ser indicado durante a revisão para evitar cobrança dupla.
+Vehicle movement uses a complete power: effect, ranks, Extras/Flaws, Linked and alternative modes. The configured movement replaces the cost of the old Speed; is not added to it. Movement already present in systems can be indicated during the review to avoid double billing.
 
-Exemplos de cálculo:
+Calculation examples:
 
-- Efeito de 10 PP com Removível: **8 PP** como dispositivo; **10 EP** como equipamento.
-- Veículo Enorme com Voo 7, sem outros aumentos: **2 + 14 = 16 EP**.
-- Sistema de Dano 5 baseado em Força, com Alcance aumentado, em veículo FOR 8:
-  **18 EP**, graduação efetiva 13, Resistência CD 28.
-- Veículos alternativos de 8 e 6 EP: **9 EP** no grupo.
-- Base Média, Resistência 10 e três características: **6 EP**.
-- Cura 30 em base NP 10: característica de **1 EP**, efeito de **60 PP** e aviso
-  sobre o limite de **20 PP**; a decisão permanece com a mesa.
+- 10 PP Effect with Removable: **8 PP** as device; **10 EP** as equipment.
+- Huge Vehicle with Flight 7, no other boosts: **2 + 14 = 16 EP**.
+- Damage System 5 based on Strength, with increased Range, on STR 8 vehicle: **18 EP**, effective rank 13, Resistance DC 28.
+- Alternative 8 and 6 EP vehicles: **9 EP** in the group.
+- Medium Base, Resistance 10 and three characteristics: **6 EP**.
+- Heals 30 on PL 10 base: characteristic of **1 EP**, effect of **60 PP** and warning about the limit of **20 PP**; the decision remains with the table.
 
-Extras e Flaws genéricos continuam disponíveis conforme a política do jogador.
-Apenas modificadores específicos de um poder são restringidos ao próprio efeito.
-As mensagens existentes de diagnóstico de modificadores foram preservadas.
+Extras and generic Flaws remain available according to the player's policy. Only specific modifiers of a power are restricted to the effect itself. Existing modifier diagnostic messages have been preserved.
 
-## Compatibilidade e revisão de dados antigos
+## Compatibility and legacy data review
 
-O schema atual da ficha é **2.2.0**; seus vínculos de recursos mantêm o formato
-existente. O envelope de rascunho usa versão 1. A biblioteca e o apêndice de
-recursos usam versão 2 e aceitam versão 1, inclusive poderes antigos no formato
-plano. A compatibilidade é de leitura de dados antigos pela
-aplicação nova; exportações da biblioteca v2 exigem uma aplicação que entenda v2.
+The current character sheet schema is **2.2.0**; your resource bindings maintain the existing format. The draft envelope uses version 1. The library and resource appendix use version 2 and accept version 1, including old powers in flat format. Compatibility is for reading old data by the new application; v2 library exports require an application that understands v2.
 
-A mudança acrescenta `costMode`/`costReviewRequired`, `movement`/
-`movementReviewRequired` e `powerLevel`/`effectSettings`. Conserva IDs, nomes,
-notas, sistemas, poderes, vínculos e extensões desconhecidas dos recursos.
-O movimento já configurado é conservado mesmo quando um arquivo contém uma
-marcação de revisão desatualizada. Campanha e histórico de PP não são migrados
-por esta atualização.
+The change adds `costMode`/`costReviewRequired`, `movement`/`movementReviewRequired` and `powerLevel`/`effectSettings`. Preserves IDs, names, notes, systems, powers, links and unknown extensions of resources. The already configured movement is preserved even when a file contains an outdated revision mark. Campaign and PP history are not migrated by this update.
 
-Recursos antigos ambíguos abrem uma revisão depois que o rascunho foi carregado:
+ambiguous old resources open a review after the draft has been uploaded:
 
-- Dispositivo antigo continua em EP até escolher explicitamente sua aquisição.
-- Velocidade antiga mantém o custo anterior até revisar seu modo de movimento.
-- Base antiga solicita o NP; a proposta inicial vem do personagem ativo e pode
-  ser alterada antes de aplicar.
-- Cada item mostra o custo antes e depois. **Revisar depois** mantém as escolhas
-  antigas; a revisão pode ser retomada pelo aviso na biblioteca.
+- Old device remains in EP until you explicitly choose to purchase it.
+- Old speed maintains the previous cost until you revise your movement mode.
+- Old base requests PL; the initial proposal comes from the active character and can be changed before applying.
+- Each item shows the cost before and after. **Review later** keeps old choices; review may be resumed by notice in the library.
 
-Antes da primeira atualização/recuperação e antes de uma substituição ou revisão,
-a biblioteca original é preservada e conferida em
-`mm3e-resources-before-1.18-v1`. Uma cópia já existente não é sobrescrita.
-Isso também cobre uma importação que tenha gravado metadados v2 antes da revisão.
-A exportação preventiva de atualização inclui os backups locais; restaurar seu
-snapshot bruto exige nova revisão pela versão instalada.
+Before the first update/recovery and before a replacement or revision, the original library is preserved and checked into `mm3e-resources-before-1.18-v1`. An existing copy is not overwritten. This also covers an import that has written v2 metadata prior to review. Preemptive update export includes local backups; Restoring your raw snapshot requires another revision by the installed version.
 
-Não há cópia automática do poder de um dispositivo para `character.powers`.
-Seu custo é derivado do vínculo e contabilizado uma única vez em Poderes/PP.
-Os valores podem mudar pelas correções ou por uma escolha revisada, sem apagar
-as escolhas da ficha.
+There is no automatic copying of power from a device to `character.powers`. Its cost is derived from the link and counted once in Powers/PP. The values can change due to corrections or a revised choice, without deleting the choices from the character sheet.
 
-## Recuperação e importação
+## Recovery and import
 
-Recursos salvos antes de configurar seu poder podem manter o componente inicial
-do Builder (efeito vazio, graduação 1, sem modificadores ou configurações).
-Esse estado é aceito na importação de ficha, rascunho e biblioteca, preservando
-o recurso e seus vínculos sem reescrever dados. A exceção vale apenas para esse
-componente inicial intacto; poderes de personagem, efeitos desconhecidos e
-recursos parcialmente configurados continuam sujeitos à validação normal.
-Erros nos poderes de recursos identificam o caminho `resources.<índice>`,
-incluindo o poder, movimento, sistema ou efeito correspondente.
+Resources saved before setting your power can keep the initial Builder component (empty effect, rank 1, no modifiers or settings). This state is accepted when importing character sheets, drafts and libraries, preserving the resource and its links without rewriting data. The exception only applies to this intact initial component; character powers, unknown effects and partially configured resources remain subject to normal validation. Errors in resource powers identify the `resources.<index>` path, including the corresponding power, move, system, or effect.
 
-Um recurso inválido não esconde os válidos. Itens inválidos e UUIDs duplicados
-ficam preservados na área `quarantined` da biblioteca, com aviso e exportação do
-conteúdo original. Corrija os originais em uma cópia de arquivo antes de importar
-uma biblioteca reparada. A aplicação conserva os registros isolados como fonte
-de recuperação; não os descarta ao salvar outros itens.
+An invalid resource does not hide valid ones. Invalid items and duplicate UUIDs are preserved in the `quarantined` area of the library, with warning and export of the original content. Repair the originals in an archive copy before importing a repaired library. The application keeps isolated records as a source of recovery; does not discard them when saving other items.
 
-Conteúdo ilegível ou de uma versão desconhecida não é substituído por uma escrita
-normal. Uma restauração explícita preserva seus bytes em
-`mm3e-resource-recovery-v1`; se essa cópia não puder ser protegida, a ação falha.
+Content that is illegible or of an unknown version is not replaced with normal writing. An explicit restore preserves your bytes in `mm3e-resource-recovery-v1`; if that copy cannot be protected, the action fails.
 
-Todo comando confirma a gravação antes de publicar a mudança ou mover o histórico.
-Falhas mantêm o editor aberto e o estado anterior. Escritas de uma janela com uma
-biblioteca desatualizada são recusadas: recarregue para usar a versão atual.
-Essa proteção detecta alterações entre operações; localStorage não fornece
-transações atômicas entre processos nem sincronização de campanhas.
+Every command confirms the recording before publishing the change or moving the history. Failures keep the editor open and the previous state. Writes from a window with an outdated library are refused: reload to use the current version. This protection detects changes between operations; localStorage does not provide atomic cross-process transactions or campaign synchronization.
 
-Ao importar uma ficha com recursos de UUID já conhecido e conteúdo diferente,
-escolha **Manter as versões locais**, **Atualizar a biblioteca compartilhada** ou
-**Importar cópias independentes**. A atualização compartilhada afeta todos os
-vínculos; a cópia remapeia somente os vínculos da ficha recebida. Cancelar mantém
-a biblioteca e as fichas. A gravação é adiada até resolver também um eventual
-conflito de identidade da ficha. Atualizações/substituições de importação guardam
-um backup verificado em `mm3e-resource-library-import-backup-v1`.
+When importing a character sheet with already known UUID resources and different content, choose **Keep local versions**, **Update shared library** or
+**Import independent copies**. The shared update affects all links; the copy remaps only the links from the received character sheet. Canceling keeps the library and character sheets. The recording is postponed until a possible identity conflict of the character sheet is also resolved. Import updates/replaces save a verified backup in `mm3e-resource-library-import-backup-v1`.
 
-Apêndices malformados, UUIDs duplicados e referências ausentes na importação de
-ficha são recusados com explicação, antes de gravar. JSON/JSONL transportam os
-campos novos. PDF HTML e Excel usam os mesmos custos efetivamente cobrados,
-unidades, grupos e contribuições da ficha, além de movimento, características,
-notas e contexto da base. O PDF legado conserva seus dez campos de equipamento
-com os mesmos custos; continua sujeito aos limites fixos do formulário oficial.
+Malformed appendices, duplicate UUIDs, and missing references in character sheet import are rejected with explanation, before saving. JSON/JSONL carry the new fields. PDF HTML and Excel use the same costs actually charged, units, groups and contributions from the character sheet, in addition to movement, characteristics, notes and context from the base. The legacy PDF retains its ten equipment fields at the same costs; remains subject to the fixed limits of the official form.

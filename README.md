@@ -26,9 +26,7 @@ Create and edit Mutants & Masterminds 3e character sheets in your browser. The b
 
 ## Power Builder
 
-Select modifiers on the left, edit the current effect in the center and switch between linked and alternate effects on the right.
-
-In Apollo's Solar Arrow, Damage costs 16 PP and Weaken costs 12 PP. Three alternate effects add 3 PP. Adding one rank of Accurate raises the total from 31 to 32 PP. It also triggers a PL 10 warning because the attack bonus (+13) and Damage rank (8) add up to 21, one above the limit.
+Create and customize powers from scratch or start with a preset from the Power Library. The builder handles cost calculations and rule validation.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/power-builder.webp">

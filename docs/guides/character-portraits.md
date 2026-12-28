@@ -1,132 +1,58 @@
-# Retratos de personagens
+# Character portraits
 
-Clique no ícone de pessoa ou no retrato no cabeçalho da ficha para abrir o
-editor. A prévia pode ser ampliada; escolher uma nova imagem não modifica a
-ficha até clicar em **Salvar retrato**. Cancelar mantém o retrato anterior.
+Click the person or portrait icon in the character sheet header to open the editor. The preview can be enlarged; Choosing a new image does not modify the character sheet until you click **Save portrait**. Cancel keeps the previous portrait.
 
-## Link da imagem
+## Image link
 
-Informe um endereço HTTPS direto de imagem e carregue a prévia. Ao salvar,
-`header.portraitUrl` acompanha o JSON da ficha, junto do modo de encaixe
-quando ele foi escolhido. A imagem fica em um
-banco IndexedDB separado sempre que o servidor permite baixá-la.
+Enter a direct HTTPS address for the image and upload the preview. When saving, `header.portraitUrl` accompanies the JSON of the character sheet, along with the docking mode when it was chosen. The image is in a separate IndexedDB database whenever the server allows you to download it.
 
-O app usa essa cópia local nas próximas aberturas. **Atualizar imagem** permite
-renovar o conteúdo quando o endereço continua igual. Em outro navegador, o
-app tenta baixar novamente pelo endereço exportado.
+The app uses this local copy for subsequent opens. **Update image** allows you to renew the content when the address remains the same. In another browser, the app tries to download again from the exported address.
 
-Alguns servidores permitem mostrar a imagem, mas bloqueiam o download por
-CORS. Nesses casos, o editor informa **Disponível apenas pelo link; sem cópia
-offline**. É possível salvar o link após a prévia carregar; a imagem depende
-de conexão e da disponibilidade do servidor. Links que não carregam não podem
-ser aplicados pelo editor. Arquivos locais são uma alternativa.
+Some servers allow showing the image, but block the download via CORS. In these cases, the editor informs **Available only via link; no offline copy**. You can save the link after the preview loads. The image depends on connection and server availability. Links that do not load cannot be applied by the editor. Local files are an alternative.
 
-## Arquivo deste dispositivo
+## File for this device
 
-O aviso aparece antes da seleção:
+The warning appears before the selection:
 
-> Esta imagem será salva apenas neste navegador. Para levá-la a outro navegador
-> ou dispositivo, escolha incluir as imagens ao exportar a ficha ou o rascunho
-> em ZIP. O JSON e o JSONL isolados não incluem imagens. Se você limpar os dados
-> do site, poderá restaurá-la pelo ZIP ou carregá-la novamente.
+> This image will be saved in this browser only. To take it to another browser
+> or device, choose to include images when exporting the character sheet or draft
+> in ZIP. Isolated JSON and JSONL do not include images. If you clear the data
+> from the website, you can restore it via ZIP or upload it again.
 
-O arquivo é carregado localmente, sem upload para um servidor. A imagem é
-associada ao identificador persistido do personagem no IndexedDB. O cabeçalho
-identifica o modo **Local**. Ao exportar, você escolhe entre os dados isolados
-e um pacote ZIP que também transporta a imagem.
+The app reads the file locally. The image is associated with the character's persisted identifier in IndexedDB. The header identifies the **Local** mode. When exporting, you choose between the isolated data and a ZIP package that also carries the image.
 
-Trocar um link por arquivo remove o endereço anterior da ficha. Uma imagem
-local não recebe caminho, base64 ou referência de mídia dentro do JSON.
+Changing a link per file removes the previous address from the character sheet. A local image receives no path, base64, or media reference within JSON.
 
-## Exportação e importação ZIP
+## ZIP export and import
 
-**Exportar** pergunta se deseja incluir o retrato quando a ficha tem uma imagem
-local associada. **Exportar Rascunho** faz uma única pergunta para todas as imagens
-locais das abas exportadas. Você pode cancelar, exportar apenas JSON/JSONL ou
-incluir as imagens em ZIP. A escolha vale somente para aquela exportação.
-Sem retrato local, o download mantém o formato habitual e não apresenta a pergunta.
-Retratos por URL continuam representados pelo link, sem incluir seu cache no ZIP.
+**Export** asks if you want to include the portrait when the character sheet has an associated local image. **Export Draft** asks a single question for all local images of exported tabs. You can cancel, export just JSON/JSONL or include the images in ZIP. The choice only applies to that export. Without a local portrait, the download maintains the usual format and does not display the question. Portraits by URL continue to be represented by the link, without including their cache in the ZIP.
 
-Use **Importar** para ZIP de personagem e **Importar Rascunho** para ZIP de
-rascunho. A importação aplica as mesmas validações, revisões e escolhas dos
-formatos originais. Ao atualizar uma ficha, o retrato do pacote substitui o
-retrato local dessa identidade; ao abrir como cópia, é associado à nova identidade,
-preservando o original. Imagens ausentes no pacote não apagam retratos locais.
-O rascunho mantém suas abas, seleção ativa e biblioteca de recursos.
+Use **Import** for character ZIP and **Import Draft** for draft ZIP. The import applies the same validations, reviews and choices as the original formats. When updating a character sheet, the package portrait replaces the local portrait of that identity; when opened as a copy, it is associated with the new identity, preserving the original. Images missing from the package do not delete local portraits. The draft retains your tabs, active selection, and resource library.
 
-O ZIP contém `manifest.json`, `character.json` ou `draft.jsonl`, e os arquivos
-em `portraits/`. O manifesto usa formato `mm3e-portrait-bundle`, versão `1`,
-tipo `character` ou `draft`, `dataFile` e associações `{ characterId, path, mime }`.
-O JSON/JSONL interno é o mesmo usado na exportação isolada; pode ser extraído
-e importado por versões anteriores do app, sem transportar as imagens.
-Backups automáticos de recuperação e pré-atualização continuam em JSONL.
+The ZIP contains `manifest.json`, `character.json` or `draft.jsonl`, and the files in `portraits/`. The manifest uses format `mm3e-portrait-bundle`, version `1`, type `character` or `draft`, `dataFile`, and `{ characterId, path, mime }` associations. The internal JSON/JSONL is the same as that used in the isolated export; can be extracted and imported by previous versions of the app, without transporting the images. Automatic recovery and pre-upgrade backups continue in JSONL.
 
-Antes de gravar, o importador valida estrutura, nomes, associações, formato real
-e decodificação de todas as imagens. Limites: 100 MiB para o ZIP, 200 MiB após
-descompactar, 20 MiB de JSON/JSONL, 1.000 arquivos e os limites de imagem abaixo.
-Pacotes incompletos ou com arquivos adicionais não são aceitos. Os dados e as
-associações anteriores são restaurados se uma etapa de persistência falhar;
-IndexedDB e localStorage não constituem uma transação única.
-Imagens já limitadas a 1024 pixels são preservadas sem nova recompressão;
-miniaturas são regeneradas no navegador de destino.
+Before recording, the importer validates structure, names, associations, actual format, and decoding of all images. Limits: 100 MiB for ZIP, 200 MiB after unzipping, 20 MiB JSON/JSONL, 1,000 files, and image limits below. Incomplete packages or packages with additional files are not accepted. Previous data and associations are restored if a persistence step fails; IndexedDB and localStorage do not constitute a single transaction. Images already limited to 1024 pixels are preserved without further recompression; Thumbnails are regenerated in the target browser.
 
-## Encaixe da imagem
+## Image fitting
 
-Antes de salvar, escolha **Manter com bordas** (imagem inteira, proporção
-preservada), **Cortar pelo centro** (preenche com corte central, sem distorção)
-ou **Esticar para preencher** (preenche todo o espaço, podendo mudar a proporção).
-A prévia usa o mesmo componente de moldura da ficha, com as mesmas bordas,
-fundo e proporção do espaço disponível na largura atual da tela. Ampliar
-preserva essa proporção. A imagem original permanece disponível e o corte
-não é destrutivo. O mesmo encaixe é usado no cabeçalho e no PDF.
+Before saving, choose **Keep with borders** (entire image, proportion preserved), **Crop to center** (fills with center crop, without distortion) or **Stretch to fill** (fills the entire space, being able to change the aspect ratio). The preview uses the same frame component as the character sheet, with the same borders, background and proportion of available space in the current screen width. Zooming in preserves this aspect ratio. The original image remains available and cropping is non-destructive. The same snap is used in the header and PDF.
 
-É possível abrir um retrato existente e salvar apenas a mudança de encaixe,
-sem carregar novamente a imagem. Cancelar mantém a escolha anterior.
-`header.portraitFit` guarda apenas `contain`, `cover` ou `fill` e acompanha
-as cópias e a exportação JSON. Não contém imagem ou referência ao arquivo local.
-Sem esse campo, o retrato mostra a imagem inteira com bordas.
+You can open an existing portrait and save just the snap change, without reloading the image. Cancel keeps the previous choice. `header.portraitFit` stores only `contain`, `cover` or `fill` and tracks JSON copies and export. Contains no image or reference to local file. Without this field, portrait shows the entire image with borders.
 
-## Persistência, cópias e limites
+## Persistence, copies and limits
 
-- Renomear ou recarregar a ficha mantém o retrato local.
-- Duplicar uma ficha ou importar como cópia associa a imagem local conhecida
-  ao novo personagem. Substituir/remover uma cópia não muda o original.
-- Fechar uma aba mantém a associação para desfazer o fechamento ou reimportar
-  a mesma identidade neste navegador.
-- **Remover** desassocia o retrato desse personagem e restaura o ícone.
-- **Limpar todos os dados locais** também apaga o banco de retratos. O texto
-  da confirmação inclui essa informação.
-- IndexedDB não é backup nem sincronização. A persistência solicitada ao
-  navegador pode ser negada, e a limpeza manual do site remove as imagens.
-- JPEG, PNG e WebP: limite de 10 MiB de arquivo e 20 megapixels. Imagens são
-  reduzidas a no máximo 1024 pixels no maior lado; miniaturas usam até 256 pixels.
-- O retrato da ficha usa proporção fixa de 3:4 (largura:altura). Na interface,
-  mede 160 × aproximadamente 213 pixels em desktop/tablet e 120 × 160 pixels
-  até 768 pixels de largura. A moldura permanece alinhada ao
-  topo e não muda quando campos quebram linhas ou os detalhes são abertos.
-  A prévia do editor usa a mesma proporção e pode ser ampliada; os três modos
-  de encaixe continuam disponíveis.
-- O histórico de desfazer/refazer da ficha continua cobrindo o link como campo
-  do cabeçalho; arquivos locais são operações independentes no banco de imagens.
+- Renaming or reloading the character sheet keeps the portrait local.
+- Duplicating a character sheet or importing as a copy associates the known local image with the new character. Replacing/removing a copy does not change the original.
+- Closing a tab maintains the association to undo the closure or reimport the same identity in this browser.
+- **Remove** detaches the portrait from that character and restores the icon.
+- **Clearing all local data** also clears the portrait bank. The confirmation text includes this information.
+- IndexedDB is neither backup nor synchronization. Persistence requested from the browser may be denied, and manually cleaning the site removes the images.
+- JPEG, PNG and WebP: limit of 10 MiB file and 20 megapixels. Images are reduced to a maximum of 1024 pixels on the longest side; Thumbnails use up to 256 pixels.
+- The character sheet portrait uses a fixed aspect ratio of 3:4 (width:height). In interface, it measures 160 × approximately 213 pixels on desktop/tablet and 120 × 160 pixels up to 768 pixels wide. The frame remains aligned to the top and does not change when fields break lines or details are opened. The editor preview uses the same aspect ratio and can be enlarged; the three docking modes are still available.
+- The character sheet's undo/redo history continues to cover the link as a header field; local files are independent operations in the image database.
 
-## PDF e compatibilidade
+## PDF and compatibility
 
-Na personalização do PDF, marque **Incluir retrato**. Essa opção começa
-desativada e é salva junto das preferências de exportação existentes.
-O retrato fica ao lado de todo o cabeçalho (nome, detalhes e resumo de pontos),
-com 112 pixels de largura e altura acompanhando essa seção. A base do retrato
-fica alinhada à linha inferior de separação, inclusive no modo para preencher
-a lápis. O exportador aplica o encaixe à cópia usada no PDF, sem alterar
-a mídia original; o restante do documento continua em texto selecionável.
-O PDF e o HTML exportado podem incorporar a imagem; o JSON continua sem bytes.
-Se a imagem estiver indisponível para renderização, o app avisa e gera a ficha
-sem retrato. O texto do PDF continua selecionável. O exportador PDF legado
-com formulário fixo não inclui retratos.
+In PDF customization, check **Include portrait**. This option starts off disabled and is saved alongside existing export preferences. The portrait is next to the entire header (name, details and point summary), with 112 pixels in width and height accompanying this section. The base of the portrait is aligned with the bottom separation line, even in pencil fill mode. The exporter applies the snap to the copy used in the PDF, without changing the original media; the remainder of the document remains selectable text. The PDF and exported HTML can embed the image; the JSON remains without bytes. If the image is unavailable for rendering, the app warns you and generates a character sheet without a portrait. The PDF text remains selectable. Legacy PDF exporter with fixed form does not include portraits.
 
-Schema de ficha **2.2.0** adicionou `header.portraitUrl` e `header.portraitFit`,
-ambos opcionais. Schemas
-1.0.0, 2.0.0 e 2.1.0 continuam aceitos, sem migração em massa. Uma ficha sem link
-não recebe campos de retrato automaticamente. Nenhum atributo, poder, recurso, regra ou cálculo é alterado.
-Versões anteriores do app podem descartar o URL ao reexportar, preservando os
-dados de jogo suportados por elas.
-O ZIP não adiciona campos nem altera a versão atual do schema de ficha (2.3.0).
+Character sheet schema **2.2.0** added `header.portraitUrl` and `header.portraitFit`, both optional. Schemas 1.0.0, 2.0.0 and 2.1.0 continue to be accepted, without mass migration. An unlinked character sheet does not automatically receive portrait fields. No abilities, powers, resources, rules or calculations are changed. Previous versions of the app may discard the URL when re-exporting, preserving the game data they support. ZIP does not add fields or change the current version of the character sheet schema (2.3.0).

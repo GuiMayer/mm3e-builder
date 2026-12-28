@@ -1,132 +1,58 @@
-# Referências
+# References
 
-A aba reúne 16 painéis de consulta sem editar o personagem. A entrada
-“Durante o jogo” mostra medidas, turno, dano e graus de teste. As outras
-categorias separam medidas/tamanho, combate, condições, testes/características
-e recursos heroicos. “Todos os assuntos” começa com os painéis recolhidos.
+The tab brings together 16 consultation panels without editing the character. The “During Game” entry shows measurements, turn, damage, and testing degrees. The other categories separate measurements/size, combat, conditions, tests/characteristics and heroic resources. “All Matters” begins with the collected panels.
 
-A busca consulta todos os assuntos nas categorias regulares; em Favoritos,
-consulta apenas as seções marcadas. Aceita
-nomes e descrições em português ou inglês, ignora acentos e exige todas as
-palavras digitadas. Expandir/recolher resultados conserva a busca. Cada painel
-indica as páginas **impressas** do livro, não as linhas do Markdown.
+The search queries all subjects in the regular categories; in Favorites, consults only the marked sections. Accepts names and descriptions in Portuguese or English, ignores accents and requires all words typed. Expanding/collapsing results conserves the search. Each panel indicates the **printed** pages of the book, not the Markdown lines.
 
-## Favoritos
+## Favorites
 
-Cada seção tem uma estrela no cabeçalho, à direita das páginas do livro.
-A estrela contornada adiciona a seção aos favoritos; a preenchida a remove.
-Esse botão é independente de expandir/recolher o painel e oferece rótulo
-traduzido, estado pressionado, foco visível e área de toque de 44 px.
+Each section has a star in the header, to the right of the book pages. The outlined star adds the section to favorites; the filled one removes it. This button is independent of expanding/collapsing the panel and offers translated label, pressed state, visible focus, and 44 px touch area.
 
-A categoria “Favoritos” aparece como primeira opção somente quando existe
-pelo menos uma seção marcada. Reutiliza as tabelas e calculadoras das outras
-categorias, na ordem do catálogo; ao selecioná-la, os painéis começam abertos.
-Adicionar um favorito não muda a categoria atual. A abertura inicial da tela
-continua em “Durante o jogo”, mesmo quando existem favoritos.
+The “Favorites” category appears as the first option only when there is at least one section marked. Reuses tables and calculators from other categories, in catalog order; when you select it, the panels start open. Adding a favorite does not change the current category. The initial opening screen remains at “During Game”, even when there are favorites.
 
-Na categoria Favoritos, o campo e a contagem identificam a busca restrita;
-uma busca sem correspondências não esconde a categoria. Remover uma seção
-retira seu painel imediatamente e mantém o foco na navegação. Ao remover o
-último favorito nessa categoria, a tela retorna a “Durante o jogo”, limpa a
-busca e posiciona o foco nessa opção; a categoria Favoritos desaparece.
+In the Favorites category, the field and count identify the restricted search; a search without matches does not hide the category. Removing a section immediately removes your dashboard and keeps the focus on navigation. When removing the last favorite in that category, the screen returns to “During the game”, clears the search and places the focus on that option; the Favorites category disappears.
 
-A preferência é global para o navegador, independente do personagem e do
-idioma. A chave `mm3e-reference-favorites` contém
-`{"version":1,"sectionIds":["turn","damage"]}`. A leitura valida o formato,
-elimina duplicatas e ignora IDs desconhecidos. Se o armazenamento estiver
-bloqueado, os favoritos continuam disponíveis em memória ao navegar pelo
-aplicativo durante a sessão, mas não são garantidos após recarregar a página.
+The preference is global for the browser, regardless of character and language. Key `mm3e-reference-favorites` contains `{"version":1,"sectionIds":["turn","damage"]}`. Reading validates the format, eliminates duplicates, and ignores unknown IDs. If storage is locked, bookmarks remain available in memory when browsing the app during the session, but are not guaranteed after reloading the page.
 
-## Tabelas e consultas
+## Tables and queries
 
-| Conteúdo | Fonte no Deluxe Hero’s Handbook |
+| Content | Source in Deluxe Hero’s Handbook |
 |---|---|
-| Medidas imperiais e métricas, graduações −5 a 30 | 10–11, 347 |
-| Modificadores por graduação de tamanho | 347 |
-| Turno e iniciativa | 235–237 |
-| Ações de combate | 246–248 |
-| Manobras de combate | 249–251 |
-| Resistência a dano e matriz de dano | 241, 243–244, 346 |
-| Ataques, críticos, alcance, cobertura e camuflagem | 240–246 |
-| Condições básicas e combinadas | 17–19 |
-| Graus, testes rotineiros/opostos e ajuda em equipe | 12–16 |
-| Exemplos de dificuldades | 13 |
-| Limites de NP | 24–25 |
-| Resistência de materiais | 244 |
-| Parâmetros de habilidades | 107 |
-| Pontos heroicos e esforço extra | 19–21 |
+| Imperial and metric measurements, ranks −5 to 30 | 10–11, 347 |
+| Modifiers by size rank | 347 |
+| Shift and initiative | 235–237 |
+| Combat actions | 246–248 |
+| Combat maneuvers | 249–251 |
+| Damage Resistance and Damage Matrix | 241, 243–244, 346 |
+| Attacks, criticals, range, cover and camouflage | 240–246 |
+| Basic and combined conditions | 17–19 |
+| Degrees, Routine/Opposite Tests, and Team Help | 12–16 |
+| Examples of difficulties | 13 |
+| PL limits | 24–25 |
+| Material resistance | 244 |
+| Ability parameters | 107 |
+| Hero Points and Extra Effort | 19–21 |
 
-As tabelas métrica e imperial foram transcritas separadamente: os valores
-oficiais são escalas arredondadas de jogo, não conversões físicas exatas.
-Selecionar uma graduação mostra massa, tempo, distância e volume; clicar numa
-linha seleciona essa graduação. O campo aceita graduações inteiras sem limite
-máximo de jogo: acima de 30, dobra cada medida a cada graduação; abaixo de −5,
-reduz cada medida à metade. O resumo identifica a extrapolação e mantém as
-unidades do extremo correspondente. Números extremos usam notação científica
-para evitar infinito ou zero por limites numéricos. Os valores −5 a 30
-permanecem os arredondamentos publicados, e a tabela não cresce indefinidamente.
-O campo usa inteiros representáveis com precisão pelo JavaScript.
-Para valores intermediários, consulte a próxima
-medida maior. Tamanho humano corresponde à graduação −2 de **tamanho**, não à
-graduação de Crescimento/Encolhimento. O toggle Métrico/Imperial aparece nos
-dois painéis e compartilha a seleção. A escolha é salva em
-`mm3e-reference-measurement-system` e restaurada ao reabrir a aba ou o app.
-Na primeira abertura, sem preferência salva, o padrão é métrico em português
-e imperial em inglês. Essa escolha inicial já é salva, mesmo sem clicar no
-toggle; mudar o idioma depois não a substitui. As próximas escolhas no toggle
-atualizam a preferência normalmente.
-Se o navegador bloquear a gravação, o toggle continua funcionando na sessão.
-O campo de graduação aceita o sinal `-` e o campo vazio durante a digitação,
-sem substituir o último resultado válido; ao sair do campo, normaliza o texto.
-Setas do teclado e botões aumentam/diminuem uma graduação. Na tabela de tamanho,
-a opção métrica converte pés/polegadas para metros/centímetros (1 pé = 0,3048 m),
-arredondando para duas casas decimais; os modificadores não mudam. Essa
-conversão de altura é distinta da escala métrica arredondada de Medidas.
+The metric and imperial tables have been transcribed separately: the official values are rounded game scales, not exact physical conversions. Selecting a rank shows mass, time, distance and volume; clicking on a row selects that rank. The field accepts entire ranks with no maximum game limit: above 30, each measure doubles for each rank; below −5, reduces each measurement by half. The summary identifies the extrapolation and maintains the corresponding extreme units. Extreme numbers use scientific notation to avoid infinity or zero by numerical limits. Values −5 to 30 remain published roundings, and the table does not grow indefinitely. The field uses integers accurately representable by JavaScript. For intermediate values, see the next largest measurement. Human size corresponds to **size** rank −2, not Growth/Shrinkage rank. The Metric/Imperial toggle appears in both panels and shares the selection. The choice is saved in `mm3e-reference-measurement-system` and restored when reopening the tab or app. In the first opening, without a saved preference, the default is metric in Portuguese and imperial in English. This initial choice is already saved, even without clicking the toggle; changing the language later does not replace it. The next choices in the toggle update the preference normally. If the browser blocks recording, the toggle continues to work in the session. The rank field accepts the `-` signal and the empty field during typing, without replacing the last valid result; when leaving the field, it normalizes the text. Keyboard arrows and buttons increase/decrease a rank. In the size table, the metric option converts feet/inches to meters/centimeters (1 foot = 0.3048 m), rounding to two decimal places; modifiers do not change. This height conversion is distinct from the rounded metric scale of Measurements.
 
-As consultas de graus recebem o **total final** do teste, incluindo penalidades.
-O cálculo de dano usa CD 15 + graduação, com falhas de 1–5, 6–10, 11–15 e
-16+ pontos. A matriz reproduz totais 1–35 versus Dano 1–20; números e rótulos
-explicam os resultados além das cores. A graduação de dano pode ser −5 a 100;
-o total pode ser −100 a 200. A consulta geral aceita CD −100 a 100.
-Esses campos não rolam dados nem aplicam condições; resultados anteriores,
-recuperação e exceções de poderes continuam relevantes.
+Degree inquiries receive the **final total** of the test, including penalties. Damage calculation uses DC 15+ rank, with failures of 1–5, 6–10, 11–15, and 16+ points. The matrix plays totals 1–35 versus Damage 1–20; numbers and labels explain results in addition to colors. The damage rank can be −5 to 100; the total can be −100 to 200. The general query accepts DC −100 to 100. These fields do not roll dice or apply conditions; previous results, recovery and exceptions to powers remain relevant.
 
-No celular, resumos viram blocos com rótulos. Tabelas de medidas/matriz mantêm
-rolagem própria e cabeçalhos fixos, com acesso por teclado. A matriz só é
-montada ao expandi-la. A interface usa as cores semânticas do tema atual.
+On cell phones, summaries become blocks with labels. Measurement/matrix tables maintain their own roll and fixed headers, with keyboard access. The array is only mounted when expanding it. The interface uses the semantic colors of the current theme.
 
-## Fontes e critérios de consulta
+## Query sources and criteria
 
-A fonte normativa foi o arquivo fornecido
-[`Mutants & Masterminds 3 - Heros Handbook Deluxe.md`](../sources/Mutants%20%26%20Masterminds%203%20-%20Heros%20Handbook%20Deluxe.md).
-Os novos resumos são paráfrases de consulta, não uma reprodução integral do
-livro. Os dados de condições existentes são reutilizados; nomes em inglês junto
-à tradução distinguem termos que compartilham rótulos no catálogo português.
+The normative source was the file provided `Mutants & Masterminds 3 - Heros Handbook Deluxe.md`. The new summaries are reference paraphrases, not a full reproduction of the book. Existing condition data is reused; English names along with the translation distinguish terms that share labels in the Portuguese catalog.
 
-Os resumos seguem as regras das páginas indicadas. Exemplos: Aid concede +5 com **três** graus; Defend soma 10 ao dado quando ele
-mostra 10 ou menos; Team Attack soma graus dos **outros** acertos. Teste em
-equipe e ataque em equipe têm procedimentos diferentes. Recover conserva a
-classificação de ação padrão do livro, mas exige o turno inteiro no resumo.
-O desempate de iniciativa segue Dodge → Agility → Awareness da regra na p. 235;
-o exemplo de combate na p. 241 usa uma ordem diferente e não foi adotado.
+Summaries follow the rules of the indicated pages. Examples: Aid grants +5 with **three** degrees; Defend adds 10 to the die when it shows 10 or less; Team Attack adds degrees of **other** hits. Team Test and Team Attack have different procedures. Recover retains the book's standard action classification, but requires the entire turn in the summary. The initiative tiebreaker follows Dodge → Agility → Awareness from the rule on p. 235; the combat example on p. 241 uses a different order and has not been adopted.
 
-Referências de design consultadas:
+Design references consulted:
 
-- [GM’s Kit Revised Edition oficial](https://greenroninstore.com/products/mutants-masterminds-gamemaster-s-kit-revised-edition): escudo de três painéis, quatro cartões de consulta e rastreador de combate.
-- [Apresentação dos kits pela editora](https://greenronin.com/blog/2015/11/02/ronin-round-table-game-masters-kits-are-coming/): acesso rápido a regras durante o jogo.
-- [Anúncio oficial da edição revisada](https://greenronin.com/blog/2016/02/08/mm-gms-kit-revised-edition-mm-deluxe-heros-handbook-and-rogues-gallery-tun/).
+- [GM’s official Revised Edition Kit](https://greenroninstore.com/products/mutants-masterminds-gamemaster-s-kit-revised-edition): three-panel shield, four query cards, and combat tracker.
+- [Presentation of kits by publisher](https://greenronin.com/blog/2015/11/02/ronin-round-table-game-masters-kits-are-coming/): quick access to rules during the game.
+- [Official announcement of revised edition](https://greenronin.com/blog/2016/02/08/mm-gms-kit-revised-edition-mm-deluxe-heros-handbook-and-rogues-gallery-tun/).
 
-Categorias, busca e painéis recolhíveis são nossa adaptação digital desse
-princípio de consulta rápida. A pesquisa cobriu as descrições públicas da
-editora, sem acesso ao interior do PDF comercial do escudo.
+Categories, search, and collapsible panels are our digital adaptation of this quick query principle. The search covered the publisher's public descriptions, without access to the inside of the shield's commercial PDF.
 
-## Compatibilidade
+## Compatibility
 
-O catálogo, as tabelas e os campos de consulta pertencem a
-`features/references`. Não dependem dos stores de fichas/recursos e não alteram exportações,
-histórico, custos ou avisos. As preferências de unidades e favoritos são gravadas
-em chaves próprias do localStorage, fora dos dados do personagem.
-O schema atual de personagem é 2.3.0, biblioteca/apêndice de recursos usam
-versão 2 e rascunho usa versão 1. A consulta não exige migração ou alteração
-da revisão de cálculo.
-A rotina preventiva de backup já existente continua seguindo a versão do app.
+The catalog, tables and query fields belong to `features/references`. They do not depend on character sheets/resources stores and do not change exports, history, costs or warnings. Unit and favorite preferences are saved in localStorage's own keys, outside of the character data. The current character schema is 2.3.0, resource library/appendix uses version 2 and draft uses version 1. The query does not require migration or change of calculation revision. The existing preventive backup routine continues following the app version.

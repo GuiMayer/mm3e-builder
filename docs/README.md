@@ -1,52 +1,47 @@
-# Documentação
+# Documentation
 
-## Organização
+## Organization
 
-| Local | Conteúdo |
+| Location | Content |
 | --- | --- |
-| `development/` | Arquitetura, contratos de cálculo e regras de autoria da biblioteca |
-| `guides/` | Guias das funcionalidades e seus comportamentos atuais |
-| `releases/` | Histórico de versões e agrupamento de commits |
-| `sources/` | Material original de consulta de regras |
-| [Pendências](PENDENCIAS.md) | Trabalho aberto e decisões de planejamento, centralizados na raiz |
+| `development/` | Library architecture, calculation contracts and authoring rules |
+| `guides/` | Feature guides and their current behaviors |
+| `releases/` | Version history and commit grouping |
+| `sources/` | Local rulebook references |
+| [Pending work](PENDENCIAS.md) | Open work and planning decisions, centered at the root |
 
-## Desenvolvimento
+## Development
 
-| Documento | Escopo |
+| Document | Scope |
 | --- | --- |
-| [README](../README.md) | Produto, desenvolvimento local e persistência |
-| [Arquitetura](development/ARCHITECTURE_REFINED.md) | Limites de módulos, fluxos de dados e compatibilidade |
-| [Referência de campos](../MM3E_CHARACTER_SHEET_REFERENCE.md) | Mapeamento da ficha para o modelo atual |
-| [Regras de cálculo](development/REGRAS_CALCULO_MM3E.md) | Preços, arredondamentos, contextos e resumo canônico |
-| [Regras da biblioteca](development/power-library-rules.md) | Autoria de receitas, divergências editoriais e definições legadas |
-| [Contribuição](../CONTRIBUTING.md) | Código, dados, traduções e revisão |
-| [Testes](../src/__tests__/README.md) | Execução, regressões e verificações de exportação |
-| [Pendências](PENDENCIAS.md) | Backlog ativo, limitações e decisões abertas |
+| [README](../README.md) | Product, local development and persistence |
+| [Architecture](development/ARCHITECTURE_REFINED.md) | Module limits, data flows and compatibility |
+| [Field reference](../MM3E_CHARACTER_SHEET_REFERENCE.md) | Mapping the character sheet to the current template |
+| [Calculation rules](development/REGRAS_CALCULO_MM3E.md) | Prices, rounding, contexts and canonical summary |
+| [Library Rules](development/power-library-rules.md) | Authorship of recipes, editorial differences and legacy definitions |
+| [Contributing](../CONTRIBUTING.md) | Code, data, translations and review |
+| [Tests](../src/__tests__/README.md) | Execution, regressions and export checks |
+| [Pending work](PENDENCIAS.md) | Active backlog, limitations and open decisions |
 
-## Funcionalidades
+## Features
 
-| Guia | Escopo |
+| Guide | Scope |
 | --- | --- |
-| [Navegação e acessibilidade](guides/navigation.md) | Contexto por ficha, consultas, teclado e toque |
-| [Criação de personagens](guides/character-creation.md) | Ficha limpa, arquétipos, escolhas, prévia e compatibilidade |
-| [Política de modificadores](guides/power-builder-modifier-policy.md) | Origem, aplicações repetidas, diagnósticos e salvamento |
-| [Biblioteca de poderes](guides/power-library.md) | Catálogo, poderes locais, modelos pessoais, políticas de graduação e backup |
-| [Recursos](guides/resources.md) | PP/EP, vínculos, contexto do Builder, revisão e recuperação |
-| [Campanha](guides/campaign-mode.md) | Base fixa, histórico, migração e backups |
-| [Referências](guides/references.md) | Fontes, busca, tabelas e preferências de medidas |
-| [Retratos](guides/character-portraits.md) | URL, arquivos locais, enquadramento e exportação |
-| [Modificadores de traços](guides/trait-modifiers.md) | Circunstâncias, aprimoramentos, destinos, uso e compatibilidade |
-| [Rolagens](guides/dice-roller.md) | Bônus contextuais e histórico temporário |
-| [Temas](guides/custom-themes.md) | Paleta personalizada, notações de cor e persistência |
-| [Estatísticas de uso](guides/usage-statistics.md) | Cloudflare Web Analytics, preferência local e configuração de produção |
+| [Navigation and accessibility](guides/navigation.md) | Context by character sheet, queries, keyboard and touch |
+| [Character creation](guides/character-creation.md) | clean character sheet, archetypes, choices, preview and compatibility |
+| [Modifier policy](guides/power-builder-modifier-policy.md) | Origin, repeated applications, diagnostics and saving |
+| [Power library](guides/power-library.md) | Catalog, local powers, personal templates, rank and backup policies |
+| [Resources](guides/resources.md) | PP/EP, links, Builder context, review and recovery |
+| [Campaign](guides/campaign-mode.md) | Fixed base, history, migration and backups |
+| [References](guides/references.md) | Sources, search, tables and measurement preferences |
+| [Portraits](guides/character-portraits.md) | URL, local files, framing and export |
+| [Trait modifiers](guides/trait-modifiers.md) | Circumstances, Enhancements, Targets, Usage, and Compatibility |
+| [Dice roller](guides/dice-roller.md) | Contextual bonuses and temporary history |
+| [Themes](guides/custom-themes.md) | Custom Palette, Color Notations, and Persistence |
+| [Usage statistics](guides/usage-statistics.md) | Cloudflare Web Analytics, Location Preference, and Production Setup |
 
-## Versões e fontes
+## Versions and sources
 
-[CHANGELOG.md](../CHANGELOG.md) mantém as notas de versão;
-[Histórico de versões](releases/version-history.md) agrupa os commits e distingue tags
-de publicação. Trabalho ainda aberto pertence somente a Pendências; remova os
-itens concluídos e atualize o guia do comportamento atual.
+[CHANGELOG.md](../CHANGELOG.md) maintains release notes; [Version history](releases/version-history.md) groups commits and distinguishes publication tags. Work still open belongs only to Pending; remove completed items and update the current behavior guide.
 
-Os documentos locais em `sources/`, ignorados pelo Git, são fontes de consulta para regras, sujeitos aos
-direitos dos titulares. Não são planos de implementação nem especificações do
-formato JSON do aplicativo.
+Local documents in `sources/`, ignored by Git, are query sources for rules, subject to the rights of the holders. They are not implementation plans or specifications of the application's JSON format.

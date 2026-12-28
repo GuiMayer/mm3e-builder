@@ -59,7 +59,7 @@ while fixes and small convenience improvements use patch versions.
 ### Added
 
 - Each character keeps its own validation rules. New sheets copy the application defaults, and older saves inherit their saved preferences when available.
-- Settings now group sheet and application options in a responsive dialog with redesigned appearance, campaign, data, privacy and about pages. Inspect or change rules from the roster and sheet audit, and see each characterâ€™s own PP limit in the roster.
+- Settings now group sheet and application options in a responsive dialog with redesigned appearance, campaign, data, privacy and about pages. Inspect or change rules from the roster and sheet audit, and see each character’s own PP limit in the roster.
 
 ## [1.30.2] - 2026-12-28
 
@@ -148,7 +148,7 @@ while fixes and small convenience improvements use patch versions.
 
 - Automatically collapse the character tab bar (leaving the floating toggle visible) when zero tabs are open, and expand it once when the first character opens while preserving user collapse preference afterward.
 - Show a neutral character count badge and disable sheet-only actions (`Clear`, `Excel`, `PDF`, `Campaign Mode`, and hidden-tab undo/redo) when no character tab is open.
-- Remove the `Tab order` sort option from the Character Roster and default sorting to `Name (Aâ€“Z)`.
+- Remove the `Tab order` sort option from the Character Roster and default sorting to `Name (A–Z)`.
 
 ### Fixed
 
@@ -209,13 +209,13 @@ while fixes and small convenience improvements use patch versions.
 
 - Render the desktop Settings panel outside `<header className="menubar">` with fixed viewport anchoring so glassmorphism `backdrop-filter` blurs only the content behind the panel instead of being isolated by the menubar's Backdrop Root.
 - Fix CSS selector specificity in `materials.css` so glass surface tints and reduced-transparency / `@supports not` fallbacks reliably override the base non-solid surface rule.
-- Reduce `--c-surface-glass` opacity by 10 percentage points in Dark Glass (`0.83 â†’ 0.73`) and Light Glass (`0.82 â†’ 0.72`) so the frosted backdrop reads clearly across mid-contrast content.
+- Reduce `--c-surface-glass` opacity by 10 percentage points in Dark Glass (`0.83 → 0.73`) and Light Glass (`0.82 → 0.72`) so the frosted backdrop reads clearly across mid-contrast content.
 
 ## [1.26.3] - 2026-12-23
 
 ### Changed
 
-- Synchronize `enforcePPBudget` toggle animations across the Menu Bar PP counter (`135 / 90 PP (-45)` â†” `135 / âˆž PP` with in-place morph and horizontal delta collapse) and the footer PP summary + progress bar (smooth color transitions, vector `âˆž` morph, gradient crossfade, and unlimited-mode shimmer), respecting `prefers-reduced-motion`.
+- Synchronize `enforcePPBudget` toggle animations across the Menu Bar PP counter (`135 / 90 PP (-45)` ↔ `135 / ∞ PP` with in-place morph and horizontal delta collapse) and the footer PP summary + progress bar (smooth color transitions, vector `∞` morph, gradient crossfade, and unlimited-mode shimmer), respecting `prefers-reduced-motion`.
 
 ## [1.26.2] - 2026-12-23
 
@@ -235,7 +235,7 @@ while fixes and small convenience improvements use patch versions.
 
 ### Changed
 
-- Apply the RAW single-defense Power Level cap (`â‰¤ PL`) when its paired defense is absent, integrated into Power Level warnings, the sheet review, and warning toasts (and omitted when both defenses in the pair are absent).
+- Apply the RAW single-defense Power Level cap (`≤ PL`) when its paired defense is absent, integrated into Power Level warnings, the sheet review, and warning toasts (and omitted when both defenses in the pair are absent).
 
 ### Fixed
 
@@ -404,27 +404,27 @@ Character schema remains 2.3.0. These fixes require no sheet migration. Purchase
 
 ## [1.22.0] - 2026-10-06
 
-### Added â€” Handbook sample powers
-- Add a Basic book category alongside the 39 Power Profiles chapters, covering all 21 Deluxe Heroâ€™s Handbook sample powers in 22 entries. Keep separate fixed Invisibility scopes and present Alternate Form as an open-composition reference.
+### Added — Handbook sample powers
+- Add a Basic book category alongside the 39 Power Profiles chapters, covering all 21 Deluxe Hero’s Handbook sample powers in 22 entries. Keep separate fixed Invisibility scopes and present Alternate Form as an open-composition reference.
 - Preserve each book's composition and canonical pricing, including Active Duplication, sustained Force Field, move-action Mimic/Shapeshift and non-cumulative Sleep. Add editable Energy Absorption traits, required free-text choices and structured Affliction conditions/recovery.
 - Rename the catalog tab to Published powers, show the correct book in previews and copied notes, and preserve existing character data and export formats without migration.
 
-### Added â€” Character creation from archetypes
-- Add Blank sheet and Start from an archetype to character creation. Include all 15 Deluxe Heroâ€™s Handbook archetypes with bilingual search, previews, required choices, optional variants and independent characters/resources. Follow the Power Library layout on desktop and mobile.
+### Added — Character creation from archetypes
+- Add Blank sheet and Start from an archetype to character creation. Include all 15 Deluxe Hero’s Handbook archetypes with bilingual search, previews, required choices, optional variants and independent characters/resources. Follow the Power Library layout on desktop and mobile.
 - Set Hero Name to the archetype name in the language active at creation. Later language changes do not rename existing characters.
 - Configure open power choices through the Builder or library within their budgets. Resume pending library powers after destination creation; preserve them on cancellation. Validate and persist the complete package with recovery on storage failures.
 
-### Changed â€” Explicit enhancement associations
+### Changed — Explicit enhancement associations
 - Support explicitly associated granted advantages, lifting-only Strength and Impervious Toughness using existing optional fields. Keep purchased advantages separate from grants in editing, costs and PDF output. Preserve manual behavior for legacy powers without associations.
 - Bind archetype attacks to combat skill specializations and allow reviewing those bindings in the Builder. Use canonical engine prices and disclose printed-cost differences in archetype previews; existing sheets require no migration and character schema remains 2.3.0.
 
-### Changed â€” Resource library columns
+### Changed — Resource library columns
 - Stack resource cards vertically within responsive columns, keeping each card intact and avoiding gaps caused by neighboring card heights. Keep alphabetical ordering and the full-width empty state.
 
 ## [1.21.3] - 2026-10-05
 
-### Changed â€” Duration progression and sustained library powers
-- Adopt the DC Adventures Increased Duration progression (Instant â†’ Concentration â†’ Sustained â†’ Continuous), at +1 PP per effect rank per step. Add explicit step choices while preserving the price of existing records without a choice.
+### Changed — Duration progression and sustained library powers
+- Adopt the DC Adventures Increased Duration progression (Instant → Concentration → Sustained → Continuous), at +1 PP per effect rank per step. Add explicit step choices while preserving the price of existing records without a choice.
 - Enable Friction Blindness, Friction Muzzle, Blinding Aura and Fifth Wheel of Weyan with two duration steps. Explain the interpretation in the library preview and copied power notes; disclose printed-cost differences without overriding engine prices. Character schema remains 2.3.0 and existing sheets are not migrated.
 
 ## [1.21.2] - 2026-10-05
@@ -432,36 +432,36 @@ Character schema remains 2.3.0. These fixes require no sheet migration. Purchase
 Interface fixes and small convenience improvements. Character schema 2.3.0,
 existing calculations and export formats are unchanged.
 
-### Changed â€” Mobile targeted effect cards
+### Changed — Mobile targeted effect cards
 - Use the full card width for names and details: range and effect share two columns, while resistance and manual notes span both. Place the attack bonus and die in the bottom-right corner, with tags or manual edit/remove actions on the left. Wrap long content and omit empty mobile placeholders; keep desktop layout, roll sources and character data unchanged.
 
-### Added â€” Resource creation shortcut
+### Added — Resource creation shortcut
 - Add Create resource to the sheet's Resources section. Choose a type in an inline selector, following existing sheet selectors, to open the creation editor in Resources with the same defaults and save/cancel behavior.
 
-### Fixed â€” Resource editor sizing
+### Fixed — Resource editor sizing
 - Keep resource creation and trait editing in a centered, content-sized dialog with responsive margins and internal scrolling, instead of filling the entire page.
 
-### Changed â€” Consistent power library views
+### Changed — Consistent power library views
 - Use the Power Profiles frame, search bar, result cards, preview and action footer across all three library tabs. Character filters use the same sidebar on desktop and dropdown on smaller screens; models keep their creation/import/export actions and use the available space without an empty sidebar.
 - Remove the redundant tab divider above the rounded browser frame. Use a common 96px header baseline with space for two description lines, and 44px search/filter controls across all three views; let longer text and wrapped actions expand naturally on smaller screens.
 
-### Changed â€” Mobile advantage rank placement
+### Changed — Mobile advantage rank placement
 - Place rank controls beside advantage names, aligning ranked cards with ordinary cards when space permits. Keep touch controls accessible and wrap actions on narrower phones; desktop layout and costs are unchanged.
 
 ## [1.21.1] - 2026-10-05
 
-### Added â€” Dice history preferences
+### Added — Dice history preferences
 - Add an opt-in footer switch to retain roll history between sessions in this browser. Turning it off removes saved results while keeping the current session; clearing also clears persisted results.
 - Remember history capacity independently of retention. Restore validated result snapshots without rerolling or showing stale notices; keep dice preferences outside character data and exports.
 
-### Changed â€” Mobile skill and advantage cards
+### Changed — Mobile skill and advantage cards
 - Arrange skill names, adjustment and removal actions in the header; align the calculation, total and die below, following the defense layout. Use compact ability abbreviations and allow narrow-screen reflow without cutting controls.
 - Group advantage names and removal actions, with ranks, rank limits and roll shortcuts aligned below when ranked. Keep unranked advantages in one row where possible, omit empty dice slots and open descriptions from the name instead of a duplicate mobile info button.
 - Preserve desktop layouts, touch targets, existing calculations and character data. Verify short and long names, ranked and passive advantages, and mobile/tablet/desktop widths.
 
 ## [1.21.0] - 2026-10-05
 
-### Added â€” Personal power library
+### Added — Personal power library
 - Choose a destination through a popup when using a recipe/model, listing current characters and offering a new character; keep destination selection out of the main library view and show contextual costs in the popup.
 - Add a Power library view between Resources and References with a read-only Power Profiles catalog, live local character powers and editable personal models.
 - Create models through the existing Builder; configure fixed/scalable component ranks and independent modifier, partial-rank and sense purchase scaling. Copy compositions with fresh identities and calculate their costs through the canonical engine using the destination's Strength.
@@ -469,54 +469,54 @@ existing calculations and export formats are unchanged.
 - Store models under a separate versioned browser key with protected writes and cross-window refresh. Import/export model JSON with keep, replace or independent-copy conflict handling. Character schema and existing JSON/JSONL/ZIP formats remain unchanged.
 - Reuse personal models in the Builder library picker, retain full-array/global-configuration target restrictions and support mobile list/detail navigation.
 
-### Changed â€” Portrait framing
+### Changed — Portrait framing
 - Use a stable 3:4 portrait frame on the character sheet and in the editor preview, with responsive widths for desktop and mobile. Keep image fitting, original bytes and character data unchanged.
 
 ## [1.20.1] - 2026-10-05
 
-### Added â€” Favorite references
+### Added — Favorite references
 - Add independent favorite stars to every reference section header and show Favorites as the first category only while at least one section is starred.
 - Persist stable section IDs in a dedicated browser preference, preserving selections across characters, languages and reloads; fall back to session memory when storage is blocked.
 - Scope search to starred sections within Favorites, reuse existing tables and calculators, and return to At the table with keyboard focus when the last favorite is removed.
 - Keep character data, export formats, rule calculations and migrations unchanged.
 
-### Fixed â€” Imports containing unconfigured resources
+### Fixed — Imports containing unconfigured resources
 - Accept the untouched initial resource power slot in character appendices, Drafts and resource libraries, matching the resource editor's supported state without removing or rewriting data.
 - Keep invalid character powers and partially configured resource effects rejected; report resource validation failures under their own resource path rather than character powers.
 
-### Added â€” Portable local portraits
+### Added — Portable local portraits
 - Offer optional ZIP export when characters or full Drafts contain manually uploaded portraits; keep standalone JSON/JSONL and URL-based portraits unchanged.
 - Import ZIP through existing character/Draft actions, preserving tabs, resources, fit and identity conflict choices. Restore imported portraits to IndexedDB, with new associations for copied characters.
 - Validate archive paths, expansion limits, image signatures and identity references before persistence; compensate image and data writes on failure. Preserve already-sized image bytes without recompression.
 - Keep character schema 2.3.0 and Draft version 1 unchanged. Update portrait guidance and remove the completed portability backlog item.
 
-### Added â€” Optional trait adjustments and explicit enhancement targets
+### Added — Optional trait adjustments and explicit enhancement targets
 - Add per-trait controls for scoped circumstance bonuses and targeting or creating Enhanced Trait powers. Keep natural purchases separate from effective values and offer source editing shortcuts.
 - Resolve active, exclusive and dynamically allocated enhancements, including resource recipient choices and Permanent duration; use shared projections in rolls, PL checks, PDF and Excel without double charging.
 - Character schema 2.3.0 introduces optional targets, modifiers and usage state. Legacy targetless enhancements and manual skill bonuses remain unchanged until explicit editing.
 
-### Fixed â€” Legacy modifier source recovery and import compatibility
+### Fixed — Legacy modifier source recovery and import compatibility
 - Distinguish invalid explicit origins, ambiguous legacy origins and unknown modifier identifiers. Review selected repairs before persistence, with canonical before/after costs and verified original backups.
 - Cover character/resource imports, JSONL, local drafts, storage snapshots and the Builder; preserve independent modifier instances and project shared-resource costs into open linked sheets.
 - Include zero-rank skills with manual bonuses in filled PDFs, preserve optional cost categories/configuration from flat legacy powers, and keep enhancement projections and exports consistent after edits.
 
-### Added â€” Builder budgets and optional Affliction configuration
+### Added — Builder budgets and optional Affliction configuration
 - Show saved/draft costs, projected PP/EP and remaining budget using the canonical summary. Keep the character of origin fixed; shared-resource details cover linked sheets open in this browser.
 - Add optional degree/condition/recovery fields for Affliction, including Limited Degree, simultaneous Extra Conditions and Variable Conditions. Preserve legacy notes; references, PDF and Excel show stored selections.
 
-### Fixed â€” Rule diagnostics and catalog references
+### Fixed — Rule diagnostics and catalog references
 - Translate semantic, required-field, pricing and nested import diagnostics at presentation time. Preserve severity, save policy and user-authored text.
 - Resolve usage action, maintenance and duration through generic/specific definitions and order-independent supported transitions. Ambiguous combinations remain advisory and provisional; prices are unchanged.
 - Connect trained-only skill warnings to skills and advantage roll shortcuts, with Jack-of-all-trades support and independent preferences. Manual rolls and history are unchanged.
 - Identify legacy/recommended Summon and Healing modifier definitions and correct their reference descriptions without converting IDs or historical costs.
 - Keep four Sustained Affliction recipes reference-only pending a supported general composition; no invented modifier or price override.
 
-### Changed â€” Duplicate modifier notices
+### Changed — Duplicate modifier notices
 - List every repeated modifier and its application count as an advisory Builder notice, localized in English and Portuguese, including linked and alternate effects.
 - Settings on desktop and mobile can hide only these notices. Reuse the existing browser preference; keep other warnings, saving, costs and character JSON unchanged.
 - Verified with 83 files / 1,904 passing tests, typecheck, lint, production build and static verification; browser checks confirmed independent visibility and persistence after reload.
 
-### Changed â€” Independent modifier applications
+### Changed — Independent modifier applications
 - Adding an extra/flaw again creates a separate application, with independent ranks, affected ranks, options, notes and removal on base, linked and alternate components.
 - Repeated applications are numbered in the Builder. Player/GM choices remain saveable with the existing diagnostic messages and power-specific scoping.
 - Optional modifier instance IDs survive JSON import/export. Legacy sheets remain valid; identities are prepared only in an editing draft, with no automatic rewrite or price migration.
@@ -524,7 +524,7 @@ existing calculations and export formats are unchanged.
 
 ## [1.20.0] - 2026-10-03
 
-### Added â€” Power Profiles library
+### Added — Power Profiles library
 - Four-square library actions on base, linked and alternate effect headers.
 - 39 book chapters with 982 bilingual recipes/variants, searchable without accent sensitivity, source configuration, editable previews and costs from the normal rules engine.
 - 13 catalog commits containing three chapters each. Fixed functional ranks remain intact; scalable effects start at one.
@@ -536,7 +536,7 @@ existing calculations and export formats are unchanged.
 - Full suite: 81 files / 1,893 passing tests, including all recipes at ranks 1, 5 and 10; typecheck, lint, production build and static verification.
 
 
-### Changed â€” Power Builder layout
+### Changed — Power Builder layout
 - Fit existing power and alternate-effect notes when their editor opens,
   retaining manual vertical resizing and the two-row minimum for empty notes.
   Keep sizing out of sheet data.
@@ -560,12 +560,12 @@ existing calculations and export formats are unchanged.
   selector, ranks and modifiers. Stack the panels when the component card is
   narrow, preserving rules, warnings, costs and character data.
 
-### Added â€” Sheet preferences
+### Added — Sheet preferences
 - Remember the Character Details accordion state per persistent character ID in
   localStorage. Keep new sheets collapsed by default and UI preferences out of
   character JSON, calculations and undo history.
 
-### Added â€” Character portraits
+### Added — Character portraits
 - Click the sheet avatar to choose an HTTPS image link or a browser-local file,
   preview, enlarge, replace, refresh or remove the portrait.
 - Store image files separately in IndexedDB; keep optional portrait URL and
@@ -593,7 +593,7 @@ existing calculations and export formats are unchanged.
 ### Added
 - Persist the reference measurement system under its own localStorage preference key; restore it across view/app reopening, with language defaults and graceful handling of unavailable storage.
 - Visible Metric/Imperial toggles on Measurements and Size tables, sharing the current consultation selection. Convert size heights to metres/centimetres while preserving all official modifiers and the original imperial benchmarks.
-- Remove the Measurements rank field's âˆ’5/30 bounds. Extrapolate from the official endpoints by doubling/halving each measure per rank, preserving published rounded values and both unit systems; show scientific notation for extreme magnitudes without infinity/underflow.
+- Remove the Measurements rank field's −5/30 bounds. Extrapolate from the official endpoints by doubling/halving each measure per rank, preserving published rounded values and both unit systems; show scientific notation for extreme magnitudes without infinity/underflow.
 
 The retrospective commit packages and preserved historical tags are documented
 in [Version history](docs/releases/version-history.md). Release dates identify the
@@ -604,7 +604,7 @@ completion commit, not a verified deployment date.
 ## [1.19.0] - 2026-10-03
 
 ### Added
-- Official imperial/metric Measurements Table (ranks âˆ’5 to 30), size modifiers, DC examples, ability benchmarks, material Toughness and PL limits. Printed Handbook page references accompany every panel.
+- Official imperial/metric Measurements Table (ranks −5 to 30), size modifiers, DC examples, ability benchmarks, material Toughness and PL limits. Printed Handbook page references accompany every panel.
 - Read-only degree/damage query tools and an optional 35 Ã— 20 damage resistance matrix. Metric values preserve the official rounded scale instead of converting imperial values.
 - Resource power/effect/modifier quick references and sheet shortcuts opening the selected resource/power directly in Resources, including vehicle movement and alternate effects.
 - Independent resource duplication with localized unique names and fresh nested IDs, preserving notes/extensions/HQ settings and original links/costs. These three Resource follow-up commits were already deployed after the v1.18.0 tag.
@@ -637,7 +637,7 @@ completion commit, not a verified deployment date.
 
 ### Quality
 - 69 test files / 825 passing tests, type checking, lint, production build and static-asset verification. Added recovery, reviewed migration, official cost/context examples, import conflicts, quota/backup/stale-window checks and real PDF/Excel reopening.
-- Isolated browser checks with synthetic sheets covered 10 EP â†’ 8 PP acquisition, Flight 7 review, 18 EP vehicle systems, generic Limited on movement with undo, nonblocking headquarters effect budgets, feature notes, import cancellation/copies, English/Portuguese and 390px layouts. Real user browser drafts were not accessed; native Save dialogs were not automated.
+- Isolated browser checks with synthetic sheets covered 10 EP → 8 PP acquisition, Flight 7 review, 18 EP vehicle systems, generic Limited on movement with undo, nonblocking headquarters effect budgets, feature notes, import cancellation/copies, English/Portuguese and 390px layouts. Real user browser drafts were not accessed; native Save dialogs were not automated.
 - [Resources guide](docs/guides/resources.md) and [commit packages](docs/releases/version-history.md) document compatibility. Calculation revision is 6; no push/deploy is implied by this local release.
 
 ---
@@ -657,11 +657,11 @@ completion commit, not a verified deployment date.
 ### Fixed
 - Prevent double-counting campaign advancement after raising PL, show signed negative adjustments correctly, retain PL above 15 on JSON export and keep pending campaign actions attached to their original tab.
 - Translate effect names in Targeted Effects using the active-language catalog, including Affliction, power components, alternate effects and equipment. Keep custom names and manually typed effect text unchanged.
-- Translate the Targeted Effects resistance column and difficulty abbreviation at display time (e.g. Toughness DC 16 â†’ ResistÃªncia CD 16), retaining the original numerical DCs and calculation profiles.
+- Translate the Targeted Effects resistance column and difficulty abbreviation at display time (e.g. Toughness DC 16 → ResistÃªncia CD 16), retaining the original numerical DCs and calculation profiles.
 
 ### Quality
 - 64 test files / 792 passing tests, type checking, lint, production build and static-asset verification. Migration tests cover original bytes, idempotence, quota, rollback and cross-tab conflicts; action tests cover targeted edits, duplicate legacy IDs and undo; Excel tests reopen real generated workbooks.
-- Isolated browser checks cover reviewed migration (180 â†’ 165 PP), NP changes, disable/reactivate, tab isolation, 320/390/768/960px layouts, long-history controls and seven-page PDF pagination with an oversized note. Real user drafts were not accessed.
+- Isolated browser checks cover reviewed migration (180 → 165 PP), NP changes, disable/reactivate, tab isolation, 320/390/768/960px layouts, long-history controls and seven-page PDF pagination with an oversized note. Real user drafts were not accessed.
 
 ---
 
@@ -778,8 +778,8 @@ completion commit, not a verified deployment date.
 ### Fixed
 - Price Affliction at 1 PP/rank regardless of its failure degrees, and charge every purchased rank of Teleport Increased Mass.
 - Correct Variable Action pricing for Move (+1/rank), Free (+2/rank) and Reaction (+3/rank), preserving legacy rank-encoded choices.
-- Charge each absent ability âˆ’10 PP and use effective rank 0 mechanically.
-- Apply Increased Duration once: Instant â†’ Concentration, Sustained â†’ Continuous. Legacy repeated ranks remain readable without repeated charges.
+- Charge each absent ability −10 PP and use effective rank 0 mechanically.
+- Apply Increased Duration once: Instant → Concentration, Sustained → Continuous. Legacy repeated ranks remain readable without repeated charges.
 - Add one-time calculation revision notices through revision 4, without changing the persisted character JSON schema.
 
 ### Quality
@@ -821,7 +821,7 @@ completion commit, not a verified deployment date.
 ### Added
 - **Multi-Character Tabs System**: Work on multiple characters simultaneously with full tab management
   - Character tabs with drag-and-drop reordering
-  - Per-tab auto-save with dirty state tracking (â€¢ indicator)
+  - Per-tab auto-save with dirty state tracking (• indicator)
   - Smart import based on characterId matching to prevent duplicates
   - Duplicate character functionality with automatic characterId regeneration
   - Tab labels showing character name or "Unnamed Character"
@@ -857,7 +857,7 @@ completion commit, not a verified deployment date.
 ### Fixed
 - **Data Quality - Advantages**: 7 corrections to match official M&M 3e Hero's Handbook
   - **Improved Hold**: Corrected escape penalty description (-5 circumstance penalty)
-  - **Languages**: Fixed to exponential progression formula (2^(rank-1): 1â†’2â†’4â†’8â†’16â†’32â†’64 languages)
+  - **Languages**: Fixed to exponential progression formula (2^(rank-1): 1→2→4→8→16→32→64 languages)
   - **Beginner's Luck**: Expanded description with full Hero Point mechanics and routine check limitations
   - **Daze**: Expanded with complete interaction check mechanics, immunity rules, and dazed vs stunned effects
   - **Improvised Weapon**: Enhanced description with damage bonus details and weapon proficiency clarification
@@ -1047,7 +1047,7 @@ completion commit, not a verified deployment date.
   - Comparison with official rulebook
 
 ### Fixed
-- AFFLICTION Progressive modifier cost (1 â†’ 2 per rank)
+- AFFLICTION Progressive modifier cost (1 → 2 per rank)
 - MORPH missing modifiers (Continuous, Precise, Selective)
 - SENSES missing modifiers (Acute, Accurate, Extended, etc.)
 - ILLUSION invalid modifiers removed
@@ -1062,7 +1062,7 @@ completion commit, not a verified deployment date.
 - **Complete M&M 3e Rules Validation System**
   - Modular validation engine with 8 validation phases
   - Official builds tests (Daredevil, Battlesuit, Powerhouse, Paragon)
-  - PL limits enforcement (Attack+Damage â‰¤ 2Ã—PL, Dodge+Toughness â‰¤ 2Ã—PL)
+  - PL limits enforcement (Attack+Damage ≤ 2Ã—PL, Dodge+Toughness ≤ 2Ã—PL)
   - Skill rank caps (PL + 10 for trained skills)
   - Absent abilities validation
   - Affliction degree progression validation
@@ -1090,9 +1090,9 @@ completion commit, not a verified deployment date.
   - Cost validation per AE with status indicators
   - Dynamic array checkbox with tooltip
   - Contextual palette with orange "Editing: [AE name]" badge
-- **Migration Layer**: Automatic v1.0 â†’ v2.0 migration
+- **Migration Layer**: Automatic v1.0 → v2.0 migration
   - powerMigration.ts handles backward compatibility
-  - Legacy format (effectId + ranks) â†’ new format (components[])
+  - Legacy format (effectId + ranks) → new format (components[])
   - Zero data loss on import
   - Supports mixed formats (v1 powers + v2 AEs)
 - **Drag-and-Drop System**: @dnd-kit integration
@@ -1101,8 +1101,8 @@ completion commit, not a verified deployment date.
   - Visual feedback during drag operations
 
 ### Changed
-- Power structure: effectId + ranks + modifiers â†’ components[]
-- Alternate Effect structure: flat â†’ components[]
+- Power structure: effectId + ranks + modifiers → components[]
+- Alternate Effect structure: flat → components[]
 - File schema validation accepts both v1.0 and v2.0 formats
 
 ### Fixed
@@ -1154,7 +1154,7 @@ completion commit, not a verified deployment date.
 - **Initial Release**: MM3E Character Builder with core features
 - **Abilities System**: 8 core abilities (STR, STA, AGL, DEX, FGT, INT, AWE, PRE)
   - Automatic PP cost calculation (Ã—2/rank)
-  - Absent abilities support (Construct, Immortal, etc.) at âˆ’4 PP
+  - Absent abilities support (Construct, Immortal, etc.) at −4 PP
 - **Defenses System**: Dodge, Parry, Fortitude, Will
   - Automatic calculation based on ability scores + bought ranks
 - **Skills System**: 28+ skills with subtypes
@@ -1276,7 +1276,40 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.2...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.32.0...HEAD
+[1.32.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.31.5...v1.32.0
+[1.31.5]: https://github.com/GuiMayer/mm3e-builder/compare/v1.31.4...v1.31.5
+[1.31.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.31.3...v1.31.4
+[1.31.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.31.2...v1.31.3
+[1.31.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.31.0...v1.31.2
+[1.31.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.2...v1.31.0
+[1.29.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.28.4...v1.29.0
+[1.28.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.28.3...v1.28.4
+[1.28.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.28.2...v1.28.3
+[1.28.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.28.1...v1.28.2
+[1.28.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.28.0...v1.28.1
+[1.28.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.27.0...v1.28.0
+[1.27.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.26.4...v1.27.0
+[1.26.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.26.3...v1.26.4
+[1.26.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.26.2...v1.26.3
+[1.26.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.26.1...v1.26.2
+[1.26.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.26.0...v1.26.1
+[1.26.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.25.1...v1.26.0
+[1.25.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.25.0...v1.25.1
+[1.25.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.24.1...v1.25.0
+[1.24.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.24.0...v1.24.1
+[1.24.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.6...v1.24.0
+[1.22.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.1...v1.22.2
+[1.22.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.0...v1.22.1
+[1.22.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.21.3...v1.22.0
+[1.21.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.21.2...v1.21.3
+[1.21.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.21.1...v1.21.2
+[1.21.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.21.0...v1.21.1
+[1.21.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.20.1...v1.21.0
+[1.20.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.20.0...v1.20.1
+[1.20.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.19.0...v1.20.0
+[1.19.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.18.0...v1.19.0
+[1.18.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.17.0...v1.18.0
 [1.30.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.1...v1.30.2
 [1.30.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.0...v1.30.1
 [1.30.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.29.0...v1.30.0
@@ -1284,10 +1317,10 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 [1.23.5]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.4...v1.23.5
 [1.23.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.3...v1.23.4
 [1.23.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.2...v1.23.3
-[1.23.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.1...v1.23.2
-[1.23.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.0...v1.23.1
-[1.23.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.4...v1.23.0
-[1.22.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.3...v1.22.4
+[1.23.2]: https://github.com/GuiMayer/mm3e-builder/compare/74702209269208990e1846732fcf6fe60542faf4...v1.23.2
+[1.23.1]: https://github.com/GuiMayer/mm3e-builder/compare/2d2fe83519c12f8d1d84174f0754ba72672dfc2e...74702209269208990e1846732fcf6fe60542faf4
+[1.23.0]: https://github.com/GuiMayer/mm3e-builder/compare/64f1560c45260ab14a50698450a9bd8bcf433426...2d2fe83519c12f8d1d84174f0754ba72672dfc2e
+[1.22.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.3...64f1560c45260ab14a50698450a9bd8bcf433426
 [1.22.3]: https://github.com/GuiMayer/mm3e-builder/compare/v1.22.2...v1.22.3
 [1.17.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.15.0...v1.16.0

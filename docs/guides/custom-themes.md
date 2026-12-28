@@ -1,72 +1,34 @@
-# Temas personalizados
+# Custom Themes
 
-## Uso
+## Usage
 
-Em Configurações, clique no botão quadrado de paleta ao lado da lista de temas.
-O mesmo botão aparece no menu do celular. O editor inicia com a paleta já salva
-ou, no primeiro uso, com as cores do tema selecionado.
+In Settings, click the square palette button next to the theme list. The same button appears in the cell phone menu. The editor starts with the already saved palette or, on first use, with the colors of the selected theme.
 
-Edite as cores nos grupos Destaques, Fundos, Textos, Bordas, Estados, Efeitos,
-Cores das habilidades e Categorias dos efeitos. São 36 papéis de cor. Cada um
-tem seletor visual, campo com notação HEX, RGB ou HSL e botão para restaurar o valor da base;
-papéis transparentes também oferecem opacidade de 0 a 100%.
+Edit the colors in the Highlights, Backgrounds, Texts, Borders, States, Effects, Ability Colors, and Effect Categories groups. There are 36 colored papers. Each one has a visual selector, a field with HEX, RGB or HSL notation and a button to restore the base value; Transparent papers also offer opacity from 0 to 100%.
 
-A prévia acompanha as alterações. **Salvar e aplicar** grava a paleta no
-navegador e acrescenta **Tema personalizado** ao seletor. Essa opção aparece
-somente quando existe uma paleta salva e válida; os quatro temas padrão
-continuam disponíveis, com suas cores originais. Selecionar outro tema preserva
-a paleta personalizada. Existe um único tema personalizado, editável novamente
-pelo mesmo botão.
+The preview follows the changes. **Save and Apply** saves the palette in the browser and adds **Custom Theme** to the picker. This option only appears when there is a saved and valid palette; the four default themes are still available, with their original colors. Selecting another theme preserves the custom palette. There is a single custom theme, editable again by the same button.
 
-**Cancelar**, X e Escape descartam a edição sem gravar nem mudar o tema ativo.
-Selecionar uma base atualiza imediatamente o rascunho, os campos e a prévia.
-**Restaurar cores da base** desfaz as edições do rascunho a partir dessa base.
-É necessário salvar para aplicar essas mudanças à página.
+**Cancel**, X and Escape discard the edit without saving or changing the active theme. Selecting a base immediately updates the draft, fields, and preview.
+**Restore colors from base** undoes draft edits from that base. You must save to apply these changes to the page.
 
-Uma entrada de cor inválida mantém a última cor válida da prévia e desabilita
-o salvamento até ser corrigido. Avisos de contraste são informativos e não
-impedem salvar. A janela do editor acompanha o tema ativo do aplicativo;
-somente a prévia usa as cores do rascunho até o salvamento.
+An invalid color entry keeps the last valid color from the preview and disables saving until corrected. Contrast warnings are informational and do not prevent saving. The editor window tracks the application's active theme; only the preview uses the colors from the draft until saved.
 
-## Armazenamento e isolamento
+## Storage and isolation
 
-- A paleta usa a chave `mm3e-custom-theme-v1`, com versão 1, tema base e cores
-  normalizadas no formato `{ hex: '#RRGGBB', alpha: 0..1 }`.
-- A seleção continua no campo `theme` de `mm3e-app-preferences`. O identificador
-  adicional é `custom`.
-- Recarregar a página restaura a paleta e a seleção. Preferências são locais
-  ao navegador e à origem; não há sincronização de contas ou servidores.
-- JSON ou estruturas inválidas não impedem abrir o aplicativo. Versões
-  desconhecidas e seleção customizada sem paleta válida usam Dark Knight como
-  alternativa; cores faltantes de uma estrutura válida recuperam a base.
-- A escrita acontece ao salvar. Se o navegador bloquear o armazenamento ou
-  ficar sem espaço, o editor informa a falha e conserva o rascunho para tentar
-  novamente. A paleta é gravada antes da seleção; uma falha ao persistir a
-  seleção não remove uma paleta que já foi salva.
-- A ação existente **Limpar todos os dados locais** continua removendo as
-  preferências, inclusive o tema. Os botões de restaurar cores do editor não
-  executam essa ação.
-- Temas não entram nas fichas, revisões, undo/redo, JSON/JSONL, PDF ou Excel.
-  A personalização de cores dos documentos PDF continua independente.
+- The palette uses the `mm3e-custom-theme-v1` key, with version 1, base theme and colors standardized in the `{ hex: '#RRGGBB', alpha: 0..1 }` format.
+- The selection continues in field `theme` of `mm3e-app-preferences`. The additional identifier is `custom`.
+- Reloading the page restores the palette and selection. Preferences are local to the browser and source; there is no synchronization of accounts or servers.
+- JSON or invalid structures do not prevent the application from opening. Unknown versions and custom selection without a valid palette use Dark Knight as an alternative; missing colors from a valid structure recover the base.
+- Writing happens when saving. If the browser blocks storage or runs out of space, the editor reports the failure and keeps the draft to try again. The palette is saved before selection; a failure to persist the selection does not remove a palette that has already been saved.
+- The existing action **Clear all local data** continues to remove preferences, including theme. The editor's restore colors buttons do not perform this action.
+- Themes do not appear in character sheets, reviews, undo/redo, JSON/JSONL, PDF or Excel. Color customization of PDF documents remains independent.
 
-## Implementação
+## Implementation
 
-`features/themes/presetPalettes.ts` contém as cores originais dos quatro temas;
-`themeModel.ts` define papéis, normalização, validação, derivados e contraste.
-`themeStorage.ts` limita a persistência à chave da paleta. `customThemeStore`
-mantém a paleta salva, enquanto o editor conserva seu rascunho local.
+`features/themes/presetPalettes.ts` contains the original colors of the four themes; `themeModel.ts` defines roles, normalization, validation, derivatives, and contrast. `themeStorage.ts` limits persistence to the palette key. `customThemeStore` keeps the palette saved, while the editor keeps your local draft.
 
-`applyTheme` aplica apenas propriedades permitidas ao documento. `main.tsx`
-faz a aplicação inicial antes de renderizar, e `useTheme` sincroniza mudanças.
-Ao retornar a um tema pronto, todas as substituições customizadas são removidas.
-Variáveis auxiliares RGB, estados suaves e sombras são calculadas a partir
-dos papéis editáveis. Cores antes fixas usam substituições apenas no tema
-customizado, com os valores originais como fallback nos temas prontos.
+`applyTheme` applies only permitted properties to the document. `main.tsx` does the initial application before rendering, and `useTheme` synchronizes changes. When you return to a ready-made theme, all custom overrides are removed. RGB auxiliary variables, soft states and shadows are calculated from the editable roles. Previously fixed colors use replacements only in the custom theme, with the original values as a fallback in ready-made themes.
 
-O editor é carregado sob demanda e reutiliza o gerenciamento de foco do Modal.
-O menu móvel fecha antes de abri-lo. Ao fechar, o foco retorna ao botão de
-Configurações ou ao acionador do menu móvel.
+The editor loads on demand and reuses Modal's focus management. The mobile menu closes before opening it. When closed, focus returns to the Settings button or mobile menu trigger.
 
-O seletor reutiliza `react-colorful`; `colord` interpreta HEX/RGB/HSL.
-A notação da entrada não altera o formato persistido. Alfa explícito é aceito
-apenas nos papéis que permitem transparência.
+The selector reuses `react-colorful`; `colord` interprets HEX/RGB/HSL. The input notation does not change the persisted format. Explicit alpha is only supported in roles that allow transparency.

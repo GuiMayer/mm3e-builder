@@ -1,53 +1,24 @@
-# Estatísticas de uso
+# Usage Statistics
 
-Cloudflare Web Analytics fornece um panorama agregado de visitas, visualizações e
-distribuição por país. O serviço também oferece dados gerais de dispositivo,
-navegador, origem e desempenho. Visitas não representam pessoas únicas.
+Cloudflare Web Analytics provides an aggregated overview of visits, views, and distribution by country. The service also provides general device, browser, origin, and performance data. Visits do not represent unique people.
 
-## Preferência do navegador
+## Browser preference
 
-O último item das configurações, no desktop e no mobile, é **Permitir estatísticas
-de uso**. A opção começa ligada e fica salva como `analyticsEnabled` em
-`mm3e-app-preferences`. Preferências antigas sem o campo usam o padrão ligado;
-uma escolha desligada é preservada. Não há mudança no formato das fichas,
-migração de personagens ou inclusão dessa preferência em exportações.
+The last item in the settings, on desktop and mobile, is **Allow usage statistics**. The option starts on and is saved as `analyticsEnabled` in `mm3e-app-preferences`. Older preferences without the field use the default on; an explicit opt-out is preserved. This preference is excluded from exports and requires no schema changes or character migration.
 
-A alteração vale no próximo carregamento da página. O app informa quando há uma
-mudança pendente e não recarrega automaticamente, preservando edições abertas.
-Desativar não apaga estatísticas já recebidas pelo provedor. O controle é uma
-opção de recusa, não uma solicitação de consentimento prévio.
+The change takes effect on the next page load. The app informs you when there is a pending change and does not automatically reload, preserving open edits. Disabling does not delete statistics already received by the provider. Control is an opt-out, not a request for prior consent.
 
-## Integração
+## Integration
 
-- O script é carregado uma única vez no início, depois da restauração das
-  preferências. Uma falha na leitura impede seu carregamento.
-- A coleta funciona apenas no build de produção servido em
-  `https://guimayer.github.io/mm3e-builder/`; desenvolvimento e prévias locais são
-  excluídos.
-- O token público está em `.env.production`, na variável
-  `VITE_CLOUDFLARE_ANALYTICS_TOKEN`. O ambiente do build pode sobrescrevê-lo. Não é
-  uma credencial de acesso ao painel. Outro domínio requer atualizar a restrição
-  de endereço e o cadastro na Cloudflare.
-- O script não é inserido estaticamente no HTML. Com a preferência desligada no
-  início, nenhuma requisição de analytics é iniciada pelo aplicativo.
-- Não enviamos eventos personalizados, conteúdo ou identificadores de fichas.
-  Cookies e armazenamento local não são utilizados pelo serviço para rastrear
-  visitantes; o armazenamento local do app guarda apenas a preferência.
-- Falhas de rede e bloqueadores não impedem o uso do app. Bloqueadores podem
-  reduzir a contagem. O script externo executa no contexto da página; a alegação
-  de coleta limitada refere-se à integração padrão do provedor.
+- The script is loaded once at first, after resetting preferences. A reading failure prevents it from loading.
+- Collection works only on the production build served on `https://guimayer.github.io/mm3e-builder/`; local development and priors are excluded.
+- The public token is in `.env.production`, in the `VITE_CLOUDFLARE_ANALYTICS_TOKEN` variable. The build environment can override it. It is not a dashboard access credential. Other domain requires updating address restriction and Cloudflare registration.
+- The script is not statically inserted into the HTML. With the preference turned off at the start, no analytics requests are initiated by the application.
+- We do not send custom events, content, or character sheet identifiers. Cookies and local storage are not used by the service to track visitors. The app's local storage only stores the preference.
+- Network failures and blockers do not prevent the use of the app. Blockers can reduce the count. The external script runs in the context of the page. The limited collection claim refers to the provider's standard integration.
 
-O módulo do coletor é uma importação dinâmica opcional, com tratamento de falha,
-executada depois de solicitar a renderização da interface. As configurações não
-dependem desse módulo. Isso também protege o desenvolvimento local contra regras
-como `/WebAnalytics.` da EasyPrivacy: a recusa dessa requisição não interrompe o
-carregamento da ficha. Nenhuma exceção ou desativação do bloqueador é necessária;
-as requisições à Cloudflare continuam sujeitas aos filtros do navegador.
+The collector module is an optional dynamic import, with failure handling, executed after requesting interface rendering. The settings do not depend on this module. If EasyPrivacy blocks the request through its `/WebAnalytics.` rule, the sheet still loads during local development. No exception or disabling of the blocker is required; Requests to Cloudflare remain subject to browser filters.
 
-As estatísticas são consultadas no painel privado da Cloudflare. A integração
-não oferece uma garantia jurídica universal de dispensa de consentimento; a
-avaliação depende da configuração e da legislação aplicável.
+Statistics are consulted on Cloudflare's private dashboard. Integration does not offer a universal legal guarantee of exemption from consent; the assessment depends on the setting and applicable legislation.
 
-Referências: [instalação](https://developers.cloudflare.com/web-analytics/get-started/),
-[métricas](https://developers.cloudflare.com/web-analytics/data-metrics/dimensions/)
-e [privacidade](https://www.cloudflare.com/trust-hub/gdpr/).
+References: [installation](https://developers.cloudflare.com/web-analytics/get-started/), [metrics](https://developers.cloudflare.com/web-analytics/data-metrics/dimensions/) and [privacy](https://www.cloudflare.com/trust-hub/gdpr/).

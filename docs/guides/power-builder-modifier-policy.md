@@ -50,62 +50,24 @@ and headquarters features. Unlinked Resources do not acquire an owner implicitly
 Expandable details cover other linked characters currently open in this browser.
 Underlying headquarters effect PP and charged Resource EP remain distinct.
 
-## Diagnósticos e idioma
+## Diagnostics and language
 
-Validadores e cálculo de preço retornam fallback, chave estável, parâmetros e
-identidades de catálogo. A interface traduz no idioma ativo, inclusive o detalhe
-aninhado de erros de importação. Nomes e notas do usuário são literais. A tradução
-não altera severidade, caminhos, custo, condições de disparo ou política de salvar.
+Validators and price calculation return fallback, stable key, parameters, and catalog identities. The interface translates into the active language, including the nested detail of import errors. User names and notes are literal. The translation does not change severity, paths, cost, trigger conditions, or save policy.
 
-## Condições opcionais de Aflição
+## Optional Affliction Conditions
 
-A seção recolhível permite registrar graus ativos, arrays de condições por
-grau, graus com condições variáveis e resistência de recuperação. Essas escolhas
-usam `fieldValues` (`afflictionDegrees`, `afflictionDegree1/2/3`,
-`afflictionVariableDegrees`, `afflictionRecovery`), sem mudar o schema 2.2.0.
-Apenas uma edição explícita grava valores. Remover um modificador não apaga
-seleções; dados inativos permanecem visíveis para revisão. Notas legadas não
-são interpretadas nem substituídas.
+The collapsible section allows you to record active grades, arrays of conditions per grade, grades with variable conditions, and recovery resistance. These choices use `fieldValues` (`afflictionDegrees`, `afflictionDegree1/2/3`, `afflictionVariableDegrees`, `afflictionRecovery`), without changing the 2.2.0 schema. Only an explicit edit writes values. Removing a modifier does not erase selections; Inactive data remains visible for review. Legacy notes are not interpreted or replaced.
 
-Condição Extra acrescenta condições **simultâneas em cada grau ativo**. Grau
-Limitado reduz a quantidade de graus e aceita uma escolha explícita, inclusive
-terceiro grau apenas. Condições Variáveis permite escolher condições no uso
-em todos os graus ou em graus adquiridos individualmente (Power Profiles, p. 80).
-Resistência inicial por Resistência Alternativa e resistência de recuperação
-são informações separadas.
+Extra Condition adds **simultaneous conditions to each active degree**. Limited Degree reduces the number of degrees and accepts an explicit choice, including third degree only. Variable Conditions allows you to choose conditions for use on all grades or on individually purchased grades (Power Profiles, p. 80). Initial Resistance by Alternate Resistance and recovery resistance are separate information.
 
-`enforceAfflictionProgression` produz avisos sobre os dados estruturados
-disponíveis no Builder, incluindo Linked, AE e recursos. Não depende de
-`enforcePLLimits` e não cria bloqueios de salvamento. O default/presets são
-preservados; notas sem campos estruturados continuam não verificadas.
-Condições registradas são exibidas nas referências, PDF e Excel; JSON/JSONL
-preservam os arrays, notas e compras existentes sem migração em massa.
+`enforceAfflictionProgression` produces warnings about the structured data available in Builder, including Linked, AE, and resources. It does not depend on `enforcePLLimits` and does not create save blocks. The default/presets are preserved; Notes without structured fields remain unverified. Registered conditions are displayed in references, PDF and Excel; JSON/JSONL preserves existing arrays, notes, and purchases without bulk migration.
 
-## Revisão de origens antigas
+## Reviewing legacy sources
 
-A origem explícita inválida, a origem legada ambígua e um identificador
-inexistente recebem diagnósticos distintos. Uma origem ambígua mantém a
-precificação genérica histórica; uma origem explícita inválida continua sem
-fallback. Modificadores exclusivamente específicos de outro efeito não são
-convertidos em genéricos.
+Invalid explicit origin, ambiguous legacy origin, and a non-existent identifier receive different diagnoses. An ambiguous origin maintains historical generic pricing; an invalid explicit source continues without fallback. Modifiers uniquely specific to another effect are not converted to generic.
 
-O Builder e os fluxos de importação/restauração oferecem revisão para compras
-antigas marcadas como específicas quando existe uma definição genérica e não
-existe a definição específica no efeito atual. As entradas começam desmarcadas.
-A revisão identifica cada ocorrência, mostra custo do componente e totais
-projetados, incluindo recursos e fichas abertas vinculadas. Vínculos gratuitos
-e contribuições fixas conservam seu comportamento.
+The Builder and import/restore flows provide review for old purchases marked as specific when a generic definition exists and the specific definition does not exist in the current effect. Entries start out unchecked. The review identifies each occurrence, shows component cost and projected totals, including resources and linked open character sheets. Free links and fixed contributions maintain your behavior.
 
-**Exportar original** permite guardar o conteúdo antes da revisão. Aplicar
-exige backup local verificado em `mm3e-modifier-source-backup:<id>`; falha de
-armazenamento mantém o diálogo aberto. Somente `isPowerSpecific` das ocorrências
-selecionadas muda. Identidades, opções, graduações parciais, repetições e notas
-permanecem. Aflição 10 com Incurable/Limited/Area genéricos isolados passa,
-respectivamente, de 10 para 11/5/20 PP após confirmação da origem genérica.
+**Export Original** allows you to save content before review. Apply requires verified local backup on `mm3e-modifier-source-backup:<id>`; storage failure keeps the dialog open. Only `isPowerSpecific` of the selected occurrences changes. Identities, options, partial ranks, repetitions and notes remain. Affliction 10 with isolated generic Incurable/Limited/Area increases, respectively, from 10 to 11/5/20 PP after confirming the generic origin.
 
-Cancelar uma importação não grava dados parciais. Referências são revalidadas
-antes da importação de fichas/recursos; erros restantes impedem a operação.
-Adiar uma revisão ao abrir rascunhos conserva as compras e o aviso. Edições em
-fichas abertas usam seu histórico; recursos usam o histórico da biblioteca.
-Snapshots preservam bytes de entradas não alteradas e não reescrevem backups
-históricos. Originais exportados podem ser reimportados para revisão posterior.
+Canceling an import does not write partial data. References are revalidated before importing character sheets/resources; remaining errors prevent the operation. Postponing a review when opening drafts preserves purchases and notice. Edits to open character sheets use your history; resources use library history. Snapshots preserve bytes of unchanged input and do not rewrite historical backups. Exported originals can be reimported for later review.

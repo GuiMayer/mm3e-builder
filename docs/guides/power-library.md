@@ -1,168 +1,66 @@
-# Biblioteca de poderes
+# Power library
 
-A aba **Biblioteca de poderes**, entre Recursos e Referências, oferece três
-seções: Poderes dos livros, Poderes das fichas e Modelos. A navegação usa lista e
-detalhes lado a lado no desktop; no mobile, selecionar uma entrada abre seus
-detalhes e **Voltar aos resultados** recupera a lista. Busca e nomes são ordenados
-conforme o idioma; a busca ignora acentos.
-As três seções compartilham cabeçalho, busca, cartões, prévia e rodapé de ação.
-No desktop, Poderes dos livros e Poderes das fichas têm filtros na lateral; em telas
-menores, esses filtros ficam em um seletor acima da lista. Modelos utiliza duas
-colunas, sem reservar espaço para filtros que não possui.
+The **Power Library** tab, between Resources and References, offers Book Powers, Sheet Powers and Models. Desktop displays the list and details side by side. On mobile, selecting an entry opens its details and **Back to results** returns to the list. Search and names follow the selected language, and search ignores accents.
 
-## Poderes dos livros
+The sections share a header, search, cards, preview and action footer. Book Powers and Sheet Powers have sidebar filters on desktop and a filter selector on smaller screens. Models uses two columns without a filter sidebar.
 
-O filtro **Livro básico** reúne os 21 poderes de exemplo do Deluxe Hero’s
-Handbook em 22 entradas: Invisibilidade tem versões fixas para visão normal
-(4 PP) e todos os sentidos visuais (8 PP). Forma Alternativa é uma referência
-para montar efeitos e Ativação no Builder; o livro não define uma receita fixa.
-As outras 21 entradas são aplicáveis. Efeitos escaláveis começam em graduação 1.
+## Book Powers
 
-As versões do Handbook coexistem com as do Power Profiles. Duplicação usa
-Active, Campo de Força usa duração sustentada, Mimic e Metamorfose usam ação de
-movimento e Sono não inclui Cumulative. Escolhas de elemento, sentido afetado e
-energia absorvida são solicitadas na prévia e copiadas para as notas. Absorção
-de Energia permite escolher a categoria e a característica aprimorada; o custo
-segue a seleção. Condições de Aflição e a recuperação de Armadilha são campos
-normais da composição. A referência identifica o livro correto.
+The **Core Book** filter contains 21 example powers from the Deluxe Hero's Handbook in 22 entries. Invisibility has fixed versions for normal vision (4 PP) and all visual senses (8 PP). Alternate Form is a reference for assembling effects and Activation in the Builder. The book does not define a fixed recipe. The other 21 entries can be applied. Scalable effects start at rank 1.
 
-O catálogo do livro é somente para consulta. Graduações e escolhas necessárias
-alteram uma prévia, sem editar receitas. **Usar na ficha** abre um popup com as
-fichas atuais e a opção **Novo Personagem**. Escolher uma ficha abre uma cópia
-no Power Builder; criar uma nova abre o Builder para essa ficha. É necessário
-salvar no Builder para adicionar o poder. Cancelar o popup preserva as fichas e
-a prévia. Entradas apenas para referência continuam bloqueadas.
+Handbook versions coexist with Power Profiles versions. Duplication uses Active, Force Field uses sustained duration, Mimic and Metamorph use a move action, and Sleep does not include Cumulative. Choices of element, affected sense and absorbed energy are requested in the preview and copied to the notes. Energy Absorption allows a category and enhanced trait to be selected, with cost based on the selection. Affliction conditions and Snare recovery are normal composition fields. Each reference identifies its source book.
 
-## Poderes das fichas
+The book catalog is read-only. Ranks and required choices change the preview without changing recipes. **Use on sheet** opens a dialog listing current sheets and **New Character**. Selecting a sheet opens a copy in the Power Builder. Creating a character opens the Builder for that sheet. Save in the Builder to add the power. Cancelling preserves the sheets and preview. Reference-only entries cannot be applied.
 
-Lista os poderes de todas as fichas locais abertas, com personagem de origem,
-custo e filtro por personagem. Fichas em arquivos externos ou abas fechadas não
-fazem parte desse índice. Poderes que foram copiados do livro também aparecem:
-o formato da ficha não guarda um vínculo de autoria com o catálogo.
+## Character sheet powers
 
-**Editar na ficha** seleciona o personagem correto e abre seu poder no Builder.
-Ao salvar, o sistema verifica a identidade e a composição original: uma ficha
-removida ou um poder alterado enquanto o editor estava aberto não é sobrescrito.
-Mudanças em outros campos da ficha são preservadas. **Salvar como modelo** copia
-o poder e abre o editor do modelo, sem mudar a ficha.
+Lists the powers of all open local character sheets, with origin character, cost and filter by character. character sheets in external files or closed tabs are not part of this index. Powers that were copied from the book also appear: the format of the character sheet does not maintain an authorship link with the catalogue.
 
-## Modelos pessoais
+**Edit on the character sheet** selects the correct character and opens its power in the Builder. When saving, the system checks the identity and original composition: a character sheet removed or a power changed while the editor was open is not overwritten. Changes to other fields in the character sheet are preserved. **Save as template** copies the power and opens the template editor, without changing the character sheet.
 
-**Criar modelo** usa o Power Builder para montar a composição, mesmo sem uma
-ficha aberta. Depois, o editor permite definir nome, descrição e políticas de
-graduação. **Editar composição** retorna ao Builder para configurar efeitos,
-modificadores, descritores, notas, componentes vinculados e alternativos.
+## Personal templates
 
-Cada componente tem uma política independente:
+**Create template** uses Power Builder to assemble the composition, even without an open character sheet. Then, the editor allows you to define name, description and rank policies. **Edit Composition** returns to the Builder to configure effects, modifiers, descriptors, notes, linked and alternate components.
 
-- **Fixo** mantém as graduações configuradas. É o padrão ao copiar uma composição,
-  para preservar compras cuja função depende de um valor específico.
-- **Escalável** começa em graduação 1 ao usar o modelo. O multiplicador indica
-  quantas graduações do efeito correspondem a cada graduação escolhida. Zero
-  permite compras de extras sobre um efeito existente, sem comprar o efeito-base.
-- As opções avançadas permitem escalar graduações de modificadores, graduações
-  afetadas e compras de sentidos, com coeficientes próprios. Aplicações repetidas
-  do mesmo modificador são independentes. Compras não configuradas ficam fixas.
-- Sentidos estruturados somam suas compras. Alterar essas compras no editor
-  limpa seu escalonamento anterior; trocar um efeito reinicia sua política.
+Each component has an independent policy:
 
-**Usar modelo** abre o mesmo popup de destino, sem exigir uma ficha aberta antes.
-Não há seletor de personagem na tela principal da biblioteca. A aplicação cria
-novas identidades para o poder, componentes, alternativos e
-aplicações de modificadores. A ficha recebe apenas a composição, sem políticas
-de autoria ou vínculo com o modelo. Editar, duplicar ou excluir um modelo não
-altera poderes já usados. PP/EP usam o motor normal; poderes baseados em Força
-consideram o personagem de destino e seus aprimoramentos comprados. Nenhum preço
-manual é armazenado. A prévia principal usa um contexto neutro; o popup mostra
-o custo para cada personagem, incluindo sua Força, e o Builder recalcula o
-destino escolhido. Campos obrigatórios são revisados no Builder antes de salvar.
+- **Fixed** keeps the configured ranks. It is the default when copying a composition, to preserve purchases whose function depends on a specific value.
+- **Scalable** starts at rank 1 when using the template. The multiplier indicates how many ranks of the effect correspond to each chosen rank. Zero allows purchases of extras on top of an existing effect, without purchasing the base effect.
+- The advanced options allow you to scale modifier ranks, affected ranks and sense purchases, with their own coefficients. Repeated applications of the same modifier are independent. Purchases not configured are fixed.
+- Structured senses add up your purchases. Changing these purchases in the editor clears your previous scaling; Changing an effect resets your policy.
 
-Os modelos também aparecem no ícone de biblioteca do Power Builder. Arrays e
-configurações globais exigem o destino principal, seguindo a mesma regra do
-catálogo. Aplicar modifica apenas o rascunho em edição.
+**Use template** opens the same target popup, without requiring a character sheet opened first. There is no character selector on the main library screen. The application creates new identities for power, components, alternates, and modifier applications. The character sheet only receives the composition, without authorship policies or links to the template. Editing, duplicating or deleting a template does not change powers already used. PP/EP use the normal engine; Strength-based powers consider the target character and its purchased enhancements. No manual prices are stored. The main preview uses a neutral context; the popup shows the cost for each character, including their Strength, and the Builder recalculates the chosen destination. Required fields are reviewed in the Builder before saving.
 
-### Persistência e backup
+Templates also appear in the Power Builder library icon. Arrays and global configurations require the main destination, following the same rule as the catalog. Apply only modifies the draft being edited.
 
-Os modelos usam a chave própria `mm3e-personal-power-library` no localStorage e
-o formato JSON `mm3e-personal-power-library`, versão 1. Não há alteração de schema
-nem migração das fichas existentes. O limite do arquivo é 10 MB e 1.000 modelos.
+### Persistence and backup
 
-**Exportar modelos** e **Importar modelos** transferem a biblioteca separadamente.
-Na importação, IDs existentes permitem manter os modelos locais, substituir
-pelos importados ou importar novas cópias. Todo o arquivo é validado antes da
-gravação. Dados ilegíveis não são substituídos; **Exportar dados originais**
-permite preservar o conteúdo. Falhas de gravação e alterações em outra janela
-mantêm os dados anteriores. Reabra um modelo após recarregar para editar sua
-versão atual.
+The templates use the `mm3e-personal-power-library` key in localStorage and the `mm3e-personal-power-library` JSON format, version 1. There is no schema change or migration of existing character sheets. The file limit is 10 MB and 1,000 templates.
 
-JSON de personagem e rascunhos JSONL/ZIP continuam com seus formatos anteriores
-e **não incluem modelos**. Use a exportação da biblioteca para seu backup. Limpar
-todos os dados do aplicativo ou os dados do site remove também os modelos locais.
+**Export templates** and **Import templates** transfer the library separately. When importing, existing IDs allow you to keep local templates, replace them with imported ones or import new copies. The entire file is validated before recording. Illegible data is not replaced; **Export original data** allows you to preserve the content. Write failures and changes to another window keep the previous data. Reopen a template after reloading to edit its current version.
 
-## Biblioteca dentro do Builder
+Character JSON and JSONL/ZIP drafts remain in their previous formats and **do not include templates**. Use library export for your backup. Clearing all application data or website data also removes local templates.
 
-No Power Builder, clique no ícone de quatro quadrados no cabeçalho do efeito
-base, componente vinculado ou efeito alternativo. Escolha Livro básico ou um dos
-39 capítulos do Power Profiles,
-ou busque pelo nome em português/inglês, sem precisar digitar acentos.
+## Library inside Builder
 
-A biblioteca contém 1.004 entradas: 982 do Power Profiles e 22 do Handbook.
-A prévia permite escolher as
-graduações variáveis, mantém as compras fixas do livro e pede escolhas que a
-receita deixa em aberto. Os componentes podem ter graduações independentes.
-Penetrante/Afeta Corpóreo declarados como compras integrais acompanham a
-graduação escolhida; Compras fixas como Homing 2 continuam em 2.
+In Power Builder, click the four-square icon in the header of the base effect, linked component, or alternate effect. Choose Basic book or one of the 39 Power Profiles chapters, or search by name in Portuguese/English, without having to type accents.
 
-O custo da prévia e do resultado usa o motor normal do aplicativo, incluindo
-PP/EP e o contexto do Builder. Não existe preço de receita que substitua o
-cálculo. Divergências entre a composição do livro e o total impresso aparecem
-na prévia, com a composição e a justificativa da diferença.
+The library contains 1,004 entries: 982 from Power Profiles and 22 from the Handbook. The preview allows you to choose variable ranks, keeps the book's purchases fixed and asks for choices that the recipe leaves open. Components can have independent ranks. Penetrating/Corporate Affects declared as full purchases accompany the chosen rank; Fixed purchases like Homing 2 remain at 2.
 
-**Aplicar poder** modifica apenas o rascunho do Builder. **Salvar** continua
-sendo necessário para guardar o poder. Cancelar ou fechar a biblioteca mantém
-o rascunho anterior. O nome existente é preservado, salvo quando vazio ou
-quando o usuário escolhe usar o nome da receita. Notas existentes também são
-preservadas, com a referência mecânica original acrescentada para condições,
-gatilhos e restrições sem campo próprio.
+Preview and result costing uses the normal application engine, including PP/EP and the Builder context. There is no revenue price that replaces the calculation. Divergences between the composition of the book and the printed total appear in the preview, with the composition and justification for the difference.
 
-Receitas de array e configurações globais, como Removível/Ativação, exigem o
-destino principal; não podem ser inseridas parcialmente dentro de outro AE.
-Substituir um componente preserva seus irmãos e os demais alternativos.
+**Apply Power** only modifies the Builder draft. **Save** is still necessary to save the power. Canceling or closing the library keeps the previous draft. The existing name is preserved unless empty or when the user chooses to use the recipe name. Existing notes are also preserved, with the original mechanical reference added for conditions, triggers, and constraints without their own field.
 
-Quatro entradas são **Apenas referência**: Ghost Form, Undead Form e Construct
-Body exigem atributos ausentes do personagem; Forma Alternativa deixa os efeitos
-em aberto. A aplicação é bloqueada para impedir carregar uma receita incompleta.
-As quatro receitas de Aflição Sustentada usam a
-progressão do DC Adventures, explicada na prévia e nas notas do poder; consulte
-as [regras da biblioteca](../development/power-library-rules.md#aflição-sustentada) para custos e
-compatibilidade. Invocações carregam o efeito, mas a criatura é criada
-separadamente. Extras Aprimorados indicam a melhoria comprada sobre um atributo
-existente; não modificam automaticamente outro poder da ficha.
+Array recipes and global settings such as Removable/Activate require the primary target; cannot be inserted partially within another AE. Replacing a component preserves its siblings and other alternatives.
 
-Após aplicar, o poder é uma cópia independente no formato atual da ficha.
-Nenhuma referência viva ao catálogo, preço editorial ou política de graduação
-é gravada no JSON. Não há migração de fichas antigas nem alteração dos custos
-anteriores. Cada capítulo é carregado sob demanda.
+Four entries are **Reference only**: Ghost Form, Undead Form and Construct Body require abilities absent from the character; Alternate Form leaves the effects open. The application is blocked to prevent loading an incomplete recipe. The four Sustained Affliction recipes use the DC Adventures progression, explained in the preview and power notes; see the [library rules](../development/power-library-rules.md#sustained-affliction) for cost and compatibility. Summons carry the effect, but the creature is created separately. Improved Extras indicate the purchased improvement over an existing ability; do not automatically modify another power on the character sheet.
 
-O Builder aceita aplicações independentes do mesmo extra/flaw. Ao adicioná-lo
-novamente, aparece outra entrada, numerada quando houver repetição. Graduações,
-graduações afetadas e opções são editadas separadamente; uma observação opcional
-identifica a natureza/condição de cada aplicação. Remover uma mantém as demais.
-Esse comportamento vale para componentes base, vinculados e alternativos,
-inclusive no Builder de recursos. Os avisos existentes continuam presentes;
-a escolha de combinação fica com o jogador/narrador e modificadores específicos
-continuam limitados ao efeito ao qual pertencem.
+After applying, the power is an independent copy in the current format of the character sheet. No live references to the catalogue, editorial price or rank policy are written to the JSON. There is no migration of old character sheets or changes to previous costs. Each chapter is loaded on demand.
 
-`instanceId` é uma identidade opcional da aplicação, sem efeito nos custos.
-Fichas antigas não precisam conter esse campo: ele é preparado no rascunho ao
-abrir o editor e só é persistido ao salvar. Importação/exportação preservam
-todas as aplicações, graduações e opções. Ativação e Removível continuam sendo
-configurações globais do poder, com seus controles e cálculos próprios.
+The Builder accepts independent applications of the same extra/flaw. When you add it again, another entry appears, numbered when repeated. ranks, affected ranks and options are edited separately; an optional note identifies the nature/condition of each application. Removing one keeps the others. This behavior applies to base, linked and alternative components, including the Resource Builder. Existing warnings remain present; the choice of combination is up to the player/GM and specific modifiers remain limited to the effect to which they belong.
 
-O aviso de modificadores duplicados lista todas as repetições do componente.
-A preferência `enforceDuplicateModifiers` permite ocultar apenas esse diagnóstico;
-não impede repetir compras nem oculta os outros avisos.
+`instanceId` is an optional application identity, with no effect on costs. Old character sheets do not need to contain this field: it is prepared in the draft when opening the editor and is only persisted when saving. Import/export preserves all applications, ranks and options. Activation and Removable remain global power settings, with their own controls and calculations.
 
-Os contratos de autoria e compatibilidade estão em
-[Regras da biblioteca](../development/power-library-rules.md). Limitações com trabalho aberto
-estão em [Pendências](../PENDENCIAS.md).
+The duplicate modifiers warning lists all repetitions of the component. The `enforceDuplicateModifiers` preference allows you to hide only this diagnosis; does not prevent repeat purchases or hide other warnings.
+
+Authorship and compatibility agreements are in [Library Rules](../development/power-library-rules.md). Limitations with open work are in [Pending work](../PENDENCIAS.md).

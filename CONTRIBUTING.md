@@ -1,9 +1,4 @@
-# Contributing / Contribuindo
-
-[English](#english) | [Português](#português)
-
-<a id="english"></a>
-## English
+# Contributing
 
 Use Node.js 24 and install dependencies with `npm ci`. Read the
 [architecture](docs/development/ARCHITECTURE_REFINED.md) before changing module boundaries.
@@ -79,37 +74,3 @@ only in Pending work, with evidence, scope and acceptance criteria; remove it
 when completed. Do not add completed plans, audit snapshots or duplicate roadmaps.
 Release notes belong in CHANGELOG.md and commit/version grouping in
 `docs/releases/version-history.md`. Use conventional technical language without emojis.
-
-<a id="português"></a>
-## Português
-
-Use Node.js 24, instale com `npm ci` e consulte a
-[arquitetura](docs/development/ARCHITECTURE_REFINED.md). Separe operações puras, coordenação de
-armazenamento, estado e interface. Reutilize os cálculos canônicos na ficha,
-Builder e exportações. Mudanças no modelo exigem compatibilidade, cobertura de
-importação/exportação e tratamento das falhas de persistência.
-
-Consulte a fonte de regras antes de alterar definições. Preserve IDs, texto do
-usuário, aplicações de modificadores e extensões suportadas. Definições legadas
-podem manter preços anteriores deliberadamente. Extras e flaws genéricos ficam
-sob decisão do jogador/narrador; origem específica continua restrita ao efeito.
-Receitas da biblioteca não podem carregar preços finais manuais ou modificadores
-artificiais para alcançar um valor impresso.
-
-Para traduções, edite os recursos de UI em `src/locales/` e as propriedades
-localizadas suportadas pelos catálogos. Não traduza IDs, custos ou valores de
-configuração. Idiomas novos devem ser registrados em `src/locales/index.ts`, com
-rótulo em `LANGUAGE_LABELS` no MenuBar. A lista do seletor deriva desse registro.
-A preferência ativa usa `mm3e-app-preferences`; confira também o detector legado,
-a primeira abertura e a restauração após recarregar.
-
-Execute os cinco checks da seção Validation and documentation. Acrescente testes
-quando verificarem comportamento relevante; alterações de interface precisam de
-verificação de foco/teclado, larguras pequenas, temas e idiomas. Confira os
-arquivos efetivamente gerados ao alterar exportadores.
-
-Use commits lógicos e descreva problema, resultado, validação e impacto de
-compatibilidade. Atualize o guia vigente e centralize trabalho aberto em
-[Pendências](docs/PENDENCIAS.md), removendo os itens concluídos. Não mantenha
-roadmaps duplicados ou relatórios de conclusão. Use linguagem técnica comum em
-repositórios, sem emojis.

@@ -1,114 +1,36 @@
-# Modo campanha / Campaign mode
+# Campaign mode
 
-## Português
+Campaign mode controls the PP advancement of each character. The panel is located right after the header and uses Series and GM in the existing details of the character sheet. There is no campaign registration, account, shared group or synchronization.
 
-O modo campanha controla o avanço de PP de cada personagem. O painel fica logo
-após o cabeçalho e aproveita Série e Mestre nos detalhes existentes da ficha.
-Não há cadastro de campanha, conta, grupo compartilhado ou sincronização.
+**Available = initial PP + sum of ledger entries; remaining = available − character sheet cost.** When activated for the first time, the suggested base is PL × 15. The base is fixed and can be edited in Budget options, with a preview. Raising the PL changes the construction limits, without granting PP. A character sheet with base 150 and a +15 PP award has 165 PP, even after increasing from PL 10 to 11.
 
-**Disponível = PP iniciais + soma do histórico; restante = disponível − custo da ficha.**
-Ao ativar pela primeira vez, a base sugerida é NP × 15. A base fica fixa e pode
-ser editada em Opções de orçamento, com prévia. Subir o NP muda os limites de
-construção, sem conceder PP. Uma ficha com base 150 e prêmio +15 tem 165 PP,
-mesmo depois de subir do NP 10 para 11.
+Buying characteristics already increases the cost of the character sheet. A history deduction is a budget adjustment, not a purchase; registering both for the same purchase would reduce the remainder twice. The dashboard maintains the numbers even when the PP budget enforcement is off.
 
-Comprar características já aumenta o custo da ficha. Uma dedução no histórico é
-um ajuste do orçamento, não uma compra; registrar ambos para a mesma compra
-reduziria o restante duas vezes. O painel mantém os números mesmo quando a
-conferência global do orçamento está desligada.
+## Registration and controls
 
-### Registro e controles
+- New entries default to a +1 PP award. Awards are positive; adjustments accept positive or negative values. New values are integers, non-zero, between -1,000,000 and 1,000,000 PP; the date is valid and uses the local day.
+- Session is optional. Complete notes can be expanded. Edit preserves the ID; reversing adds the opposite value with reference to the original. Reversing does not erase the original or recalculate a previous reversal when editing another entry.
+- Removing requires confirmation. Add, edit, reverse, base and activate participate in character sheet undo/redo, available only during the current session.
+- After ten entries, search and display order appear. These options do not change the persisted order. The search includes note, session, date and value.
+- Changing tabs closes the form; Pending commits remain linked to the original character sheet and refuse changed releases while they were open.
+- Disabling preserves base and history and reuses current PL × 15. Reactivating restores the same base and rolls.
 
-- Registrar PP sugere um prêmio de +1. Prêmios são positivos; ajustes aceitam
-  valores positivos ou negativos. Novos valores são inteiros, diferentes de zero,
-  entre -1.000.000 e 1.000.000 PP; a data é válida e usa o dia local.
-- Sessão é opcional. Notas completas podem ser expandidas. Editar conserva o ID;
-  estornar acrescenta o valor oposto com referência ao original. Estornar não
-  apaga o original nem recalcula um estorno anterior ao editar outro lançamento.
-- Remover exige confirmação. Adição, edição, estorno, base e ativação participam
-  do desfazer/refazer da ficha, disponível apenas durante a sessão atual.
-- A partir de dez lançamentos aparecem busca e ordem de exibição. Essas opções
-  não mudam a ordem persistida. A busca inclui nota, sessão, data e valor.
-- Trocar de aba fecha o formulário; confirmações pendentes continuam vinculadas
-  à ficha original e recusam lançamentos alterados enquanto estavam abertas.
-- Desativar preserva a base e o histórico e usa novamente NP atual × 15.
-  Reativar recupera a mesma base e lançamentos.
+## Migrating old drafts
 
-### Migração dos rascunhos antigos
+When opening the app, a popup appears **only if an old character in localStorage used campaign**: `campaignMode=true` or non-empty history, including when the mode had been deactivated. Standard character sheets without history and already migrated character sheets do not receive this popup. The general backup warning before an upgrade remains separate and can appear for any draft.
 
-Ao abrir o app, um popup aparece **somente se um personagem antigo no
-localStorage usava campanha**: `campaignMode=true` ou histórico não vazio,
-inclusive quando o modo havia sido desativado. Fichas padrão sem histórico e
-fichas já migradas não recebem esse popup. O aviso geral de backup antes de uma
-atualização continua separado e pode aparecer para qualquer rascunho.
+The old format did not save the initial PL. Therefore, the popup asks for a review per character before completing the migration: enter the initial PL or personalized initial PP and check the total before/after. Example: current PL 11, premium +15, initial PL 10 → base 150 and total 165, correcting the 180 from the previous calculation. The app does not try to guess the base based on notes or delete apparently duplicate PPs.
 
-O formato antigo não guardava o NP inicial. Por isso, o popup pede revisão por
-personagem antes de concluir a migração: informe o NP inicial ou os PP iniciais
-personalizados e confira o total antes/depois. Exemplo: NP atual 11, prêmio +15,
-NP inicial 10 → base 150 e total 165, corrigindo os 180 do cálculo anterior.
-O app não tenta adivinhar a base por notas ou apagar PP aparentemente duplicados.
+Before recording, it saves and re-reads an exact copy of the original data in `mm3e-campaign-migration-backup-v1`. The popup allows you to download it; After migrating, the button remains under Budget Options. This backup includes all characters and Resources from that moment and can be restored by Import Draft. Restore replaces the entire local pool upon commit and requires reviewing the migration again. Automatic cleaning of temporary backups does not remove this copy; Clear all data, explicit user action, removes local data.
 
-Antes de gravar, salva e relê uma cópia exata dos dados originais em
-`mm3e-campaign-migration-backup-v1`. O popup permite baixá-la; após migrar, o botão
-permanece em Opções de orçamento. Esse backup inclui todos os personagens e
-Resources daquele momento e pode ser restaurado por Importar Rascunho. Restaurar
-substitui o conjunto local inteiro após confirmação e exige revisar a migração
-novamente. A limpeza automática de backups temporários não remove essa cópia;
-Limpar todos os dados, ação explícita do usuário, remove os dados locais.
+If the backup or write fails, the migration stops and the autosave remains protected; write failures attempt to restore the source. If another tab changed the drafts, the app asks for a reload and does not overwrite the new version.
 
-Se o backup ou a gravação falha, a migração é interrompida e o autosave permanece
-protegido; falhas de gravação tentam restaurar a origem. Se outra aba alterou os
-rascunhos, o app pede recarregamento e não sobrescreve a versão nova.
+The migration only adds `{version:1, initialPowerLevel, initialPP}` to the character. Preserves current PL, IDs, order, dates, notes and values of entries, including fractions, old invalid dates and duplicate IDs. Old fractions can be read and reversed or have notes edited without rounding; new premiums and adjustments must respect the current validation. Campaign migration does not change powers, modifiers, or feature prices; it only changes the basis used for the budget.
 
-A migração adiciona apenas `{version:1, initialPowerLevel, initialPP}` ao
-personagem. Conserva NP atual, IDs, ordem, datas, notas e valores dos lançamentos,
-inclusive frações, datas antigas inválidas e IDs duplicados. Frações antigas podem
-ser lidas e estornadas ou ter notas editadas sem arredondamento; novos prêmios e
-ajustes precisam respeitar a validação atual. A migração de campanha não modifica poderes, modificadores ou preços de
-características; altera somente a base utilizada para o orçamento.
+## Files and exports
 
-### Arquivos e exportações
-
-- JSON usa schema **2.2.0**; importação aceita 1.0.0/2.0.0/2.1.0.
-  Os metadados de campanha foram introduzidos no schema 2.1.0.
-  JSON e JSONL preservam configuração e histórico mesmo com campanha desligada,
-  inclusive NP acima de 15. O envelope dos rascunhos continua na versão 1.
-- Arquivos antigos importados diretamente usam uma base fixa conservadora de
-  NP atual × 15, mantendo o total inicial. Revise a base em Opções de orçamento.
-  O popup de revisão é para os rascunhos antigos já salvos no localStorage.
-- Excel inclui aba Campanha traduzida, estado, NP inicial/atual, base, totais e
-  registros em ordem persistida, mesmo com o modo desativado. O acumulado é o
-  orçamento de campanha após cada lançamento; não é um histórico de gastos.
-- No PDF/HTML padrão, Histórico de campanha é uma opção desligada por padrão,
-  independente do modo Preencher à mão. Quando escolhida, inclui resumo e tabela,
-  com cabeçalhos repetidos nas continuações. O template oficial legado conserva
-  seu layout fixo e não oferece essa seção adicional.
-- Versões antigas do app não entendem a base fixa e podem remover os novos
-  metadados ao reexportar. A compatibilidade garantida é ler fichas antigas no
-  aplicativo novo, preservando seus dados.
-
-## English
-
-Campaign budgets use fixed starting PP plus the ledger. PL controls character
-limits and never grants PP by itself. Purchases are already counted in character
-costs; do not add another ledger deduction for the same purchase.
-
-The compact panel supports awards, signed adjustments, optional sessions, full
-notes, editing, reversal entries, confirmation before removal and session undo.
-New amounts must be nonzero integers within ±1,000,000; dates use the local day.
-Search and display order appear at ten entries. Switching tabs closes the form;
-pending confirmations remain attached to their original character. Disabling
-preserves the ledger/configuration while using the standard current PL × 15.
-
-Startup review is shown only for old locally saved characters that used campaign
-mode or retain a ledger. Users review starting PL/PP and before/after totals before
-migration. A verified full raw backup is saved first and can be downloaded from
-the popup or campaign budget options. Original ledger IDs, order, notes, dates
-and finite fractions are preserved. Repeated loads do not migrate again.
-
-JSON 2.2.0 and JSONL preserve inactive campaigns; historical JSON 1.0/2.0/2.1
-remains readable. Campaign metadata was introduced in schema 2.1.0. Direct imports of older files conservatively freeze current PL × 15;
-users can review the starting budget in the panel. Excel includes a localized
-campaign sheet, including inactive history. HTML-based PDF offers opt-in campaign
-history, disabled by default. Older app versions do not support the new fixed
-budget. Characteristic pricing, modifier policy and rule warnings are unchanged.
+- JSON uses schema **2.2.0**; import accepts 1.0.0/2.0.0/2.1.0. Campaign metadata was introduced in schema 2.1.0. JSON and JSONL preserve configuration and history even with the campaign turned off, including PL above 15. The draft envelope remains in version 1.
+- Older files imported directly use a conservative fixed base of current PL × 15, maintaining the starting total. Review the basis in Budget Options. The review popup is for old drafts already saved in localStorage.
+- Excel includes translated Campaign tab, status, initial/current PL, base, totals and records in persisted order, even with the mode disabled. Cumulative is the campaign budget after each launch; It’s not a spending history.
+- In standard PDF/HTML, Campaign History is an option turned off by default, regardless of Fill by Hand mode. When chosen, it includes a summary and table, with repeated headings in the sequels. The official legacy template maintains its fixed layout and does not offer this additional section.
+- Older versions of the app don't understand fixed base and may remove new metadata when re-exporting. Guaranteed compatibility is reading old character sheets in the new application, preserving your data.
