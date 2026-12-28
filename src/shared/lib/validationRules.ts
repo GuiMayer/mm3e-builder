@@ -16,7 +16,7 @@ export const DEFAULT_VALIDATION_RULES: IValidationRules = {
   enforcePPBudget: true,                   // Enforce PP spending limit
   enforceMinimumAbilityScore: true,        // Enforce minimum ability score of -5
   enforceAlternateEffectCap: true,         // Alternate Effects cannot exceed base power cost
-  enforceEquipmentPPLimit: true,           // Equipment limited to 5 PP per Equipment advantage rank
+  enforceEquipmentPPLimit: true,           // Equipment limited to 5 EP per Equipment advantage rank
   
   // Modifier restrictions
   enforceIncompatibleModifiers: true,      // Prevent incompatible combinations (e.g., Ranged + Close)
@@ -178,8 +178,8 @@ export const VALIDATION_RULE_METADATA: ValidationRuleMetadata[] = [
   },
   {
     id: 'enforceEquipmentPPLimit',
-    name: 'Equipment PP Limit',
-    description: 'Equipment limited to 5 PP per rank of Equipment advantage',
+    name: 'Equipment Budget',
+    description: 'Warn when equipment costs exceed 5 EP per rank of the Equipment advantage.',
     category: 'power',
     recommendedFor: 'all',
     disableWhen: 'Campaigns with free equipment or custom equipment rules',

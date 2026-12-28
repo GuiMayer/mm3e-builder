@@ -46,7 +46,7 @@ export function EquipmentNotesPanel() {
 
 
   // F-15: Get equipment validation data
-  const { equipmentRanks, totalEPUsed, equipmentEPLimit, isOverEquipmentLimit } = useCalculatedPP();
+  const { equipmentRanks, totalEPUsed, equipmentEPLimit, isEquipmentEnforced, isOverEquipmentLimit } = useCalculatedPP();
 
   // Don't render if Equipment advantage is not purchased
   if (equipmentRanks === 0) return null;
@@ -85,7 +85,7 @@ export function EquipmentNotesPanel() {
     <section className="panel equipment-notes-panel">
       <div className="panel-header">
         <h2 className="panel-title">{t('equipment.title')}</h2>
-        <span className={`panel-cost ${isOverEquipmentLimit ? 'panel-cost--error' : ''}`}>{totalEPUsed} / {equipmentEPLimit} {t('equipment.ep')}</span>
+        <span className={`panel-cost ${isOverEquipmentLimit ? 'panel-cost--error' : ''}`}>{totalEPUsed} / {isEquipmentEnforced ? equipmentEPLimit : '∞'} {t('equipment.ep')}</span>
       </div>
 
       {/* F-15: Equipment EP Limit validation warning */}

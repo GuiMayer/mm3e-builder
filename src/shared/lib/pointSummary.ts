@@ -3,6 +3,7 @@ import type {
   IModifierDef,
   IPowerEffect,
   IResource,
+  IValidationRules,
 } from '../../entities/types';
 import {
   calculateAbilitiesCost,
@@ -36,6 +37,18 @@ export interface CharacterPointSummary {
   powerPricing: PowerPricing[];
   equipmentPricing: PowerPricing[];
   diagnostics: PricingDiagnostic[];
+}
+
+export function budgetStatus(
+  summary: CharacterPointSummary,
+  rules: Pick<IValidationRules, 'enforcePPBudget' | 'enforceEquipmentPPLimit'>,
+) {
+  return {
+    isBudgetEnforced: rules.enforcePPBudget,
+    isEquipmentEnforced: rules.enforceEquipmentPPLimit,
+    isOverBudget: rules.enforcePPBudget && summary.remaining < 0,
+    isOverEquipmentLimit: rules.enforceEquipmentPPLimit && summary.totalEPUsed > summary.equipmentEPLimit,
+  };
 }
 
 /** A bounded cache shared by UI consumers; unrelated text edits preserve identity. */

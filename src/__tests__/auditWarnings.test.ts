@@ -3,14 +3,14 @@ import type { TFunction } from 'i18next';
 import { createDefaultCharacter } from '../entities/characterDefaults';
 import { MODIFIER_DEFS, POWER_DEFS, SKILL_DEFS } from '../entities/gameDataLoaders';
 import { collectSheetAudit } from '../shared/hooks/usePLValidation';
-import { calculateCharacterPointSummary } from '../shared/lib/pointSummary';
+import { budgetStatus, calculateCharacterPointSummary } from '../shared/lib/pointSummary';
 import { auditWarnings, groupAuditWarningsByCategory, nextWarningState, warningCopy } from '../features/sheet-core/auditWarnings';
 import { alternateWarnings, allAlternateWarnings } from '../features/sheet-core/auditCosts';
 import type { IResource } from '../entities/types';
 import { useCharactersStore } from '../store/charactersStore';
 
 const t = ((key: string) => key) as TFunction;
-function warnings(c: ReturnType<typeof createDefaultCharacter>, enabled = true) {
+function warnings(c: ReturnType<typeof createDefaultCharacter>, enabled = true, epEnabled = enabled) {
   const audit = collectSheetAudit(c, [], SKILL_DEFS, {
     enforcePLLimits: enabled,
     enforceAbsentAbilityRestrictions: enabled,
@@ -18,10 +18,7 @@ function warnings(c: ReturnType<typeof createDefaultCharacter>, enabled = true) 
   const summary = calculateCharacterPointSummary(c, [], POWER_DEFS, MODIFIER_DEFS);
   const pp = {
     ...summary,
-    isBudgetEnforced: enabled,
-    isEquipmentEnforced: enabled,
-    isOverBudget: enabled && summary.remaining < 0,
-    isOverEquipmentLimit: enabled && summary.totalEPUsed > summary.equipmentEPLimit,
+    ...budgetStatus(summary, { enforcePPBudget: enabled, enforceEquipmentPPLimit: epEnabled }),
   };
   return auditWarnings(audit, pp, alternateWarnings(pp, enabled), c, t);
 }
@@ -96,6 +93,17 @@ describe('sheet warning notifications', () => {
     expect(warnings(c)[0].id).toBe(first[0].id);
     expect(warnings(c)[0].text).not.toBe(first[0].text);
   });
+  it('keeps the 5 EP per rank threshold with unlimited PP and warns only above it', () => {
+    const item = {
+      id: 'item', name: 'Weapon', notes: '', alternateEffects: [],
+      components: [{ id: 'hit', effectId: 'damage', ranks: 10, modifiers: [] }],
+    };
+    const c = createDefaultCharacter({ advantages: [{ advantageId: 'equipment', ranks: 2 }] });
+    c.equipment = [item];
+    expect(warnings(c, false, true)).toEqual([]);
+    item.components[0].ranks++;
+    expect(warnings(c, false, true)).toMatchObject([{ kind: 'ep', text: '11 / 10 EP' }]);
+  });
   it('counts PP, equipment and alternate limits independently, without a disabled-rule toast', () => {
     const c = createDefaultCharacter();
     c.header.powerLevel = 1;
@@ -122,6 +130,8 @@ describe('sheet warning notifications', () => {
     ];
     c.equipment = [power];
     expect(warnings(c).map((w) => w.kind)).toEqual(['pp', 'ep', 'alternate']);
+    expect(warnings(c, false, true).map((w) => w.kind)).toEqual(['ep']);
+    expect(warnings(c, true, false).map((w) => w.kind)).toEqual(['pp', 'alternate']);
     expect(warnings(c, false)).toEqual([]);
   });
   it('notifies once when an absent-defense PL cap is crossed and keeps baseline silent', () => {

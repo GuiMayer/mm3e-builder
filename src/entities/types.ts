@@ -480,7 +480,7 @@ export interface IValidationRules {
   enforcePPBudget: boolean;                   // Enforce PP spending limit (prevent overspending)
   enforceMinimumAbilityScore: boolean;        // Enforce minimum ability score of -5
   enforceAlternateEffectCap: boolean;         // Alternate Effects cannot exceed base power cost
-  enforceEquipmentPPLimit: boolean;           // Equipment limited to 5 PP per Equipment advantage rank
+  enforceEquipmentPPLimit: boolean;           // Equipment limited to 5 EP per Equipment advantage rank
   
   // Modifier restrictions
   enforceIncompatibleModifiers: boolean;      // Prevent incompatible modifier combinations

@@ -5,6 +5,8 @@ import type { ICharacterPower, IValidationRules } from '../../../entities/types'
 import { useCharactersStore } from '../../../store/charactersStore';
 import { useResourcesStore } from '../../../store/resourcesStore';
 import { projectPowerBudget, powerBudgetSignature, type BudgetEditTarget } from '../budgetProjection';
+import { budgetStatus } from '../../../shared/lib/pointSummary';
+import { getActiveValidationRules } from '../../../shared/lib/validationRules';
 import './budgetPreview.css';
 
 const unlinkedContext = createDefaultCharacter();
@@ -51,39 +53,34 @@ export function BudgetPreview({
     value: NonNullable<typeof projection>,
     name: string,
     rowRules: Partial<IValidationRules> = rules,
-  ) => (
-    <div className="budget-preview__row">
-      <strong>{name}</strong>
-      <span className={rowRules.enforcePPBudget && value.after.remaining < 0 ? 'budget-preview__excess' : ''}>
-        {rowRules.enforcePPBudget === false
-          ? `${value.after.totalSpent} PP · ∞`
-          : t('builder.budget.pp', {
-              spent: value.after.totalSpent,
-              available: value.after.totalAvailable,
-              remaining: value.after.remaining,
-            })}
-      </span>
-      {(value.after.equipmentRanks > 0 || value.before.totalEPUsed > 0 || value.after.totalEPUsed > 0) && (
-        <span
-          className={
-            rowRules.enforcePPBudget &&
-            rowRules.enforceEquipmentPPLimit &&
-            value.after.totalEPUsed > value.after.equipmentEPLimit
-              ? 'budget-preview__excess'
-              : ''
-          }
-        >
-          {rowRules.enforcePPBudget === false || rowRules.enforceEquipmentPPLimit === false
-            ? `${value.after.totalEPUsed} EP · ∞`
-            : t('builder.budget.ep', {
-                spent: value.after.totalEPUsed,
-                available: value.after.equipmentEPLimit,
-                remaining: value.after.equipmentEPLimit - value.after.totalEPUsed,
+  ) => {
+    const status = budgetStatus(value.after, getActiveValidationRules(rowRules));
+    return (
+      <div className="budget-preview__row">
+        <strong>{name}</strong>
+        <span className={status.isOverBudget ? 'budget-preview__excess' : ''}>
+          {!status.isBudgetEnforced
+            ? `${value.after.totalSpent} PP Â· âˆž`
+            : t('builder.budget.pp', {
+                spent: value.after.totalSpent,
+                available: value.after.totalAvailable,
+                remaining: value.after.remaining,
               })}
         </span>
-      )}
-    </div>
-  );
+        {(value.after.equipmentRanks > 0 || value.before.totalEPUsed > 0 || value.after.totalEPUsed > 0) && (
+          <span className={status.isOverEquipmentLimit ? 'budget-preview__excess' : ''}>
+            {!status.isEquipmentEnforced
+              ? `${value.after.totalEPUsed} EP Â· âˆž`
+              : t('builder.budget.ep', {
+                  spent: value.after.totalEPUsed,
+                  available: value.after.equipmentEPLimit,
+                  remaining: value.after.equipmentEPLimit - value.after.totalEPUsed,
+                })}
+          </span>
+        )}
+      </div>
+    );
+  };
   return (
     <section className="budget-preview" aria-label={t('builder.budget.title')}>
       <div className="budget-preview__purchase">
