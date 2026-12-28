@@ -15,6 +15,7 @@ interface Props {
   validations: { valid: boolean }[];
   selected: string;
   alternateId: string | null;
+  remembered: Record<string, string>;
   onSelect: (componentId: string, alternateId: string | null) => void;
   onAdd: () => void;
   onAddAlternate: () => void;
@@ -22,7 +23,7 @@ interface Props {
 }
 
 export function PowerStructure({ power, effects, pricing, unit, variable, validations,
-  selected, alternateId, onSelect, onAdd, onAddAlternate, dynamicControl }: Props) {
+  selected, alternateId, remembered, onSelect, onAdd, onAddAlternate, dynamicControl }: Props) {
   const { t } = useTranslation();
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -78,12 +79,13 @@ export function PowerStructure({ power, effects, pricing, unit, variable, valida
               aria-expanded={ae.components.length > 1 ? open : undefined}
               aria-current={(open && ae.components.length <= 1) || undefined}
               title={name + ' · ' + summary}
-              onClick={() => onSelect(open ? selected : (ae.components[0]?.id ?? ''), ae.id)}>
+              onClick={() => onSelect(ae.components.find(c => c.id === remembered[ae.id])?.id ?? ae.components[0]?.id ?? '', ae.id)}>
               <Icon size={15} />
               <span className="ps-name">{name}
                 <small>{summary} · {price.total} {unit}</small>
               </span>
-              <span className="ps-price">+{calculateArrayCost(0, 1, ae.dynamic ? 1 : 0)} {unit}</span>
+              <span className="ps-price">{ae.components.some(c => c.effectId)
+                ? '+' + calculateArrayCost(0, 1, ae.dynamic ? 1 : 0) + ' ' + unit : '—'}</span>
               <ChevronRight size={14} />
             </button>
             {open && ae.components.length > 1 && <div className="ps-branch">

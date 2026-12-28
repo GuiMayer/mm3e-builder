@@ -22,6 +22,7 @@ import { ConfigurableFieldSelector } from './components/ConfigurableFieldSelecto
 import { SenseTraitsEditor } from './components/SenseTraitsEditor';
 import { ModifierParameterControls } from './components/ModifierParameterControls';
 import { EffectReference } from './components/EffectReference';
+import { MobileFold } from './components/MobilePowerRail';
 import { PowerNotesTextarea } from './components/PowerNotesTextarea';
 import { PowerLibraryButton } from '../power-library/PowerLibraryButton';
 import type { PowerLibraryTarget } from '../power-library/types';
@@ -41,6 +42,7 @@ interface AltEffectCardProps {
   validation: { valid: boolean; overageBy: number };
   isExpanded: boolean;
   singleEditor?: boolean;
+  mobile?: boolean;
   onToggleExpand: () => void;
   activeCompId: string;
   onSetActiveComp: (id: string) => void;
@@ -68,7 +70,7 @@ export function AltEffectCard({
   associationReviewIds,
   character,
   strength = 0, costUnit = 'PP', ae, aeIdx, cost, cap, validation, isExpanded, onToggleExpand,
-  activeCompId, onSetActiveComp, singleEditor,
+  activeCompId, onSetActiveComp, singleEditor, mobile = false,
   allEffects, allModDefs, genericModifierDefs, modifierIncompatibilities,
   activeId,
   onUpdateAE, onRemoveAE, onAddComponent, onRemoveComponent, onUpdateComponent,
@@ -257,7 +259,7 @@ export function AltEffectCard({
 
                       {/* Modifier dropzone */}
                       <div className="build-section" onClick={(e) => e.stopPropagation()}>
-                        <label className="build-label">{t('builder.modifiers')}</label>
+                        <label className="build-label">{t(mobile ? 'builder.modifierPanel' : 'builder.modifiers')}</label>
                         <ModifierDropzone componentId={comp.id} aeId={ae.id} effectId={comp.effectId} label={`${ae.name || `AE ${aeIdx + 1}`} · ${effectDef?.name ?? cIdx + 1}`}>
                           {comp.modifiers.length === 0 && !activeId && (
                             <span className="dropzone-placeholder">{t('builder.dropHere')}</span>
@@ -388,7 +390,9 @@ export function AltEffectCard({
                         </ModifierDropzone>
                       </div>
                     </div>
-                    {effectDef && <EffectReference effect={effectDef} component={comp} t={t} />}
+                    {effectDef && <MobileFold mobile={mobile} label={t('builder.effectReference')}>
+                      <EffectReference effect={effectDef} component={comp} t={t} />
+                    </MobileFold>}
                   </div>
                 </div>
               </React.Fragment>
@@ -396,11 +400,11 @@ export function AltEffectCard({
           })}
 
           {/* Add linked effect button */}
-          <Button variant="ghost" size="sm" onClick={onAddComponent}>
+          {!mobile && <Button variant="ghost" size="sm" onClick={onAddComponent}>
             <Plus size={12} /> {t('builder.addLinkedEffect')}
-          </Button>
+          </Button>}
 
-          {/* Notes */}
+          <MobileFold mobile={mobile} label={t('builder.notes') + ' · ' + (ae.name || 'AE')}>
           <div className="build-section">
             <label className="build-label">{t('builder.notes')}</label>
             <PowerNotesTextarea
@@ -411,6 +415,7 @@ export function AltEffectCard({
               rows={2}
             />
           </div>
+          </MobileFold>
         </div>
       )}
 

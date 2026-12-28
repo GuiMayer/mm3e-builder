@@ -6,9 +6,9 @@ import { formatDiagnostic } from '../../shared/lib/formatDiagnostic';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
 import { getResourceCharacter, getResourceAttackBonus, type ResourceBuilderContext } from '../../shared/lib/resourceContext';
 import { getResourcePowerWarnings } from '../../shared/lib/resourceWarnings';
-import { lazy, useEffect, Suspense, useState, useMemo, useCallback, useId, useRef } from 'react';
+import { lazy, useLayoutEffect, Suspense, useState, useMemo, useCallback, useId, useRef } from 'react';
 import { PowerStructure } from './PowerStructure';
-import { useStructuredBuilder } from './hooks/useStructuredBuilder';
+import { useStructuredBuilder, useCompactBuilder } from './hooks/useStructuredBuilder';
 import { DndContext, DragOverlay, type Announcements } from '@dnd-kit/core';
 import type {
   ICharacterPower,
@@ -18,18 +18,19 @@ import type {
 } from '../../entities/types';
 import { getCharacterStrength, getComponentEffectRanks, getFixedPackageRanks } from '../../shared/lib/componentRanks';
 import { SKILL_DEFS, POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
-import { EffectPalette } from './EffectPalette';
+import { EffectPalette, type PaletteTab } from './EffectPalette';
 import { AltEffectCard } from './AltEffectCard';
 import { useAlternateEffects } from './hooks/useAlternateEffects';
 import { usePowerDragAndDrop } from './hooks/usePowerDragAndDrop';
 import { usePowerCostCalculation } from './hooks/usePowerCostCalculation';
 import { ModifierDropzone } from './components/ModifierDropzone';
 import { MobileModifierDrawer } from './components/MobileModifierDrawer';
+import { MobileFold, MobilePowerRail } from './components/MobilePowerRail';
+import { ChevronUp, Pencil } from 'lucide-react';
 import { ModifierDrawerFAB } from './components/ModifierDrawerFAB';
 import { createId } from '../../shared/lib/identity';
 import { useMobileDrawer } from './hooks/useMobileDrawer';
 import { useDialogFocus } from '../../shared/hooks/useDialogFocus';
-import { useIsMobile } from '../../shared/hooks/useIsMobile';
 import { X, Save, Plus, Zap, Info, AlertTriangle, Shield, CircleCheck } from 'lucide-react';
 import { useLocalizedData } from '../../shared/hooks/useLocalizedData';
 import { useTranslation } from 'react-i18next';
@@ -67,6 +68,7 @@ import {
   createPowerDraft,
   findModifierIncompatibilities,
   getPaletteContext,
+  completedPower,
   applyDescriptor,
   hasDuplicateDescriptor,
   normalizeDescriptor,
@@ -103,8 +105,11 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   }, [existingPower, isNewPower]);
   const { t, i18n } = useTranslation();
   const dialog = useAppDialog();
-  const isMobile = useIsMobile();
-  const structured = useStructuredBuilder();
+  const isMobile = useCompactBuilder();
+  const desktop = useStructuredBuilder();
+  const structured = desktop || isMobile;
+  const [showStructure, setShowStructure] = useState(false);
+  const [showCost, setShowCost] = useState(false);
   const workspace = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -131,12 +136,21 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   const [power, setPower] = useState<ICharacterPower>(() =>
     createPowerDraft(existingPower)
   );
+  const [originalPower] = useState(power);
+  const cleanPower = useMemo(() => completedPower(power), [power]);
+  const [undo, setUndo] = useState<{ name: string; restore: () => void } | null>(null);
+  const [paletteTab, setPaletteTab] = useState<PaletteTab>('extras');
+  const [scrollPositions] = useState(() => new Map<string, number>());
   const [descriptorInput, setDescriptorInput] = useState('');
   const [selectedDescriptorIndex, setSelectedDescriptorIndex] = useState<number | null>(null);
   const descriptorInputRef = useRef<HTMLInputElement>(null);
 
   const [paletteFilter, setPaletteFilter] = useState('');
   const [paletteCollapsed, setPaletteCollapsed] = useState(false);
+  const paletteState = {
+    filter: paletteFilter, tab: paletteTab, setActiveTab: setPaletteTab, scrollPositions,
+    onFilterChange: (value: string) => { scrollPositions.clear(); setPaletteFilter(value); },
+  };
   const [activeComponentId, setActiveComponentId] = useState<string>(
     power.components.find(component => component.id === initialComponentId)?.id ?? power.components[0]?.id ?? ''
   );
@@ -435,8 +449,45 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     setActiveComponentId(newComp.id);
   }
 
+  function rememberComponent(rows: ICharacterPowerComponent[], id: string, parent: string | null) {
+    const index = rows.findIndex(row => row.id === id);
+    const removed = rows[index];
+    if (!removed || rows.length < 2) return;
+    const insert = (components: ICharacterPowerComponent[]) =>
+      [...components.slice(0, index), removed, ...components.slice(index)];
+    setUndo({
+      name: powerDefs.find(def => def.id === removed.effectId)?.name ?? t('builder.componentNumber', { n: index + 1 }),
+      restore: () => {
+        setPower(prev => parent ? {
+          ...prev, alternateEffects: prev.alternateEffects.map(ae =>
+            ae.id === parent ? { ...ae, components: insert(ae.components) } : ae),
+        } : { ...prev, components: insert(prev.components) });
+        selectComponent(id, parent);
+      },
+    });
+  }
+
+  function deleteAlternate(index: number) {
+    const removed = power.alternateEffects[index];
+    const selected = activeAEComponentId[removed.id] ?? removed.components[0]?.id;
+    const baseDynamic = power.baseDynamic;
+    setUndo({
+      name: removed.name || 'AE ' + (index + 1),
+      restore: () => {
+        setPower(prev => ({
+          ...prev,
+          baseDynamic: removed.dynamic && !prev.alternateEffects.some(a => a.dynamic) ? baseDynamic : prev.baseDynamic,
+          alternateEffects: [...prev.alternateEffects.slice(0, index), removed, ...prev.alternateEffects.slice(index)],
+        }));
+        selectComponent(selected, removed.id);
+      },
+    });
+    removeAlternateEffect(removed.id);
+  }
+
   function removeComponent(componentId: string) {
     if (power.components.length <= 1) return;
+    rememberComponent(power.components, componentId, null);
     const remaining = power.components.filter((c) => c.id !== componentId);
     setPower((p) => ({ ...p, components: remaining }));
     if (activeComponentId === componentId) {
@@ -454,29 +505,26 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   }
 
   async function handleSave(apply = false) {
-    // Filter out empty components (components without an effect selected)
-    const validComponents = power.components.filter((c) => c.effectId !== '');
-
-    // Check if there's at least one valid component
-    if (validComponents.length === 0) {
+    if (!cleanPower.components.length) {
       await dialog.alert({ title: t('builder.title'), message: t('builder.noEffectError') });
       return;
     }
-
-    // Clean up alternate effects: remove empty components and empty AEs
-    const cleanedAlternateEffects = power.alternateEffects
-      .map((ae) => ({
-        ...ae,
-        components: ae.components.filter((c) => c.effectId !== ''),
-      }))
-      .filter((ae) => ae.components.length > 0);
-
-    // Create cleaned power object
-    const cleanPower: ICharacterPower = {
-      ...power,
-      components: validComponents,
-      alternateEffects: cleanedAlternateEffects,
+    const unfinished: string[] = [];
+    const checkRows = (rows: ICharacterPowerComponent[], name: string) => {
+      rows.forEach((row, index) => {
+        if (!row.effectId) unfinished.push(name + ' · ' + t('builder.componentNumber', { n: index + 1 }));
+      });
     };
+    checkRows(power.components, t('builder.baseEffect'));
+    power.alternateEffects.forEach((ae, index) => {
+      const name = ae.name || 'AE ' + (index + 1);
+      if (!ae.components.some(row => row.effectId)) unfinished.push(name);
+      else checkRows(ae.components, name);
+    });
+    if (unfinished.length && !await dialog.confirm({
+      title: t('builder.incomplete'), message: t('builder.skipItems', { items: unfinished.join(', ') }),
+      cancelLabel: t('builder.keepEditing'), confirmLabel: t('builder.saveWithout'), danger: true,
+    })) return;
     if (apply && variableContext && containsVariable(cleanPower)) {
       await dialog.alert({ title: t('variableReserve.title'), message: t('variableReserve.nested') });
       return;
@@ -521,7 +569,15 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   }
 
   const activeMod = activeDrag?.modifier;
-  useDialogFocus(overlayRef, true, onClose, !activeId);
+  async function requestClose() {
+    const pendingText = descriptorInput.trim() && descriptorInput !== descriptors[selectedDescriptorIndex ?? -1];
+    if ((pendingText || JSON.stringify(originalPower) !== JSON.stringify(power)) && !await dialog.confirm({
+      title: t('builder.discardTitle'), message: t('builder.discardBody'),
+      cancelLabel: t('builder.keepEditing'), confirmLabel: t('builder.discard'), danger: true,
+    })) return;
+    onClose();
+  }
+  useDialogFocus(overlayRef, true, requestClose, !activeId);
   const hasEffect = power.components.some((c) => c.effectId !== '');
   const currentAE = power.alternateEffects.find(ae => ae.id === expandedAEId);
   const selectedId = currentAE
@@ -532,9 +588,45 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     if (parent) setActiveAEComponentId(prev => ({ ...prev, [parent]: id }));
     else setActiveComponentId(id);
   }
-  useEffect(() => {
-    if (structured && workspace.current) workspace.current.scrollTop = 0;
-  }, [structured, selectedId, expandedAEId]);
+  useLayoutEffect(() => {
+    if (!isMobile) return;
+    const root = overlayRef.current;
+    const viewport = window.visualViewport;
+    function fitEditor() {
+      const height = viewport?.height ?? window.innerHeight;
+      if (height < 560 && document.activeElement?.matches('input,textarea,select,[contenteditable=true]')) {
+        setShowCost(false);
+      }
+      if (root && viewport?.scale === 1) {
+        root.style.maxHeight = height + 'px';
+        root.style.top = viewport.offsetTop + 'px';
+      }
+    }
+    fitEditor();
+    root?.addEventListener('focusin', fitEditor);
+    viewport?.addEventListener('resize', fitEditor);
+    viewport?.addEventListener('scroll', fitEditor);
+    window.addEventListener('resize', fitEditor);
+    return () => {
+      root?.removeEventListener('focusin', fitEditor);
+      viewport?.removeEventListener('resize', fitEditor);
+      viewport?.removeEventListener('scroll', fitEditor);
+      window.removeEventListener('resize', fitEditor);
+      root?.style.removeProperty('max-height');
+      root?.style.removeProperty('top');
+    };
+  }, [isMobile]);
+
+  const mobileScroll = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    const el = workspace.current;
+    if (!el || !structured) return;
+    el.scrollTop = mobileScroll.current.get(selectedId) ?? 0;
+    const positions = mobileScroll.current;
+    const remember = () => positions.set(selectedId, el.scrollTop);
+    el.addEventListener('scroll', remember);
+    return () => el.removeEventListener('scroll', remember);
+  }, [structured, isMobile, selectedId, expandedAEId]);
 
   const dynamicControl = power.alternateEffects.some(ae => ae.dynamic) && (
       <label className="applied-mod-checkbox" title={t('builder.dynamicBaseTooltip')}>
@@ -557,8 +649,16 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     onDragCancel: () => t('builder.dragCancelled'),
   }), [t]);
 
+  const structure = <PowerStructure power={power} effects={powerDefs} pricing={pricing}
+    unit={costUnit} variable={!!variableContext} validations={aeValidations} remembered={activeAEComponentId}
+    selected={selectedId} alternateId={expandedAEId}
+    onSelect={(id, parent) => { selectComponent(id, parent); closeDrawer(); }}
+    onAdd={() => { addComponent(); closeDrawer(); }}
+    onAddAlternate={() => { addAlternateEffect(); closeDrawer(); }} dynamicControl={dynamicControl} />;
+  const hasWarnings = saveError || resourceWarnings.length || plViolation || semanticWarnings.length
+    || pricingDiagnostics.length || aeValidations.some(item => !item.valid);
   return (
-    <div ref={overlayRef} className="builder-overlay" data-structured={structured || undefined} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-history-shortcuts-disabled>
+    <div ref={overlayRef} className="builder-overlay" data-structured={desktop || undefined} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-history-shortcuts-disabled>
       <DndContext sensors={sensors} collisionDetection={collisionDetection} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel} accessibility={{ announcements, screenReaderInstructions: { draggable: t('builder.dragInstructions') } }}>
         {/* Top Bar */}
         <div className="builder-topbar">
@@ -578,19 +678,27 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               {t('variableReserve.saveAndApply')}
             </button>}
             {!hasEffect && <span className="builder-save-hint">{t('builder.selectEffectToSave')}</span>}
-            <button className="builder-action-btn builder-close-btn" onClick={onClose}>
+            <button className="builder-action-btn builder-close-btn" onClick={requestClose}>
               <X size={14} /> {t('builder.close')}
             </button>
           </div>
         </div>
 
+        {isMobile && <MobilePowerRail
+          components={currentAE?.components ?? power.components} effects={powerDefs}
+          selected={selectedId} count={power.alternateEffects.length}
+          branch={currentAE ? currentAE.name || 'AE' : t(variableContext ? 'builder.component' : 'builder.baseEffects')}
+          variable={!!variableContext && !currentAE}
+          openStructure={() => { setShowStructure(true); openDrawer('full'); }}
+          select={id => selectComponent(id, expandedAEId)}
+          add={() => currentAE ? addAEComponent(currentAE.id) : addComponent()}
+        />}
         <div className="builder-body">
           {/* Sidebar: Modifier Palette (Desktop) */}
           {!isMobile && <div className="builder-palette-desktop">
             {structured && !paletteCollapsed && <h3>{t('builder.modifierPanel')}</h3>}
             <EffectPalette
-              filter={paletteFilter}
-              onFilterChange={setPaletteFilter}
+              {...paletteState}
               selectedEffect={paletteSelectedEffect}
               onAddModifier={handleAddModifierFromPalette}
               collapsed={paletteCollapsed}
@@ -602,6 +710,10 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
           {/* Main: Build Workspace */}
           <div className="builder-workspace" ref={workspace}>
+            <MobileFold mobile={isMobile} label={<><Pencil size={15} /><span>{power.name || t('builder.powerName')}
+              <small>{[...descriptors, power.activation
+                ? t(power.activation === 'move' ? 'rulesInfo.action.move' : 'rulesInfo.action.standard')
+                : t('builder.activation') + ': ' + t('builder.noActivation')].join(' · ')}</small></span></>}>
             <div className="builder-meta">
             {/* Power Name + Removable badge */}
             <div className="build-section">
@@ -709,7 +821,8 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               </div>
             </div>
             </div>
-            {structured && <div className="builder-path">
+            </MobileFold>
+            {desktop && <div className="builder-path">
               <span>{power.name || t('powers.unnamed')}</span>
               <span aria-hidden="true">›</span>
               <strong>{currentAE?.name || paletteContext.selectedEffect?.name || t('builder.selectEffect')}</strong>
@@ -751,7 +864,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                           : t('builder.linkedComponent', { n: idx + 1 })}
                       </span>
                       <PowerLibraryButton targetLabel={idx === 0 ? t('builder.baseEffect') : t('builder.linkedComponent', { n: idx + 1 })}
-                        label={variableContext && idx === 0 ? t('variableReserve.library') : undefined}
+                        label={variableContext && idx === 0 ? t('variableReserve.library') : isMobile ? t('nav.powerLibraryCompact') : undefined}
                         onClick={() => setLibraryTarget({ kind: 'component', componentId: comp.id })}/>
                       {costInfo.total > 0 && (
                         <span className="component-cost">{costInfo.total} {costUnit}</span>
@@ -842,7 +955,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
                         {/* Modifier dropzone */}
                         <div className="build-section" onClick={(e) => e.stopPropagation()}>
-                          <label className="build-label">{t('builder.modifiers')}</label>
+                          <label className="build-label">{t(isMobile ? 'builder.modifierPanel' : 'builder.modifiers')}</label>
                           <ModifierDropzone componentId={comp.id} effectId={comp.effectId} label={effectDef?.name ?? t('builder.mainEffect')}>
                             {comp.modifiers.length === 0 && !activeId && (
                               <span className="dropzone-placeholder">{t(comp.effectId ? 'builder.dropHere' : 'builder.chooseEffectForModifiers')}</span>
@@ -1021,7 +1134,9 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                           </div>
                         )}
                       </div>
-                      {effectDef && <EffectReference effect={effectDef} component={comp} t={t} />}
+                      {effectDef && <MobileFold mobile={isMobile} label={<><Info size={15} />{t('builder.effectReference')}</>}>
+                        <EffectReference effect={effectDef} component={comp} t={t} />
+                      </MobileFold>}
 
                     </div>
                   </div>
@@ -1029,7 +1144,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               })}
             </div>}
 
-            {/* Notes */}
+            <MobileFold mobile={isMobile} label={<><Pencil size={15} />{t('builder.notes')}{currentAE && ' · ' + (power.name || t('powers.unnamed'))}</>}>
             <div className="build-section builder-power-notes">
               <label className="build-label">{structured && currentAE && (power.name || t('powers.unnamed')) + ' · '}{t('builder.notes')}</label>
               <PowerNotesTextarea
@@ -1040,6 +1155,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                 rows={2}
               />
             </div>
+            </MobileFold>
 
             {/* Alternate Effects Section */}
             {(!structured || currentAE) && <div className="build-section ae-section">
@@ -1071,6 +1187,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                   cap={mainCost}
                   validation={aeValidations[aeIdx] ?? { valid: true, overageBy: 0 }}
                   singleEditor={structured}
+                  mobile={isMobile}
                   isExpanded={expandedAEId === ae.id}
                   onToggleExpand={() => setExpandedAEId((prev) => prev === ae.id ? null : ae.id)}
                   activeCompId={activeAEComponentId[ae.id] ?? ae.components[0]?.id ?? ''}
@@ -1082,9 +1199,10 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
                   activeId={activeId}
                   onUpdateAE={(update) => updateAlternateEffect(ae.id, update)}
-                  onRemoveAE={() => removeAlternateEffect(ae.id)}
+                  onRemoveAE={() => deleteAlternate(aeIdx)}
                   onAddComponent={() => addAEComponent(ae.id)}
                   onRemoveComponent={(cId) => {
+                    rememberComponent(ae.components, cId, ae.id);
                     if (ae.components.length > 1 && cId === (activeAEComponentId[ae.id] ?? ae.components[0]?.id)) {
                       selectComponent(ae.components.find(c => c.id !== cId)!.id, ae.id);
                     }
@@ -1105,14 +1223,28 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               </Button>}
             </div>}
           </div>
-          {structured && <PowerStructure power={power} effects={powerDefs} pricing={pricing}
-            unit={costUnit} variable={!!variableContext} validations={aeValidations}
-            selected={selectedId} alternateId={expandedAEId} onSelect={selectComponent}
-            onAdd={addComponent} onAddAlternate={addAlternateEffect} dynamicControl={dynamicControl} />}
+          {desktop && structure}
         </div>
 
+        {undo && <div className="builder-undo">
+          <span role="status">{t('builder.removed', { name: undo.name })}</span>
+          <button type="button" onClick={() => { undo.restore(); setUndo(null); }}>{t('menu.undo')}</button>
+          <button type="button" aria-label={t('common.close')} onClick={() => setUndo(null)}><X size={16} /></button>
+        </div>}
         {/* Footer: Cost Summary */}
-        <div className="builder-footer">
+        <div className="builder-footer" data-expanded={showCost || undefined}>
+          {isMobile && saveError && <div role="alert" className="pl-violation-banner">{t(saveError)}</div>}
+          {isMobile && <div className="mobile-cost-bar">
+            <button type="button" aria-expanded={showCost} className="mobile-price" onClick={() => setShowCost(prev => !prev)}>
+              <span>{isHQEffect ? t('resources.hq.budgetLabel') : t('builder.total')}
+                <strong>{hasEffect ? (equipmentMode ? equipmentEPCost : totalCost) + ' ' + costUnit : '—'}</strong>
+              </span>
+              {hasWarnings && <AlertTriangle size={16} color="var(--c-warning)" />}
+              <ChevronUp size={16} />
+            </button>
+            <ModifierDrawerFAB onClick={() => { setShowStructure(false); openDrawer('full'); }} contextLabel={fabContextLabel} />
+          </div>}
+          <div className="builder-cost-details">
           <div className="cost-breakdown">
             {structured && hasEffect && <>
               <span className="cost-comp-item">{t('builder.baseEffect')} <b>{componentCosts[0]?.total} {costUnit}</b></span>
@@ -1165,18 +1297,14 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               </span>
             )}
             <span className="cost-total-label">{isHQEffect ? t('resources.hq.budgetLabel') : equipmentMode ? t('builder.totalEP') : t('builder.total') + ':'}</span>
-            <span className="cost-total-value">{equipmentMode ? equipmentEPCost : totalCost} {costUnit}</span>
-            <ModifierDrawerFAB
-              onClick={() => openDrawer('full')}
-              contextLabel={fabContextLabel}
-            />
+            <span className="cost-total-value">{hasEffect ? (equipmentMode ? equipmentEPCost : totalCost) + ' ' + costUnit : '—'}</span>
           </div>
           {variableContext && <div className="pl-violation-banner resource-context-banner">
             <Info size={13} />
             <span>{t('traits.allocationPool', { cost: totalCost, budget: variableContext.budget })}{variableContext.scope ? ` · ${variableContext.scope}` : ''}</span>
           </div>}
-          {!templateMode && <BudgetPreview characterId={originId} target={budgetTarget} power={power} rules={validationRules} />}
-          {saveError && <div role="alert" className="pl-violation-banner">{t(saveError)}</div>}
+          {hasEffect && !templateMode && <BudgetPreview characterId={originId} target={budgetTarget} power={cleanPower} rules={validationRules} />}
+          {!isMobile && saveError && <div role="alert" className="pl-violation-banner">{t(saveError)}</div>}
           {resourceContext && <div className="pl-violation-banner resource-context-banner">
             <Info size={13} /><span>{t('resources.builder.context', { name: resourceContext.resource.name || t('resources.unnamed'), strength: getCharacterStrength(character), level: powerLevel })}{resourceContext.resource.type === 'headquarters' ? ` · ${t('resources.hq.effectCost', { cost: equipmentEPCost, limit: powerLevel * 2 })}` : ''}</span>
           </div>}
@@ -1202,6 +1330,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               <Button variant="ghost" onClick={async () => { const original = JSON.stringify(power); const reviewed = await dialog.reviewModifierSources(power, original); if (reviewed) setPower(reviewed); }}>{t('recovery.review')}</Button>
             </div>
           )}
+          </div>
         </div>
 
         <DragOverlay zIndex={1200} dropAnimation={null}>
@@ -1221,17 +1350,17 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
           height={drawerHeight}
           onHeightChange={setDrawerHeight}
           onClose={closeDrawer}
+          title={t(showStructure ? 'builder.structure' : 'builder.modifierPanel')}
         >
-          <EffectPalette
-            filter={paletteFilter}
-            onFilterChange={setPaletteFilter}
+          {showStructure ? structure : <EffectPalette
+            {...paletteState}
             selectedEffect={paletteSelectedEffect}
             onAddModifier={handleAddModifierFromPalette}
             collapsed={false}
             onToggleCollapse={closeDrawer}
             contextName={paletteContextName ?? paletteSelectedEffect?.name}
             equipmentMode={equipmentMode}
-          />
+          />}
         </MobileModifierDrawer>}
 
 
@@ -1242,6 +1371,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
         strengthForPower={recipe => variableContext?.strength ?? getLibraryRecipeStrength(character, power, recipe, libraryTarget, resources)}
         onClose={() => setLibraryTarget(null)}
         onApply={(recipe, useName) => {
+          setUndo(null);
           const next = applyPowerTemplate(power, recipe, libraryTarget, useName);
           setPower(next);
           if (libraryTarget.alternateId) {
@@ -1423,7 +1553,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
           background: var(--c-primary-muted); border-radius: var(--r-sm);
         }
         .build-effect-meta { display: contents; }
-        @media (min-width: 769px) {
+        @media (min-width: 1100px), (min-width: 769px) and (min-height: 541px) {
           @container (min-width: 680px) {
             .build-effect-layout--with-reference { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           }
@@ -1580,7 +1710,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
         }
 
         /* Mobile touch targets and layout */
-        @media (max-width: 768px) {
+        @media (max-width: 768px), (max-width: 1099px) and (max-height: 540px) {
           .builder-action-btn {
             min-height: var(--touch-target-min);
             padding: var(--s-sm) var(--s-md);

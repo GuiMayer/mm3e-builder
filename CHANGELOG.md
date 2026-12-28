@@ -10,6 +10,22 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-28
+
+### Changed
+
+- Redesigned the mobile Power Builder around one effect at a time. A horizontal strip switches between linked effects, the structure panel lists base and alternate effects, and the bottom bar keeps modifiers and the cost breakdown within reach.
+- Kept the compact editor in landscape on phones. The editor adapts to the visible screen and collapses expanded costs when typing in tight spaces.
+
+### Added
+
+- On mobile and desktop, closing a modified power asks for confirmation. Undo restores the last removed component or alternate effect with its modifiers and position, preserving subsequent edits.
+
+### Fixed
+
+- The cost preview and saved power now exclude the same empty effects. Saving lists unfinished items and lets players return to editing before anything is discarded.
+- The modifier palette remembers its tab, search and scroll position. Returning to an alternate effect restores the selected component.
+
 ## [1.29.0] - 2026-12-24
 
 ### Changed
@@ -1188,7 +1204,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.6...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.0...HEAD
+[1.30.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.29.0...v1.30.0
 [1.23.6]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.5...v1.23.6
 [1.23.5]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.4...v1.23.5
 [1.23.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.3...v1.23.4

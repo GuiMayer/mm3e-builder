@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 
 interface Props {
   onClick: () => void;
@@ -16,17 +16,17 @@ export function ModifierDrawerFAB({ onClick, contextLabel }: Props) {
       aria-label={t('builder.openModifierPalette')}
       title={contextLabel ? t('builder.addModifiersTo', { name: contextLabel }) : t('builder.addModifier')}
     >
-      <Plus size={24} />
+      <SlidersHorizontal size={16} /> {t('builder.modifierPanel')}
       <style>{`
         .modifier-fab {
-          flex-shrink: 0; width: 44px; height: 44px; border-radius: var(--r-full);
+          flex: 1; gap: 8px; min-height: 44px; border-radius: var(--r-md); font-size: .85rem; font-weight: 600;
           background: var(--c-primary); color: var(--c-action-text, var(--c-text-inverse)); border: none;
           cursor: pointer; display: flex; align-items: center; justify-content: center;
           transition: background-color var(--t-fast);
         }
         .modifier-fab:hover { background: var(--c-primary-hover, var(--c-primary)); }
         .modifier-fab:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
-        @media (min-width: 769px) { .modifier-fab { display: none; } }
+        @media (min-width: 1100px), (min-width: 769px) and (min-height: 541px) { .modifier-fab { display: none; } }
       `}</style>
     </button>
   );

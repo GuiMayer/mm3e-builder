@@ -1,7 +1,7 @@
 import { ModifierDefinitionNotice } from '../../shared/ui/ModifierDefinitionNotice';
 import { modifierDefinitionVersion } from '../../shared/lib/modifierPresentation';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
-import { memo, useId, useMemo, useState } from 'react';
+import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { useLocalizedData } from '../../shared/hooks/useLocalizedData';
@@ -11,10 +11,13 @@ import { Search, ArrowUpCircle, ArrowDownCircle, Zap, ChevronLeft, ChevronRight,
 import { useTranslation } from 'react-i18next';
 import type { IPowerEffect, IModifierDef } from '../../entities/types';
 
-type PaletteTab = 'extras' | 'flaws' | 'specific';
+export type PaletteTab = 'extras' | 'flaws' | 'specific';
 
 interface Props {
   filter: string;
+  tab: PaletteTab;
+  setActiveTab: (tab: PaletteTab) => void;
+  scrollPositions: Map<string, number>;
   onFilterChange: (val: string) => void;
   selectedEffect?: IPowerEffect;
   onAddModifier: (modId: string, isPowerSpecific?: boolean) => void;
@@ -25,7 +28,7 @@ interface Props {
 }
 
 function EffectPaletteComponent({
-  filter,
+  filter, tab, setActiveTab, scrollPositions,
   onFilterChange,
   selectedEffect,
   onAddModifier,
@@ -41,7 +44,17 @@ function EffectPaletteComponent({
     ? [...(selectedEffect.extras ?? []), ...(selectedEffect.flaws ?? [])]
     : [], [selectedEffect]);
   const orderedSpecificModifiers = useAlphabeticalList(specificDefinitions);
-  const [activeTab, setActiveTab] = useState<PaletteTab>('extras');
+  const activeTab = tab === 'specific' && !selectedEffect ? 'extras' : tab;
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el || collapsed) return;
+    const key = activeTab === 'specific' ? selectedEffect?.id + ':specific' : activeTab;
+    el.scrollTop = scrollPositions.get(key) ?? 0;
+    const remember = () => scrollPositions.set(key, el.scrollTop);
+    el.addEventListener('scroll', remember);
+    return () => el.removeEventListener('scroll', remember);
+  }, [activeTab, collapsed, selectedEffect?.id, filter, scrollPositions]);
   const [modalMod, setModalMod] = useState<IModifierDef | null>(null);
 
   // Phase 4: Use valid modifiers hook to check power-specific availability
@@ -163,7 +176,7 @@ function EffectPaletteComponent({
       </div>
 
       {/* List */}
-      <div className="palette-list-container">
+      <div ref={list} className="palette-list-container">
         {((activeTab === 'extras' && generalExtras.length === 0) || (activeTab === 'flaws' && generalFlaws.length === 0)) && (
           <p className="palette-empty">{t('palette.noResults')}</p>
         )}
@@ -327,7 +340,7 @@ function EffectPaletteComponent({
         .mod-modal-options li { font-size: 0.82rem; color: var(--c-text-secondary); }
 
         /* Mobile optimizations for palette */
-        @media (max-width: 768px) {
+        @media (max-width: 768px), (max-width: 1099px) and (max-height: 540px) {
           .palette {
             width: 100%;
             min-width: 100%;
@@ -404,7 +417,7 @@ function EffectPaletteComponent({
         .palette-item-add:hover { color: var(--c-success); background: rgba(var(--c-success-rgb, 74, 222, 128), 0.15); }
 
         /* Mobile optimizations */
-        @media (max-width: 768px) {
+        @media (max-width: 768px), (max-width: 1099px) and (max-height: 540px) {
           .palette-item {
             flex-direction: row;
             align-items: center;
@@ -456,7 +469,7 @@ function EffectPaletteComponent({
         .palette-item button:disabled { opacity: 0.4; cursor: not-allowed; }
         .palette-item button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
         .palette-item { cursor: default; transition: border-color var(--t-fast), background-color var(--t-fast); }
-        @media (max-width: 768px) {
+        @media (max-width: 768px), (max-width: 1099px) and (max-height: 540px) {
           .palette-item { padding: var(--s-xs); gap: 4px; }
           .palette-item-drag, .palette-toggle-btn, .palette-desktop-help { display: none; }
           .palette-mobile-help { display: inline; }

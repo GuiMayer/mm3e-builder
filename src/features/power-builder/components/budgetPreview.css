@@ -6,4 +6,4 @@
 .budget-preview details { margin-top: 2px; max-height: 20vh; overflow-y: auto; }
 .budget-preview summary { cursor: pointer; }
 .budget-preview p { margin: 3px 0; }
-@media (max-width: 768px) { .budget-preview__row strong { flex-basis: 100%; } }
+@media (max-width: 768px), (max-width: 1099px) and (max-height: 540px) { .budget-preview__row strong { flex-basis: 100%; } }

@@ -187,6 +187,40 @@ export function getPaletteContext(
   };
 }
 
+/** The budget, preview and save must all omit the same unconfigured rows. */
+export function completedPower(power: ICharacterPower): ICharacterPower {
+  const components = power.components.filter(c => c.effectId);
+  const alternateEffects = power.alternateEffects.map(ae => ({
+    ...ae, components: ae.components.filter(c => c.effectId),
+  })).filter(ae => ae.components.length);
+  return {
+    ...power, components, alternateEffects,
+    baseDynamic: power.baseDynamic && alternateEffects.some(ae => ae.dynamic),
+  };
+}
+
+// Keep price slots aligned with the editor even when a blank row precedes a real one.
+function draftPricing(draft: ICharacterPower, price: PowerPricing): PowerPricing {
+  const align = (rows: ICharacterPower['components'], prices: PowerPricing['components']) => {
+    const byId = new Map(prices.map(p => [p.componentId, p]));
+    return rows.map(c => byId.get(c.id) ?? {
+      componentId: c.id, effectId: c.effectId, total: 0, breakdown: null,
+    });
+  };
+  const byId = new Map(price.alternateEffects.map(ae => [ae.alternateEffectId, ae]));
+  return {
+    ...price,
+    components: align(draft.components, price.components),
+    alternateEffects: draft.alternateEffects.map(ae => {
+      const item = byId.get(ae.id);
+      return {
+        alternateEffectId: ae.id, diagnostics: item?.diagnostics ?? [], total: item?.total ?? 0,
+        components: align(ae.components, item?.components ?? []),
+      };
+    }),
+  };
+}
+
 /** Keep pricing stable when only descriptions, palette state or drag state change. */
 export function createPowerPricingSelector(powerDefs: IPowerEffect[], modifierDefs: IModifierDef[], strength: PricingStrength) {
   let previous: unknown[] = [];
@@ -194,7 +228,13 @@ export function createPowerPricingSelector(powerDefs: IPowerEffect[], modifierDe
   return (power: ICharacterPower) => {
     const inputs = [power.components, power.alternateEffects, power.baseDynamic, power.activation, power.removable];
     if (!pricing || inputs.some((value, index) => value !== previous[index])) {
-      pricing = calculatePowerPricing(power, powerDefs, modifierDefs, strength);
+      const complete = completedPower(power);
+      const price = calculatePowerPricing(complete, powerDefs, modifierDefs, strength);
+      // The rules engine applies a 1 PP minimum to a purchased power.
+      pricing = draftPricing(power, complete.components.length ? price : {
+        ...price, arrayCost: 0, activationDiscount: 0, adjustedArrayCost: 0,
+        removableDiscount: 0, total: 0, equipmentTotal: 0,
+      });
       previous = inputs;
     }
     return pricing;

@@ -7,6 +7,7 @@ type DrawerHeight = 'closed' | 'peek' | 'full';
 
 interface Props {
   isOpen: boolean;
+  title?: string;
   height: DrawerHeight;
   onHeightChange: (h: DrawerHeight) => void;
   onClose: () => void;
@@ -29,7 +30,7 @@ function getHeightPixels(height: DrawerHeight): number {
   return window.innerHeight * HEIGHT_PX[height];
 }
 
-export function MobileModifierDrawer({ isOpen, height, onHeightChange, onClose, children }: Props) {
+export function MobileModifierDrawer({ isOpen, height, onHeightChange, onClose, children, title }: Props) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
   useDialogFocus(drawerRef, isOpen, onClose);
@@ -149,7 +150,7 @@ export function MobileModifierDrawer({ isOpen, height, onHeightChange, onClose, 
         }}
         data-state={height}
         role="dialog"
-        aria-label={t('builder.modifierPalette')}
+        aria-label={title ?? t('builder.modifierPalette')}
         aria-hidden={!isOpen}
         aria-modal={isOpen}
       >
@@ -161,7 +162,7 @@ export function MobileModifierDrawer({ isOpen, height, onHeightChange, onClose, 
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             onTouchCancel={() => setIsDragging(false)}
-            aria-label={t('builder.resizePalette')}
+            aria-label={t(title ? 'builder.resizePanel' : 'builder.resizePalette')}
             onClick={() => onHeightChange(height === 'full' ? 'peek' : 'full')}
             onKeyDown={(event) => {
               if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
@@ -172,7 +173,7 @@ export function MobileModifierDrawer({ isOpen, height, onHeightChange, onClose, 
           >
             <span className="mobile-drawer-handle" />
             <span className="mobile-drawer-state-indicator" aria-live="polite" aria-atomic="true">
-              {height === 'peek' ? t('builder.palettePreview') : height === 'full' ? t('builder.paletteExpanded') : ''}
+              {title ?? (height === 'peek' ? t('builder.palettePreview') : height === 'full' ? t('builder.paletteExpanded') : '')}
             </span>
           </button>
           <button
@@ -322,7 +323,7 @@ export function MobileModifierDrawer({ isOpen, height, onHeightChange, onClose, 
         }
 
         /* Hide on desktop - only show on mobile */
-        @media (min-width: 769px) {
+        @media (min-width: 1100px), (min-width: 769px) and (min-height: 541px) {
           .mobile-drawer-backdrop,
           .mobile-drawer {
             display: none !important;
