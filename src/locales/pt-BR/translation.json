@@ -1,4 +1,5 @@
 {
+  "menu.dialogLoadError": "Não foi possível abrir esta janela. Confira sua conexão e tente novamente.",
   "cfg.campaignSwitch": "Usar orçamento de campanha",
   "cfg.sheetOnly": "Apenas para {{name}}",
   "cfg.totalBudget": "Orçamento total",

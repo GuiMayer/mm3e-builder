@@ -56,6 +56,7 @@ export function DesktopSettingsPanel({
   onImportDraft,
   onClearDraft,
   onClose,
+  onChooseCharacter,
   id,
   tabId = null,
 }: {
@@ -69,6 +70,7 @@ export function DesktopSettingsPanel({
   onImportDraft: () => void;
   onClearDraft: () => void;
   onClose: () => void;
+  onChooseCharacter?: () => void;
   id: string;
   tabId?: string | null;
 }) {
@@ -83,9 +85,11 @@ export function DesktopSettingsPanel({
   const setLegacyPdf = useAppStore((state) => state.setUseLegacyPdfExporter);
   const [current, setPage] = useState<Page>('sheet');
   const [menu, setMenu] = useState(false);
+  const [hasNavigated, setHasNavigated] = useState(false);
   const page = !character && (current === 'sheet' || current === 'campaign') ? 'defaults' : current;
   const title = t(pages[page][1]);
   const choose = (next: Page) => {
+    if (menu || next !== page) setHasNavigated(true);
     setPage(next);
     setMenu(false);
     requestAnimationFrame(() => {
@@ -111,7 +115,7 @@ export function DesktopSettingsPanel({
     );
   };
   const profile = character && (
-    <div className="cfg-profile">
+    <button type="button" className="cfg-profile cfg-profile-select" onClick={onChooseCharacter} aria-label={t('roster.title')}>
       <CharacterAvatar
         variant="list"
         name={character.header.name}
@@ -126,7 +130,8 @@ export function DesktopSettingsPanel({
           {pp.isBudgetEnforced ? '/ ' + pp.totalAvailable + ' PP' : 'PP · ∞'}
         </small>
       </div>
-    </div>
+      <ChevronRight size={16} />
+    </button>
   );
   return (
     <div
@@ -140,6 +145,7 @@ export function DesktopSettingsPanel({
         className="desktop-settings"
         id={id}
         data-menu={menu}
+        data-navigated={hasNavigated}
         data-mm-modal
         role="dialog"
         aria-modal="true"

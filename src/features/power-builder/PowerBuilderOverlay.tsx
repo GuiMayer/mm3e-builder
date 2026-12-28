@@ -1414,7 +1414,6 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
           position: fixed; inset: 0; z-index: 1000; height: 100dvh;
           background: var(--c-bg);
           display: flex; flex-direction: column;
-          animation: fadeIn 0.2s ease;
           overflow: hidden;
         }
         .builder-topbar {

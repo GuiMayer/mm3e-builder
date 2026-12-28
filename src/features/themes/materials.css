@@ -64,6 +64,9 @@
 :root[data-style="glass"][data-scheme] .desktop-settings {
   box-shadow: var(--material-shadow), 0 18px 48px rgba(4, 16, 38, .28);
 }
+:root[data-style="glass"][data-scheme="light"] .cfg-overlay {
+  background: rgba(35, 68, 115, .16);
+}
 :root[data-style="glass"] .modal-overlay {
   background: transparent;
   -webkit-backdrop-filter: none;
@@ -170,3 +173,17 @@
     backdrop-filter: none;
   }
 }
+
+/* The tint fades on its own so the glass panel can keep sampling the background. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style="glass"] .modal-overlay::before {
+    animation: dialog-tint var(--dialog-enter) ease-out;
+  }
+  :root[data-style="glass"] [data-dialog-exit] .modal-overlay::before {
+    animation: dialog-tint var(--dialog-exit) ease-in reverse forwards;
+  }
+  :root[data-style="glass"]:has([data-replaced]) #root .modal-overlay::before {
+    animation: none;
+  }
+}
+@keyframes dialog-tint { from { opacity: 0; } to { opacity: 1; } }

@@ -10,6 +10,17 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.31.2] - 2026-12-28
+
+### Added
+
+- Open the character selector from settings. Selecting a character updates the active sheet and returns to settings for that character.
+
+### Changed
+
+- Standardized dialog and drawer motion across themes, including overlapping exits and entrances. Glass follows the opening control and keeps its blur stable. Reduced motion skips the transitions. Settings pages animate when navigating between sections.
+- Refined the Light Glass settings backdrop for a lighter, more harmonious appearance.
+
 ## [1.31.0] - 2026-12-28
 
 ### Added

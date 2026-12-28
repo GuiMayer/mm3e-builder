@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useDialogFocus } from '../hooks/useDialogFocus';
+import { useRef } from 'react';
 import { X, Eraser, Download, Upload, FileSpreadsheet, FileText, Settings, Loader2, Undo2, Redo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SettingsFeedbackFooter } from './FeedbackLink';
@@ -21,7 +22,11 @@ interface MobileDrawerProps {
   canExportDocuments: boolean;
 }
 
-export function MobileDrawer({
+export function MobileDrawer(props: MobileDrawerProps) {
+  return props.isOpen ? <OpenMobileDrawer {...props} /> : null;
+}
+
+function OpenMobileDrawer({
   isOpen,
   onClose,
   onClear,
@@ -41,30 +46,8 @@ export function MobileDrawer({
 }: MobileDrawerProps) {
   const { t } = useTranslation();
 
-  // Prevent body scroll when drawer is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
-
-  // Close on ESC key
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', handleEsc);
-    return () => document.removeEventListener('keydown', handleEsc);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  const drawer = useRef<HTMLDivElement>(null);
+  useDialogFocus(drawer, isOpen, onClose);
 
   const handleAction = (action: () => void) => {
     action();
@@ -77,7 +60,7 @@ export function MobileDrawer({
       <div className="mobile-drawer-backdrop" onClick={onClose} />
 
       {/* Drawer */}
-      <div className="mobile-drawer" role="dialog" aria-modal="true">
+      <div ref={drawer} tabIndex={-1} aria-label={t('menu.settings')} className="mobile-drawer" role="dialog" aria-modal="true">
         <div className="mobile-drawer-header">
           <h2 className="mobile-drawer-title">{t('menu.settings')}</h2>
           <button className="mobile-drawer-close" onClick={onClose} aria-label={t('menu.close')}>
@@ -151,7 +134,6 @@ export function MobileDrawer({
           background: rgba(var(--c-overlay-rgb, 0, 0, 0), calc(var(--c-overlay-alpha, 0.6) * 0.833333));
           backdrop-filter: blur(4px);
           z-index: 999;
-          animation: fadeIn 0.2s ease;
         }
 
         .mobile-drawer {
@@ -167,25 +149,6 @@ export function MobileDrawer({
           z-index: 1000;
           display: flex;
           flex-direction: column;
-          animation: slideInLeft 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        @keyframes slideInLeft {
-          from {
-            transform: translateX(-100%);
-          }
-          to {
-            transform: translateX(0);
-          }
-        }
-
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
         }
 
         .mobile-drawer-header {

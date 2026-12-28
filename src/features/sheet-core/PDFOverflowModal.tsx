@@ -1,10 +1,11 @@
+import { useDialogFocus } from '../../shared/hooks/useDialogFocus';
 /* ================================================
    PDFOverflowModal — Overflow Warning Modal
    Shows when PDF field limits are exceeded.
    Lets the user cancel or export anyway.
    ================================================ */
 
-import { useEffect, useCallback } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
 import type { PDFOverflowReport } from '../../services/pdf-legacy';
@@ -18,18 +19,8 @@ interface PDFOverflowModalProps {
 export function PDFOverflowModal({ report, onConfirm, onCancel }: PDFOverflowModalProps) {
   const { t } = useTranslation();
 
-  // Close on Escape
-  const handleKey = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
-    },
-    [onCancel]
-  );
-
-  useEffect(() => {
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, [handleKey]);
+  const panel = useRef<HTMLDivElement>(null);
+  useDialogFocus(panel, true, onCancel);
 
   return (
     <>
@@ -44,6 +35,7 @@ export function PDFOverflowModal({ report, onConfirm, onCancel }: PDFOverflowMod
       {/* Modal */}
       <div
         className="pdf-overflow-modal"
+        ref={panel} tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="pdf-overflow-title"
@@ -111,7 +103,6 @@ export function PDFOverflowModal({ report, onConfirm, onCancel }: PDFOverflowMod
           background: rgba(0, 0, 0, 0.6);
           backdrop-filter: blur(4px);
           z-index: 900;
-          animation: pdf-fade-in 0.15s ease;
         }
         .pdf-overflow-modal {
           position: fixed;
@@ -125,16 +116,7 @@ export function PDFOverflowModal({ report, onConfirm, onCancel }: PDFOverflowMod
           border-radius: var(--r-lg);
           box-shadow: var(--shadow-lg);
           padding: var(--s-xl);
-          animation: pdf-slide-in 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
           font-family: var(--f-body);
-        }
-        @keyframes pdf-fade-in {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-        @keyframes pdf-slide-in {
-          from { opacity: 0; transform: translate(-50%, calc(-50% - 12px)); }
-          to   { opacity: 1; transform: translate(-50%, -50%); }
         }
         .pdf-overflow-header {
           display: flex;

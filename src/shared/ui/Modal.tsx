@@ -12,14 +12,16 @@ interface ModalProps {
   children: ReactNode;
 }
 
-export function Modal({ isOpen, onClose, title, compact, dismissible = true, children }: ModalProps) {
+export function Modal(props: ModalProps) {
+  return props.isOpen ? <OpenModal {...props} /> : null;
+}
+
+function OpenModal({ isOpen, onClose, title, compact, dismissible = true, children }: ModalProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
   const close = () => { if (dismissible) onClose(); };
   useDialogFocus(contentRef, isOpen, close);
-
-  if (!isOpen) return null;
 
   return (
     <div className="modal-overlay" onClick={close}>
@@ -45,7 +47,6 @@ export function Modal({ isOpen, onClose, title, compact, dismissible = true, chi
           align-items: center;
           justify-content: center;
           z-index: 1000;
-          animation: fadeIn 0.2s ease;
         }
         .modal-content {
           background: var(--c-surface);
@@ -95,7 +96,6 @@ export function Modal({ isOpen, onClose, title, compact, dismissible = true, chi
           max-width: 480px;
           max-height: 80vh;
           border-radius: var(--r-lg);
-          animation: slideUp 0.25s ease;
         }
       `}</style>
     </div>

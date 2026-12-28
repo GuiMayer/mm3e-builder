@@ -43,6 +43,28 @@
   padding: 22px 14px;
 }
 .cfg-page { padding: 20px 30px; }
+.cfg-profile-select { width: 100%; text-align: left; cursor: pointer; border: 0; color: inherit; font: inherit; }
+.cfg-profile-select > svg:last-child { margin-left: auto; }
+.cfg-profile-select:hover { background: color-mix(in srgb, var(--c-primary) 10%, transparent); }
+.cfg-profile-select:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+@keyframes cfg-enter {
+  from { opacity: 0; translate: var(--cfg-offset, 12px) 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the absolute footer anchored to the dialog while content slides in. */
+  .desktop-settings[data-navigated=true] .cfg-page > :not(.cfg-footer) {
+    animation: cfg-enter var(--dialog-enter) var(--dialog-curve);
+  }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .desktop-settings[data-menu=true] .cfg-body nav {
+    --cfg-offset: -14px;
+    animation: cfg-enter var(--dialog-enter) var(--dialog-curve);
+  }
+}
 .cfg-profile { padding-inline: 10px; }
 .cfg-profile .roster-avatar {
   display: grid;

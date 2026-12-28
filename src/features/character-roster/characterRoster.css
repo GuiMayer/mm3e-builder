@@ -9,7 +9,6 @@
   background: rgba(var(--c-overlay-rgb, 0, 0, 0), calc(var(--c-overlay-alpha, 0.6) * 1));
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
-  animation: fadeIn 0.2s ease;
 }
 
 .roster-modal {
@@ -24,16 +23,6 @@
   border: 1px solid var(--c-border);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-lg);
-  animation: slideUp 0.25s ease;
-}
-
-@keyframes rosterOverlayFade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-:root[data-style="glass"] .roster-overlay::before {
-  animation: rosterOverlayFade 0.2s ease;
 }
 
 .roster-modal .modal-close {
@@ -1071,12 +1060,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .roster-overlay,
-  .roster-modal,
-  :root[data-style="glass"] .roster-overlay::before {
-    animation: none;
-  }
-
   .roster-folder-collapse,
   .roster-card,
   .roster-group-card,

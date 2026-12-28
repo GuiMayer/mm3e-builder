@@ -1,9 +1,10 @@
+import { useDialogFocus } from '../../shared/hooks/useDialogFocus';
 /* ================================================
    PDF Preview Dialog
    Shows the generated PDF with instant modal open and loading state
    ================================================ */
 
-import { useEffect, useCallback, useState } from 'react';
+import { useRef, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Settings, FileText, FolderOpen } from 'lucide-react';
 import { PDFDocumentPreview } from './PDFDocumentPreview';
@@ -23,7 +24,11 @@ interface PDFPreviewDialogProps {
   onDownloadHtml: () => Promise<void>;
 }
 
-export function PDFPreviewDialog({
+export function PDFPreviewDialog(props: PDFPreviewDialogProps) {
+  return props.isOpen ? <OpenPDFPreviewDialog {...props} /> : null;
+}
+
+function OpenPDFPreviewDialog({
   isOpen,
   isGenerating,
   pdfUrl,
@@ -79,45 +84,16 @@ export function PDFPreviewDialog({
     setIsMobileDrawerOpen(false);
   }, []);
 
-  // Handle ESC key
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (isMobileDrawerOpen) {
-          // Close drawer first if open
-          closeMobileDrawer();
-        } else if (!isActionsDisabled) {
-          // Close modal if drawer is closed
-          onClose();
-        }
-      }
-    },
-    [isMobileDrawerOpen, isActionsDisabled, onClose, closeMobileDrawer]
-  );
+  const panel = useRef<HTMLDivElement>(null);
+  useDialogFocus(panel, isOpen, isMobileDrawerOpen ? closeMobileDrawer : handleClose);
 
-  // Handle backdrop click
-  const handleBackdropClick = useCallback(() => {
-    if (!isActionsDisabled) {
-      onClose();
-    }
-  }, [isActionsDisabled, onClose]);
-
-  // Setup keyboard listener
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      return () => document.removeEventListener('keydown', handleKeyDown);
-    }
-  }, [isOpen, handleKeyDown]);
-
-  if (!isOpen) return null;
 
   return (
     <>
       {/* Backdrop */}
       <div
         className="pdf-preview-backdrop"
-        onClick={handleBackdropClick}
+        onClick={handleClose}
         role="presentation"
         aria-hidden="true"
       />
@@ -125,6 +101,7 @@ export function PDFPreviewDialog({
       {/* Modal Container */}
       <div
         className="pdf-preview-modal"
+        ref={panel} tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="pdf-preview-title"
@@ -162,14 +139,12 @@ export function PDFPreviewDialog({
         </div>
 
         {/* Mobile Drawer Backdrop */}
-        {isMobileDrawerOpen && (
-          <div
-            className="pdf-preview-drawer-backdrop"
-            onClick={closeMobileDrawer}
-            role="presentation"
-            aria-hidden="true"
-          />
-        )}
+        <div
+          className={`pdf-preview-drawer-backdrop ${isMobileDrawerOpen ? 'mobile-open' : ''}`}
+          onClick={closeMobileDrawer}
+          role="presentation"
+          aria-hidden="true"
+        />
 
         {/* Customization Panel (Desktop Sidebar / Mobile Drawer) */}
         <div className={`pdf-preview-sidebar ${isMobileDrawerOpen ? 'mobile-open' : ''}`}>
@@ -234,7 +209,6 @@ export function PDFPreviewDialog({
           background: rgba(0, 0, 0, 0.7);
           backdrop-filter: blur(4px);
           z-index: 1000;
-          animation: pdf-preview-fade-in 0.2s ease;
         }
 
         .pdf-preview-modal {
@@ -248,7 +222,6 @@ export function PDFPreviewDialog({
           display: grid;
           grid-template-columns: minmax(0, 1fr);
           grid-template-rows: auto minmax(0, 1fr);
-          animation: pdf-preview-slide-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
           font-family: var(--f-body, system-ui, sans-serif);
           min-width: 0;
           min-height: 0;
@@ -258,22 +231,6 @@ export function PDFPreviewDialog({
           .pdf-preview-modal {
             grid-template-columns: 320px minmax(0, 1fr);
             grid-template-rows: auto minmax(0, 1fr);
-          }
-        }
-
-        @keyframes pdf-preview-fade-in {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-
-        @keyframes pdf-preview-slide-in {
-          from { 
-            opacity: 0; 
-            transform: translateY(-20px); 
-          }
-          to { 
-            opacity: 1; 
-            transform: translateY(0); 
           }
         }
 
@@ -318,12 +275,13 @@ export function PDFPreviewDialog({
             background: var(--c-surface-elevated, #1e1e1e);
             box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.6);
             transform: translateY(100%);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform var(--dialog-exit) ease-in;
             overflow-y: auto;
             display: flex;
           }
 
           .pdf-preview-sidebar.mobile-open {
+            transition: transform var(--dialog-enter) var(--dialog-curve);
             transform: translateY(0);
           }
 
@@ -334,7 +292,14 @@ export function PDFPreviewDialog({
             background: rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(2px);
             z-index: 1001;
-            animation: pdf-preview-fade-in 0.2s ease;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity var(--dialog-exit), visibility 0s var(--dialog-exit);
+          }
+          .pdf-preview-drawer-backdrop.mobile-open {
+            visibility: visible;
+            opacity: 1;
+            transition: opacity var(--dialog-enter);
           }
         }
 

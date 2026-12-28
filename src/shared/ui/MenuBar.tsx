@@ -41,7 +41,7 @@ function subscribeToFeedbackNoticeViewport(callback: () => void) {
 }
 
 const THEMES = [...PRESET_THEMES];
-const CustomThemeEditor = lazy(() => import('../../features/themes/CustomThemeEditor').then(module => ({ default: module.CustomThemeEditor })));
+
 const CharacterRosterModal = lazy(() => import('../../features/character-roster/CharacterRosterModal').then(module => ({ default: module.CharacterRosterModal })));
 
 // Display labels for each registered language.
@@ -59,7 +59,7 @@ const LANGUAGES = Object.keys(i18n.options.resources ?? {}).map((id) => ({
 }));
 
 import type { Request, Preset } from './TransferCenter';
-const TransferCenter = lazy(() => import('./TransferCenter'));
+
 interface MenuBarProps {
   onRestore?: () => void;
   transferRef?: React.Ref<{ open: (mode: 'models' | 'import') => void }>;
@@ -110,16 +110,28 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
   const showFeedbackNotice = useSyncExternalStore(subscribeToFeedbackNoticeViewport, () => window.matchMedia(FEEDBACK_NOTICE_QUERY).matches, () => false);
   const desktopSettingsId = useId();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [themeEditorOpen, setThemeEditorOpen] = useState(false);
+  const [ThemeEditor, setThemeEditor] = useState<typeof import('../../features/themes/CustomThemeEditor').CustomThemeEditor | null>(null);
+  const pendingEditor = useRef(0);
   const [rosterOpen, setRosterOpen] = useState(false);
+  const rosterFromSettings = useRef(false);
   const headerRef = useRef<HTMLElement>(null);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const characterBadgeRef = useRef<HTMLButtonElement>(null);
   const dialog = useAppDialog();
-  function openThemeEditor() { setSettingsOpen(false); setDrawerOpen(false); setThemeEditorOpen(true); }
+  async function openThemeEditor() {
+    const token = ++pendingEditor.current;
+    try {
+      const { CustomThemeEditor } = await import('../../features/themes/CustomThemeEditor');
+      if (token !== pendingEditor.current) return;
+      setSettingsOpen(false);
+      setThemeEditor(() => CustomThemeEditor);
+    } catch {
+      if (token === pendingEditor.current) void dialog.alert({ message: t('menu.dialogLoadError') });
+    }
+  }
   function closeThemeEditor() {
-    setThemeEditorOpen(false);
+    setThemeEditor(null);
     requestAnimationFrame(() => (window.innerWidth <= 768 ? mobileTriggerRef : settingsTriggerRef).current?.focus());
   }
   function handleThemeChange(value: string) {
@@ -134,11 +146,26 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
   }, [language, i18nInstance]);
 
   const [transfer, setTransfer] = useState<Request | null>(null);
+  const [TransferCenter, setTransferCenter] = useState<typeof import('./TransferCenter').default | null>(null);
+  async function showTransfer(request: Request) {
+    const token = ++pendingEditor.current;
+    try {
+      const module = await import('./TransferCenter');
+      if (token !== pendingEditor.current) return;
+      setTransferCenter(() => module.default);
+      setTransfer(request);
+      setSettingsOpen(false);
+      setDrawerOpen(false);
+    } catch {
+      if (token === pendingEditor.current) void dialog.alert({ message: t('menu.dialogLoadError') });
+    }
+  }
   function openTransfer(mode: Preset | 'import') {
+    if (mode !== 'import') return void showTransfer({ preset: mode });
+    pendingEditor.current++;
     setSettingsOpen(false);
     setDrawerOpen(false);
-    if (mode === 'import') fileInputRef.current?.click();
-    else setTransfer({ preset: mode });
+    fileInputRef.current?.click();
   }
   useImperativeHandle(transferRef, () => ({ open: openTransfer }));
   useImperativeHandle(rosterRef, () => ({ open: () => setRosterOpen(true) }));
@@ -215,7 +242,7 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
         const reviewed = await dialog.reviewModifierSources({ tabs, activeId, resources }, parsed.text);
         if (!reviewed) return;
         validateImportedReferences(reviewed.tabs.map(tab => tab.character), reviewed.resources);
-        setTransfer({ incoming: { ...parsed.data, ...reviewed }, name: file.name, samePhotos: parsed.samePhotos });
+        void showTransfer({ incoming: { ...parsed.data, ...reviewed }, name: file.name, samePhotos: parsed.samePhotos });
         return;
       }
       const text = parsed.text;
@@ -256,8 +283,8 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
 
   return (
     <>
-      {transfer && <Suspense fallback={null}><TransferCenter onRestore={onRestore} request={transfer} close={() => setTransfer(null)} /></Suspense>}
-      {themeEditorOpen && <Suspense fallback={null}><CustomThemeEditor onClose={closeThemeEditor} /></Suspense>}
+      {transfer && TransferCenter && <TransferCenter onRestore={onRestore} request={transfer} close={() => setTransfer(null)} />}
+      {ThemeEditor && <ThemeEditor onClose={closeThemeEditor} />}
       {/* Mobile Drawer - rendered outside header to avoid position conflicts */}
       <MobileDrawer
         isOpen={drawerOpen}
@@ -802,7 +829,12 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
           onExportDraft={() => openTransfer('custom')}
           onImportDraft={importHere}
           onClearDraft={handleClearDraft}
-          onClose={() => { setSettingsOpen(false); (window.innerWidth <= 768 ? mobileTriggerRef : settingsTriggerRef).current?.focus(); }}
+          onChooseCharacter={() => {
+            rosterFromSettings.current = true;
+            setSettingsOpen(false);
+            setRosterOpen(true);
+          }}
+          onClose={() => { pendingEditor.current++; setSettingsOpen(false); (window.innerWidth <= 768 ? mobileTriggerRef : settingsTriggerRef).current?.focus(); }}
         />
       )}
       {rosterOpen && (
@@ -811,13 +843,20 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
             isOpen={rosterOpen}
             onClose={() => {
               setRosterOpen(false);
-              requestAnimationFrame(() => characterBadgeRef.current?.focus());
+              if (rosterFromSettings.current) {
+                rosterFromSettings.current = false;
+                setSettingsOpen(true);
+              } else requestAnimationFrame(() => characterBadgeRef.current?.focus());
             }}
             onSelectCharacter={(tabId) => {
               useTabSessionStore.getState().showTab(tabId);
               useCharactersStore.getState().setActiveCharacter(tabId);
               onViewChange('sheet');
               setRosterOpen(false);
+              if (rosterFromSettings.current) {
+                rosterFromSettings.current = false;
+                setSettingsOpen(true);
+              }
             }}
           />
         </Suspense>

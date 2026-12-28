@@ -30,7 +30,11 @@ function getHeightPixels(height: DrawerHeight): number {
   return window.innerHeight * HEIGHT_PX[height];
 }
 
-export function MobileModifierDrawer({ isOpen, height, onHeightChange, onClose, children, title }: Props) {
+export function MobileModifierDrawer(props: Props) {
+  return props.isOpen || props.height !== 'closed' ? <OpenMobileModifierDrawer {...props} /> : null;
+}
+
+function OpenMobileModifierDrawer({ isOpen, height, onHeightChange, onClose, children, title }: Props) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
   useDialogFocus(drawerRef, isOpen, onClose);
@@ -131,8 +135,6 @@ export function MobileModifierDrawer({ isOpen, height, onHeightChange, onClose, 
     onClose();
   }, [onHeightChange, onClose]);
 
-  if (!isOpen && height === 'closed') return null;
-
   return (
     <>
       {/* Backdrop */}
@@ -199,7 +201,6 @@ export function MobileModifierDrawer({ isOpen, height, onHeightChange, onClose, 
           background: rgba(var(--c-overlay-rgb, 0, 0, 0), calc(var(--c-overlay-alpha, 0.6) * 0.833333));
           backdrop-filter: blur(4px);
           z-index: 999;
-          animation: fadeIn 0.2s ease;
         }
 
         .mobile-drawer {
@@ -306,11 +307,6 @@ export function MobileModifierDrawer({ isOpen, height, onHeightChange, onClose, 
           overflow: hidden;
           display: flex;
           flex-direction: column;
-        }
-
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
         }
 
         @media (prefers-reduced-motion: reduce) {

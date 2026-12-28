@@ -317,7 +317,6 @@ describe('CharacterRosterModal SSR and structural integration', () => {
     expect(overlayBlock).toContain('inset: 0;');
     expect(overlayBlock).toContain('z-index: 1000;');
     expect(modalBlock).toContain('background: var(--c-surface);');
-    expect(modalBlock).toContain('animation: slideUp 0.25s ease;');
     expect(avatarSource).toContain('draggable={false}');
     expect(rosterCss).toContain('-webkit-user-drag: none;');
     expect(rosterCss).toContain('pointer-events: none;');
