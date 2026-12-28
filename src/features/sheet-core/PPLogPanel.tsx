@@ -8,7 +8,7 @@ import { useCharacterSelector } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
 import { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
 import { useAppDialog } from '../../shared/ui/appDialogContext';
-import { campaignInitialPP, localCampaignDate, isCampaignAmount, isCampaignDate, CAMPAIGN_AMOUNT_LIMIT } from '../../shared/lib/campaign';
+import { campaignReversals, campaignInitialPP, localCampaignDate, isCampaignAmount, isCampaignDate, CAMPAIGN_AMOUNT_LIMIT } from '../../shared/lib/campaign';
 import { Tooltip } from '../../shared/ui/Tooltip';
 import type { IPPLogEntry } from '../../entities/types';
 import { readCampaignMigrationBackup } from '../../services/storage/campaignMigration';
@@ -36,6 +36,8 @@ function CampaignPanel({ characterId }: { characterId: string }) {
   const [query, setQuery] = useState('');
   const [newestFirst, setNewestFirst] = useState(true);
   const log = character.ppLog ?? [];
+  const reversals = campaignReversals(log);
+  const locked = editing !== null && reversals.locked(editing.original);
   const search = query.trim().toLocaleLowerCase();
   const visibleEntries = log.map((entry, index) => ({ entry, index })).filter(({ entry }) => log.length < 10 || !search || `${entry.date} ${entry.session ?? ''} ${entry.note} ${entry.amount}`.toLocaleLowerCase().includes(search));
   if (newestFirst) visibleEntries.reverse();
@@ -99,12 +101,13 @@ function CampaignPanel({ characterId }: { characterId: string }) {
       {error && <p role="alert" className="campaign-error">{t(error)}</p>}
       {draft && <form className="campaign-form" onSubmit={event => { event.preventDefault(); save(); }} noValidate>
         <div className="campaign-form-grid">
-          <label htmlFor={`${id}-kind`}>{t('campaign.type')}<select id={`${id}-kind`} value={draft.kind} onChange={event => setDraft({ ...draft, kind: event.target.value as EntryDraft['kind'] })}><option value="award">{t('campaign.award')}</option><option value="adjustment">{t('campaign.adjustment')}</option></select></label>
+          <label htmlFor={`${id}-kind`}>{t('campaign.type')}<select disabled={locked} id={`${id}-kind`} value={draft.kind} onChange={event => setDraft({ ...draft, kind: event.target.value as EntryDraft['kind'] })}><option value="award">{t('campaign.award')}</option><option value="adjustment">{t('campaign.adjustment')}</option></select></label>
           <label htmlFor={`${id}-date`}>{t('ppLog.date')}<input id={`${id}-date`} type={isCampaignDate(draft.date) || !editing ? 'date' : 'text'} value={draft.date} onChange={event => setDraft({ ...draft, date: event.target.value })} /></label>
-          <label htmlFor={`${id}-amount`}>{t('ppLog.amount')}<input id={`${id}-amount`} type="number" step={1} min={draft.kind === 'award' ? 1 : -CAMPAIGN_AMOUNT_LIMIT} max={CAMPAIGN_AMOUNT_LIMIT} value={draft.amount} onChange={event => setDraft({ ...draft, amount: event.target.value })} /></label>
+          <label htmlFor={`${id}-amount`}>{t('ppLog.amount')}<input readOnly={locked} id={`${id}-amount`} type="number" step={1} min={draft.kind === 'award' ? 1 : -CAMPAIGN_AMOUNT_LIMIT} max={CAMPAIGN_AMOUNT_LIMIT} value={draft.amount} onChange={event => setDraft({ ...draft, amount: event.target.value })} /></label>
           <label htmlFor={`${id}-session`}>{t('campaign.session')}<input id={`${id}-session`} value={draft.session} onChange={event => setDraft({ ...draft, session: event.target.value })} /></label>
         </div>
         <label htmlFor={`${id}-note`}>{t('ppLog.note')}<textarea id={`${id}-note`} rows={2} value={draft.note} placeholder={t('campaign.notePlaceholder')} onChange={event => setDraft({ ...draft, note: event.target.value })} /></label>
+        {locked && <p className="campaign-hint">{t('campaign.reversalLocked')}</p>}
         {editing && (!isCampaignAmount(editing.original.amount) || !isCampaignDate(editing.original.date)) && <p className="campaign-hint">{t('campaign.legacyEntry')}</p>}
         <p className="campaign-preview" aria-live="polite">{valid ? t('campaign.preview', { total: preview }) : t('campaign.invalidEntry')}</p>
         <div className="campaign-toolbar"><button className="btn btn-primary" type="submit" disabled={!valid}>{t('campaign.save')}</button><button className="btn btn-secondary" type="button" onClick={() => { setDraft(null); setEditing(null); setError(''); }}>{t('menu.cancel')}</button></div>
@@ -117,16 +120,16 @@ function CampaignPanel({ characterId }: { characterId: string }) {
         {log.length === 0 && <p className="campaign-hint">{t('ppLog.empty')}</p>}
         {log.length > 0 && visibleEntries.length === 0 && <p className="campaign-hint">{t('campaign.noResults')}</p>}
         {visibleEntries.map(({ entry, index }) => {
-          const reversed = log.some(item => item.reversesEntryId === entry.id);
+          const linked = reversals.locked(entry);
           return <article key={`${entry.id}:${index}`} className="campaign-entry">
             <div className="campaign-entry-heading"><span>{entry.date || '—'}{entry.session ? ` · ${entry.session}` : ''}</span><strong className={entry.amount < 0 ? 'campaign-negative' : ''}>{signed(entry.amount)} PP</strong></div>
             {entry.note && <details className="campaign-entry-note"><summary>{entry.note.split('\n')[0]}</summary><p>{entry.note}</p></details>}
             <div className="campaign-entry-footer">
-              <span>{reversed ? t('campaign.reversed') : entry.kind ? t(`campaign.${entry.kind}`) : ''}</span>
+              <span>{linked ? t(entry.reversesEntryId !== undefined ? 'campaign.reversal' : 'campaign.reversed') : entry.kind ? t(`campaign.${entry.kind}`) : ''}</span>
               <div className="campaign-entry-actions">
                 <Tooltip content={t('campaign.edit')}><button aria-label={t('campaign.edit')} onClick={() => start(entry, index)}><Pencil size={15} /></button></Tooltip>
-                {!reversed && !entry.reversesEntryId && entry.amount !== 0 && <Tooltip content={t('campaign.reverse')}><button aria-label={t('campaign.reverse')} onClick={() => void reverse(entry, index)}><Undo2 size={15} /></button></Tooltip>}
-                <Tooltip content={t('ppLog.remove')}><button aria-label={t('ppLog.remove')} onClick={() => void remove(entry, index)}><Trash2 size={15} /></button></Tooltip>
+                {reversals.canReverse(entry) && <Tooltip content={t('campaign.reverse')}><button aria-label={t('campaign.reverse')} onClick={() => void reverse(entry, index)}><Undo2 size={15} /></button></Tooltip>}
+                {!linked && <Tooltip content={t('ppLog.remove')}><button aria-label={t('ppLog.remove')} onClick={() => void remove(entry, index)}><Trash2 size={15} /></button></Tooltip>}
               </div>
             </div>
           </article>;

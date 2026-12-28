@@ -289,6 +289,7 @@ export function mergeData(
         usageKeys.set(resourcePowerUsageKey(item.id, power.id), resourcePowerUsageKey(nextId, power.id));
   }
   const tabs = [...base.tabs];
+  const groupMemberIds = new Map<string, string>();
   const portraits: LocalPortrait[] = [];
   let activeId = base.activeId;
   for (const tab of incoming.tabs) {
@@ -316,11 +317,21 @@ export function mergeData(
       if (choice === 'replace') target = index;
     }
     character.characterId = index >= 0 && target < 0 ? createId() : id;
+    const oldGroupKey = tab.character.characterId || tab.id;
+    if (oldGroupKey !== character.characterId) groupMemberIds.set(oldGroupKey, character.characterId);
     if (portrait) portraits.push({ ...portrait, characterId: character.characterId });
     const next = { ...tab, id: target >= 0 ? tabs[target].id : createId(), character };
     if (target >= 0) tabs[target] = next;
     else tabs.push(next);
     if (!base.activeId && incoming.activeId === tab.id) activeId = next.id;
+  }
+  // Remap only incoming memberships. Local originals retain their own groups.
+  const preferences = { ...incoming.preferences };
+  if (preferences.characterGroups && groupMemberIds.size) {
+    preferences.characterGroups = preferences.characterGroups.map((group) => ({
+      ...group,
+      characterIds: group.characterIds.map((id) => groupMemberIds.get(id) ?? id),
+    }));
   }
   return {
     conflicts,
@@ -330,7 +341,7 @@ export function mergeData(
       resources,
       models,
       portraits,
-      preferences: incoming.preferences,
+      preferences,
     },
   };
 }

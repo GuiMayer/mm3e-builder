@@ -1,7 +1,7 @@
 import type { ICharacter, IResource } from '../../entities/types';
 import { POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { type PowerPricing, calculatePowerPricing, validateAECost } from '../../shared/lib/mathEngine';
-import { getLinkedResourceCharges } from '../../shared/lib/resourceCalculations';
+import { getLinkedResourceCharges, isEmptyPowerResource } from '../../shared/lib/resourceCalculations';
 import { getPricingStrengthContext } from '../../shared/lib/pricingStrength';
 import type { CharacterPointSummary } from '../../shared/lib/pointSummary';
 import type { PriceDetail } from './PowerPrice';
@@ -87,7 +87,7 @@ export function auditCosts(
           .filter(Boolean)
           .join(' '),
         detail:
-          'power' in resource
+          'power' in resource && !isEmptyPowerResource(resource)
             ? {
                 unit,
                 power: resource.power,

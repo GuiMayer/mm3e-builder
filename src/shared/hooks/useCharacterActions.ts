@@ -5,7 +5,7 @@ import type { ICharacter, AbilityKey, IPPLogEntry, IManualOffenseRow } from '../
 import { ADVANTAGE_DEFS } from '../../entities/gameDataLoaders';
 import { createDefaultCharacter } from '../../entities/characterDefaults';
 import { createId } from '../lib/identity';
-import { createCampaign, validCampaignEntry, isCampaignAmount, isCampaignDate, localCampaignDate } from '../lib/campaign';
+import { campaignReversals, createCampaign, validCampaignEntry, isCampaignAmount, isCampaignDate, localCampaignDate } from '../lib/campaign';
 
 const getCharactersStore = useCharactersStore.getState;
 
@@ -240,6 +240,7 @@ export function useCharacterActions() {
     const ppLog = active.character.ppLog || [];
     const selected = index ?? ppLog.findIndex(entry => entry.id === id);
     if (!ppLog[selected] || ppLog[selected].id !== id || (expected && JSON.stringify(ppLog[selected]) !== JSON.stringify(expected))) return false;
+    if (campaignReversals(ppLog).locked(ppLog[selected])) return false;
     getCharactersStore().updateCharacter(activeId, { ppLog: ppLog.filter((_, position) => position !== selected) });
     return true;
   }, []);
@@ -248,16 +249,22 @@ export function useCharacterActions() {
     const active = getCharactersStore().getCharacterById(targetId);
     const entry = active?.character.ppLog?.[index];
     if (!active || !entry || JSON.stringify(entry) !== JSON.stringify(expected)) return false;
+    if ('reversesEntryId' in changes && changes.reversesEntryId !== entry.reversesEntryId) return false;
+    const locked = campaignReversals(active.character.ppLog!).locked(entry);
+    if (locked && (changes.amount !== entry.amount || (changes.kind !== undefined && changes.kind !== (entry.kind ?? 'adjustment')))) return false;
     // Permit editing notes on historical fractions/dates without silently changing those values.
     if ((changes.amount !== entry.amount && !isCampaignAmount(changes.amount)) || (changes.date !== entry.date && !isCampaignDate(changes.date)) || (changes.kind === 'award' && changes.amount <= 0)) return false;
-    getCharactersStore().updateCharacter(targetId, { ppLog: active.character.ppLog!.map((item, position) => position === index ? { ...item, ...changes, id: item.id } : item) });
+    const updated = locked
+      ? { ...entry, note: changes.note, session: changes.session, date: changes.date }
+      : { ...entry, ...changes, id: entry.id };
+    getCharactersStore().updateCharacter(targetId, { ppLog: active.character.ppLog!.map((item, position) => position === index ? updated : item) });
     return true;
   }, []);
 
   const reversePPLogEntry = useCallback((targetId: string, index: number, expected: IPPLogEntry, note: string) => {
     const active = getCharactersStore().getCharacterById(targetId);
     const entry = active?.character.ppLog?.[index];
-    if (!active || !entry || JSON.stringify(entry) !== JSON.stringify(expected) || !Number.isFinite(entry.amount) || entry.amount === 0 || active.character.ppLog!.some(item => item.reversesEntryId === entry.id)) return false;
+    if (!active || !entry || JSON.stringify(entry) !== JSON.stringify(expected) || !campaignReversals(active.character.ppLog!).canReverse(entry)) return false;
     getCharactersStore().updateCharacter(targetId, { ppLog: [...active.character.ppLog!, { id: createId(), date: localCampaignDate(), amount: -entry.amount, note, kind: 'adjustment', reversesEntryId: entry.id }] });
     return true;
   }, []);

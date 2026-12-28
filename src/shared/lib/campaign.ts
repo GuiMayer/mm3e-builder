@@ -17,7 +17,23 @@ export function isCampaignAmount(value: number): boolean {
 }
 
 export function validCampaignEntry(entry: Omit<IPPLogEntry, 'id'>): boolean {
-  return isCampaignDate(entry.date) && isCampaignAmount(entry.amount) && (entry.kind !== 'award' || entry.amount > 0);
+  return entry.reversesEntryId === undefined && isCampaignDate(entry.date) && isCampaignAmount(entry.amount) && (entry.kind !== 'award' || entry.amount > 0);
+}
+
+/** Only the reversal action may link two entries. Index the full log, even when the UI is filtered. */
+export function campaignReversals(log: readonly IPPLogEntry[]) {
+  const reversed = new Set<string>();
+  const ids = new Set<string>();
+  const ambiguous = new Set<string>();
+  for (const entry of log) {
+    if (ids.has(entry.id)) ambiguous.add(entry.id);
+    ids.add(entry.id);
+    if (entry.reversesEntryId !== undefined) reversed.add(entry.reversesEntryId);
+  }
+  const locked = (entry: IPPLogEntry) => entry.reversesEntryId !== undefined || reversed.has(entry.id);
+  const canReverse = (entry: IPPLogEntry) => !locked(entry) && !!entry.id && !ambiguous.has(entry.id)
+    && Number.isFinite(entry.amount) && entry.amount !== 0;
+  return { locked, canReverse };
 }
 
 export function createCampaign(powerLevel: number, initialPP = powerLevel * 15): ICampaign {

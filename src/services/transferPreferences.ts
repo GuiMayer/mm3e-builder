@@ -42,7 +42,8 @@ const schema = z
     useLegacyPdfExporter: z.boolean(),
     units: z.enum(['metric', 'imperial']),
     favorites: z.array(z.string()),
-    characterGroups: z.array(characterGroup).max(200),
+    // The roster has no group count limit. Transfer files already have a byte limit.
+    characterGroups: z.array(characterGroup),
     dice,
     history: z.array(z.unknown()).transform((v, ctx) => {
       const data = JSON.stringify({

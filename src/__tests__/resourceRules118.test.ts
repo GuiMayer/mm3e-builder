@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createDefaultCharacter } from '../entities/characterDefaults';
 import type { ICharacterPower, IResource, IVehicleResource } from '../entities/types';
 import { POWER_DEFS, MODIFIER_DEFS, SKILL_DEFS } from '../entities/gameDataLoaders';
-import { changeVehicleSize, getResourceCost, getLinkedResourceCharges } from '../shared/lib/resourceCalculations';
+import { changeVehicleSize, getResourceCost, getResourceCostDetails, getResourceEPCost, getLinkedResourceCharges } from '../shared/lib/resourceCalculations';
 import { calculateCharacterPointSummary } from '../shared/lib/pointSummary';
 import { buildTargetedEffectProfiles } from '../shared/lib/offenseSummary';
 import { deriveCharacterDefenses } from '../shared/lib/derivedDefenses';
@@ -14,6 +14,30 @@ const vehicle: IVehicleResource = { ...base, type: 'vehicle', size: 'huge', stre
 const character = createDefaultCharacter({ resourceLinks: [{ id: 'link', resourceId: base.id, isFree: false }] });
 
 describe('Resources official rules and compatible models', () => {
+  const blank = { ...power, components: [{ id: 'blank', effectId: '', ranks: 1, modifiers: [], fieldValues: {} }] };
+  it('does not charge a placeholder Gadget or Gear before an effect is selected', () => {
+    const gadget: IResource = { ...base, type: 'gadget', costMode: 'device', power: { ...blank, removable: 'removable' } };
+    const gear: IResource = { ...base, id: 'gear', type: 'gear', costMode: 'equipment', power: blank };
+    const resources = [gadget, gear];
+    const owner = createDefaultCharacter({ resourceLinks: resources.map(r => ({ id: r.id, resourceId: r.id, isFree: false })) });
+    expect(getResourceCost(gadget)).toEqual({ total: 0, unit: 'PP' });
+    expect(getResourceCost(gear)).toEqual({ total: 0, unit: 'EP' });
+    expect(getResourceEPCost(gear)).toBe(0);
+    expect(getResourceCostDetails(gadget)).toEqual([{ key: 'resources.effects', cost: 0 }]);
+    expect(getLinkedResourceCharges(owner, resources).map(item => item.charged)).toEqual([0, 0]);
+    const summary = calculateCharacterPointSummary(owner, resources, POWER_DEFS, MODIFIER_DEFS);
+    expect(summary).toMatchObject({ resourcePPUsed: 0, totalEPUsed: 0, totalSpent: 0 });
+    const configured = { ...blank, components: [{ ...blank.components[0], effectId: 'damage' }] };
+    expect(getLinkedResourceCharges(owner, resources.map(r => ({ ...r, power: configured }))).map(item => item.charged)).toEqual([1, 1]);
+  });
+
+  it('does not reintroduce an alternate surcharge for blank gear, including older empty lists', () => {
+    const resources: IResource[] = [power, blank, { ...power, components: [] }].map((item, index) =>
+      ({ ...base, id: String(index), type: 'gear', power: item }));
+    const owner = createDefaultCharacter({ resourceLinks: resources.map(r =>
+      ({ id: r.id, resourceId: r.id, isFree: false, alternateSetId: 'belt' })) });
+    expect(getLinkedResourceCharges(owner, resources).map(item => item.charged)).toEqual([10, 0, 0]);
+  });
   it('counts a Removable device as 8 PP, never as EP, without duplicating its power in the character', () => {
     const device: IResource = { ...base, type: 'gadget', costMode: 'device', power: { ...power, removable: 'removable', components: [{ ...power.components[0], fieldValues: {} }] } };
     expect(getResourceCost(device)).toEqual({ total: 8, unit: 'PP' });

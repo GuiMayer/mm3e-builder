@@ -10,6 +10,16 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.30.1] - 2026-12-28
+
+### Fixed
+
+- Protected both sides of a campaign PP reversal from amount changes, deletion and repeat reversals. Notes, dates and session labels remain editable.
+- Resource editors now ask before discarding unsaved changes.
+- Empty Gadget and Gear placeholders no longer consume PP or EP, including when linked as alternate equipment.
+- Importing a conflicting character as a copy now assigns incoming group memberships to the copy and preserves the original character's local groups.
+- Full backups can export and restore more than 200 character groups.
+
 ## [1.30.0] - 2026-12-28
 
 ### Changed
@@ -1204,7 +1214,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.0...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.1...HEAD
+[1.30.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.0...v1.30.1
 [1.30.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.29.0...v1.30.0
 [1.23.6]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.5...v1.23.6
 [1.23.5]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.4...v1.23.5

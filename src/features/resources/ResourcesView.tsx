@@ -24,6 +24,7 @@ import { duplicateResource, getResourceCopyName } from '../../shared/lib/resourc
 import { Tooltip } from '../../shared/ui/Tooltip';
 import { PowerBuilderOverlay } from '../power-builder/PowerBuilderOverlay';
 import { ResourceReviewDialog } from './ResourceReviewDialog';
+import { useResourceDismiss } from './useResourceDismiss';
 import { searchResources, type ResourceAcquisitionFilter, type ResourceTypeFilter } from './resourceSearch';
 import './resources.css';
 
@@ -145,11 +146,12 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
 function ResourceEditor({ resource, isNew, character, resources, onClose, onSave }: { resource: IResource; isNew: boolean; character: ICharacter; resources: IResource[]; onClose: () => void; onSave: (resource: IResource) => void }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(resource);
+  const requestClose = useResourceDismiss(draft, onClose);
   const saveError = useResourcesStore((state) => state.storageError);
   const strength = getResourcePricingStrength(character, draft, resources);
   const cost = getResourceCost(draft, undefined, undefined, strength);
   const base = draft.type === 'vehicle' ? getVehicleBaseTraits(draft.size) : null;
-  return <div className="resource-editor-dialog"><Modal isOpen compact onClose={onClose} title={t(isNew ? 'resources.createTitle' : 'resources.editTitle')}><div className="resource-editor">
+  return <div className="resource-editor-dialog"><Modal isOpen compact onClose={requestClose} title={t(isNew ? 'resources.createTitle' : 'resources.editTitle')}><div className="resource-editor">
     {isNew && <p>{t('resources.createLinkHint')}</p>}
     <label>{t('resources.name')}<input autoFocus value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })}/></label>
     <label>{t('resources.notes')}<textarea rows={3} value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })}/></label>
@@ -158,7 +160,7 @@ function ResourceEditor({ resource, isNew, character, resources, onClose, onSave
     {draft.type !== 'vehicle' && draft.type !== 'headquarters' && <><label>{t('resources.costMode')}<select value={draft.costMode ?? 'equipment'} onChange={(event) => setDraft({ ...draft, costMode: event.target.value as 'equipment' | 'device', costReviewRequired: false, power: event.target.value === 'device' && !draft.power.removable ? { ...draft.power, removable: 'removable' } : draft.power })}><option value="equipment">{t('resources.costMode.equipment')}</option><option value="device">{t('resources.costMode.device')}</option></select></label><p>{t('resources.costMode.hint')}</p>{isDeviceResource(draft) && <label>{t('resources.removable')}<select value={draft.power.removable ?? 'none'} onChange={(event) => setDraft({ ...draft, power: { ...draft.power, removable: event.target.value as 'none' | 'removable' | 'easily_removable' } })}>{['none', 'removable', 'easily_removable'].map((value) => <option value={value} key={value}>{t(`resources.removable.${value}`)}</option>)}</select></label>}</>}
     <p className="resource-editor__cost">{t('resources.totalCost')}: <strong>{cost.total} {cost.unit}</strong></p>
     {saveError && <p role="alert" className="resource-warning">{t(saveError)}</p>}
-    <div className="resource-editor__actions"><Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button onClick={() => onSave(draft.type !== 'vehicle' && draft.type !== 'headquarters' ? { ...draft, costReviewRequired: false } : draft)}>{t('common.save')}</Button></div>
+    <div className="resource-editor__actions"><Button variant="ghost" onClick={requestClose}>{t('common.cancel')}</Button><Button onClick={() => onSave(draft.type !== 'vehicle' && draft.type !== 'headquarters' ? { ...draft, costReviewRequired: false } : draft)}>{t('common.save')}</Button></div>
   </div></Modal></div>;
 }
 function FeatureEditor({ features, onChange }: { features: IResourceFeature[]; onChange: (features: IResourceFeature[]) => void }) {

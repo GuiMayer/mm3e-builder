@@ -382,6 +382,50 @@ describe('portable backups and selective transfer', () => {
     expect(useResourcesStore.getState().resources).toHaveLength(1);
     expect(s.getItem('mm3e-resource-library')).toContain('Utility Belt');
   });
+  it('assigns copied characters to their imported groups without moving local originals or mutating the source', () => {
+    const s = storage();
+    const local = sample();
+    const incoming = structuredClone(local);
+    const [a, b, c] = incoming.tabs.map((tab) => tab.character.characterId!);
+    const home = { id: 'home', name: 'Local group', characterIds: [a] };
+    s.setItem('mm3e-character-groups-v1', JSON.stringify({ version: 0, state: { groups: [home] } }));
+    incoming.tabs[0].character.notes = 'Imported A';
+    incoming.tabs[1].character.notes = 'Imported B';
+    incoming.preferences.characterGroups = [
+      { id: 'other', name: 'Visiting group', characterIds: [a, b, c] },
+    ];
+    const choices = {
+      ['tabs:' + incoming.tabs[0].id]: 'copy',
+      ['tabs:' + incoming.tabs[1].id]: 'copy',
+    } as const;
+    const { data } = mergeData(local, incoming, choices);
+    const copies = data.tabs.slice(local.tabs.length).map((tab) => tab.character.characterId!);
+    expect(copies).toHaveLength(2);
+    expect(incoming.preferences.characterGroups[0].characterIds).toEqual([a, b, c]);
+    writeBatch(preferenceWrites(data.preferences, false));
+    expect(readPreferences().characterGroups).toEqual([
+      home,
+      { id: 'other', name: 'Visiting group', characterIds: [...copies, c] },
+    ]);
+  });
+  it('restores all groups from a full ZIP when the roster exceeds 200 groups', async () => {
+    const s = storage();
+    const d = sample();
+    const groups = Array.from({ length: 250 }, (_, i) => ({
+      id: 'group-' + i,
+      name: 'Team ' + i,
+      characterIds: i === 249 ? d.tabs.map((tab) => tab.character.characterId!) : [],
+    }));
+    s.setItem('mm3e-character-groups-v1', JSON.stringify({ version: 0, state: { groups } }));
+    d.preferences = readPreferences();
+    const { blob, name } = await makeDownload(d, true, 'en');
+    s.removeItem('mm3e-character-groups-v1');
+    const transfer = await readTransfer(new File([blob], name));
+    if (transfer.type !== 'selection') throw Error('Expected a transfer bundle');
+    expect(transfer.data.kind).toBe('full');
+    writeBatch(preferenceWrites(transfer.data.preferences, true));
+    expect(readPreferences().characterGroups).toEqual(groups);
+  });
   it('round-trips and merges characterGroups safely and clears hidden tabs on full restore', async () => {
     const s = storage();
     s.setItem('mm3e-character-groups-v1', JSON.stringify({

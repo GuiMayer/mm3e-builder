@@ -30,6 +30,34 @@ describe('Campaign actions and tab isolation', () => {
     expect(store.getCharacterById(a)!.character.ppLog).toHaveLength(2);
     expect(store.getCharacterById(b)!.character.campaign).toBeUndefined();
   });
+  it('keeps both sides of a reversal balanced while allowing metadata edits', () => {
+    let actions!: ReturnType<typeof useCharacterActions>;
+    function Probe() { actions = useCharacterActions(); return null; }
+    renderToStaticMarkup(createElement(Probe));
+    const store = useCharactersStore.getState();
+    const id = store.addCharacter({ campaignMode: true });
+    const log = () => store.getCharacterById(id)!.character.ppLog!;
+    const award = { date: '2026-10-02', amount: 5, kind: 'award' as const, note: 'Session' };
+    expect(actions.addPPLogEntry(award, id)).toBe(true);
+    const original = log()[0];
+    expect(actions.addPPLogEntry({ ...award, reversesEntryId: original.id }, id)).toBe(false);
+    expect(actions.editPPLogEntry(id, 0, original, { ...award, reversesEntryId: 'forged' })).toBe(false);
+    expect(actions.reversePPLogEntry(id, 0, original, 'Correction')).toBe(true);
+    const reversal = log()[1];
+    expect(actions.editPPLogEntry(id, 1, reversal, { ...reversal, reversesEntryId: undefined })).toBe(false);
+    expect(actions.editPPLogEntry(id, 0, original, { ...original, kind: 'adjustment' })).toBe(false);
+    for (const [index, entry] of [original, reversal].entries()) {
+      expect(actions.editPPLogEntry(id, index, entry, { ...entry, amount: 2 * entry.amount })).toBe(false);
+      expect(actions.removePPLogEntry(entry.id, id, index, entry)).toBe(false);
+      expect(actions.removePPLogEntry(entry.id, id)).toBe(false);
+      expect(actions.reversePPLogEntry(id, index, entry, 'Again')).toBe(false);
+      expect(actions.editPPLogEntry(id, index, entry, { date: '2026-10-03', note: 'Updated', session: 'A', amount: entry.amount })).toBe(true);
+      expect(log()[index]).toEqual({ ...entry, date: '2026-10-03', note: 'Updated', session: 'A' });
+    }
+    expect(log().map(row => row.amount)).toEqual([5, -5]);
+    expect(actions.addPPLogEntry({ ...award, amount: -2, kind: 'adjustment' }, id)).toBe(true);
+    expect(log().reduce((sum, row) => sum + row.amount, 0)).toBe(-2);
+  });
   it('preserves legacy fractions and duplicate IDs while deleting only the selected entry', () => {
     let actions!: ReturnType<typeof useCharacterActions>;
     function Probe() { actions = useCharacterActions(); return null; }
@@ -37,6 +65,7 @@ describe('Campaign actions and tab isolation', () => {
     const store = useCharactersStore.getState();
     const original = { id: 'duplicate', date: 'old date', amount: 1.5, note: '  original  ' };
     const id = store.addCharacter({ campaignMode: true, ppLog: [original, { ...original, note: 'Second' }] });
+    expect(actions.reversePPLogEntry(id, 0, original, 'Ambiguous')).toBe(false);
     expect(actions.editPPLogEntry(id, 0, original, { ...original, note: 'Updated' })).toBe(true);
     expect(actions.addPPLogEntry({ date: '2026-10-02', amount: 1.5, note: '' }, id)).toBe(false);
     expect(actions.removePPLogEntry(original.id, id, 1, { ...original, note: 'Second' })).toBe(true);

@@ -76,7 +76,7 @@ export function getResourceEPCost(
   if (isDeviceResource(resource)) return 0;
   if (resource.type === 'vehicle') return getVehicleResourceCost(resource, powerDefs, modifierDefs);
   if (resource.type === 'headquarters') return getHeadquartersResourceCost(resource);
-  return powerCost(resource.power, powerDefs, modifierDefs, strength);
+  return isEmptyPowerResource(resource) ? 0 : powerCost(resource.power, powerDefs, modifierDefs, strength);
 }
 
 export function getCharacterResourceEPUsed(
@@ -93,8 +93,18 @@ export function isDeviceResource(resource: IResource): resource is Extract<IReso
   return resource.type !== 'vehicle' && resource.type !== 'headquarters' && resource.costMode === 'device';
 }
 
+// Named placeholders can be linked before the player opens the Power Builder.
+// A nonempty unknown ID is still a saved effect and must keep its diagnostics.
+export function isEmptyPowerResource(resource: IResource): boolean {
+  return 'power' in resource && !resource.power.components.some(component => component.effectId)
+    && !resource.power.alternateEffects.some(ae => ae.components.some(component => component.effectId));
+}
+
 export function getResourceCost(resource: IResource, powerDefs: IPowerEffect[] = POWER_DEFS, modifierDefs: IModifierDef[] = MODIFIER_DEFS, strength: PricingStrength = 0): { total: number; unit: 'PP' | 'EP' } {
-  if (isDeviceResource(resource)) return { total: calculatePowerPricing(resource.power, powerDefs, modifierDefs, strength).total, unit: 'PP' };
+  if (isDeviceResource(resource)) {
+    const total = isEmptyPowerResource(resource) ? 0 : calculatePowerPricing(resource.power, powerDefs, modifierDefs, strength).total;
+    return { total, unit: 'PP' };
+  }
   return { total: getResourceEPCost(resource, powerDefs, modifierDefs, strength), unit: 'EP' };
 }
 
@@ -145,6 +155,8 @@ export function getLinkedResourceCharges(character: ICharacter, resources: IReso
   });
   const groups = new Map<string, LinkedResourceCharge[]>();
   for (const charge of charges) {
+    // Do not reintroduce the 1 EP alternate surcharge for a blank item.
+    if (charge.total === 0 && isEmptyPowerResource(charge.resource)) continue;
     const id = getAlternateEquipmentSetId(charge.link, charge.resource);
     if (!id) continue;
     const group = groups.get(id) ?? [];
@@ -188,6 +200,7 @@ export function getResourceCostDetails(resource: IResource, strength: PricingStr
     ...resource.features.map((feature) => ({ name: feature.name, cost: feature.ranks ?? 1 })),
     ...resource.effects.map((power) => ({ name: power.name, cost: 1 })),
   ];
+  if (isEmptyPowerResource(resource)) return [{ key: 'resources.effects', cost: 0 }];
   const price = calculatePowerPricing(resource.power, POWER_DEFS, MODIFIER_DEFS, strength);
   return [{ key: 'resources.effects', cost: price.mainCost },
     { key: 'resources.alternateGroup', cost: price.arrayCost - price.mainCost },
