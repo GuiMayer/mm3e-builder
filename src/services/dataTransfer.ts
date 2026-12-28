@@ -92,6 +92,14 @@ const envelope = z
 export function encodeTransfer(data: DataSet, full: boolean) {
   const draft = serializeDraftBundle(data.tabs, data.activeId, data.resources);
   parseDraftBundle(draft);
+  const preferences = { ...data.preferences };
+  if (!full && preferences.characterGroups) {
+    // A groups-only export shares the roster structure without any character IDs.
+    const selected = new Set(data.tabs.map((tab) => tab.character.characterId || tab.id));
+    preferences.characterGroups = preferences.characterGroups
+      .map((group) => ({ ...group, characterIds: group.characterIds.filter((id) => selected.has(id)) }))
+      .filter((group) => !selected.size || group.characterIds.length > 0);
+  }
   return JSON.stringify({
     version: 1,
     appVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'test',
@@ -99,7 +107,7 @@ export function encodeTransfer(data: DataSet, full: boolean) {
     kind: full ? 'full' : 'partial',
     draft,
     models: serializePersonalLibrary(data.models),
-    preferences: data.preferences,
+    preferences,
   });
 }
 export function decodeTransfer(text: string): Transfer {

@@ -408,6 +408,30 @@ describe('portable backups and selective transfer', () => {
       { id: 'other', name: 'Visiting group', characterIds: [...copies, c] },
     ]);
   });
+  it('includes only selected group members in a shared ZIP and preserves the full backup', async () => {
+    storage();
+    const d = sample();
+    const [a, b, c] = d.tabs.map((tab) => tab.character.characterId!);
+    const groups = [
+      { id: 'g1', name: 'First', characterIds: [a, b] },
+      { id: 'g2', name: 'Second', characterIds: [c] },
+      { id: 'g3', name: 'Empty', characterIds: [] },
+    ];
+    d.preferences = { ...readPreferences(), characterGroups: groups };
+    const selection = { resources: [], models: [], portraits: false, preferences: ['characterGroups'] };
+    const partial = subset(d, { ...selection, tabs: [d.tabs[1].id] });
+    const { blob, name } = await makeDownload(partial, false, 'en');
+    const transfer = await readTransfer(new File([blob], name));
+    if (transfer.type !== 'selection') throw Error('Expected a transfer bundle');
+    expect(transfer.data.preferences.characterGroups).toEqual([{ ...groups[0], characterIds: [b] }]);
+    expect(transfer.text).not.toContain(a);
+    expect(transfer.text).not.toContain(c);
+    const structure = subset(d, { ...selection, tabs: [] });
+    expect(decodeTransfer(encodeTransfer(structure, false)).preferences.characterGroups)
+      .toEqual(groups.map((group) => ({ ...group, characterIds: [] })));
+    expect(decodeTransfer(encodeTransfer(d, true)).preferences.characterGroups).toEqual(groups);
+    expect(groups[0].characterIds).toEqual([a, b]);
+  });
   it('restores all groups from a full ZIP when the roster exceeds 200 groups', async () => {
     const s = storage();
     const d = sample();

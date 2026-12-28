@@ -21,6 +21,8 @@
 .campaign-panel .btn:hover{border-color:var(--c-primary-hover);}
 .campaign-panel .btn:disabled{opacity:.5;cursor:not-allowed;}
 .campaign-form{display:grid;gap:12px;padding:16px;border:1px solid var(--c-border-active);border-radius:var(--r-md);background:var(--c-bg);}
+.campaign-form{scroll-margin-top:11rem;}
+.campaign-form h3{margin:0;font-size:.95rem;}
 .campaign-form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
 .campaign-panel label{display:grid;min-width:0;gap:6px;font-size:.75rem;color:var(--c-text-secondary);}
 .campaign-panel input,.campaign-panel select,.campaign-panel textarea{width:100%;min-width:0;border:1px solid var(--c-border);background:var(--c-surface);color:var(--c-text);border-radius:var(--r-sm);padding:8px 10px;font:inherit;}

@@ -24,16 +24,19 @@ export function PDFDocumentPreview({ url }: { url: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const autoFitRef = useRef(false);
+  const zoomMode = useRef<'initial' | 'page' | 'manual'>('initial');
   const zoomInputDirtyRef = useRef(false);
 
   const fitPage = useCallback(() => {
     const viewport = viewportRef.current;
     if (!viewport || !viewport.clientWidth || !viewport.clientHeight) return;
-    const fitted = clampZoom(Math.floor(100 * Math.min(
-      Math.max(1, viewport.clientWidth - 24) / PAGE_WIDTH,
-      Math.max(1, viewport.clientHeight - 84) / PAGE_HEIGHT,
-    )));
+    // Start at a readable width on phones. Only the explicit Fit action
+    // should shrink the entire page to the height of a landscape viewport.
+    const width = Math.max(1, viewport.clientWidth - 24) / PAGE_WIDTH;
+    const height = Math.max(1, viewport.clientHeight - 84) / PAGE_HEIGHT;
+    const fitted = zoomMode.current === 'page'
+      ? clampZoom(Math.floor(100 * Math.min(width, height)))
+      : window.innerWidth < 1024 ? clampZoom(Math.floor(100 * Math.min(1, width))) : 100;
     zoomInputDirtyRef.current = false;
     setZoom(fitted);
     setZoomInput(String(fitted));
@@ -42,7 +45,9 @@ export function PDFDocumentPreview({ url }: { url: string }) {
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
-    const observer = new ResizeObserver(() => { if (autoFitRef.current) fitPage(); });
+    const observer = new ResizeObserver(() => {
+      if (zoomMode.current !== 'manual' && !zoomInputDirtyRef.current) fitPage();
+    });
     observer.observe(viewport);
     return () => observer.disconnect();
   }, [fitPage]);
@@ -50,7 +55,7 @@ export function PDFDocumentPreview({ url }: { url: string }) {
   function applyZoom(value: number) {
     zoomInputDirtyRef.current = false;
     if (!Number.isFinite(value)) { setZoomInput(String(zoom)); return; }
-    autoFitRef.current = false;
+    zoomMode.current = 'manual';
     const next = clampZoom(value);
     setZoom(next);
     setZoomInput(String(next));
@@ -134,7 +139,7 @@ export function PDFDocumentPreview({ url }: { url: string }) {
             setZoomInput(value);
             const numeric = Number(value);
             if (value.trim() && Number.isFinite(numeric) && numeric >= MIN_ZOOM && numeric <= MAX_ZOOM) {
-              autoFitRef.current = false;
+              zoomMode.current = 'manual';
               setZoom(Math.round(numeric));
             }
           }} onBlur={commitZoomInput}
@@ -144,7 +149,7 @@ export function PDFDocumentPreview({ url }: { url: string }) {
           }} />
         <span aria-hidden="true">%</span>
       </label>
-      <button className="pdf-document-fit" onClick={() => { autoFitRef.current = true; fitPage(); }}>{t('pdf.preview.fitPage')}</button>
+      <button className="pdf-document-fit" onClick={() => { zoomMode.current = 'page'; fitPage(); }}>{t('pdf.preview.fitPage')}</button>
     </div>
     <div className="pdf-document-viewport" ref={viewportRef}>
     <div className="pdf-document-scroll" aria-busy={rendering && !error}>

@@ -118,6 +118,7 @@ export function DiceRoller() {
           title={t(settingsOpen ? 'dice.hideSettings' : 'dice.showSettings')}
           onClick={() => setSettingsOpen(open => !open)}
         >
+          <span className="dice-settings-label">{t(settingsOpen ? 'dice.hideSettings' : 'dice.showSettings')}</span>
           <svg className="dice-footer-triangle" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" focusable="false">
             <path d="M5 0.5 9.5 5.5H0.5Z" fill="currentColor" />
           </svg>

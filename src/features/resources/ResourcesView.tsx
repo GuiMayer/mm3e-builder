@@ -1,8 +1,8 @@
 import { useViewState } from '../../shared/hooks/viewSession';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { replaceResourcePower } from '../../shared/lib/powerEditing';
-import { Archive, Copy, Edit3, Plus, Search, Trash2, Wand2 } from 'lucide-react';
+import { Archive, CircleCheck, Copy, Edit3, Plus, Search, Trash2, Wand2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ICharacter, ICharacterPower, IResource, IResourceFeature, IVehicleResource, IHeadquartersResource, ResourceType } from '../../entities/types';
 import { getResourcePricingStrength } from '../../shared/lib/pricingStrength';
@@ -66,6 +66,23 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
   const hasFilters = !!query.trim() || typeFilter !== 'all' || acquisitionFilter !== 'all';
   const dialog = useAppDialog();
   const ordered = useMemo(() => searchResources(resources, { query: search, type: typeFilter, acquisition: acquisitionFilter, language: i18n.language }), [resources, search, typeFilter, acquisitionFilter, i18n.language]);
+  const [hiddenId, setHiddenId] = useState<string>();
+  const hidden = hiddenId && resources.find(item => item.id === hiddenId);
+  const reveal = useRef<string | undefined>(undefined);
+  function clearFilters() {
+    setHiddenId(undefined);
+    setQuery('');
+    setTypeFilter('all');
+    setAcquisitionFilter('all');
+  }
+  // Wait for deferred search to render the target, even when names are duplicated.
+  useEffect(() => {
+    if (!reveal.current || hasFilters || search) return;
+    const target = document.getElementById('resource-' + reveal.current);
+    reveal.current = undefined;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'center' });
+  }, [hasFilters, search]);
   const targetResource = resources.find((resource) => resource.id === powerTarget?.resourceId);
   const currentPower = targetResource && (targetResource.type === 'vehicle' ? powerTarget?.kind === 'movement' ? targetResource.movement : targetResource.systems.find((power) => power.id === powerTarget?.powerId) : targetResource.type === 'headquarters' ? targetResource.effects.find((power) => power.id === powerTarget?.powerId) : targetResource.power);
   const builderContext = useMemo(() => targetResource && powerTarget ? { resource: targetResource, kind: powerTarget.kind, effectId: powerTarget.powerId } : undefined, [targetResource, powerTarget]);
@@ -75,7 +92,13 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     // Trait editing must retain systems which may have changed in another editor.
     const merged = current && resource.type === 'vehicle' && current.type === 'vehicle' ? { ...resource, systems: current.systems, movement: current.movement } : current && resource.type === 'headquarters' && current.type === 'headquarters' ? { ...resource, effects: current.effects, effectSettings: current.effectSettings } : current && resource.type !== 'vehicle' && resource.type !== 'headquarters' && current.type !== 'vehicle' && current.type !== 'headquarters' ? { ...resource, power: { ...current.power, removable: resource.power.removable } } : resource;
     const next = { ...merged, updatedAt: new Date().toISOString() };
-    if (editing?.isNew ? state.addResource(next) : state.updateResource(next)) setEditing(null);
+    if (editing?.isNew ? state.addResource(next) : state.updateResource(next)) {
+      setEditing(null);
+      if (editing?.isNew) {
+        const matches = searchResources([next], { query, type: typeFilter, acquisition: acquisitionFilter });
+        setHiddenId(matches.length ? undefined : next.id);
+      }
+    }
   }
   async function remove(resource: IResource) {
     if (useCharactersStore.getState().tabs.some((tab) => tab.character.resourceLinks?.some((link) => link.resourceId === resource.id))) { await dialog.alert({ title: t('resources.deleteInUseTitle'), message: t('resources.deleteInUse', { count: useCharactersStore.getState().tabs.filter((tab) => tab.character.resourceLinks?.some((link) => link.resourceId === resource.id)).length }) }); return; }
@@ -109,17 +132,23 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
   return <div className="resources-view">
     <header className="resources-view__header"><div><h1><Archive size={21} /> {t('resources.title')}</h1><p>{t('resources.libraryHint')}</p></div><div className="resources-view__new">{TYPES.map((type) => <Button key={type} size="sm" variant="secondary" onClick={() => setEditing({ resource: makeResource(type, character.header.powerLevel), isNew: true })}><Plus size={14} /> {t(`resources.type.${type}`)}</Button>)}</div></header>
     {resources.some(needsResourceReview) && <div className="resource-notice"><p>{t('resources.review.pending')}</p><Button size="sm" onClick={() => setReview(true)}>{t('resources.review.title')}</Button></div>}
-    <div className="resources-view__filters" role="search" aria-label={t('resources.searchPlaceholder')}>
+    <div className="resources-view__filters" role="search" aria-label={t('resources.searchPlaceholder')} onChangeCapture={() => setHiddenId(undefined)}>
       <label className="resources-view__search"><Search size={18} aria-hidden="true"/><input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={t('resources.librarySearchPlaceholder')} placeholder={t('resources.librarySearchPlaceholder')}/></label>
       <label className="resources-view__filter"><span>{t('resources.typeLabel')}</span><select className="app-select" value={typeFilter} aria-label={t('resources.filterLabel')} onChange={event => setTypeFilter(event.target.value as ResourceTypeFilter)}><option value="all">{t('resources.allTypes')}</option>{TYPES.map(type => <option value={type} key={type}>{t(`resources.type.${type}`)}</option>)}</select></label>
       <label className="resources-view__filter"><span>{t('resources.costMode')}</span><select className="app-select" value={acquisitionFilter} onChange={event => setAcquisitionFilter(event.target.value as ResourceAcquisitionFilter)}><option value="all">{t('resources.allAcquisitions')}</option><option value="equipment">{t('resources.costMode.equipment')}</option><option value="device">{t('resources.costMode.device')}</option></select></label>
     </div>
-    <div className="resources-view__results"><span role="status">{t('resources.resultCount', { count: ordered.length, total: resources.length })}</span>{hasFilters && <Button variant="ghost" size="sm" onClick={() => { setQuery(''); setTypeFilter('all'); setAcquisitionFilter('all'); }}>{t('resources.clearFilters')}</Button>}</div>
+    <div className="resources-view__results"><span role="status">{t('resources.resultCount', { count: ordered.length, total: resources.length })}</span>{hasFilters && <Button variant="ghost" size="sm" onClick={clearFilters}>{t('resources.clearFilters')}</Button>}</div>
+    {hidden && <div className="resources-view__saved">
+      <CircleCheck size={18} aria-hidden="true" />
+      <span role="status">{t('resources.savedHidden', { name: hidden.name || t('resources.unnamed') })}</span>
+      <Button size="sm" variant="secondary" onClick={() => { reveal.current = hidden.id; clearFilters(); }}>{t('resources.revealSaved')}</Button>
+      <button className="resources-view__dismiss" aria-label={t('common.close')} onClick={() => setHiddenId(undefined)}><X size={16} /></button>
+    </div>}
     <div className="resources-view__grid">{ordered.map((resource) => {
       const pricingStrength = getResourcePricingStrength(character, resource, resources);
       const cost = getResourceCost(resource, undefined, undefined, pricingStrength);
       const powers = resource.type === 'vehicle' ? resource.systems : resource.type === 'headquarters' ? resource.effects : [];
-      return <article data-landmark={resource.id} className="resource-card" key={resource.id}>
+      return <article id={'resource-' + resource.id} tabIndex={-1} data-landmark={resource.id} className="resource-card" key={resource.id}>
         <div className="resource-card__top"><span>{t(`resources.type.${resource.type}`)}</span><div><Tooltip content={t('resources.duplicate')}><button onClick={() => duplicate(resource.id)} aria-label={t('resources.duplicate')}><Copy size={16}/></button></Tooltip><Tooltip content={t('resources.editInLibrary')}><button onClick={() => setEditing({ resource, isNew: false })} aria-label={t('common.edit')}><Edit3 size={16}/></button></Tooltip><button onClick={() => void remove(resource)} aria-label={t('common.delete')}><Trash2 size={16}/></button></div></div>
         <h2>{resource.name || t('resources.unnamed')}</h2>{resource.notes && <p>{resource.notes}</p>}
         {resource.type === 'vehicle' && <p>{t(`resources.size.${resource.size}`)} · {t('resources.strengthShort')} {resource.strength} · {t('resources.defense')} {resource.defense} · {t('resources.toughness')} {resource.toughness}</p>}

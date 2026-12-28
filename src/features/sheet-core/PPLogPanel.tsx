@@ -1,5 +1,5 @@
 import { useViewState } from '../../shared/hooks/viewSession';
-import { memo, useId, useState } from 'react';
+import { memo, useId, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { BookOpen, ChevronDown, ChevronRight, Plus, Pencil, Undo2, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +29,10 @@ function CampaignPanel({ characterId }: { characterId: string }) {
   const [open, setOpen] = useViewState('campaign', false);
   const [draft, setDraft] = useState<EntryDraft | null>(null);
   const [editing, setEditing] = useState<{ index: number; original: IPPLogEntry } | null>(null);
+  const initialDraft = useRef<EntryDraft | null>(null);
+  const editorHeading = useRef<HTMLHeadingElement>(null);
+  const registerButton = useRef<HTMLButtonElement>(null);
+  const returnButton = useRef<HTMLButtonElement | null>(null);
   const [base, setBase] = useState(String(campaignInitialPP(character)));
   const [baseEditing, setBaseEditing] = useState(false);
   const [error, setError] = useState('');
@@ -49,17 +53,47 @@ function CampaignPanel({ characterId }: { characterId: string }) {
   const preview = character.campaignMode ? totalAvailable + amount - (editing?.original.amount ?? 0) : totalAvailable;
   const historyId = `${id}-history`;
 
-  function start(entry?: IPPLogEntry, index?: number) {
+  function focusEditor() {
+    // Wait for the form to mount and any confirmation dialog to release focus.
+    requestAnimationFrame(() => {
+      const heading = editorHeading.current;
+      if (!heading) return;
+      heading.focus({ preventScroll: true });
+      heading.closest('form')?.scrollIntoView({ block: 'start' });
+    });
+  }
+  async function start(trigger: HTMLButtonElement, entry?: IPPLogEntry, index?: number) {
+    if (draft) {
+      if (editing?.index === index && editing?.original.id === entry?.id) return focusEditor();
+      if (JSON.stringify(draft) !== JSON.stringify(initialDraft.current) && !await dialog.confirm({
+        title: t('builder.discardTitle'), message: t('campaign.discardBody'),
+        cancelLabel: t('builder.keepEditing'), confirmLabel: t('builder.discard'), danger: true,
+      })) return focusEditor();
+    }
+    returnButton.current = trigger;
     setEditing(entry && index !== undefined ? { index, original: entry } : null);
-    setDraft(entry ? { date: entry.date, amount: String(entry.amount), note: entry.note, session: entry.session ?? '', kind: entry.kind ?? 'adjustment' } : freshDraft());
+    initialDraft.current = entry ? { date: entry.date, amount: String(entry.amount), note: entry.note, session: entry.session ?? '', kind: entry.kind ?? 'adjustment' } : freshDraft();
+    setDraft(initialDraft.current);
     setError('');
+    focusEditor();
+  }
+  function finish() {
+    const trigger = returnButton.current;
+    returnButton.current = null;
+    initialDraft.current = null;
+    setDraft(null); setEditing(null); setError('');
+    requestAnimationFrame(() => {
+      const target = trigger?.isConnected ? trigger : registerButton.current;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'center' });
+    });
   }
   function save() {
     if (!draft || !valid) { setError('campaign.invalidEntry'); return; }
     const entry = { ...draft, amount, session: draft.session || undefined };
     const saved = editing ? actions.editPPLogEntry(characterId, editing.index, editing.original, entry) : actions.addPPLogEntry(entry, characterId);
     if (!saved) { setError('campaign.conflict'); return; }
-    setDraft(null); setEditing(null); setError('');
+    finish();
   }
   async function remove(entry: IPPLogEntry, index: number) {
     if (!await dialog.confirm({ title: t('ppLog.removeTitle'), message: t('ppLog.confirmRemove'), confirmLabel: t('common.remove'), danger: true })) return;
@@ -72,7 +106,6 @@ function CampaignPanel({ characterId }: { characterId: string }) {
   async function toggleMode() {
     if (character.campaignMode && !await dialog.confirm({ message: t('menu.campaignMode.confirmDisable', { before: totalAvailable, after: character.header.powerLevel * 15 }) })) return;
     actions.setCampaignMode(!character.campaignMode, characterId);
-    setDraft(null); setEditing(null);
   }
 
   return <section data-landmark="campaign" className="campaign-panel" aria-label={t('campaign.title')}>
@@ -95,11 +128,12 @@ function CampaignPanel({ characterId }: { characterId: string }) {
       {!character.campaignMode && <p className="campaign-hint">{t('campaign.pausedHint')}</p>}
       <p className="campaign-hint">{t('campaign.spendHint')}</p>
       <div className="campaign-toolbar">
-        <button className="btn btn-primary" onClick={() => start()}><Plus size={14} />{t('campaign.register')}</button>
+        <button ref={registerButton} className="btn btn-primary" onClick={event => void start(event.currentTarget)}><Plus size={14} />{t('campaign.register')}</button>
         <button className="btn btn-secondary" onClick={() => void toggleMode()}>{t(character.campaignMode ? 'campaign.disable' : 'campaign.enable')}</button>
       </div>
       {error && <p role="alert" className="campaign-error">{t(error)}</p>}
       {draft && <form className="campaign-form" onSubmit={event => { event.preventDefault(); save(); }} noValidate>
+        <h3 ref={editorHeading} tabIndex={-1}>{t(editing ? 'campaign.edit' : 'campaign.register')}</h3>
         <div className="campaign-form-grid">
           <label htmlFor={`${id}-kind`}>{t('campaign.type')}<select disabled={locked} id={`${id}-kind`} value={draft.kind} onChange={event => setDraft({ ...draft, kind: event.target.value as EntryDraft['kind'] })}><option value="award">{t('campaign.award')}</option><option value="adjustment">{t('campaign.adjustment')}</option></select></label>
           <label htmlFor={`${id}-date`}>{t('ppLog.date')}<input id={`${id}-date`} type={isCampaignDate(draft.date) || !editing ? 'date' : 'text'} value={draft.date} onChange={event => setDraft({ ...draft, date: event.target.value })} /></label>
@@ -110,7 +144,7 @@ function CampaignPanel({ characterId }: { characterId: string }) {
         {locked && <p className="campaign-hint">{t('campaign.reversalLocked')}</p>}
         {editing && (!isCampaignAmount(editing.original.amount) || !isCampaignDate(editing.original.date)) && <p className="campaign-hint">{t('campaign.legacyEntry')}</p>}
         <p className="campaign-preview" aria-live="polite">{valid ? t('campaign.preview', { total: preview }) : t('campaign.invalidEntry')}</p>
-        <div className="campaign-toolbar"><button className="btn btn-primary" type="submit" disabled={!valid}>{t('campaign.save')}</button><button className="btn btn-secondary" type="button" onClick={() => { setDraft(null); setEditing(null); setError(''); }}>{t('menu.cancel')}</button></div>
+        <div className="campaign-toolbar"><button className="btn btn-primary" type="submit" disabled={!valid}>{t('campaign.save')}</button><button className="btn btn-secondary" type="button" onClick={finish}>{t('menu.cancel')}</button></div>
       </form>}
       {log.length >= 10 && <div className="campaign-history-controls">
         <label htmlFor={`${id}-search`}>{t('campaign.search')}<input id={`${id}-search`} type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
@@ -127,7 +161,7 @@ function CampaignPanel({ characterId }: { characterId: string }) {
             <div className="campaign-entry-footer">
               <span>{linked ? t(entry.reversesEntryId !== undefined ? 'campaign.reversal' : 'campaign.reversed') : entry.kind ? t(`campaign.${entry.kind}`) : ''}</span>
               <div className="campaign-entry-actions">
-                <Tooltip content={t('campaign.edit')}><button aria-label={t('campaign.edit')} onClick={() => start(entry, index)}><Pencil size={15} /></button></Tooltip>
+                <Tooltip content={t('campaign.edit')}><button aria-label={t('campaign.edit')} onClick={event => void start(event.currentTarget, entry, index)}><Pencil size={15} /></button></Tooltip>
                 {reversals.canReverse(entry) && <Tooltip content={t('campaign.reverse')}><button aria-label={t('campaign.reverse')} onClick={() => void reverse(entry, index)}><Undo2 size={15} /></button></Tooltip>}
                 {!linked && <Tooltip content={t('ppLog.remove')}><button aria-label={t('ppLog.remove')} onClick={() => void remove(entry, index)}><Trash2 size={15} /></button></Tooltip>}
               </div>

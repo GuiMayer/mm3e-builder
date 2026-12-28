@@ -7,8 +7,7 @@ import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
 import { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
 import { useResourcesStore } from '../../store/resourcesStore';
-import { POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
-import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets, getLinkedResourceCharges, isDeviceResource } from '../../shared/lib/resourceCalculations';
+import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets, getLinkedResourceCharges, getLocalContributionTotals, isDeviceResource } from '../../shared/lib/resourceCalculations';
 import { createId } from '../../shared/lib/identity';
 import { Button } from '../../shared/ui/Button';
 import { NumberInput } from '../../shared/ui/NumberInput';
@@ -42,7 +41,9 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
   const createPickerRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const links = character.resourceLinks ?? EMPTY_RESOURCE_LINKS;
-  const charges = useMemo(() => getLinkedResourceCharges(character, resources, POWER_DEFS, MODIFIER_DEFS), [character, resources]);
+  const charges = useMemo(() => getLinkedResourceCharges(character, resources), [character, resources]);
+  const byLink = useMemo(() => new Map(charges.map(charge => [charge.link, charge])), [charges]);
+  const contributions = useMemo(() => getLocalContributionTotals(tabs, resources, character, charges), [tabs, resources, character, charges]);
   const alternateSets = useMemo(() => getAlternateEquipmentSets(links, resources), [links, resources]);
 
   useEffect(() => {
@@ -114,12 +115,12 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
 
       <div className="resources-panel__list">
         {links.map((link) => {
-          const resource = resources.find((item) => item.id === link.resourceId);
-          if (!resource) return <div className="resources-panel__missing" key={link.id}>{t('resources.missing')}<button onClick={() => removeLink(link.id)} aria-label={t('common.remove')}><Trash2 size={14} /></button></div>;
-          const charge = charges.find((item) => item.link.id === link.id)!;
+          const charge = byLink.get(link);
+          if (!charge) return <div className="resources-panel__missing" key={link.id}>{t('resources.missing')}<button onClick={() => removeLink(link.id)} aria-label={t('common.remove')}><Trash2 size={14} /></button></div>;
+          const resource = charge.resource;
           const alternateSet = alternateSets.get(link.alternateSetId ?? '');
           const hasAlternateSelection = alternateSet && alternateSet.length > 1 && alternateSet.includes(link);
-          const localPaid = tabs.flatMap((tab) => getLinkedResourceCharges(tab.character, resources)).filter((item) => item.resource.id === resource.id && item.unit === 'EP').reduce((sum, item) => sum + item.charged, 0);
+          const localPaid = contributions.get(resource.id) ?? 0;
           return (
             <article className="resources-panel__item" key={link.id}>
               <div className="resources-panel__item-main"><strong>{resource.name || t('resources.unnamed')}</strong><span>{t(`resources.type.${resource.type}`)}</span></div>

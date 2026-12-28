@@ -171,6 +171,29 @@ export function getLinkedResourceCharges(character: ICharacter, resources: IReso
   return charges;
 }
 
+/** Price each participating sheet once, keeping its full set of alternate equipment. */
+export function getLocalContributionTotals(
+  tabs: readonly { character: ICharacter }[],
+  resources: IResource[],
+  active: ICharacter,
+  activeCharges: LinkedResourceCharge[],
+): Map<string, number> {
+  const totals = new Map<string, number>();
+  for (const item of activeCharges) {
+    if (item.unit === 'EP' && item.link.contributionEP !== undefined) totals.set(item.resource.id, 0);
+  }
+  if (!totals.size) return totals;
+  for (const { character } of tabs) {
+    if (!character.resourceLinks?.some(link => totals.has(link.resourceId))) continue;
+    const charges = character === active ? activeCharges : getLinkedResourceCharges(character, resources);
+    for (const item of charges) {
+      const paid = totals.get(item.resource.id);
+      if (paid !== undefined) totals.set(item.resource.id, paid + item.charged);
+    }
+  }
+  return totals;
+}
+
 export function getCharacterResourcePPUsed(character: ICharacter, resources: IResource[], powerDefs: IPowerEffect[] = POWER_DEFS, modifierDefs: IModifierDef[] = MODIFIER_DEFS): number {
   return getLinkedResourceCharges(character, resources, powerDefs, modifierDefs).reduce((total, charge) => total + (charge.unit === 'PP' ? charge.charged : 0), 0);
 }

@@ -10,6 +10,17 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.30.2] - 2026-12-28
+
+### Changed
+
+- In landscape on phones, dice controls and roll history sit side by side. The close button stays above the main menu.
+- On small screens, the PDF preview keeps actions in view with long character names, adapts to the available width and preserves manual zoom on rotation.
+- Campaign editing keeps in-progress entries when reopened, confirms before discarding changes and returns focus to the originating control.
+- Bulk imports show how many conflicts remain and take you to the first unresolved choice.
+- Shared resource contributions are calculated once per participating sheet instead of once per row. Saving a resource hidden by filters offers a shortcut to clear the filters and view it.
+- Selective group exports include only selected characters and their groups. Exporting groups alone shares empty groups without character IDs. Full backups retain all memberships.
+
 ## [1.30.1] - 2026-12-28
 
 ### Fixed
@@ -1214,7 +1225,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.1...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.2...HEAD
+[1.30.2]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.1...v1.30.2
 [1.30.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.30.0...v1.30.1
 [1.30.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.29.0...v1.30.0
 [1.23.6]: https://github.com/GuiMayer/mm3e-builder/compare/v1.23.5...v1.23.6

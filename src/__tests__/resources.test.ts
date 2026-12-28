@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultCharacter } from '../entities/characterDefaults';
 import type { IResource } from '../entities/types';
-import { getCharacterResourceEPUsed, getResourceEPCost, getVehicleBaseTraits } from '../shared/lib/resourceCalculations';
+import { getCharacterResourceEPUsed, getLinkedResourceCharges, getLocalContributionTotals, getResourceEPCost, getVehicleBaseTraits } from '../shared/lib/resourceCalculations';
 import { migrateLegacyEquipmentToResources } from '../shared/lib/resourceMigration';
 import { getPowerSources, resolvePowerUsage } from '../shared/lib/powerUsage';
 import { buildTargetedEffectProfiles } from '../shared/lib/offenseSummary';
@@ -10,6 +10,25 @@ const now = '2026-08-16T00:00:00.000Z';
 const gear: IResource = { id: 'gear-1', type: 'gear', name: 'Scanner', notes: '', createdAt: now, updatedAt: now, power: { id: 'power-1', name: 'Scanner', components: [], notes: '', alternateEffects: [] } };
 
 describe('Resources domain', () => {
+  it('aggregates only needed shared EP, preserving free items and alternate pricing on other sheets', () => {
+    const scanner = { ...gear, power: { ...gear.power, components: [{ id: 'scan', effectId: 'damage', ranks: 5, modifiers: [] }] } };
+    const library: IResource[] = [scanner, { ...scanner, id: 'other' }, { ...scanner, id: 'device', costMode: 'device' }];
+    const link = { id: 'link', resourceId: gear.id, isFree: false };
+    const active = createDefaultCharacter({ resourceLinks: [
+      { ...link, contributionEP: 2 },
+      { ...link, id: 'device', resourceId: 'device', contributionEP: 9 },
+    ] });
+    const partner = createDefaultCharacter({ resourceLinks: [
+      { ...link, alternateSetId: 'pair', contributionEP: 3 },
+      { ...link, alternateSetId: 'pair', id: 'second', resourceId: 'other', contributionEP: 6 },
+    ] });
+    const free = createDefaultCharacter({ resourceLinks: [{ ...link, isFree: true }] });
+    const tabs = [active, partner, free].map(character => ({ character }));
+    const charges = getLinkedResourceCharges(active, library);
+    expect(getLocalContributionTotals(tabs, library, active, charges)).toEqual(new Map([[gear.id, 3]]));
+    expect(getLocalContributionTotals(tabs, library, free, getLinkedResourceCharges(free, library)).size).toBe(0);
+  });
+
   it('counts only paid linked resources', () => {
     const character = createDefaultCharacter({ resourceLinks: [{ id: 'link-1', resourceId: 'gear-1', isFree: false, contributionEP: 4 }, { id: 'link-2', resourceId: 'gear-1', isFree: true, contributionEP: 99 }] });
     expect(getCharacterResourceEPUsed(character, [gear])).toBe(4);

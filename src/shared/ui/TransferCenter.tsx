@@ -322,7 +322,7 @@ export default function TransferCenter({ request, close, onRestore }: { request:
   const free = resourceItems((id) => !used.has(id));
   const others = resourceItems((id) => used.has(id) && !required.has(id));
   const destructive = restore || plan?.conflicts.some((c) => choices[c.key] === 'replace');
-  const unresolved = plan?.conflicts.some((c) => !choices[c.key]);
+  const unresolved = plan?.conflicts.filter((c) => !choices[c.key]).length ?? 0;
   async function submit() {
     if (busy) return;
     if (destructive && !confirm) {
@@ -517,6 +517,12 @@ export default function TransferCenter({ request, close, onRestore }: { request:
                   {tr('privacy')}
                 </p>
               )}
+              {!incoming && !full && !!selected.preferences.characterGroups?.length && (
+                <p className="tx-note">
+                  <Info size={16} />
+                  {tr(selected.tabs.length ? 'selectedGroups' : 'emptyGroups')}
+                </p>
+              )}
               {incoming && Object.keys(selected.preferences).length > 0 && !restore && (
                 <p className="tx-note">
                   <Info size={16} />
@@ -556,6 +562,7 @@ export default function TransferCenter({ request, close, onRestore }: { request:
                         {c.name}
                       </span>
                       <select
+                        data-pending={!choices[c.key] || undefined}
                         value={choices[c.key] ?? ''}
                         onChange={(e) => {
                           setChoices({ ...choices, [c.key]: e.target.value as Choice });
@@ -600,6 +607,9 @@ export default function TransferCenter({ request, close, onRestore }: { request:
               )}
               <div className="tx-total" aria-live="polite">
                 <span>{summary || tr('empty')}</span>
+                {plan && plan.conflicts.length > 1 && (
+                  <strong>{t('transfer.pending', { remaining: unresolved, total: plan.conflicts.length })}</strong>
+                )}
                 {!incoming && <b>{format}</b>}
               </div>
               <div className="tx-actions">
@@ -621,10 +631,11 @@ export default function TransferCenter({ request, close, onRestore }: { request:
                   }
                   onClick={(e) => {
                     if (unresolved) {
-                      e.currentTarget
+                      const next = e.currentTarget
                         .closest('.tx')
-                        ?.querySelector<HTMLSelectElement>('.tx-conflicts select')
-                        ?.focus();
+                        ?.querySelector<HTMLSelectElement>('.tx-conflicts select[data-pending]');
+                      next?.focus({ preventScroll: true });
+                      next?.scrollIntoView({ block: 'center', inline: 'nearest' });
                       return;
                     }
                     void submit();

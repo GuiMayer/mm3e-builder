@@ -50,7 +50,8 @@
   flex: none;
   accent-color: var(--c-primary);
 }
-.tx :is(button, input, select):focus-visible {
+.tx :is(button, input, select):focus-visible,
+.tx-conflicts select[data-pending]:focus {
   outline: 2px solid var(--c-primary);
   outline-offset: 1px;
 }
@@ -257,6 +258,11 @@
 }
 .tx-total {
   justify-content: space-between;
+  flex-wrap: wrap;
+}
+.tx-total strong {
+  color: var(--c-text);
+  font-variant-numeric: tabular-nums;
 }
 .tx-total b {
   font-size: 0.68rem;
@@ -306,6 +312,12 @@
   grid-column: 1/-1;
   justify-content: space-between;
   overflow-wrap: anywhere;
+  padding-inline: 6px;
+}
+.tx-conflicts label:focus-within {
+  color: var(--c-primary);
+  background: var(--c-primary-muted);
+  border-radius: 6px;
 }
 .tx-conflicts small {
   display: block;

@@ -135,7 +135,7 @@ export function PDFPreviewDialog({
             <h2 id="pdf-preview-title" className="pdf-preview-title">
               {t('pdf.preview.title')}
             </h2>
-            <p className="pdf-preview-subtitle">
+            <p className="pdf-preview-subtitle" title={characterName}>
               {characterName}
             </p>
           </div>
@@ -246,7 +246,7 @@ export function PDFPreviewDialog({
           border-radius: var(--r-lg, 12px);
           box-shadow: var(--shadow-xl, 0 20px 60px rgba(0,0,0,0.5));
           display: grid;
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
           grid-template-rows: auto minmax(0, 1fr);
           animation: pdf-preview-slide-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
           font-family: var(--f-body, system-ui, sans-serif);
@@ -256,7 +256,7 @@ export function PDFPreviewDialog({
 
         @media (min-width: 1024px) {
           .pdf-preview-modal {
-            grid-template-columns: 320px 1fr;
+            grid-template-columns: 320px minmax(0, 1fr);
             grid-template-rows: auto minmax(0, 1fr);
           }
         }
@@ -279,6 +279,7 @@ export function PDFPreviewDialog({
 
         .pdf-preview-header {
           grid-column: 1 / -1;
+          min-width: 0;
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -574,7 +575,7 @@ export function PDFPreviewDialog({
         }
 
         /* Mobile Responsive */
-        @media (max-width: 768px) {
+        @media (max-width: 768px), (max-width: 1023px) and (max-height: 500px) {
           .pdf-preview-modal {
             inset: 0;
             border-radius: 0;
@@ -597,19 +598,43 @@ export function PDFPreviewDialog({
           }
 
           .pdf-preview-controls {
-            flex-direction: column;
-            padding: var(--s-sm, 0.5rem);
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            padding: 8px 10px;
           }
 
           .pdf-preview-btn {
-            width: 100%;
+            min-width: 0;
             min-height: 44px;
-            padding: var(--s-sm, 0.5rem) var(--s-md, 0.75rem);
+            padding: 6px;
+            font-size: .82rem;
+            overflow-wrap: anywhere;
           }
 
-          .pdf-preview-body {
-            padding: var(--s-sm, 0.5rem);
+          .pdf-preview-btn svg { width: 18px; height: 18px; }
+          .pdf-preview-close-btn, .pdf-preview-customize-btn {
+            min-width: 44px;
+            min-height: 44px;
           }
+
+          .pdf-preview-customize-btn {
+            justify-content: center;
+            color: var(--c-action-text, var(--c-text-inverse));
+          }
+
+          .pdf-preview-body { padding: 6px 10px; }
+        }
+
+        @media (max-width: 519px) {
+          .pdf-preview-customize-btn { padding: 0; }
+          .pdf-preview-customize-btn .customize-label { display: none; }
+          .pdf-preview-header { padding: 10px 12px; }
+          .pdf-preview-title { overflow-wrap: anywhere; }
+        }
+
+        @media (max-height: 500px) and (max-width: 1023px) {
+          .pdf-preview-header { padding: 4px 12px; }
+          .pdf-preview-controls { padding-block: 4px; }
         }
       `}</style>
     </>
