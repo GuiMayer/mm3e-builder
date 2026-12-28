@@ -1,0 +1,202 @@
+{
+  "schemaVersion": "2.4.0",
+  "exportedAt": "2026-12-28T22:05:08.508Z",
+  "language": "en",
+  "character": {
+    "characterId": "ec3035cb-12e5-4ac5-8ff5-28c9452854a2",
+    "header": {
+      "portraitFit": "cover",
+      "portraitUrl": "https://images.metmuseum.org/CRDImages/gr/web-large/sf031210b.jpg",
+      "name": "Apollo",
+      "player": "Sam",
+      "identity": "Phoebus",
+      "identityType": "public",
+      "base": "Delphi",
+      "powerLevel": 10,
+      "heroPoints": 1,
+      "groupAffiliation": "Olympians"
+    },
+    "abilities": {
+      "str": 2,
+      "sta": 4,
+      "agl": 4,
+      "dex": 5,
+      "fgt": 4,
+      "int": 3,
+      "awe": 5,
+      "pre": 4
+    },
+    "absentAbilities": [],
+    "defenses": {
+      "dodge": 6,
+      "parry": 6,
+      "fortitude": 4,
+      "will": 7
+    },
+    "skills": [
+      {
+        "skillId": "perception",
+        "subtype": null,
+        "ranks": 6
+      },
+      {
+        "skillId": "treatment",
+        "subtype": null,
+        "ranks": 8
+      },
+      {
+        "skillId": "expertise",
+        "subtype": "Music",
+        "ranks": 8
+      },
+      {
+        "skillId": "insight",
+        "subtype": null,
+        "ranks": 4
+      },
+      {
+        "skillId": "ranged_combat",
+        "subtype": "Solar Arrow",
+        "ranks": 6
+      }
+    ],
+    "advantages": [
+      {
+        "advantageId": "improved_aim",
+        "ranks": 1
+      },
+      {
+        "advantageId": "accurate_attack",
+        "ranks": 1
+      },
+      {
+        "advantageId": "improved_initiative",
+        "ranks": 1
+      },
+      {
+        "advantageId": "teamwork",
+        "ranks": 1
+      }
+    ],
+    "powers": [
+      {
+        "id": "68f6b3df-d190-48c3-be88-0869ca8d6c11",
+        "name": "Solar Arrow",
+        "descriptors": [
+          "Sunlight"
+        ],
+        "components": [
+          {
+            "id": "3a853a4c-48c8-4189-a225-669f8b085f93",
+            "effectId": "damage",
+            "ranks": 8,
+            "fieldValues": {
+              "damageBasis": "effect-only"
+            },
+            "modifiers": [
+              {
+                "modifierId": "increased_range",
+                "ranks": 1,
+                "options": {}
+              }
+            ]
+          },
+          {
+            "id": "edd3ba48-ec61-45e2-a677-fd5c5ca13813",
+            "effectId": "weaken",
+            "ranks": 6,
+            "fieldValues": {
+              "targetTrait": "Toughness",
+              "resistance": "fortitude"
+            },
+            "modifiers": [
+              {
+                "modifierId": "increased_range",
+                "ranks": 1,
+                "options": {}
+              }
+            ]
+          }
+        ],
+        "alternateEffects": [
+          {
+            "id": "ba4122c9-44f7-4f00-b26f-4c818f2a2d60",
+            "name": "Healing Light",
+            "components": [
+              {
+                "id": "1e819295-cfce-4a33-9c87-c36eadc83d6d",
+                "effectId": "healing",
+                "ranks": 8,
+                "fieldValues": {},
+                "modifiers": []
+              }
+            ],
+            "dynamic": false,
+            "notes": ""
+          },
+          {
+            "id": "d5ddb60d-0785-4c2a-8ec7-b3fb3d323ad6",
+            "name": "Sun Chariot",
+            "components": [
+              {
+                "id": "6783b866-737d-4fc5-93f7-2274525df03a",
+                "effectId": "flight",
+                "ranks": 7,
+                "fieldValues": {},
+                "modifiers": []
+              }
+            ],
+            "dynamic": false,
+            "notes": ""
+          },
+          {
+            "id": "621b16b4-4e67-4573-8d38-6af428b01ee3",
+            "name": "Flash Step",
+            "components": [
+              {
+                "id": "5edbace5-2ade-4390-9b0c-208648ee4268",
+                "effectId": "teleport",
+                "ranks": 6,
+                "fieldValues": {},
+                "modifiers": []
+              }
+            ],
+            "dynamic": false,
+            "notes": ""
+          }
+        ],
+        "notes": "A hit deals damage and weakens Toughness."
+      },
+      {
+        "id": "92f749e2-acd0-4656-b373-b46db445ed61",
+        "name": "Radiant Mantle",
+        "descriptors": [
+          "Light"
+        ],
+        "components": [
+          {
+            "id": "12df0011-54e8-41ab-bf4b-c53f55f4ecf0",
+            "effectId": "protection",
+            "ranks": 6,
+            "fieldValues": {},
+            "modifiers": []
+          }
+        ],
+        "alternateEffects": [],
+        "notes": ""
+      }
+    ],
+    "complications": [
+      {
+        "title": "Oracle of Delphi",
+        "description": "Apollo must answer requests for guidance from the oracle at Delphi."
+      }
+    ],
+    "equipmentNotes": "",
+    "equipment": [],
+    "resourceLinks": [],
+    "manualOffenseRows": [],
+    "campaignMode": false,
+    "ppLog": []
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "2.4.0",
+  "exportedAt": "2026-12-28T22:05:08.509Z",
+  "language": "en",
+  "character": {
+    "characterId": "72f8e904-3d99-44a9-8c24-a1ce064ba6e5",
+    "header": {
+      "portraitFit": "cover",
+      "portraitUrl": "https://images.metmuseum.org/CRDImages/gr/web-large/DP119212.jpg",
+      "name": "Athena",
+      "player": "Jo",
+      "identity": "Pallas",
+      "identityType": "public",
+      "base": "Athens",
+      "powerLevel": 10,
+      "heroPoints": 1,
+      "groupAffiliation": "Olympians"
+    },
+    "abilities": {
+      "str": 6,
+      "sta": 5,
+      "agl": 3,
+      "dex": 3,
+      "fgt": 9,
+      "int": 6,
+      "awe": 5,
+      "pre": 3
+    },
+    "absentAbilities": [],
+    "defenses": {
+      "dodge": 6,
+      "parry": 0,
+      "fortitude": 4,
+      "will": 6
+    },
+    "skills": [
+      {
+        "skillId": "insight",
+        "subtype": null,
+        "ranks": 6
+      },
+      {
+        "skillId": "investigation",
+        "subtype": null,
+        "ranks": 6
+      },
+      {
+        "skillId": "expertise",
+        "subtype": "Military tactics",
+        "ranks": 8
+      },
+      {
+        "skillId": "athletics",
+        "subtype": null,
+        "ranks": 4
+      },
+      {
+        "skillId": "perception",
+        "subtype": null,
+        "ranks": 4
+      },
+      {
+        "skillId": "persuasion",
+        "subtype": null,
+        "ranks": 4
+      }
+    ],
+    "advantages": [
+      {
+        "advantageId": "assessment",
+        "ranks": 1
+      },
+      {
+        "advantageId": "leadership",
+        "ranks": 1
+      },
+      {
+        "advantageId": "teamwork",
+        "ranks": 1
+      },
+      {
+        "advantageId": "interpose",
+        "ranks": 1
+      },
+      {
+        "advantageId": "defensive_attack",
+        "ranks": 1
+      },
+      {
+        "advantageId": "improved_disarm",
+        "ranks": 1
+      },
+      {
+        "advantageId": "improved_defense",
+        "ranks": 1
+      },
+      {
+        "advantageId": "power_attack",
+        "ranks": 1
+      }
+    ],
+    "powers": [
+      {
+        "id": "4b47c974-7687-47cf-b0fe-0b03552f0fd1",
+        "name": "Aegis",
+        "descriptors": [
+          "Divine shield"
+        ],
+        "components": [
+          {
+            "id": "961cbe04-e5e6-42fc-9b3c-b530eaa4f772",
+            "effectId": "protection",
+            "ranks": 6,
+            "fieldValues": {},
+            "modifiers": []
+          }
+        ],
+        "alternateEffects": [],
+        "notes": ""
+      },
+      {
+        "id": "41b608c0-68de-434c-a967-00a7164c3252",
+        "name": "Spear of Athena",
+        "descriptors": [
+          "Divine weapon"
+        ],
+        "components": [
+          {
+            "id": "776b3d55-2122-49e1-ae77-77a0ba6bedca",
+            "effectId": "damage",
+            "ranks": 10,
+            "fieldValues": {
+              "damageBasis": "effect-only"
+            },
+            "modifiers": []
+          }
+        ],
+        "alternateEffects": [
+          {
+            "id": "abd2bc1f-26fb-40bd-bf7d-accd86361c87",
+            "name": "Shield Wall",
+            "components": [
+              {
+                "id": "376909d6-a0f0-4ca2-ba55-8fc353ca3c1a",
+                "effectId": "deflect",
+                "ranks": 10,
+                "fieldValues": {},
+                "modifiers": []
+              }
+            ],
+            "dynamic": false,
+            "notes": ""
+          }
+        ],
+        "notes": ""
+      }
+    ],
+    "complications": [
+      {
+        "title": "Protector of Athens",
+        "description": "Athena puts the safety of Athens ahead of orders from Olympus."
+      }
+    ],
+    "equipmentNotes": "",
+    "equipment": [],
+    "resourceLinks": [],
+    "manualOffenseRows": [],
+    "campaignMode": false,
+    "ppLog": []
+  }
+}

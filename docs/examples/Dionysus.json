@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "2.4.0",
+  "exportedAt": "2026-12-28T22:05:08.509Z",
+  "language": "en",
+  "character": {
+    "characterId": "2203c692-888a-4304-8464-af2eca1eff1e",
+    "header": {
+      "portraitFit": "cover",
+      "portraitUrl": "https://images.metmuseum.org/CRDImages/gr/web-large/DP292009.jpg",
+      "name": "Dionysus",
+      "player": "Lee",
+      "identity": "Bacchus",
+      "identityType": "public",
+      "base": "Thebes",
+      "powerLevel": 10,
+      "heroPoints": 1,
+      "groupAffiliation": "Olympians"
+    },
+    "abilities": {
+      "str": 3,
+      "sta": 6,
+      "agl": 4,
+      "dex": 3,
+      "fgt": 4,
+      "int": 2,
+      "awe": 4,
+      "pre": 7
+    },
+    "absentAbilities": [],
+    "defenses": {
+      "dodge": 6,
+      "parry": 6,
+      "fortitude": 4,
+      "will": 6
+    },
+    "skills": [
+      {
+        "skillId": "persuasion",
+        "subtype": null,
+        "ranks": 8
+      },
+      {
+        "skillId": "deception",
+        "subtype": null,
+        "ranks": 8
+      },
+      {
+        "skillId": "insight",
+        "subtype": null,
+        "ranks": 6
+      },
+      {
+        "skillId": "expertise",
+        "subtype": "Theatre",
+        "ranks": 8
+      },
+      {
+        "skillId": "expertise",
+        "subtype": "Viticulture",
+        "ranks": 6
+      },
+      {
+        "skillId": "acrobatics",
+        "subtype": null,
+        "ranks": 4
+      }
+    ],
+    "advantages": [
+      {
+        "advantageId": "inspire",
+        "ranks": 3
+      },
+      {
+        "advantageId": "connected",
+        "ranks": 1
+      },
+      {
+        "advantageId": "contacts",
+        "ranks": 1
+      },
+      {
+        "advantageId": "taunt",
+        "ranks": 1
+      },
+      {
+        "advantageId": "attractive",
+        "ranks": 1
+      }
+    ],
+    "powers": [
+      {
+        "id": "3f08b1c8-8ab0-4b80-9bcf-ef4fa4eb3c6d",
+        "name": "Grapevines",
+        "descriptors": [
+          "Plants"
+        ],
+        "components": [
+          {
+            "id": "5f9706de-2e02-416f-9254-ac06e08716d2",
+            "effectId": "create",
+            "ranks": 10,
+            "fieldValues": {},
+            "modifiers": []
+          }
+        ],
+        "alternateEffects": [
+          {
+            "id": "66b989fb-87d1-48e9-930d-0b1d924611f5",
+            "name": "Grasping Vines",
+            "components": [
+              {
+                "id": "ce972804-3c3d-4124-8b95-06c44cb04f05",
+                "effectId": "move-object",
+                "ranks": 9,
+                "fieldValues": {},
+                "modifiers": []
+              }
+            ],
+            "dynamic": false,
+            "notes": ""
+          }
+        ],
+        "notes": "Grow a wall of vines or use the vines to lift an object."
+      },
+      {
+        "id": "3a6c6c3c-241e-45a2-b01d-006520892cf2",
+        "name": "Ivy Armor",
+        "descriptors": [
+          "Plants"
+        ],
+        "components": [
+          {
+            "id": "75c42c96-db8a-44de-ba1c-a17e45921fe3",
+            "effectId": "protection",
+            "ranks": 4,
+            "fieldValues": {},
+            "modifiers": []
+          }
+        ],
+        "alternateEffects": [],
+        "notes": ""
+      },
+      {
+        "id": "89fed11e-96b7-4965-bbf2-f4afd383655a",
+        "name": "Renewal",
+        "descriptors": [
+          "Divine"
+        ],
+        "components": [
+          {
+            "id": "ea8a430e-4a2e-49e3-b8db-78a2c13d3da0",
+            "effectId": "regeneration",
+            "ranks": 5,
+            "fieldValues": {},
+            "modifiers": []
+          }
+        ],
+        "alternateEffects": [],
+        "notes": ""
+      }
+    ],
+    "complications": [
+      {
+        "title": "Festival rites",
+        "description": "Dionysus must protect the people attending his festivals."
+      }
+    ],
+    "equipmentNotes": "",
+    "equipment": [],
+    "resourceLinks": [],
+    "manualOffenseRows": [],
+    "campaignMode": false,
+    "ppLog": []
+  }
+}
