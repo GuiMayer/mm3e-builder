@@ -33,6 +33,14 @@ function backdrop(panel: HTMLElement) {
     : null;
 }
 
+// Production CSS can shorten 200ms to .2s. Web Animations expects milliseconds.
+export function dialogDurationMs(value: string, fallback: number) {
+  const match = /^(\d*\.?\d+)(ms|s)$/i.exec(value.trim());
+  if (!match) return fallback;
+  const duration = Number(match[1]) * (match[2].toLowerCase() === 's' ? 1000 : 1);
+  return Number.isFinite(duration) ? duration : fallback;
+}
+
 function motion(panel: HTMLElement, point?: Point) {
   const rect = panel.getBoundingClientRect();
   const css = getComputedStyle(panel);
@@ -57,8 +65,8 @@ function motion(panel: HTMLElement, point?: Point) {
   return {
     start: { opacity: drawer ? 1 : 0, scale, translate },
     end: { opacity: 1, scale: '1', translate: '0 0' },
-    enter: reduced ? 0 : parseFloat(variable('enter')) || 200,
-    exit: reduced ? 0 : parseFloat(variable('exit')) || 140,
+    enter: reduced ? 0 : dialogDurationMs(variable('enter'), 200),
+    exit: reduced ? 0 : dialogDurationMs(variable('exit'), 140),
     easing: variable('curve') || 'ease-out',
   };
 }
