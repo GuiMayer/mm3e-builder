@@ -57,13 +57,13 @@ The interface supports English and Brazilian Portuguese. Version 1.32.0 includes
 - Share [equipment, vehicles and headquarters](docs/guides/resources.md) across characters.
 - Review [trait modifiers](docs/guides/trait-modifiers.md) and [keyboard navigation](docs/guides/navigation.md).
 
-## Storage and backups
+## Storage, backups and privacy
 
-Sheets and resources use `localStorage`. Local [portraits](docs/guides/character-portraits.md) use IndexedDB. Standalone character JSON includes remote portrait URLs but omits local image files. The [sample sheets](docs/examples) load portraits from The Met.
+The builder saves your characters and resources automatically in your browser. There are no accounts or automatic cloud backups.
 
-Before clearing browser data or changing devices, export a **Full backup**. It includes sheets, libraries, local portraits, settings and saved rolls. Use selective export to share individual characters. Keep full backups private.
+You can export individual characters to share with your group or create a **Full backup** to restore everything on another device. Clearing browser data will remove your local saves.
 
-Character files use schema `2.4.0`. File versions are independent of app releases. The importer supports older sheets and can request a review of ambiguous campaign or resource data. Manage optional Cloudflare Web Analytics under **Settings → Privacy**.
+Usage statistics are optional and never include your character data. Manage them under **Settings → Privacy**.
 
 ## Development
 
