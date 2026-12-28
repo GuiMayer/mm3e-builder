@@ -1,6 +1,6 @@
 # Pendências e manutenção
 
-Última revisão em 24/12/2026 para a v1.29.0. Este documento reúne o trabalho
+Última revisão em 28/12/2026 para a v1.32.0. Este documento reúne o trabalho
 em aberto, as decisões de produto e as limitações conhecidas.
 
 Manter apenas pendências, decisões abertas e limitações relevantes. Quando um
@@ -12,33 +12,38 @@ ou lista histórica de documentos removidos.
 
 ### P1 — validação de acessibilidade em dispositivos reais
 
-- [ ] Testar com leitor de tela e toque físico a troca e a reordenação de
-  personagens, os controles numéricos e o retorno de foco em diálogos
-  empilhados. Incluir o editor de modelos, a escolha de destino da Biblioteca
-  e listas longas. Conferir os fluxos do [guia de navegação](guides/navigation.md).
-  O teste de navegador em `scripts/check-view-session.cjs` cobre teclado e
-  navegação, mas não verifica a experiência com tecnologia assistiva.
+- [x] Validação em dispositivo móvel (toque físico, navegação, menu lateral,
+  Power Builder compacto e rolador de dados em telas pequenas).
+- [ ] Testar com leitor de tela (NVDA, VoiceOver ou TalkBack) a troca e a
+  reordenação de personagens, os controles numéricos e o retorno de foco em
+  diálogos empilhados. Incluir o editor de modelos, a escolha de destino da
+  Biblioteca e listas longas. Conferir os fluxos do
+  [guia de navegação](guides/navigation.md). O teste de navegador em
+  `scripts/check-view-session.cjs` cobre teclado e navegação, mas não verifica
+  a experiência com tecnologia assistiva.
 
 ### P2 — reduzir esforço recorrente, sem versão definida
 
-- [ ] **04 · Power Builder.** Priorizar efeito ou poder pronto, revelar
-  modificadores conforme a escolha, evitar preço provisório de 1 PP sem
-  efeito e uniformizar traduções. Validar o custo antes de salvar sem
-  acrescentar etapas obrigatórias para jogadores experientes.
-- [ ] **05 · Navegação.** Testar “Ir para” com seções da ficha. Medir o espaço
-  ocupado pelas barras na ficha com várias abas abertas e verificar se jogadores
-  distinguem o seletor de personagens do cartão de PP do auditor.
-  Comparar desktop e celular antes de mover atalhos de exportação.
+- [ ] **04 · Power Builder.** Priorizar efeito ou poder pronto na entrada,
+  revelar modificadores conforme a escolha e uniformizar traduções restantes
+  (a reorganização desktop/mobile, o descarte de efeitos vazios sem custo de
+  1 PP e a validação de itens incompletos antes de salvar foram concluídos
+  na v1.29.0–v1.30.1).
+- [ ] **05 · Navegação.** Testar “Ir para” com seções da ficha. Verificar se
+  jogadores distinguem o seletor de personagens do cartão de PP do auditor e
+  comparar desktop e celular antes de mover atalhos de exportação.
 - [ ] **06 · Biblioteca e Recursos.** Na escolha de destino da Biblioteca,
   verificar se fica claro que o jogador recebe uma cópia. Antes de editar um
   recurso compartilhado, identificar as fichas afetadas e distinguir edição
   do original de criação de cópia. Avaliar recentes e criação por tipo.
-- [ ] **Transferência no celular.** Separar a limpeza de dados das ações de
-  exportação, backup e importação no menu lateral, como no painel de desktop.
-  Na central, testar se o aviso de privacidade e a contagem de retratos
-  permitem prever o conteúdo do arquivo antes de compartilhá-lo.
-- [ ] **07 · Consistência visual.** Padronizar hierarquia de títulos, metadados,
-  ações principais, expansão e estados entre as quatro áreas e estilos.
+- [ ] **Central de Transferência.** Testar se o aviso de privacidade e a
+  contagem de retratos permitem prever claramente o conteúdo do arquivo antes
+  de compartilhá-lo (a separação de limpeza de dados, exportação, backup e
+  importação no celular foi resolvida na página unificada de Configurações em
+  v1.31.0–v1.31.4).
+- [ ] **07 · Consistência visual.** Padronizar hierarquia de títulos,
+  metadados, ações principais, expansão e estados secundários entre as quatro
+  áreas (Ficha, Recursos, Biblioteca e Referências) nos sete estilos de tema.
 
 ### P3 — validar antes de implementar
 
@@ -51,11 +56,10 @@ ou lista histórica de documentos removidos.
 
 ### 01 · Primeiro acesso — validação na fase de manutenção
 
-- [ ] Em navegador com armazenamento vazio, criar a primeira ficha, digitar
-  o nome, aguardar o salvamento e recarregar. Confirmar que o nome e a ficha
-  ativa retornam. Repetir com todas as abas fechadas e confirmar que a ficha
-  continua disponível no seletor. Testar também uma falha de leitura e
-  verificar se o aviso de recuperação evita confusão com uma coleção vazia.
+- [x] Fluxo de primeiro acesso e reabertura com todas as abas fechadas
+  validado (tela inicial de ficha implementada na v1.28.2).
+- [ ] Validar manualmente uma falha de leitura do armazenamento local e
+  confirmar se o aviso de recuperação evita confusão com uma coleção vazia.
 
 ## Pendências confirmadas no código
 
@@ -345,3 +349,28 @@ acompanhar as cotas do projeto. O backup consome o armazenamento do usuário.
 [público e publicação](https://support.google.com/cloud/answer/15549945?hl=en),
 [verificação de marca e domínios](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification)
 e [custos e limites](https://developers.google.com/workspace/drive/api/guides/limits).
+
+## Priorização sugerida de funcionalidades (revisão v1.32.0)
+
+Agrupamento por impacto para jogadores × esforço técnico, consolidando propostas já listadas acima e complementos naturais do estado atual:
+
+### Alto impacto, baixo/médio esforço
+
+- **Exportação PNG / Stat Block em texto simples:** cartão visual ou bloco compacto copiável para Discord, VTTs e mensageiros durante a sessão.
+- **Checklist opcional de criação:** reutilizar os diagnósticos atuais (`auditWarnings`, custos e limites) para orientar iniciantes sem bloquear escolhas deliberadas.
+- **Tema automático (`Seguir o sistema`):** parear um tema claro e um escuro acompanhando `prefers-color-scheme` (complemento natural das 7 famílias de temas da v1.32.0).
+- **Modo compacto de uso em mesa (Combate):** visão reversível com ações fixadas, ataques, defesas, resistências, condições e rolagens rápidas em um toque, reduzindo rolagem em celular e tablet.
+
+### Médio/alto impacto, esforço médio
+
+- **Prévia descartável de evolução (“What-If”):** simular gastos de PP de campanha com saldo e limites antes/depois, permitindo aplicar ou descartar sem poluir o histórico.
+- **Modo Offline (PWA / Service Worker):** abrir e usar o aplicativo sem conexão em mesas presenciais após o primeiro acesso, com fontes locais, cache versionado e recarga sob controle do usuário.
+- **Templates de recursos e fichas vinculadas:** presets para itens, veículos e bases comuns e vínculo entre o personagem principal e fichas auxiliares (Invocações, Minions e Sidekicks).
+
+### Grandes expansões (marcos futuros)
+
+- **Backup manual no Google Drive:** reutilizar o backup portátil completo da Central de Transferência (`drive.file`) para troca de navegador/dispositivo sem backend próprio.
+- **Aba Homebrew:** editores declarativos para novos efeitos, modificadores, perícias e vantagens, com snapshots embarcados para portabilidade.
+- **Importação do Hero Lab (`.por`):** migração de fichas existentes para jogadores veteranos, dependente de amostras autorizadas e mapeamento explícito de campos não suportados.
+
+**Próximos candidatos recomendados:** Stat Block em texto/PNG, Tema automático (claro/escuro do sistema) e Checklist opcional de criação.
