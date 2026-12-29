@@ -10,6 +10,16 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.33.2] - 2026-12-29
+
+### Changed
+
+- Make desktop Power Library power switching instant with a stationary preview panel, subtle list highlight transition, and shorter mobile slide (`6px` / `150ms`).
+
+### Fixed
+
+- Cache resolved Power Library profiles synchronously and delay the loading placeholder (`120ms`) to eliminate loading flashes when browsing powers, while resetting preview scroll and ignoring repeated clicks on the active power.
+
 ## [1.33.1] - 2026-12-29
 
 ### Changed

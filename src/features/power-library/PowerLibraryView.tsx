@@ -5,7 +5,7 @@ import { useSlidingSelection } from '../../shared/ui/useSlidingSelection';
 import { PageHeader, PageSearch } from '../../shared/ui/PageHeader';
 import { useViewState, type LibrarySection } from '../../shared/hooks/viewSession';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
-import { lazy, Suspense, useState } from 'react';
+import { Fragment, lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Grid2X2, Info } from 'lucide-react';
 import type { ICharacterPower } from '../../entities/types';
@@ -59,6 +59,8 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
   const [compositionOpen, setCompositionOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const previewRef = useRef<HTMLElement>(null);
+  const userNavigatedRef = useRef(false);
   usePersonalLibrarySync();
   const strengthForPower = (power: ICharacterPower) => getLibraryDestinationStrength(power);
   const usePower = (draft: ICharacterPower) => {
@@ -78,6 +80,12 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
   const currentPower = powers.find(item => item.key === selectedPower) ?? (compact ? undefined : powers[0]);
   const models = searchPersonalModels(library.models, query, i18n.language);
   const currentModel = models.find(model => model.id === selectedModel) ?? (compact ? undefined : models[0]);
+  const activePreviewKey = section === 'characters' ? currentPower?.key : currentModel?.id;
+  useLayoutEffect(() => {
+    if (!activePreviewKey || !userNavigatedRef.current) return;
+    userNavigatedRef.current = false;
+    if (previewRef.current) previewRef.current.scrollTop = 0;
+  }, [activePreviewKey]);
   const beginModel = (power: ICharacterPower) => { setError(null); setEditor({ draft: createPersonalModel(power) }); };
   const saveModel = () => {
     if (!editor) return;
@@ -124,13 +132,29 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
           <button type="button" aria-pressed={!characterFilter} onClick={() => setCharacterFilter('')}>{t('personalLibrary.allCharacters')}</button>
           {tabs.map(tab => <button type="button" key={tab.id} aria-pressed={characterFilter === tab.id} onClick={() => setCharacterFilter(tab.id)}>{tab.character.header.name || t('tabs.unnamed')}</button>)}
         </nav>}
-        <div className="power-library-results" aria-label={t('powerLibrary.results')}><p className="power-library-count">{t('personalLibrary.resultCount', { count: section === 'characters' ? powers.length : models.length })}</p>{section === 'characters' ? <>{powers.map(item => <button key={item.key} className="power-library-result" aria-pressed={item.key === currentPower?.key} onClick={event => { setSelectedPower(item.key); focusLibraryPane(event.currentTarget, false); }}><strong>{item.power.name || t('powers.unnamed')}</strong><small>{item.tab.character.header.name || t('tabs.unnamed')} · {calculatePowerPricing(item.power, POWER_DEFS, MODIFIER_DEFS, getPricingStrengthContext(item.tab.character, resources)).total} PP</small>{item.power.notes && <span>{item.power.notes}</span>}</button>)}{!powers.length && <p>{t('personalLibrary.emptyPowers')}</p>}</> : <>{models.map(model => <button key={model.id} className="power-library-result" aria-pressed={model.id === currentModel?.id} onClick={event => { setSelectedModel(model.id); focusLibraryPane(event.currentTarget, false); }}><strong>{model.name}</strong>{model.description && <span>{model.description}</span>}</button>)}{!models.length && <p>{t('personalLibrary.emptyModels')}</p>}</>}</div>
-        <section key={section === 'characters' ? currentPower?.key : currentModel?.id} className="power-library-preview" aria-label={t('powerLibrary.preview')}>
+        <div className="power-library-results" aria-label={t('powerLibrary.results')}><p className="power-library-count">{t('personalLibrary.resultCount', { count: section === 'characters' ? powers.length : models.length })}</p>{section === 'characters' ? <>{powers.map(item => <button key={item.key} className="power-library-result" aria-pressed={item.key === currentPower?.key} onClick={event => {
+          const sameItem = item.key === currentPower?.key;
+          if (sameItem && !compact) return;
+          if (!sameItem) {
+            userNavigatedRef.current = true;
+            setSelectedPower(item.key);
+          }
+          focusLibraryPane(event.currentTarget, false);
+        }}><strong>{item.power.name || t('powers.unnamed')}</strong><small>{item.tab.character.header.name || t('tabs.unnamed')} · {calculatePowerPricing(item.power, POWER_DEFS, MODIFIER_DEFS, getPricingStrengthContext(item.tab.character, resources)).total} PP</small>{item.power.notes && <span>{item.power.notes}</span>}</button>)}{!powers.length && <p>{t('personalLibrary.emptyPowers')}</p>}</> : <>{models.map(model => <button key={model.id} className="power-library-result" aria-pressed={model.id === currentModel?.id} onClick={event => {
+          const sameItem = model.id === currentModel?.id;
+          if (sameItem && !compact) return;
+          if (!sameItem) {
+            userNavigatedRef.current = true;
+            setSelectedModel(model.id);
+          }
+          focusLibraryPane(event.currentTarget, false);
+        }}><strong>{model.name}</strong>{model.description && <span>{model.description}</span>}</button>)}{!models.length && <p>{t('personalLibrary.emptyModels')}</p>}</>}</div>
+        <section ref={previewRef} className="power-library-preview" aria-label={t('powerLibrary.preview')}>
           <button className="power-library-back" onClick={event => { focusLibraryPane(event.currentTarget, true); if (section === 'characters') setSelectedPower(''); else setSelectedModel(''); }}><ArrowLeft size={16}/>{t('powerLibrary.back')}</button>
-          {section === 'characters' ? currentPower ? <><h3>{currentPower.power.name || t('powers.unnamed')}</h3><p className="power-library-source">{currentPower.tab.character.header.name || t('tabs.unnamed')}</p><div className="personal-actions"><button disabled={library.error === 'personalLibrary.readError'} onClick={() => beginModel(currentPower.power)}>{t('personalLibrary.saveModel')}</button></div><PowerCompositionPreview power={currentPower.power} strength={getPricingStrengthContext(currentPower.tab.character, resources)} showCost={false}/><footer><strong>{calculatePowerPricing(currentPower.power, POWER_DEFS, MODIFIER_DEFS, getPricingStrengthContext(currentPower.tab.character, resources)).total} PP</strong><button className="power-library-apply" onClick={() => onOpenPower({ tabId: currentPower.tab.id, draft: structuredClone(currentPower.power), original: structuredClone(currentPower.power) })}>{t('personalLibrary.editPower')}</button></footer></> : <p>{t('personalLibrary.choose')}</p> : currentModel ? <>
+          {section === 'characters' ? currentPower ? <Fragment key={activePreviewKey}><h3>{currentPower.power.name || t('powers.unnamed')}</h3><p className="power-library-source">{currentPower.tab.character.header.name || t('tabs.unnamed')}</p><div className="personal-actions"><button disabled={library.error === 'personalLibrary.readError'} onClick={() => beginModel(currentPower.power)}>{t('personalLibrary.saveModel')}</button></div><PowerCompositionPreview power={currentPower.power} strength={getPricingStrengthContext(currentPower.tab.character, resources)} showCost={false}/><footer><strong>{calculatePowerPricing(currentPower.power, POWER_DEFS, MODIFIER_DEFS, getPricingStrengthContext(currentPower.tab.character, resources)).total} PP</strong><button className="power-library-apply" onClick={() => onOpenPower({ tabId: currentPower.tab.id, draft: structuredClone(currentPower.power), original: structuredClone(currentPower.power) })}>{t('personalLibrary.editPower')}</button></footer></Fragment> : <p>{t('personalLibrary.choose')}</p> : currentModel ? <Fragment key={activePreviewKey}>
             <div className="personal-actions"><button onClick={() => { setError(null); setEditor({ draft: structuredClone(currentModel), original: structuredClone(currentModel) }); }}>{t('personalLibrary.edit')}</button><button onClick={() => { const copy = duplicatePersonalModel(currentModel); copy.name = t('personalLibrary.copyName', { name: copy.name.slice(0, 190) }); copy.power.name = copy.name; if (library.put(copy)) setSelectedModel(copy.id); }}>{t('personalLibrary.duplicate')}</button><button onClick={async () => { if (await dialog.confirm({ title: t('personalLibrary.delete'), message: t('personalLibrary.deleteConfirm', { name: currentModel.name }), danger: true }) && library.remove(currentModel)) setSelectedModel(''); }}>{t('personalLibrary.delete')}</button></div>
             <PersonalModelDetail key={`${currentModel.id}:${currentModel.updatedAt}`} model={currentModel} strength={0} strengthForPower={strengthForPower} onUse={usePower} footer/>
-          </> : <p>{t('personalLibrary.choose')}</p>}
+          </Fragment> : <p>{t('personalLibrary.choose')}</p>}
         </section>
       </div></div>
     </div>}

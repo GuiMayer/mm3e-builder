@@ -3,10 +3,10 @@ import { useCompactLibrary, focusLibraryPane } from './useLibraryLayout';
 import { PageSearch } from '../../shared/ui/PageHeader';
 import type { PricingStrength } from '../../shared/lib/strengthContributions';
 import { useViewState } from '../../shared/hooks/viewSession';
-import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useId, useRef, useState } from 'react';
+import { lazy, Suspense, Fragment, useEffect, useEffectEvent, useLayoutEffect, useMemo, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Search, X } from 'lucide-react';
-import { POWER_LIBRARY_INDEX, POWER_PROFILES, loadPowerProfile, searchLibrary, type LibraryEntry } from '../../data/power-library';
+import { POWER_LIBRARY_INDEX, POWER_PROFILES, getCachedPowerProfile, loadPowerProfile, searchLibrary, type LibraryEntry } from '../../data/power-library';
 import type { ICharacterPower, ICharacterPowerComponent } from '../../entities/types';
 import { POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { calculatePowerPricing } from '../../shared/lib/mathEngine';
@@ -47,6 +47,9 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
   const language = i18n.resolvedLanguage ?? i18n.language;
   const effects = useLocalizedData(POWER_DEFS) as IPowerEffect[];
   const contentRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLElement>(null);
+  const userNavigatedRef = useRef(false);
+  const loadingTimerRef = useRef<number | null>(null);
   const request = useRef(0);
   const titleId = useId();
   useDialogFocus(contentRef, !embedded, () => onClose?.());
@@ -65,24 +68,60 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
   const active = match ?? (embedded && !compact ? results[0] : undefined);
   if (recipe && !match) setRecipe('');
   const ready = !!active && selected?.id === active.id;
+  const clearLoadingTimer = () => {
+    if (loadingTimerRef.current !== null) {
+      window.clearTimeout(loadingTimerRef.current);
+      loadingTimerRef.current = null;
+    }
+  };
   const select = async (entry: LibraryEntry) => {
-
+    clearLoadingTimer();
+    const cached = getCachedPowerProfile(entry.profileId);
+    if (cached) {
+      const template = cached.find(candidate => candidate.id === entry.id);
+      if (template) {
+        request.current++;
+        setPending(entry);
+        setSelected(template);
+        setDraft(instantiatePowerTemplate(template, 1, language));
+        setUseName(false);
+        setStatus('idle');
+        return;
+      }
+    }
     const serial = ++request.current;
-    setPending(entry); setStatus('loading'); setSelected(null); setDraft(null);
+    setPending(entry);
+    loadingTimerRef.current = window.setTimeout(() => {
+      if (request.current !== serial) return;
+      loadingTimerRef.current = null;
+      setStatus('loading');
+      setSelected(null);
+      setDraft(null);
+    }, 120);
     try {
       const templates = await loadPowerProfile(entry.profileId);
+      clearLoadingTimer();
       if (request.current !== serial) return;
       const template = templates.find(candidate => candidate.id === entry.id);
       if (!template) throw new Error('Missing template');
       setSelected(template); setDraft(instantiatePowerTemplate(template, 1, language));
       setUseName(false); setStatus('idle');
-    } catch { if (request.current === serial) setStatus('error'); }
+    } catch {
+      clearLoadingTimer();
+      if (request.current === serial) {
+        setSelected(null);
+        setDraft(null);
+        setStatus('error');
+        userNavigatedRef.current = false;
+      }
+    }
   };
   // Only load the effective selection. An obsolete request cannot restore a filtered-out power.
   const activeId = active?.id;
   const loadSelection = useEffectEvent(() => {
     if (active) void select(active);
     else {
+      clearLoadingTimer();
       request.current++;
       setSelected(null);
       setDraft(null);
@@ -92,6 +131,12 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
   useEffect(() => {
     loadSelection();
   }, [activeId]);
+  useEffect(() => clearLoadingTimer, []);
+  useLayoutEffect(() => {
+    if (!selected || !userNavigatedRef.current) return;
+    userNavigatedRef.current = false;
+    if (previewRef.current) previewRef.current.scrollTop = 0;
+  }, [selected]);
   const compatible = draft && (power && target ? canApplyPowerTemplate(power, draft, target) : true);
   const pricing = draft ? calculatePowerPricing(draft, POWER_DEFS, MODIFIER_DEFS, strengthForPower?.(draft) ?? strength) : null;
   const allComponents = draft ? [...draft.components, ...draft.alternateEffects.flatMap(ae => ae.components)] : [];
@@ -144,16 +189,21 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
         <div className="power-library-results" aria-label={t('powerLibrary.results')}>
           <p className="power-library-count">{t('powerLibrary.count', { count: results.length })}</p>
           {results.map(entry => <button type="button" className="power-library-result" key={entry.id} aria-pressed={activeId === entry.id} onClick={event => {
-            setRecipe(entry.id);
+            const sameItem = activeId === entry.id;
+            if (sameItem && !compact) return;
+            if (!sameItem) {
+              userNavigatedRef.current = true;
+              setRecipe(entry.id);
+            }
             focusLibraryPane(event.currentTarget, false);
           }}><strong>{libraryText(entry.name, language)}</strong><small>{libraryText(POWER_PROFILES.find(item => item.id === entry.profileId)!.name, language)} · {libraryText(entry.section, language)} · p. {entry.page}{entry.referenceOnly ? ` · ${t('powerLibrary.referenceOnly')}` : ''}</small><span>{libraryText(entry.summary, language)}</span></button>)}
           {!results.length && <p>{t('powerLibrary.noResults')}</p>}
         </div>
-        <section key={activeId} className="power-library-preview" aria-label={t('powerLibrary.preview')}>
+        <section ref={previewRef} className="power-library-preview" aria-label={t('powerLibrary.preview')}>
           <button type="button" className="power-library-back" onClick={event => { focusLibraryPane(event.currentTarget, true); setRecipe(''); }}><ArrowLeft size={16}/>{t('powerLibrary.back')}</button>
           {active && status === 'loading' && <p role="status">{t('powerLibrary.loading')}</p>}
           {active && pending?.id === activeId && status === 'error' && <div role="alert"><p>{t('powerLibrary.loadError')}</p><button type="button" onClick={() => { if (pending) void select(pending); }}>{t('powerLibrary.retry')}</button></div>}
-          {ready && selected && draft && pricing ? <>
+          {active && selected && draft && pricing && status !== 'error' ? <Fragment key={selected.id}>
             <h3>{libraryText(selected.name, language)}</h3><p>{libraryText(selected.summary, language)}</p><p className="power-library-source">{powerBookTitle(selected)} · p. {selected.page}{language.startsWith('pt') ? ` · ${selected.name.en}` : ''}</p>
             {selected.audit.discrepancy && <p role="note" className="power-library-discrepancy">{libraryText(selected.audit.discrepancy.reason, language)}</p>}
             {selected.ruleNote && <p role="note" className="power-library-source">{libraryText(selected.ruleNote, language)}</p>}
@@ -190,8 +240,8 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
             <p className="power-library-impact">{t(draft.alternateEffects.length ? 'powerLibrary.replaceArray' : target?.kind === 'alternate' ? 'powerLibrary.replaceAlternate' : 'powerLibrary.replaceComponent')}</p></>}
             {!compatible && <p role="alert">{t('powerLibrary.incompatible')}</p>}
             {missingFields && <p role="status">{t('powerLibrary.requiredChoices')}</p>}
-            <footer><div>{allComponents.length ? <><strong>{cost(pricing)} {costUnit}</strong>{finalPricing && <small>{t('powerLibrary.resultTotal', { cost: cost(finalPricing), unit: costUnit })}</small>}</> : <span>{t('powerLibrary.openCompositionCost')}</span>}</div><button type="button" className="power-library-apply" disabled={useDisabled || !compatible || missingFields || pricing.diagnostics.length > 0 || !!selected.requiresCharacterChanges} onClick={apply}>{t(embedded ? 'personalLibrary.useCharacter' : draft.alternateEffects.length ? 'powerLibrary.applyArray' : 'powerLibrary.apply')}</button></footer>
-          </> : status === 'idle' && <p>{t(results.length ? 'powerLibrary.choose' : 'powerLibrary.noResults')}</p>}
+            <footer><div>{allComponents.length ? <><strong>{cost(pricing)} {costUnit}</strong>{finalPricing && <small>{t('powerLibrary.resultTotal', { cost: cost(finalPricing), unit: costUnit })}</small>}</> : <span>{t('powerLibrary.openCompositionCost')}</span>}</div><button type="button" className="power-library-apply" disabled={!ready || useDisabled || !compatible || missingFields || pricing.diagnostics.length > 0 || !!selected.requiresCharacterChanges} onClick={apply}>{t(embedded ? 'personalLibrary.useCharacter' : draft.alternateEffects.length ? 'powerLibrary.applyArray' : 'powerLibrary.apply')}</button></footer>
+          </Fragment> : !active && status === 'idle' && <p>{t(results.length ? 'powerLibrary.choose' : 'powerLibrary.noResults')}</p>}
         </section>
       </div>
       </>}

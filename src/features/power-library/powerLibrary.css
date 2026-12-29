@@ -22,7 +22,8 @@
 .power-library-profiles button { text-align: left; border: 0; border-radius: var(--r-sm); padding: 10px; color: var(--c-text-secondary); background: transparent; cursor: pointer; }
 .power-library-profiles button[aria-pressed="true"], .power-library-result[aria-pressed="true"] { background: var(--c-primary-muted); border-color: var(--c-primary); color: var(--c-text); }
 .power-library-count, .power-library-source { font-size: .75rem; color: var(--c-text-muted); margin: 0 0 12px; }
-.power-library-result { display: flex; flex-direction: column; gap: 7px; width: 100%; text-align: left; padding: 14px; margin-bottom: 8px; border: 1px solid var(--c-border); border-radius: var(--r-md); color: var(--c-text); background: var(--c-surface-elevated); cursor: pointer; overflow-wrap: anywhere; }
+.power-library-result { display: flex; flex-direction: column; gap: 7px; width: 100%; text-align: left; padding: 14px; margin-bottom: 8px; border: 1px solid var(--c-border); border-radius: var(--r-md); color: var(--c-text); background: var(--c-surface-elevated); cursor: pointer; overflow-wrap: anywhere; transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .power-library-result { transition: none; } }
 .power-library-result small { color: var(--c-text-muted); font-size: .7rem; }
 .power-library-result span { color: var(--c-text-secondary); font-size: .8rem; line-height: 1.5; }
 .power-library-preview > p { line-height: 1.6; font-size: .85rem; }

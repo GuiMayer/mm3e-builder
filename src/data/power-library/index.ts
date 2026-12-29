@@ -8,11 +8,18 @@ export interface LibraryEntry {
 }
 const profiles = import.meta.glob<PowerTemplate[]>('./profiles/*.ts', { import: 'default' });
 const cache = new Map<string, Promise<PowerTemplate[]>>();
+const resolvedCache = new Map<string, PowerTemplate[]>();
+export function getCachedPowerProfile(id: string): PowerTemplate[] | undefined {
+  return resolvedCache.get(id);
+}
 export function loadPowerProfile(id: string): Promise<PowerTemplate[]> {
   const loader = profiles[`./profiles/${id}.ts`];
   if (!loader) return Promise.reject(new Error('Unknown power profile'));
   if (!cache.has(id)) {
-    cache.set(id, loader().catch(error => { cache.delete(id); throw error; }));
+    cache.set(id, loader().then(templates => {
+      resolvedCache.set(id, templates);
+      return templates;
+    }).catch(error => { cache.delete(id); throw error; }));
   }
   return cache.get(id)!;
 }
