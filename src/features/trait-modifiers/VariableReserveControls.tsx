@@ -1,3 +1,4 @@
+import { useSheetResources, useSheetStores } from '../../store/sheetScope';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ICharacter, ICharacterPower, IPowerUsage, IVariableReserve } from '../../entities/types';
@@ -8,8 +9,6 @@ import {
 } from '../../shared/lib/powerUsage';
 import { Button } from '../../shared/ui/Button';
 import { Modal } from '../../shared/ui/Modal';
-import { useCharactersStore } from '../../store/charactersStore';
-import { useResourcesStore } from '../../store/resourcesStore';
 import { createPowerDraft } from '../power-builder/powerBuilderModel';
 import { ResourcePowerSummary } from '../resources/ResourcePowerSummary';
 import { PowerUsageControls } from './PowerUsageControls';
@@ -23,7 +22,7 @@ type Reserve = ReturnType<typeof resolveVariableReserves>[number];
 
 export function VariableReserveControls({ sourceKey }: { sourceKey: string }) {
   const { character, characterId } = useActiveCharacter();
-  const resources = useResourcesStore(state => state.resources);
+  const resources = useSheetResources(state => state.resources);
   const source = useMemo(() => getPowerSources(character, resources).find(item => item.key === sourceKey), [character, resources, sourceKey]);
   if (!source || !characterId) return null;
   const usage = character.powerUsage?.[sourceKey] ?? {};
@@ -44,6 +43,7 @@ function VariableReserveCard({ character, characterId, source, reserve, usage, o
   usage: IPowerUsage;
   ordinal?: number;
 }) {
+  const stores = useSheetStores();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [editor, setEditor] = useState<ICharacterPower | null>(null);
@@ -59,10 +59,10 @@ function VariableReserveCard({ character, characterId, source, reserve, usage, o
   const allocation = t('traits.allocationPool', { cost: reserve.spent, budget: reserve.budget });
 
   function update(change: (current: IVariableReserve, latestSource: PowerSource, latestUsage: IPowerUsage) => IVariableReserve | undefined): boolean {
-    const store = useCharactersStore.getState();
+    const store = stores.characters.getState();
     const current = store.getCharacterById(characterId)?.character;
     if (!current) return false;
-    const latestSource = getPowerSources(current, useResourcesStore.getState().resources).find(item => item.key === source.key);
+    const latestSource = getPowerSources(current, stores.resources.getState().resources).find(item => item.key === source.key);
     if (!latestSource || !powerBranches(latestSource.power).some(branch =>
       branch.components.some(component => component.id === componentId && component.effectId === 'variable'))) return false;
     const latestUsage = current.powerUsage?.[source.key] ?? {};
@@ -127,14 +127,14 @@ function VariableReserveCard({ character, characterId, source, reserve, usage, o
             <ResourcePowerSummary power={configuration} onEdit={() => setEditor(configuration)} onRemove={() => remove(configuration.id)} />
             <div className="variable-configuration__actions">
               <small>{t('traits.allocationPool', { cost, budget: reserve.budget })}{selected ? ` · ${t('variableReserve.active')}` : ''}</small>
-              {branches.length > 1 && <select className="app-select" value={branch} aria-label={t('traits.branch')}
+              {!stores.draft && branches.length > 1 && <select className="app-select" value={branch} aria-label={t('traits.branch')}
                 onChange={event => setSelectedBranches(previous => ({ ...previous, [configuration.id]: event.target.value }))}>
                 {branches.map(option => <option key={option.id} value={option.id}>{option.id === 'base' ? t('builder.baseEffect') : option.name}</option>)}
               </select>}
-              <Button variant="secondary" size="sm" disabled={!canApply} onClick={() => {
+              {!stores.draft && <Button variant="secondary" size="sm" disabled={!canApply} onClick={() => {
                 if (update((_previous, latestSource, latestUsage) =>
                   applyVariableConfiguration(latestSource, latestUsage, componentId, configuration.id, branch))) setOpen(false);
-              }}>{t('variableReserve.apply')}</Button>
+              }}>{t('variableReserve.apply')}</Button>}
             </div>
             {reserve.available && !canApply && <small role="status">{t(cost > reserve.budget ? 'variableReserve.overBudget'
               : containsVariable(configuration) ? 'variableReserve.nested' : 'variableReserve.invalid')}</small>}
@@ -146,7 +146,7 @@ function VariableReserveCard({ character, characterId, source, reserve, usage, o
     {editor && <Suspense fallback={<p>{t('common.loading')}</p>}>
       <PowerBuilderOverlay existingPower={editor} sourceCharacterId={characterId} draftCharacter={character} templateMode
         variableContext={{ name, scope, budget: reserve.budget, strength: source.pricingStrength,
-          onApply: reserve.available ? configuration => save(configuration, true) : undefined }}
+          onApply: !stores.draft && reserve.available ? configuration => save(configuration, true) : undefined }}
         onSave={save} onClose={() => setEditor(null)} />
     </Suspense>}
   </>;

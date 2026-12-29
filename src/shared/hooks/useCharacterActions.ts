@@ -1,5 +1,5 @@
+import { useSheetStores } from '../../store/sheetScope';
 import { useCallback } from 'react';
-import { useCharactersStore } from '../../store/charactersStore';
 import { migratePowers, migrateAdvantages } from '../lib/powerMigration';
 import type { ICharacter, AbilityKey, IPPLogEntry, IManualOffenseRow } from '../../entities/types';
 import { ADVANTAGE_DEFS } from '../../entities/gameDataLoaders';
@@ -7,7 +7,6 @@ import { createDefaultCharacter } from '../../entities/characterDefaults';
 import { createId } from '../lib/identity';
 import { campaignReversals, createCampaign, validCampaignEntry, isCampaignAmount, isCampaignDate, localCampaignDate } from '../lib/campaign';
 
-const getCharactersStore = useCharactersStore.getState;
 
 /**
  * Hook providing character mutation actions.
@@ -16,6 +15,7 @@ const getCharactersStore = useCharactersStore.getState;
  * Use alongside useActiveCharacter() for a complete replacement of useCharStore.
  */
 export function useCharacterActions() {
+  const getCharactersStore = useSheetStores().characters.getState;
   const updateHeader = useCallback((partial: Partial<ICharacter['header']>) => {
     const activeId = getCharactersStore().activeCharacterId;
     if (!activeId) return;
@@ -28,7 +28,7 @@ export function useCharacterActions() {
     }, {
       group: `header:${Object.keys(partial).sort().join(',')}`,
     });
-  }, []);
+  }, [getCharactersStore]);
 
   const setAbility = useCallback((key: AbilityKey, value: number) => {
     const activeId = getCharactersStore().activeCharacterId;
@@ -40,7 +40,7 @@ export function useCharacterActions() {
     getCharactersStore().updateCharacter(activeId, {
       abilities: { ...active.character.abilities, [key]: value },
     }, { group: `abilities:${key}` });
-  }, []);
+  }, [getCharactersStore]);
 
   const toggleAbsentAbility = useCallback((key: AbilityKey) => {
     const activeId = getCharactersStore().activeCharacterId;
@@ -61,7 +61,7 @@ export function useCharacterActions() {
         ...(newAbsent.includes(key) ? { [key]: 0 } : {}),
       },
     });
-  }, []);
+  }, [getCharactersStore]);
 
   const setDefense = useCallback((key: keyof ICharacter['defenses'], value: number) => {
     const activeId = getCharactersStore().activeCharacterId;
@@ -73,7 +73,7 @@ export function useCharacterActions() {
     getCharactersStore().updateCharacter(activeId, {
       defenses: { ...active.character.defenses, [key]: value },
     }, { group: `defenses:${key}` });
-  }, []);
+  }, [getCharactersStore]);
 
   const loadCharacter = useCallback((character: ICharacter) => {
     const activeId = getCharactersStore().activeCharacterId;
@@ -120,7 +120,7 @@ export function useCharacterActions() {
     }
     
     getCharactersStore().addCharacter(migratedCharacter);
-  }, []);
+  }, [getCharactersStore]);
 
   const resetCharacter = useCallback(() => {
     const activeId = getCharactersStore().activeCharacterId;
@@ -133,48 +133,48 @@ export function useCharacterActions() {
         // Auto-save will be triggered automatically after debounce
       }
     }
-  }, []);
+  }, [getCharactersStore]);
 
   const setSkills = useCallback((skills: ICharacter['skills']) => {
     const activeId = getCharactersStore().activeCharacterId;
     if (!activeId) return;
 
     getCharactersStore().updateCharacter(activeId, { skills });
-  }, []);
+  }, [getCharactersStore]);
 
   const setAdvantages = useCallback((advantages: ICharacter['advantages']) => {
     const activeId = getCharactersStore().activeCharacterId;
     if (!activeId) return;
 
     getCharactersStore().updateCharacter(activeId, { advantages });
-  }, []);
+  }, [getCharactersStore]);
 
   const setPowers = useCallback((powers: ICharacter['powers']) => {
     const activeId = getCharactersStore().activeCharacterId;
     if (!activeId) return;
 
     getCharactersStore().updateCharacter(activeId, { powers });
-  }, []);
+  }, [getCharactersStore]);
 
   const setComplications = useCallback((complications: ICharacter['complications']) => {
     const activeId = getCharactersStore().activeCharacterId;
     if (!activeId) return;
 
     getCharactersStore().updateCharacter(activeId, { complications });
-  }, []);
+  }, [getCharactersStore]);
 
   const setEquipment = useCallback((equipment: ICharacter['equipment']) => {
     const activeId = getCharactersStore().activeCharacterId;
     if (!activeId) return;
 
     getCharactersStore().updateCharacter(activeId, { equipment });
-  }, []);
+  }, [getCharactersStore]);
 
   const setResourceLinks = useCallback((resourceLinks: NonNullable<ICharacter['resourceLinks']>) => {
     const activeId = getCharactersStore().activeCharacterId;
     if (!activeId) return;
     getCharactersStore().updateCharacter(activeId, { resourceLinks });
-  }, []);
+  }, [getCharactersStore]);
 
   const setEquipmentNotes = useCallback((notes: string) => {
     const activeId = getCharactersStore().activeCharacterId;
@@ -185,21 +185,21 @@ export function useCharacterActions() {
       { equipmentNotes: notes },
       { group: 'equipment-notes' }
     );
-  }, []);
+  }, [getCharactersStore]);
 
   const setNotes = useCallback((notes: string) => {
     const activeId = getCharactersStore().activeCharacterId;
     if (!activeId) return;
 
     getCharactersStore().updateCharacter(activeId, { notes }, { group: 'notes' });
-  }, []);
+  }, [getCharactersStore]);
 
   const setManualOffenseRows = useCallback((rows: IManualOffenseRow[]) => {
     const activeId = getCharactersStore().activeCharacterId;
     if (!activeId) return;
 
     getCharactersStore().updateCharacter(activeId, { manualOffenseRows: rows });
-  }, []);
+  }, [getCharactersStore]);
 
   const setCampaignMode = useCallback((enabled: boolean, targetId?: string) => {
     const activeId = targetId ?? getCharactersStore().activeCharacterId;
@@ -208,7 +208,7 @@ export function useCharacterActions() {
     if (!active) return;
     getCharactersStore().updateCharacter(activeId, { campaignMode: enabled,
       campaign: active.character.campaign ?? createCampaign(active.character.header.powerLevel) });
-  }, []);
+  }, [getCharactersStore]);
 
   const addPPLogEntry = useCallback((entry: Omit<IPPLogEntry, 'id'>, targetId?: string) => {
     const activeId = targetId ?? getCharactersStore().activeCharacterId;
@@ -228,7 +228,7 @@ export function useCharacterActions() {
       campaign: active.character.campaign ?? createCampaign(active.character.header.powerLevel),
     });
     return true;
-  }, []);
+  }, [getCharactersStore]);
 
   const removePPLogEntry = useCallback((id: string, targetId?: string, index?: number, expected?: IPPLogEntry) => {
     const activeId = targetId ?? getCharactersStore().activeCharacterId;
@@ -243,7 +243,7 @@ export function useCharacterActions() {
     if (campaignReversals(ppLog).locked(ppLog[selected])) return false;
     getCharactersStore().updateCharacter(activeId, { ppLog: ppLog.filter((_, position) => position !== selected) });
     return true;
-  }, []);
+  }, [getCharactersStore]);
 
   const editPPLogEntry = useCallback((targetId: string, index: number, expected: IPPLogEntry, changes: Omit<IPPLogEntry, 'id'>) => {
     const active = getCharactersStore().getCharacterById(targetId);
@@ -259,7 +259,7 @@ export function useCharacterActions() {
       : { ...entry, ...changes, id: entry.id };
     getCharactersStore().updateCharacter(targetId, { ppLog: active.character.ppLog!.map((item, position) => position === index ? updated : item) });
     return true;
-  }, []);
+  }, [getCharactersStore]);
 
   const reversePPLogEntry = useCallback((targetId: string, index: number, expected: IPPLogEntry, note: string) => {
     const active = getCharactersStore().getCharacterById(targetId);
@@ -267,21 +267,21 @@ export function useCharacterActions() {
     if (!active || !entry || JSON.stringify(entry) !== JSON.stringify(expected) || !campaignReversals(active.character.ppLog!).canReverse(entry)) return false;
     getCharactersStore().updateCharacter(targetId, { ppLog: [...active.character.ppLog!, { id: createId(), date: localCampaignDate(), amount: -entry.amount, note, kind: 'adjustment', reversesEntryId: entry.id }] });
     return true;
-  }, []);
+  }, [getCharactersStore]);
 
   const setCampaignBudget = useCallback((targetId: string, initialPP: number) => {
     const active = getCharactersStore().getCharacterById(targetId);
     if (!active || !Number.isSafeInteger(initialPP) || initialPP < 0 || initialPP > 1_000_000) return false;
     getCharactersStore().updateCharacter(targetId, { campaign: { ...(active.character.campaign ?? createCampaign(active.character.header.powerLevel)), initialPP } });
     return true;
-  }, []);
+  }, [getCharactersStore]);
 
   const markClean = useCallback(() => {
     const activeId = getCharactersStore().activeCharacterId;
     if (activeId) {
       getCharactersStore().markCharacterClean(activeId);
     }
-  }, []);
+  }, [getCharactersStore]);
 
   return {
     updateHeader,

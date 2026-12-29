@@ -221,6 +221,8 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
     const confirmed = await dialog.confirm({ title: t('draft.clearTitle'), message: `${t('draft.clearMessage')}\n\n${t('portrait.clearNotice')}`, confirmLabel: t('draft.clearAction'), danger: true, requireAcknowledgement: true, acknowledgementLabel: t('draft.clearAcknowledgement') });
     if (!confirmed) return;
     try {
+      const {clearArchetypes} = await import('../../features/character-creation/archetypeStore');
+      await clearArchetypes();
       await clearPortraits();
       localStorage.clear();
       clearDraftMulti();

@@ -1,3 +1,4 @@
+import { useSheetCharacters, useSheetResources } from '../../store/sheetScope';
 import { useSectionCost } from './SectionCost';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Edit3, PackagePlus, Plus, Search, Trash2, X } from 'lucide-react';
@@ -6,12 +7,10 @@ import type { ICharacterResourceLink, ResourceType } from '../../entities/types'
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
 import { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
-import { useResourcesStore } from '../../store/resourcesStore';
 import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets, getLinkedResourceCharges, getLocalContributionTotals, isDeviceResource } from '../../shared/lib/resourceCalculations';
 import { createId } from '../../shared/lib/identity';
 import { Button } from '../../shared/ui/Button';
 import { NumberInput } from '../../shared/ui/NumberInput';
-import { useCharactersStore } from '../../store/charactersStore';
 import { getResourcePowers, type ResourceEditTarget } from '../../shared/lib/resourcePowers';
 import { resourcePowerUsageKey } from '../../shared/lib/powerUsageKeys';
 import { ResourcePowerSummary } from '../resources/ResourcePowerSummary';
@@ -30,9 +29,9 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
   const costs = useSectionCost('resources');
   const { character, characterId } = useActiveCharacter();
   const { setResourceLinks } = useCharacterActions();
-  const resources = useResourcesStore((state) => state.resources);
+  const resources = useSheetResources((state) => state.resources);
   const { equipmentEPLimit, totalEPUsed, isEquipmentEnforced, isOverEquipmentLimit, resourcePPUsed } = useCalculatedPP();
-  const tabs = useCharactersStore((state) => state.tabs);
+  const tabs = useSheetCharacters((state) => state.tabs);
   const [showSelector, setShowSelector] = useState(false);
   const [showCreateSelector, setShowCreateSelector] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');

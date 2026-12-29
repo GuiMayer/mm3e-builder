@@ -1,10 +1,9 @@
+import { useSheetResources, useSheetStores } from '../../store/sheetScope';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import type { ICharacterPower, ITraitModifier, ITraitTarget } from '../../entities/types';
 import { useTraitValues } from '../../shared/hooks/useTraitValues';
-import { useCharactersStore } from '../../store/charactersStore';
-import { useResourcesStore } from '../../store/resourcesStore';
 import { traitTargetKey, setEnhancedTarget } from '../../shared/lib/traitTargets';
 import { getPowerSources, powerBranches, type PowerSource } from '../../shared/lib/powerUsage';
 import { getResourcePowers } from '../../shared/lib/resourcePowers';
@@ -27,9 +26,10 @@ import './traitModifiers.css';
 const PowerBuilderOverlay = lazy(() => import('../power-builder/PowerBuilderOverlay').then(module => ({ default: module.PowerBuilderOverlay })));
 interface Editor { power: ICharacterPower; source?: PowerSource; originId: string; componentId?: string; }
 export function TraitModifiersControl({ target, onAddLegacy }: { target: ITraitTarget; onAddLegacy?: () => void }) {
+  const scope = useSheetStores();
   const { t } = useTranslation();
   const state = useTraitValues();
-  const resources = useResourcesStore(store => store.resources);
+  const resources = useSheetResources(store => store.resources);
   const dialog = useAppDialog();
   const key = traitTargetKey(target);
   const modifiers = state.original.traitModifiers?.filter(item => traitTargetKey(item.target) === key) ?? [];
@@ -47,7 +47,7 @@ export function TraitModifiersControl({ target, onAddLegacy }: { target: ITraitT
   const label = target.kind === 'ability' ? t(`abilities.${target.key}`) : target.kind === 'defense' ? t(`defenses.${target.key}`) : `${skills.find(skill => skill.id === target.skillId)?.name ?? target.skillId}${target.subtype ? ': ' + target.subtype : ''}`;
   function modify(next: ITraitModifier[] | undefined) {
     if (!state.characterId) return;
-    useCharactersStore.getState().updateCharacter(state.characterId, { traitModifiers: next?.length ? next : undefined });
+    scope.characters.getState().updateCharacter(state.characterId, { traitModifiers: next?.length ? next : undefined });
   }
   function add() {
     setKind('circumstance'); setExistingId('');
@@ -55,7 +55,7 @@ export function TraitModifiersControl({ target, onAddLegacy }: { target: ITraitT
   }
   function saveModifier() {
     if (!form) return;
-    const current = useCharactersStore.getState().getCharacterById(state.characterId!)?.character.traitModifiers ?? [];
+    const current = scope.characters.getState().getCharacterById(state.characterId!)?.character.traitModifiers ?? [];
     modify(current.some(item => item.id === form.id) ? current.map(item => item.id === form.id ? form : item) : [...current, form]);
     setForm(null);
   }
@@ -80,15 +80,15 @@ export function TraitModifiersControl({ target, onAddLegacy }: { target: ITraitT
   }
   function savePower(power: ICharacterPower) {
     if (!editor) return;
-    const store = useCharactersStore.getState();
+    const store = scope.characters.getState();
     const current = store.getCharacterById(editor.originId)?.character;
     if (!current) { setSaveError(t('recovery.changed')); return; }
     if (editor.source?.resource) {
-      const resource = useResourcesStore.getState().getResource(editor.source.resource.id);
+      const resource = scope.resources.getState().getResource(editor.source.resource.id);
       const entry = resource && getResourcePowers(resource).find(item => item.power.id === editor.source!.power.id);
       if (entry && JSON.stringify(entry.power) !== JSON.stringify(editor.source.power)) { setSaveError(t('recovery.changed')); return; }
       const replacement = resource && entry && replaceResourcePower(resource, entry.target, power);
-      if (!replacement || !useResourcesStore.getState().updateResource(replacement)) { setSaveError(t('resources.error.storageWrite')); return; }
+      if (!replacement || !scope.resources.getState().updateResource(replacement)) { setSaveError(t('resources.error.storageWrite')); return; }
     } else {
       if (editor.source && JSON.stringify((editor.source.equipment ? current.equipment : current.powers)?.find(item => item.id === editor.source!.power.id)) !== JSON.stringify(editor.source.power)) { setSaveError(t('recovery.changed')); return; }
       const replacement = replaceCharacterPower(current, { kind: editor.source?.equipment ? 'equipment' : 'power', powerId: editor.source?.power.id }, power);
@@ -105,14 +105,14 @@ export function TraitModifiersControl({ target, onAddLegacy }: { target: ITraitT
       <div className="trait-adjustments">
         {target.kind === 'ability' && <div className="trait-adjustments__summary"><span>{t('traits.natural')}<strong>{state.original.abilities[target.key]}</strong></span><span>{t('traits.enhancements')}<strong>+{enhancement}</strong></span><span>{t('traits.effective')}<strong>{state.character.abilities[target.key]}</strong></span></div>}
         <section><h3>{t('traits.enhancements')}</h3>{entries.length ? <TraitSourceList entries={entries} onEdit={(source, componentId) => void openBuilder(source, componentId)} onReference={source => setReference({ kind: 'power', power: source.power })} /> : <p className="trait-adjustments__empty">{t('traits.noEnhancements')}</p>}</section>
-        <section><h3>{t('traits.circumstances')} <span className="trait-adjustments__check">{t('traits.check')}: {circumstanceBonus(state.original, target) >= 0 ? '+' : ''}{circumstanceBonus(state.original, target)}</span></h3>
+        {!scope.draft && <><section><h3>{t('traits.circumstances')} <span className="trait-adjustments__check">{t('traits.check')}: {circumstanceBonus(state.original, target) >= 0 ? '+' : ''}{circumstanceBonus(state.original, target)}</span></h3>
           {modifiers.map(item => <div className={`trait-adjustments__circumstance ${item.active ? '' : 'trait-control__row--inactive'}`} key={item.id}>
             <label><input className="app-checkbox" type="checkbox" aria-label={`${t('traits.active')} · ${item.source || t('traits.circumstance')}`} checked={item.active} onChange={event => modify(state.original.traitModifiers?.map(modifier => modifier.id === item.id ? { ...modifier, active: event.target.checked } : modifier))} /><strong>{item.value >= 0 ? '+' : ''}{item.value}</strong><span>{item.source || t('traits.circumstance')}<small>{t(item.scope === 'check' ? 'traits.checkOnly' : 'traits.activeDefense')}</small></span></label>
             <div className="trait-adjustments__actions"><button type="button" aria-label={`${t('common.edit')} · ${item.source || t('traits.circumstance')}`} title={t('common.edit')} onClick={() => { setKind('circumstance'); setForm({ ...item }); }}><Pencil size={15} /></button><button type="button" aria-label={`${t('common.remove')} · ${item.source || t('traits.circumstance')}`} title={t('common.remove')} onClick={() => modify(state.original.traitModifiers?.filter(modifier => modifier.id !== item.id))}><Trash2 size={15} /></button></div>
           </div>)}
           {!modifiers.length && <p className="trait-adjustments__empty">{t('traits.noCircumstances')}</p>}
         </section>
-        <Button variant="ghost" onClick={add}><Plus size={14} /> {t('traits.add')}</Button>
+        <Button variant="ghost" onClick={add}><Plus size={14} /> {t('traits.add')}</Button></>}
       </div>
     </Modal>
     {reference && <PowerReferenceDialog target={reference} onClose={() => setReference(null)} />}

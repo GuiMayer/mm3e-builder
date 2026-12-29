@@ -9,7 +9,7 @@ import { PowerCompositionPreview } from '../power-library/PowerCompositionPrevie
 import { useLocalizedData } from '../../shared/hooks/useLocalizedData';
 import { getResourceCost } from '../../shared/lib/resourceCalculations';
 
-export function ArchetypePreview({ preview }: { preview: ReturnTypeOfArchetype }) {
+export function ArchetypePreview({ preview }: { preview: Pick<ReturnTypeOfArchetype,"character"|"resources"|"summary"> }) {
   const { t }=useTranslation();
   const { character, resources, summary }=preview;
   const skills=useLocalizedData(SKILL_DEFS);const advantages=useLocalizedData(ADVANTAGE_DEFS);

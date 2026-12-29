@@ -1,8 +1,8 @@
+import { useSheetCharacters, useSheetStores } from '../../store/sheetScope';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, CircleHelp, Dices, Gauge, RotateCcw, SlidersHorizontal, Zap } from 'lucide-react';
 import { useAppStore } from '../../store/appStore';
-import { useCharactersStore } from '../../store/charactersStore';
 import { DEFAULT_VALIDATION_RULES, getActiveValidationRules } from '../lib/validationRules';
 import type { IValidationRules } from '../../entities/types';
 import { Modal } from './Modal';
@@ -12,10 +12,11 @@ import { enabled, keys, ruleDifferences, sections, type Key } from '../lib/ruleG
 const icons = { limits: Gauge, powers: Zap, skills: Dices };
 
 export function RuleEditor({ tabId }: { tabId: string | null }) {
+  const scope = useSheetStores();
   const { t } = useTranslation();
   const uid = useId();
   const [help, setHelp] = useState<Key>();
-  const tab = useCharactersStore((s) => s.tabs.find((item) => item.id === tabId));
+  const tab = useSheetCharacters((s) => s.tabs.find((item) => item.id === tabId));
   const defaults = useAppStore((s) => s.validationRules);
   if (tabId !== null && !tab) return null;
   const rules = getActiveValidationRules(tab?.character.validationRules ?? defaults);
@@ -23,7 +24,7 @@ export function RuleEditor({ tabId }: { tabId: string | null }) {
   const diff = ruleDifferences(tab?.character.validationRules, defaults);
   const reset = tab ? getActiveValidationRules(defaults) : DEFAULT_VALIDATION_RULES;
   function apply(next: IValidationRules) {
-    if (tabId !== null) useCharactersStore.getState().updateCharacter(tabId, { validationRules: next });
+    if (tabId !== null) scope.characters.getState().updateCharacter(tabId, { validationRules: next });
     else useAppStore.getState().setValidationRules(next);
   }
   return (

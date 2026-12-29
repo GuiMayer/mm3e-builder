@@ -35,6 +35,12 @@ Create and customize powers from scratch or start with a preset from the Power L
 
 [Static view](docs/assets/readme/power-builder.webp) · [Modifier rules](docs/guides/power-builder-modifier-policy.md) · [Power library and saved models](docs/guides/power-library.md)
 
+## Personal archetypes
+
+Open a character's three-dot menu and select **Save as archetype**. Choose which sections to keep in **Included data**. You can also start from a blank sheet in **My archetypes**.
+
+Each character created from an archetype gets its own copy of the selected traits and resources. Editing the archetype later leaves existing characters unchanged.
+
 ## Sheet review
 
 Select the PP card to review warnings, Power Level limits and costs. Select a section total for an itemized breakdown. Each character has separate validation settings, including independent PP and EP budgets. Warnings let you continue editing.
@@ -47,7 +53,7 @@ Select the PP card to review warnings, Power Level limits and costs. Select a se
 | :---: | :---: | :---: |
 | ![Apollo in Comic Page](docs/assets/readme/sheet.webp) | ![Damage and its modifiers](docs/assets/readme/builder.webp) | ![Apollo, Athena and Dionysus](docs/assets/readme/library.webp) |
 
-The interface supports English and Brazilian Portuguese. Version 1.32.0 includes 14 presets across Solid, Glass, Minimalist, Comic, Tactical, Retro and High Contrast.
+The interface supports English and Brazilian Portuguese. The builder includes 14 presets across Solid, Glass, Minimalist, Comic, Tactical, Retro and High Contrast.
 
 ## At the table
 
@@ -61,7 +67,7 @@ The interface supports English and Brazilian Portuguese. Version 1.32.0 includes
 
 The builder saves your characters and resources automatically in your browser. There are no accounts or automatic cloud backups.
 
-You can export individual characters to share with your group or create a **Full backup** to restore everything on another device. Clearing browser data will remove your local saves.
+You can export individual characters or archetypes to share with your group or create a **Full backup** to restore everything on another device. Clearing browser data will remove your local saves.
 
 Usage statistics are optional and never include your character data. Manage them under **Settings → Privacy**.
 

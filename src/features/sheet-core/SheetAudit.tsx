@@ -1,3 +1,4 @@
+import { useSheetResources } from '../../store/sheetScope';
 import { SlidersHorizontal } from 'lucide-react';
 import { SheetRulesDialog } from '../../shared/ui/RuleEditor';
 import { useState } from 'react';
@@ -7,7 +8,6 @@ import { Modal } from '../../shared/ui/Modal';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { useLocalizedData } from '../../shared/hooks/useLocalizedData';
 import { ADVANTAGE_DEFS, SKILL_DEFS } from '../../entities/gameDataLoaders';
-import { useResourcesStore } from '../../store/resourcesStore';
 import { getPowerSources, resolveVariableReserves } from '../../shared/lib/powerUsage';
 import type { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
 import type { LimitCheck, useSheetAudit } from '../../shared/hooks/usePLValidation';
@@ -38,7 +38,7 @@ export function SheetAudit({
   const { t, i18n } = useTranslation();
   const { character: c, characterId } = useActiveCharacter();
   const [showRules,setShowRules] = useState(false);
-  const resources = useResourcesStore((s) => s.resources);
+  const resources = useSheetResources((s) => s.resources);
   const skills = useLocalizedData(SKILL_DEFS);
   const advantages = useLocalizedData(ADVANTAGE_DEFS);
   const [detail, setDetail] = useState<PriceDetail>();
@@ -52,11 +52,12 @@ export function SheetAudit({
         ? 100
         : 0;
   function jump(target: string, group: string) {
-    if (group === 'targeted' && !document.querySelector('[data-audit="' + CSS.escape(target) + '"]'))
-      document.querySelector<HTMLButtonElement>('[data-effect-filter="all"]')?.click();
+    const root = document.querySelector('.arch-sheet') ?? document;
+    if (group === 'targeted' && !root.querySelector('[data-audit="' + CSS.escape(target) + '"]'))
+      root.querySelector<HTMLButtonElement>('[data-effect-filter="all"]')?.click();
     close();
     requestAnimationFrame(() => {
-      const find = (id: string) => document.querySelector<HTMLElement>('[data-audit="' + CSS.escape(id) + '"]');
+      const find = (id: string) => root.querySelector<HTMLElement>('[data-audit="' + CSS.escape(id) + '"]');
       const node = find(target) ?? find(group);
       if (!node) return;
       node.tabIndex = -1;

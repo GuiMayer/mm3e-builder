@@ -1,3 +1,4 @@
+import { useSheetCharacters, useSheetResources } from '../../store/sheetScope';
 import { BuilderHeader } from './components/BuilderHeader';
 import { BuilderFooter } from './components/BuilderFooter';
 import { MainEffectCard } from './components/MainEffectCard';
@@ -33,8 +34,6 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../../shared/ui/Button';
 import { useAppDialog } from '../../shared/ui/appDialogContext';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
-import { useCharactersStore } from '../../store/charactersStore';
-import { useResourcesStore } from '../../store/resourcesStore';
 import { getLibraryRecipeStrength } from '../power-library/libraryPricing';
 import { createDefaultCharacter } from '../../entities/characterDefaults';
 import { BudgetPreview } from './components/BudgetPreview';
@@ -102,9 +101,9 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
   // Read character and validation rules from stores
   const active = useActiveCharacter();
-  const resources = useResourcesStore(state => state.resources);
+  const resources = useSheetResources(state => state.resources);
   const [originId] = useState(() => sourceCharacterId ?? active.characterId);
-  const origin = useCharactersStore(state => state.tabs.find(tab => tab.id === originId)?.character);
+  const origin = useSheetCharacters(state => state.tabs.find(tab => tab.id === originId)?.character);
   const [initialCharacter] = useState(() => templateMode ? createDefaultCharacter() : active.character);
   const activeCharacter = draftCharacter ?? (templateMode ? initialCharacter : origin ?? initialCharacter);
   const budgetTarget = useMemo<BudgetEditTarget>(() => resourceContext

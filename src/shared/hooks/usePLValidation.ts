@@ -1,3 +1,4 @@
+import { useSheetResources } from '../../store/sheetScope';
 import { useMemo } from 'react';
 import { useActiveCharacter } from './useActiveCharacter';
 import { useValidationRules } from './useValidationRules';
@@ -13,7 +14,6 @@ import {
   type PLViolation,
 } from '../lib/validation';
 import { getActiveValidationRules } from '../lib/validationRules';
-import { useResourcesStore } from '../../store/resourcesStore';
 import type { ICharacter, IResource, ISkillDef, IValidationRules } from '../../entities/types';
 import { collectAbsentAbilityWarnings } from '../lib/abilityValidation';
 import { useLocalizedData } from './useLocalizedData';
@@ -51,7 +51,7 @@ export function usePLValidation(): CharacterValidationNotice[] {
 export function useSheetAudit() {
   const { character: original } = useActiveCharacter();
   const validationRules = useValidationRules();
-  const resources = useResourcesStore((state) => state.resources);
+  const resources = useSheetResources((state) => state.resources);
   const skillDefs = useLocalizedData(SKILL_DEFS);
 
   return useMemo(

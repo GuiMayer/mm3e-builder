@@ -16,8 +16,12 @@ interface ResourcesStoreState {
   undo: () => boolean; redo: () => boolean;
 }
 const loaded = readResourceLibrary();
-export const useResourcesStore = create<ResourcesStoreState>()((set, get) => {
+export const createResourcesStore = (draft?: IResource[]) => create<ResourcesStoreState>()((set, get) => {
   const write = (resources: IResource[], history: { past: IResource[][]; future: IResource[][] }, replaceUnreadable = false): boolean => {
+    if (draft) {
+      set({ resources, ...history });
+      return true;
+    }
     const state = get();
     try {
       if (localStorage.getItem('mm3e-resource-library') !== state.lastSavedSource) {
@@ -50,7 +54,7 @@ export const useResourcesStore = create<ResourcesStoreState>()((set, get) => {
     return write(structuredClone(snapshot), history);
   };
   return {
-    resources: loaded.resources, past: [], future: [], loadError: loaded.error,
+    resources: draft ?? loaded.resources, past: [], future: [], loadError: draft ? null : loaded.error,
     quarantined: loaded.quarantined, source: loaded.source, lastSavedSource: loaded.source, storageError: null,
     addResource: (resource) => change([...get().resources, migrateResourceMetadata(resource)]),
     updateResource: (resource) => get().resources.some((item) => item.id === resource.id) && change(get().resources.map((item) => item.id === resource.id ? resource : item)),
@@ -81,3 +85,5 @@ export const useResourcesStore = create<ResourcesStoreState>()((set, get) => {
     },
   };
 });
+
+export const useResourcesStore = createResourcesStore();

@@ -1,6 +1,6 @@
+import { useSheetResources } from '../../../store/sheetScope';
 import { useMemo } from 'react';
 import { getPricingStrengthContext } from '../../../shared/lib/pricingStrength';
-import { useResourcesStore } from '../../../store/resourcesStore';
 import type {
   ICharacterPower,
   ICharacter,
@@ -51,7 +51,7 @@ export function usePowerCostCalculation({
   attackBonusOverride,
   pricingStrengthOverride,
 }: UsePowerCostCalculationProps) {
-  const resources = useResourcesStore(state => state.resources);
+  const resources = useSheetResources(state => state.resources);
   const strength = useMemo(() => pricingStrengthOverride ?? getPricingStrengthContext(getPowerSources(character, resources).some(source => source.power.id === power.id)
     ? character : { ...character, powers: [...character.powers, power] }, resources), [character, power, resources, pricingStrengthOverride]);
   const selectPricing = useMemo(() => createPowerPricingSelector(powerDefs, modifierDefs, strength), [powerDefs, modifierDefs, strength]);

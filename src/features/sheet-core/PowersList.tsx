@@ -1,10 +1,10 @@
+import { useSheetStores } from '../../store/sheetScope';
 import { priceExpression } from './auditCosts';
 import { PowerPrice } from './PowerPrice';
 import { useSectionCost } from './SectionCost';
 import { PowerEnhancementsButton } from '../trait-modifiers/PowerEnhancementsButton';
 import { VariableReserveControls } from '../trait-modifiers/VariableReserveControls';
 import { containsVariable } from '../../shared/lib/powerUsage';
-import { useCharactersStore } from '../../store/charactersStore';
 import { replaceCharacterPower } from '../../shared/lib/powerEditing';
 import { lazy, Suspense, useState } from 'react';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
@@ -25,6 +25,7 @@ const PowerBuilderOverlay = lazy(() =>
 );
 
 export function PowersList() {
+  const scope = useSheetStores();
   const { t, i18n } = useTranslation();
   const costs = useSectionCost('powers');
   const [detailTarget, setDetailTarget] = useState<{ id: string; index: number }>();
@@ -50,7 +51,7 @@ export function PowersList() {
 
 
   function handleSavePower(power: ICharacterPower) {
-    const store = useCharactersStore.getState();
+    const store = scope.characters.getState();
     const original = builderCharacterId && store.getCharacterById(builderCharacterId);
     const next = original && replaceCharacterPower(original.character, { kind: 'power', powerId: builderPower?.id }, power);
     if (!next || !builderCharacterId) return;

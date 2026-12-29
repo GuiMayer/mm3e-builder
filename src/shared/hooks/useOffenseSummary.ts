@@ -1,9 +1,9 @@
+import { useSheetResources } from '../../store/sheetScope';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useActiveCharacter } from './useActiveCharacter';
 import { POWER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { buildOffenseSummary } from '../lib/offenseSummary';
-import { useResourcesStore } from '../../store/resourcesStore';
 import type { IOffenseEntry } from '../lib/offenseSummary';
 import { useLocalizedData } from './useLocalizedData';
 
@@ -18,7 +18,7 @@ export function useOffenseSummary(): IOffenseEntry[] {
   const { character } = useActiveCharacter();
   const { t } = useTranslation();
   const powerDefs = useLocalizedData(POWER_DEFS);
-  const resources = useResourcesStore((state) => state.resources);
+  const resources = useSheetResources((state) => state.resources);
 
   return useMemo(
     () => buildOffenseSummary(

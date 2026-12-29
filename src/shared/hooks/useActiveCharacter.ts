@@ -1,4 +1,4 @@
-import { useCharactersStore } from '../../store/charactersStore';
+import { useSheetCharacters } from '../../store/sheetScope';
 import type { ICharacter } from '../../entities/types';
 import { createDefaultCharacter } from '../../entities/characterDefaults';
 
@@ -12,7 +12,7 @@ const EMPTY_CHARACTER = createDefaultCharacter();
 
 /** Subscribe only to the section needed by a panel. Selectors must return stable values. */
 export function useCharacterSelector<T>(selector: (character: ICharacter) => T): T {
-  return useCharactersStore((state) => selector(
+  return useSheetCharacters((state) => selector(
     state.tabs.find((tab) => tab.id === state.activeCharacterId)?.character ?? EMPTY_CHARACTER,
   ));
 }
@@ -22,7 +22,7 @@ export function useCharacterSelector<T>(selector: (character: ICharacter) => T):
  * Returns safe defaults when no active character exists.
  */
 export function useActiveCharacter() {
-  const activeTab = useCharactersStore((s) => {
+  const activeTab = useSheetCharacters((s) => {
     const activeId = s.activeCharacterId;
     return activeId ? s.tabs.find((t) => t.id === activeId) : undefined;
   });

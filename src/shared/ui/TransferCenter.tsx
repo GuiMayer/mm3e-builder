@@ -1,3 +1,4 @@
+import { loadArchetypes } from '../../features/character-creation/archetypeStore';
 import { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -44,7 +45,7 @@ import './transfer.css';
 export type Preset = 'current' | 'custom' | 'full' | 'resources' | 'models';
 export type Request = { preset: Preset } | { incoming: Transfer; name: string; samePhotos: Set<string> };
 type Item = { id: string; name: string; hint?: string; type?: string; locked?: boolean };
-type GroupKey = 'tabs' | 'resources' | 'models' | 'preferences';
+type GroupKey = 'archetypes' | 'tabs' | 'resources' | 'models' | 'preferences';
 function Group({
   icon: Icon,
   title,
@@ -176,6 +177,7 @@ function defaults(data: DataSet, preset: Preset, importing = false): Selection {
     resources: data.resources
       .filter((r) => preset === 'resources' || (all && !required.has(r.id)))
       .map((r) => r.id),
+    archetypes: all ? data.archetypes?.map(m=>m.id) ?? [] : [],
     models: all || preset === 'models' ? data.models.map((m) => m.id) : [],
     preferences:
       preset === 'full' || (importing && !data.tabs.length && !data.models.length && !data.resources.length)
@@ -184,14 +186,25 @@ function defaults(data: DataSet, preset: Preset, importing = false): Selection {
     portraits: true,
   };
 }
-export default function TransferCenter({ request, close, onRestore }: { request: Request; close: () => void; onRestore?: () => void }) {
+type CenterProps = { request: Request; close: () => void; onRestore?: () => void };
+export default function TransferCenter(props: CenterProps) {
+  const [state,set]=useState<'pending'|'ready'|'failed'>('pending');
+  useEffect(()=>{
+    let active=true;
+    loadArchetypes().then(()=>{if(active)set('ready');},()=>{if(active)set('failed');});
+    return ()=>{active=false;};
+  },[]);
+  if(state==='pending') return null;
+  return <LoadedTransferCenter {...props} unavailable={state==='failed'}/>;
+}
+function LoadedTransferCenter({ request, close, onRestore, unavailable }: CenterProps & {unavailable:boolean}) {
   const { t, i18n } = useTranslation();
   const tr = (key: string) => t(`transfer.${key}`);
   const dialog = useAppDialog();
   const hiddenTabIds = useTabSessionStore((s) => s.hiddenTabIds);
   const [snapshot] = useState(captureLocal);
   const incoming = 'incoming' in request ? request.incoming : null;
-  const [source, setSource] = useState<DataSet>(incoming ?? snapshot.base);
+  const [source, setSource] = useState<DataSet>(()=>unavailable ? {...(incoming ?? snapshot.base),archetypes:undefined} : incoming ?? snapshot.base);
   const hasOpenCurrent = resolveOpenCharacter(source.tabs, source.activeId, hiddenTabIds).hasOpenCharacter;
   const [preset, setPreset] = useState<Preset>('preset' in request ? request.preset : 'custom');
   const [selection, setSelection] = useState(() => defaults(source, preset, !!incoming));
@@ -205,7 +218,7 @@ export default function TransferCenter({ request, close, onRestore }: { request:
   useEffect(() => {
     if (incoming) return;
     let disposed = false;
-    const data = snapshot.base;
+    const data = unavailable ? {...snapshot.base,archetypes:undefined} : snapshot.base;
     const failed: string[] = [];
     void Promise.all(
       data.tabs.map(async (tab) => {
@@ -244,7 +257,7 @@ export default function TransferCenter({ request, close, onRestore }: { request:
     return () => {
       disposed = true;
     };
-  }, [incoming, snapshot, request]);
+  }, [incoming, snapshot, request, unavailable]);
   const selected = useMemo(() => subset(source, selection), [source, selection]);
   const plan = useMemo(
     () =>
@@ -276,6 +289,7 @@ export default function TransferCenter({ request, close, onRestore }: { request:
     ['tabs', selected.tabs.length],
     ['resources', selected.resources.length],
     ['models', selected.models.length],
+    ['archetypes', selected.archetypes?.length ?? 0],
     ['images', selected.portraits.length],
     ['preferences', Object.keys(selected.preferences).length],
   ]
@@ -298,7 +312,7 @@ export default function TransferCenter({ request, close, onRestore }: { request:
     setError('');
   }
   const group = (key: GroupKey) => ({
-    selected: selection[key],
+    selected: selection[key] ?? [],
     change: (ids: string[]) => edit({ [key]: ids }),
   });
   function resourceItems(filter: (id: string) => boolean) {
@@ -477,6 +491,8 @@ export default function TransferCenter({ request, close, onRestore }: { request:
                     <small>{neededPortraits.length}</small>
                   </label>
                 )}
+                {!!source.archetypes?.length && <Group icon={Users} title={tr('archetypes')}
+                  items={source.archetypes.map(m=>({id:m.id,name:m.name}))} {...group('archetypes')}/>}
                 {!!source.models.length && (
                   <Group
                     icon={BookOpen}
@@ -598,6 +614,7 @@ export default function TransferCenter({ request, close, onRestore }: { request:
                     .join(', ')}
                 </p>
               )}
+              {unavailable && <p role="alert">{t('arch.readError')}</p>}
               {error && <p role="alert">{t(error)}</p>}
               {confirm && (
                 <p role="alert">
@@ -627,7 +644,7 @@ export default function TransferCenter({ request, close, onRestore }: { request:
                     !summary ||
                     !!missing.length ||
                     (!!failures.length && selection.portraits) ||
-                    (full && !incoming && !source.preferences.theme)
+                    (full && unavailable && (!incoming || !!incoming.archetypes)) || (full && !incoming && !source.preferences.theme)
                   }
                   onClick={(e) => {
                     if (unresolved) {

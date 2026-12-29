@@ -1,9 +1,8 @@
+import { useSheetCharacters, useSheetResources } from '../../../store/sheetScope';
 import { createDefaultCharacter } from '../../../entities/characterDefaults';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ICharacterPower, IValidationRules } from '../../../entities/types';
-import { useCharactersStore } from '../../../store/charactersStore';
-import { useResourcesStore } from '../../../store/resourcesStore';
 import { projectPowerBudget, powerBudgetSignature, type BudgetEditTarget } from '../budgetProjection';
 import { budgetStatus } from '../../../shared/lib/pointSummary';
 import { getActiveValidationRules } from '../../../shared/lib/validationRules';
@@ -23,8 +22,8 @@ export function BudgetPreview({
   rules: IValidationRules;
 }) {
   const { t } = useTranslation();
-  const tabs = useCharactersStore((state) => state.tabs);
-  const resources = useResourcesStore((state) => state.resources);
+  const tabs = useSheetCharacters((state) => state.tabs);
+  const resources = useSheetResources((state) => state.resources);
   const [expanded, setExpanded] = useState(false);
   const character =
     tabs.find((tab) => tab.id === characterId)?.character ??

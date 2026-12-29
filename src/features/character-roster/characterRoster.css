@@ -1070,3 +1070,9 @@
     transform: none;
   }
 }
+
+.roster-group-menu[data-actions] { width:min(236px,calc(100vw - 24px)); }
+.roster-group-menu[data-actions=true] .roster-icon-btn--danger {color:var(--c-error);}
+@media(max-width:768px){
+  .roster-group-menu[data-actions] .roster-group-menu-item{min-height:44px;}
+}

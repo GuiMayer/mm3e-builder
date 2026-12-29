@@ -10,6 +10,14 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-12-29
+
+### Added
+
+- Create a personal archetype from a blank sheet or choose **Save as archetype** in a character's menu. Select the sections to keep in a separate panel and review point costs as you edit.
+- Search, edit, duplicate, export and delete templates in **My archetypes**. Each new character gets independent copies of the selected data and linked resources.
+- Include personal archetypes in selective transfers and full backups. Restoring an older backup without an archetype library preserves existing local archetypes.
+
 ## [1.33.2] - 2026-12-29
 
 ### Changed
@@ -1360,7 +1368,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.32.0...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.34.0...HEAD
+[1.34.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.33.2...v1.34.0
 [1.32.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.31.5...v1.32.0
 [1.31.5]: https://github.com/GuiMayer/mm3e-builder/compare/v1.31.4...v1.31.5
 [1.31.4]: https://github.com/GuiMayer/mm3e-builder/compare/v1.31.3...v1.31.4

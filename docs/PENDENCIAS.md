@@ -1,12 +1,44 @@
 # Pendências e manutenção
 
-Última revisão em 28/12/2026 para a v1.32.0. Este documento reúne o trabalho
+Roadmap revisado com base na v1.34.0. Este documento reúne o trabalho
 em aberto, as decisões de produto e as limitações conhecidas.
 
 Manter apenas pendências, decisões abertas e limitações relevantes. Quando um
 item terminar, removê-lo daqui. Descrever o comportamento resultante no guia
 correspondente, sem criar relatório de conclusão, arquivo de auditoria encerrada
 ou lista histórica de documentos removidos.
+
+## Roadmap de funcionalidades
+
+Entregas planejadas para a série 1.x, sem depender de uma v2.0.0. Reavaliar
+as prioridades após cada lançamento com base no uso e no feedback da comunidade.
+
+| Versão prevista | Entrega | Escopo |
+|---|---|---|
+| v1.35.0 | Content Packs | Gerenciar, atualizar e distribuir coleções de arquétipos, NPCs, modelos de poderes e recursos em uma aba própria. |
+| v1.36.0 | Custom Advantages e Custom Modifiers | Criar vantagens, Extras e Falhas simples na ficha e no Power Builder. Calcular custos com o motor atual e deixar efeitos especiais a cargo da mesa. |
+| v1.37.0 | GM Workspace | Criar campanhas e organizar o elenco mesmo sem fichas locais. Permitir vínculos opcionais, preservar notas privadas ao desvincular e avisar sobre divergências de NP e regras dos heróis sem bloquear ou alterar fichas. |
+| v1.38.0 | Visão do grupo e sessões | Comparar fichas, organizar anotações privadas e registrar sessões. Conceder PP em lote aos personagens selecionados, indicando quando o Campaign Mode estiver desligado e evitando recompensas duplicadas. |
+
+### Content Packs — decisões de produto
+
+- **Pacotes próprios.** Salvar a seleção de conteúdo com nome, autoria,
+  descrição e versão. Editar os itens pelos editores existentes, identificar
+  mudanças desde a última exportação e exportar o pacote com um clique.
+  Manter a exportação seletiva avulsa na Central de Transferência.
+- **Pacotes importados.** Bloquear a edição por padrão. Permitir desbloquear
+  o conteúdo ou criar uma cópia pessoal editável. Antes de atualizar, mostrar
+  inclusões, alterações e remoções e sinalizar conflitos com edições locais.
+- **Uso nas bibliotecas.** Exibir o conteúdo dos pacotes ativos nos seletores
+  correspondentes, com filtro de origem. Desativar o pacote oculta seus itens
+  para novas seleções.
+- **Independência das cópias.** Copiar o conteúdo ao adicioná-lo ao pacote e
+  ao aplicá-lo em uma ficha. Editar, atualizar, desativar ou excluir um pacote
+  deve preservar os originais e as fichas que já usaram seu conteúdo.
+
+Preservar a leitura dos saves antigos e incluir os novos dados nos backups
+de cada entrega. Manter as notas privadas do mestre fora dos arquivos
+destinados aos jogadores.
 
 ## UX — melhorias em aberto
 
@@ -155,7 +187,11 @@ e passar à fase de manutenção. O material deve refletir a interface e os flux
 estabilizados; não antecipar sua produção durante as expansões atuais.
 O checklist opcional de criação permanece uma proposta independente.
 
-### Aba Homebrew — proposta de expansão
+### Aba Homebrew — proposta adiada
+
+Fora do [roadmap de funcionalidades](#roadmap-de-funcionalidades). Reavaliar
+o editor completo e o catálogo dinâmico se surgirem casos recorrentes que os
+Content Packs e as opções simples da v1.36.0 não atendam.
 
 **Objetivo:** adicionar uma aba principal chamada **Homebrew**, com editores
 para criar novos poderes/efeitos, modificadores, perícias, vantagens e outras
@@ -370,7 +406,7 @@ Agrupamento por impacto para jogadores × esforço técnico, consolidando propos
 ### Grandes expansões (marcos futuros)
 
 - **Backup manual no Google Drive:** reutilizar o backup portátil completo da Central de Transferência (`drive.file`) para troca de navegador/dispositivo sem backend próprio.
-- **Aba Homebrew:** editores declarativos para novos efeitos, modificadores, perícias e vantagens, com snapshots embarcados para portabilidade.
+- **Aba Homebrew (adiada):** editores declarativos para novos efeitos, modificadores, perícias e vantagens, com snapshots embarcados para portabilidade.
 - **Importação do Hero Lab (`.por`):** migração de fichas existentes para jogadores veteranos, dependente de amostras autorizadas e mapeamento explícito de campos não suportados.
 
-**Próximos candidatos recomendados:** Stat Block em texto/PNG, Tema automático (claro/escuro do sistema) e Checklist opcional de criação.
+**Candidatos sem versão definida:** Stat Block em texto/PNG, Tema automático (claro/escuro do sistema) e Checklist opcional de criação.

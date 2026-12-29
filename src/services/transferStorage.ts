@@ -1,3 +1,4 @@
+import { useArchetypes, writeArchetypes } from '../features/character-creation/archetypeStore';
 import { useCharactersStore } from '../store/charactersStore';
 import { useResourcesStore } from '../store/resourcesStore';
 import { usePersonalLibraryStore } from '../features/power-library/personalLibraryStore';
@@ -19,6 +20,7 @@ export function currentData() {
     tabs,
     activeId: activeCharacterId,
     resources: useResourcesStore.getState().resources,
+    archetypes: useArchetypes.getState().items,
     models: usePersonalLibraryStore.getState().models,
     portraits: [],
     preferences: {},
@@ -26,6 +28,7 @@ export function currentData() {
 }
 export function captureLocal() {
   const base = currentData();
+  const archetypeSource = useArchetypes.getState().source;
   let prefs: (string | null)[] | undefined;
   try {
     prefs = preferenceKeys.map((k) => localStorage.getItem(k));
@@ -34,7 +37,8 @@ export function captureLocal() {
   }
   return {
     base,
-    check: () => {
+    archetypeSource,
+    check: (wroteArchetypes = false) => {
       const current = currentData();
       // The autosave acknowledgement changes tab wrappers but not their contents.
       const edited =
@@ -48,6 +52,7 @@ export function captureLocal() {
       if (
         edited ||
         base.resources !== current.resources ||
+        (!wroteArchetypes && base.archetypes !== current.archetypes) ||
         base.models !== current.models ||
         base.activeId !== current.activeId ||
         (prefs && preferenceKeys.some((k, i) => localStorage.getItem(k) !== prefs?.[i]))
@@ -118,7 +123,10 @@ export async function commitTransfer(
   let nextResources = data.resources;
   let migratedEquipment = false;
   if ((restore || changed('tabs')) && !reload) {
-    const results = data.tabs.map((tab) => ({ tab, migration: migrateLegacyEquipmentToResources(tab.character) }));
+    const results = data.tabs.map((tab) => ({
+      tab,
+      migration: migrateLegacyEquipmentToResources(tab.character),
+    }));
     const created = results.flatMap((result) => result.migration.resources);
     if (created.length > 0) {
       migratedEquipment = true;
@@ -135,13 +143,15 @@ export async function commitTransfer(
   const resources = restore || changed('resources') || migratedEquipment;
   const tabs = restore || changed('tabs');
   const previous = useCharactersStore.getState();
-  const verify = () => {
-    snapshot.check();
+  const verify = (wroteArchetypes = false) => {
+    snapshot.check(wroteArchetypes);
     checkLibraries(models || !!scope.models.length, resources || tabs || !!scope.resources.length);
     if (!previous.isDraftHydrated || previous.draftLoadError) throw stale();
   };
   verify();
-  const missing = new Set(missingLinks({ tabs: nextTabs, activeId: data.activeId, resources: nextResources }));
+  const missing = new Set(
+    missingLinks({ tabs: nextTabs, activeId: data.activeId, resources: nextResources }),
+  );
   if (
     restore
       ? missing.size
@@ -169,34 +179,45 @@ export async function commitTransfer(
           : [],
       )
     : [];
+  // Older full backups have no archetype collection. Leave the local one intact.
+  const replaceModels = data.archetypes && (full || (scope.archetypes?.length ?? 0) > 0);
   await withImportedPortraits(
     data.portraits,
-    () => {
+    async () => {
       verify();
-      const undoDraft = captureDraftRollback();
-      const resource = captureResourceRollback();
-      const undoExtra = writeBatch(writes);
+      const rollbackModels = replaceModels
+        ? await writeArchetypes(data.archetypes!, snapshot.archetypeSource)
+        : undefined;
       try {
-        if (resources) {
-          if (!useResourcesStore.getState().replaceResources(nextResources)) throw failed();
-          resource.markWritten();
-        }
-        if (tabs) {
-          if (!replaceDraftMulti(nextTabs, data.activeId)) throw failed();
-          previous.loadTabs(nextTabs, data.activeId);
-        }
-        if (models) usePersonalLibraryStore.getState().reload();
-      } catch (error) {
-        useCharactersStore.setState(previous);
+        if (replaceModels) verify(true);
+        const undoDraft = captureDraftRollback();
+        const resource = captureResourceRollback();
+        const undoExtra = writeBatch(writes);
         try {
-          undoExtra();
-        } finally {
-          try {
-            resource.rollback();
-          } finally {
-            undoDraft();
+          if (resources) {
+            if (!useResourcesStore.getState().replaceResources(nextResources)) throw failed();
+            resource.markWritten();
           }
+          if (tabs) {
+            if (!replaceDraftMulti(nextTabs, data.activeId)) throw failed();
+            previous.loadTabs(nextTabs, data.activeId);
+          }
+          if (models) usePersonalLibraryStore.getState().reload();
+        } catch (error) {
+          useCharactersStore.setState(previous);
+          try {
+            undoExtra();
+          } finally {
+            try {
+              resource.rollback();
+            } finally {
+              undoDraft();
+            }
+          }
+          throw error;
         }
+      } catch (error) {
+        await rollbackModels?.();
         throw error;
       }
     },

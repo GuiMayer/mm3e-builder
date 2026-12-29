@@ -3,7 +3,8 @@ import { useViewPosition } from '../../shared/hooks/useViewPosition';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { auditWarnings } from './auditWarnings';
 import { AuditToast } from './AuditToast';
-import { useState } from 'react';
+import type { Section } from '../character-creation/personalArchetypes';
+import { useState, type ReactNode } from 'react';
 import { useValidationRules } from '../../shared/hooks/useValidationRules';
 import { useResourcesStore } from '../../store/resourcesStore';
 import { SheetAudit, type AuditTab } from './SheetAudit';
@@ -28,11 +29,16 @@ import type { ResourceEditTarget } from '../../shared/lib/resourcePowers';
 import type { ResourceType } from '../../entities/types';
 
 export function SheetView({
-  explicit,
+  explicit, editor,
   onEditResource,
   onCreateResource,
 }: {
   explicit?: boolean;
+  editor?: {
+    included: Section[];
+    header: (review:()=>void, count:number)=>ReactNode;
+    extras: ReactNode;
+  };
   onEditResource: (target: ResourceEditTarget) => void;
   onCreateResource: (type: ResourceType) => void;
 }) {
@@ -50,9 +56,13 @@ export function SheetView({
   const pct = pp.totalAvailable > 0 ? Math.min(100, (pp.totalSpent / pp.totalAvailable) * 100) : 0;
   const isOver = pp.isOverBudget;
 
+  function section(id: Section, children: ReactNode) {
+    if (!editor) return children;
+    return editor.included.includes(id) ? <div tabIndex={-1} data-arch-section={id}>{children}</div> : null;
+  }
   return (
     <div className="sheet">
-      <HeaderPanel review={setTab} count={alerts.length} />
+      {editor ? editor.header(()=>setTab('overview'),alerts.length) : <HeaderPanel review={setTab} count={alerts.length} />}
       {tab && createPortal(
         <SheetAudit
           checks={audit.checks}
@@ -64,18 +74,23 @@ export function SheetView({
         />,
         document.body,
       )}
-      <AuditToast alerts={alerts} suppressed={Boolean(tab)} onReview={() => setTab('overview')} />
-      <PPLogPanel />
-      <OffensePanel />
-      <ConditionsPanel />
-      <AbilitiesPanel cost={pp.abilitiesCost} />
-      <DefensesPanel cost={pp.defensesCost} />
-      <SkillsPanel cost={pp.skillsCost} />
-      <AdvantagesPanel cost={pp.advantagesCost} />
-      <PowersList />
-      <ComplicationsPanel />
-      <ResourcesPanel onEditResource={onEditResource} onCreateResource={onCreateResource} />
-      <NotesPanel />
+      {!editor && <>
+        <AuditToast alerts={alerts} suppressed={Boolean(tab)} onReview={() => setTab('overview')} />
+        <PPLogPanel />
+      </>}
+      {!editor && <OffensePanel />}
+      {!editor && <ConditionsPanel />}
+      {section('abilities', <AbilitiesPanel cost={pp.abilitiesCost} />)}
+      {section('defenses', <DefensesPanel cost={pp.defensesCost} />)}
+      {section('skills', <SkillsPanel cost={pp.skillsCost} />)}
+      {section('advantages', <AdvantagesPanel cost={pp.advantagesCost} />)}
+      {section('powers', <PowersList />)}
+      {!editor && <ComplicationsPanel />}
+      {section('resources', <ResourcesPanel onEditResource={onEditResource} onCreateResource={onCreateResource} />)}
+      {editor && section('attacks', <OffensePanel />)}
+      {editor && section('complications', <ComplicationsPanel />)}
+      {section('notes', <NotesPanel />)}
+      {editor?.extras}
 
       {/* PP Summary Footer */}
       <div

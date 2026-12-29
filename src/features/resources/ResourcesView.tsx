@@ -1,3 +1,4 @@
+import { blankPower, makeResource } from './resourceDefaults';
 import { PageHeader, PageSearch } from '../../shared/ui/PageHeader';
 import { useViewState } from '../../shared/hooks/viewSession';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
@@ -46,13 +47,6 @@ function ResourceIcon({ resource }: { resource: IResource }) {
 const TYPES: ResourceType[] = ['gadget', 'gear', 'vehicle', 'headquarters', 'custom'];
 const VEHICLE_SIZES: IVehicleResource['size'][] = ['medium', 'large', 'huge', 'gargantuan', 'colossal', 'awesome'];
 const HQ_SIZES: IHeadquartersResource['size'][] = ['miniscule', 'fine', 'diminutive', 'tiny', 'small', 'medium', 'large', 'huge', 'gargantuan', 'colossal', 'awesome'];
-function blankPower(): ICharacterPower { return { id: createId(), name: '', components: [{ id: createId(), effectId: '', ranks: 1, modifiers: [], fieldValues: {} }], notes: '', alternateEffects: [] }; }
-function makeResource(type: ResourceType, level: number): IResource {
-  const base = { id: createId(), name: '', notes: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-  if (type === 'vehicle') return { ...base, type, size: 'medium', strength: 0, speed: 0, defense: 0, toughness: 5, features: [], systems: [] };
-  if (type === 'headquarters') return { ...base, type, size: 'small', toughness: 6, powerLevel: level, features: [], effects: [] };
-  return { ...base, type, costMode: type === 'gadget' ? 'device' : 'equipment', power: { ...blankPower(), ...(type === 'gadget' ? { removable: 'removable' as const } : {}) } };
-}
 export function ResourcesView({ initialEditTarget, initialCreateType }: {
   initialEditTarget?: ResourceEditTarget;
   initialCreateType?: ResourceType;
@@ -342,7 +336,7 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     {review && <ResourceReviewDialog resources={resources} character={character} onClose={() => setReview(false)}/>}
   </div>;
 }
-function ResourceEditor({ resource, isNew, character, resources, onClose, onSave }: { resource: IResource; isNew: boolean; character: ICharacter; resources: IResource[]; onClose: () => void; onSave: (resource: IResource) => void }) {
+export function ResourceEditor({ resource, isNew, character, resources, onClose, onSave }: { resource: IResource; isNew: boolean; character: ICharacter; resources: IResource[]; onClose: () => void; onSave: (resource: IResource) => void }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(resource);
   const requestClose = useResourceDismiss(draft, onClose);

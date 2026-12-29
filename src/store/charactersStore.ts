@@ -128,7 +128,7 @@ export interface CharactersStoreState {
   getActiveCharacter: () => CharacterTab | undefined;
 }
 
-export const useCharactersStore = create<CharactersStoreState>()(
+export const createCharactersStore = (getResources = () => useResourcesStore.getState().resources) => create<CharactersStoreState>()(
   devtools(
     (set, get) => ({
       tabs: [],
@@ -234,7 +234,7 @@ export const useCharactersStore = create<CharactersStoreState>()(
           };
           const changedSources = updates.powerUsage || updates.powers || updates.equipment || updates.resourceLinks || updates.abilities || updates.absentAbilities;
           const updatedCharacter = changedSources
-            ? clearUnavailableVariableAllocations(mergedCharacter, useResourcesStore.getState().resources)
+            ? clearUnavailableVariableAllocations(mergedCharacter, getResources())
             : mergedCharacter;
 
           if (areCharactersEqual(tab.character, updatedCharacter)) return {};
@@ -559,3 +559,5 @@ export const useCharactersStore = create<CharactersStoreState>()(
     { name: 'CharactersStore' }
   )
 );
+
+export const useCharactersStore = createCharactersStore();

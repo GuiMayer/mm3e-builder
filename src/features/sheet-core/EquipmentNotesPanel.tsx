@@ -1,5 +1,5 @@
+import { useSheetStores } from '../../store/sheetScope';
 import { PowerEnhancementsButton } from '../trait-modifiers/PowerEnhancementsButton';
-import { useCharactersStore } from '../../store/charactersStore';
 import { replaceCharacterPower } from '../../shared/lib/powerEditing';
 import { lazy, Suspense, useState } from 'react';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
@@ -30,6 +30,7 @@ const PowerBuilderOverlay = lazy(() =>
  * EP budget = Equipment advantage ranks × 5.
  */
 export function EquipmentNotesPanel() {
+  const scope = useSheetStores();
   const { t } = useTranslation();
   const powerDefs = useLocalizedData(POWER_DEFS);
   const modifierDefs = useLocalizedData(MODIFIER_DEFS);
@@ -52,7 +53,7 @@ export function EquipmentNotesPanel() {
   if (equipmentRanks === 0) return null;
 
   function handleSaveEquipment(power: ICharacterPower) {
-    const store = useCharactersStore.getState();
+    const store = scope.characters.getState();
     const original = builderCharacterId && store.getCharacterById(builderCharacterId);
     const next = original && replaceCharacterPower(original.character, { kind: 'equipment', powerId: builderPower?.id }, power);
     if (!next || !builderCharacterId) return;

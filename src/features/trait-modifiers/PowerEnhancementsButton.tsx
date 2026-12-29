@@ -1,8 +1,8 @@
+import { useSheetResources } from '../../store/sheetScope';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
 import { useTraitValues } from '../../shared/hooks/useTraitValues';
-import { useResourcesStore } from '../../store/resourcesStore';
 import { getTraitSourceEntries } from '../../shared/lib/traitSources';
 import { Modal } from '../../shared/ui/Modal';
 import { TraitSourceList } from './TraitSourceList';
@@ -12,7 +12,7 @@ import './traitModifiers.css';
 export function PowerEnhancementsButton({ sourceKey, onEdit }: { sourceKey: string; onEdit: () => void }) {
   const { t } = useTranslation();
   const { original, warnings } = useTraitValues();
-  const resources = useResourcesStore(store => store.resources);
+  const resources = useSheetResources(store => store.resources);
   const [reference, setReference] = useState<PowerReferenceTarget | null>(null);
   const [open, setOpen] = useState(false);
   const entries = getTraitSourceEntries(original, resources).filter(item => item.source.key === sourceKey);

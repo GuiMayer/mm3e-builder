@@ -1,5 +1,5 @@
 import { useSlidingSelection } from '../../shared/ui/useSlidingSelection';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, Ellipsis, BookOpen, BookPlus } from 'lucide-react';
 import { ruleDifferences } from '../../shared/lib/ruleGroups';
 import { SheetRulesDialog } from '../../shared/ui/RuleEditor';
 import { lazy, Suspense, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -67,7 +67,9 @@ export interface CharacterRosterModalProps {
   initialViewMode?: RosterViewMode;
 }
 
+const ArchetypeEditor=lazy(()=>import('../character-creation/ArchetypeEditor'));
 type GroupMenuState = {
+  actions?: RosterEntry;
   entryKey: string;
   currentGroupId: string | null;
   top: number;
@@ -137,6 +139,8 @@ export function CharacterRosterModal({
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [ruleTarget, setRuleTarget] = useState<string>();
+  const [personal,setPersonal]=useState(false);
+  const [draft,setDraft]=useState<import('../character-creation/archetypeDraft').DraftSource>();
   const [creatingCharacter, setCreatingCharacter] = useState(false);
 
   const [creatingGroup, setCreatingGroup] = useState(false);
@@ -159,7 +163,7 @@ export function CharacterRosterModal({
   useEffect(() => {
     if (!groupMenu) return;
     const trigger = contentRef.current?.querySelector<HTMLElement>('[aria-haspopup="menu"][aria-expanded="true"]');
-    groupMenuRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
+    groupMenuRef.current?.querySelector<HTMLElement>('[aria-checked="true"],button:first-child')?.focus({ preventScroll: true });
     function handleOutside(event: MouseEvent) {
       if (groupMenuRef.current?.contains(event.target as Node)) return;
       setGroupMenu(null);
@@ -318,12 +322,12 @@ export function CharacterRosterModal({
       return;
     }
     const rect = event.currentTarget.getBoundingClientRect();
-    const menuWidth = 200;
-    const estimatedHeight = Math.min(260, 160 + groups.length * 36);
+    const menuWidth = Math.min(236,window.innerWidth-24);
+    const estimatedHeight = Math.min(260, 200 + groups.length * 36);
     const left = Math.max(12, Math.min(window.innerWidth - menuWidth - 12, rect.left));
     const openAbove = rect.bottom + estimatedHeight > window.innerHeight - 12 && rect.top > estimatedHeight;
     const top = openAbove ? Math.max(12, rect.top - estimatedHeight - 4) : Math.min(window.innerHeight - 12, rect.bottom + 4);
-    setGroupMenu({ entryKey: entry.key, currentGroupId: entry.groupId, top, left });
+    setGroupMenu({ actions:entry, entryKey: entry.key, currentGroupId: entry.groupId, top, left });
   }
 
   function handleCharacterDragStart(event: React.DragEvent, entry: RosterEntry) {
@@ -403,43 +407,16 @@ export function CharacterRosterModal({
     const differences = ruleDifferences(entry.tab.character.validationRules, validationRules);
     const ruleTitle = t('menu.validationRules') + (differences.length ? ' · '+differences.map(k=>t(`cfg.${k}`)).join(', ') : '');
     const isMenuOpen = groupMenu?.entryKey === entry.key;
-    const groupTitle = entry.groupName
-      ? `${t('roster.assignGroup')}: ${entry.groupName}`
-      : t('roster.assignGroup');
     return (
       <div className="roster-entry-actions" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          className={`roster-icon-btn ${entry.groupId ? 'roster-icon-btn--assigned' : ''}`}
-          title={groupTitle}
-          aria-label={groupTitle + ' · ' + entry.name}
-          aria-haspopup="menu"
-          aria-expanded={isMenuOpen}
-          onClick={(e) => openGroupMenu(e, entry)}
-        >
-          <FolderInput size={14} />
-        </button>
         <button
           type="button"
           className="roster-icon-btn"
           title={ruleTitle} aria-label={ruleTitle+' · '+entry.name} data-rules={differences.length?'custom':'default'}
           onClick={() => setRuleTarget(entry.tab.id)}><SlidersHorizontal size={15}/></button>
-        <button type="button" className="roster-icon-btn"
-          title={t('tabs.duplicateCharacter')}
-          aria-label={t('tabs.duplicateCharacter') + ' · ' + entry.name}
-          onClick={(e) => handleDuplicateCharacter(e, entry)}
-        >
-          <Copy size={14} />
-        </button>
-        <button
-          type="button"
-          className="roster-icon-btn roster-icon-btn--danger"
-          title={t('roster.delete')}
-          aria-label={t('roster.delete') + ' · ' + entry.name}
-          onClick={(e) => void handleDeleteCharacter(e, entry)}
-        >
-          <Trash2 size={14} />
-        </button>
+        <button type="button" className="roster-icon-btn" title={t('arch.more')}
+          aria-label={t('arch.more')+' · '+entry.name} aria-haspopup="menu" aria-expanded={isMenuOpen}
+          onClick={e=>openGroupMenu(e,entry)}><Ellipsis size={17}/></button>
       </div>
     );
   }
@@ -962,6 +939,10 @@ export function CharacterRosterModal({
               <span className="roster-count-pill">{tabs.length}</span>
             </div>
             <div className="roster-header-actions">
+              <button type="button" className="roster-btn roster-btn--secondary" aria-label={t('creation.archetypes')}
+                onClick={()=>{setPersonal(true);setCreatingCharacter(true);}}>
+                <BookOpen size={15}/><span>{t('creation.archetypes')}</span>
+              </button>
               <button type="button" className="roster-btn roster-btn--secondary" onClick={() => handleOpenNewGroup(null)}>
                 <FolderPlus size={15} aria-hidden="true" />
                 <span>{t('roster.newGroup')}</span>
@@ -1109,12 +1090,29 @@ export function CharacterRosterModal({
       {groupMenu && (
         <div
           ref={groupMenuRef}
-          className="roster-group-menu"
+          className="roster-group-menu" data-actions={!!groupMenu.actions}
           role="menu"
-          aria-label={t('roster.assignGroup')}
-          style={{ top: groupMenu.top, left: groupMenu.left }}
+          aria-label={t(groupMenu.actions?'arch.more':'roster.assignGroup')}
+          style={{ top: groupMenu.top, left: groupMenu.left, maxHeight:window.innerHeight-groupMenu.top-10 }}
           onClick={(e) => e.stopPropagation()}
         >
+          {groupMenu.actions?<>
+
+            <button className="roster-group-menu-item" role="menuitem" onClick={e=>handleDuplicateCharacter(e,groupMenu.actions!)}><Copy size={15}/>{t('personalLibrary.duplicate')}</button>
+            <button className="roster-group-menu-item" role="menuitem" onClick={async()=>{
+              const character=groupMenu.actions!.tab.character;
+              setGroupMenu(null);
+              try {
+                const {loadArchetypes}=await import('../character-creation/archetypeStore');
+                await loadArchetypes();
+                const {standard}=await import('../character-creation/personalArchetypes');
+                setDraft({character,resources,description:'',included:standard});
+              } catch {showToast(t('arch.readError'),'error');}
+            }}><BookPlus size={15}/>{t('arch.saveAs')}</button>
+            <button className="roster-group-menu-item" role="menuitem" onClick={()=>setGroupMenu({...groupMenu,actions:undefined})}><FolderInput size={15}/>{t('roster.assignGroup')}<ChevronRight size={14}/></button>
+            <div className="roster-group-menu-divider" role="separator"/>
+            <button className="roster-group-menu-item roster-icon-btn--danger" role="menuitem" onClick={e=>void handleDeleteCharacter(e,groupMenu.actions!)}><Trash2 size={15}/>{t('roster.delete')}</button>
+          </>:<>
           <button
             type="button"
             role="menuitemradio"
@@ -1155,16 +1153,20 @@ export function CharacterRosterModal({
             <FolderPlus size={13} aria-hidden="true" />
             <span>{t('roster.newGroup')}</span>
           </button>
+          </>}
         </div>
       )}
-
+      {draft&&<Suspense fallback={null}><ArchetypeEditor source={draft} exit={id=>{
+        setDraft(undefined);
+        if(id)showToast(t('arch.saved'),'success');
+      }}/></Suspense>}
       {ruleTarget && <SheetRulesDialog tabId={ruleTarget} close={()=>setRuleTarget(undefined)}/>}
       {creatingCharacter && (
         <Suspense fallback={null}>
-          <CharacterCreationDialog
-            onClose={() => setCreatingCharacter(false)}
+          <CharacterCreationDialog personal={personal} initialStage={personal?'archetypes':'menu'}
+            onClose={() => {setCreatingCharacter(false);setPersonal(false);}}
             onCreated={(tabId) => {
-              setCreatingCharacter(false);
+              setPersonal(false); setCreatingCharacter(false);
               onSelectCharacter(tabId);
             }}
           />
