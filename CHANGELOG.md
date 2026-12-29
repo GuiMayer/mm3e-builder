@@ -10,6 +10,12 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.32.6] - 2026-12-29
+
+### Changed
+
+- Keep the desktop menu bar on a single row between `769px` and `1439px` by replacing wrapped view tabs with a smoothly animated cascade dropdown selector (wide desktop `>= 1440px` and mobile `<= 768px` remain unchanged).
+
 ## [1.32.5] - 2026-12-29
 
 ### Changed
