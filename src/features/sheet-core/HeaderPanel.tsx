@@ -6,7 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { useCharacterSelector } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
-import { MapPin, Shield, Star, ChevronDown, ChevronRight, Lock, Globe } from 'lucide-react';
+import { MapPin, Shield, Star, ChevronRight, Lock, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NumberInput } from '../../shared/ui/NumberInput';
 
@@ -129,7 +129,7 @@ function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>
               onClick={toggleDetails}
               aria-expanded={detailsOpen}
             >
-              {detailsOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+              <ChevronRight size={14} className="char-details-chevron" aria-hidden="true" />
               {t('header.characterDetails')}
               {/* Show a subtle indicator when any field is filled */}
               {(header.gender || header.age || header.height || header.weight ||
@@ -139,8 +139,14 @@ function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>
               )}
             </button>
 
-            {detailsOpen && (
-              <div className="char-details-body">
+            <div
+              className="char-details-collapse"
+              data-open={detailsOpen ? 'true' : 'false'}
+              aria-hidden={!detailsOpen}
+              inert={!detailsOpen}
+            >
+              <div className="char-details-collapse-inner">
+                <div className="char-details-body">
                 <div className="char-details-grid">
                   <div className="hero-meta-field">
                     <label>{t('header.gender')}</label>
@@ -218,7 +224,8 @@ function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>
                   </div>
                 </div>
               </div>
-            )}
+              </div>
+            </div>
           </div>
 
         </div>
@@ -464,12 +471,35 @@ function HeaderPanelComponent({review, count}:{review:(tab:"overview"|"costs")=>
           background: var(--c-primary);
           flex-shrink: 0;
         }
+        .char-details-chevron {
+          flex-shrink: 0;
+          transition: transform 220ms cubic-bezier(.22, .8, .25, 1);
+        }
+        .char-details-toggle[aria-expanded="true"] .char-details-chevron {
+          transform: rotate(90deg);
+        }
+        .char-details-collapse {
+          display: grid;
+          grid-template-rows: 0fr;
+          opacity: 0;
+          visibility: hidden;
+          transition: grid-template-rows 240ms cubic-bezier(.22, .8, .25, 1), opacity 180ms ease, visibility 0s linear 240ms;
+        }
+        .char-details-collapse[data-open="true"] {
+          grid-template-rows: 1fr;
+          opacity: 1;
+          visibility: visible;
+          transition: grid-template-rows 240ms cubic-bezier(.22, .8, .25, 1), opacity 200ms ease 40ms, visibility 0s linear 0s;
+        }
+        .char-details-collapse-inner {
+          min-height: 0;
+          overflow: hidden;
+        }
         .char-details-body {
           display: flex;
           flex-direction: column;
           gap: var(--s-md);
           padding-top: var(--s-md);
-          animation: fadeIn 0.15s ease;
         }
         .char-details-grid {
           display: grid;

@@ -289,6 +289,13 @@
   outline: 3px solid var(--c-primary) !important;
   outline-offset: 2px !important;
 }
+:root[data-style="high-contrast"] :is(.page-search, .roster-search, .power-library-search) input:focus-visible {
+  outline: none !important;
+}
+:root[data-style="high-contrast"] :is(.page-search, .roster-search, .power-library-search):focus-within {
+  outline: 3px solid var(--c-primary) !important;
+  outline-offset: 2px !important;
+}
 .theme-preview[data-style="high-contrast"] .theme-preview-card,
 .material-sample[data-style="high-contrast"] .sample-panel {
   border-color: var(--c-border);

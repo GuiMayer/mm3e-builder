@@ -10,6 +10,17 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.32.2] - 2026-12-28
+
+### Changed
+
+- Add smooth expand/collapse animations to References sections (including the damage matrix), Character Details, and the References Favorites navigation tab across desktop and mobile, respecting `prefers-reduced-motion`.
+- Align search bar focus styling across Resources, Power Library, References, and Character Roster by removing the inner input focus box and using a concentric outer focus ring.
+
+### Fixed
+
+- Extract base modal styles from `Modal.tsx` into `modal.css` and strengthen `.modal-content.roster-modal` / `.modal-overlay.roster-overlay` selectors so opening Validation Rules or confirmation dialogs from the Character Selector no longer resizes the roster modal behind them.
+
 ## [1.32.1] - 2026-12-28
 
 ### Changed

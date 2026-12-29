@@ -12,7 +12,7 @@
 .power-library-filters { padding: 12px 20px; display: flex; gap: 12px; border-bottom: 1px solid var(--c-border); }
 .power-library-search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 0 12px; border: 1px solid var(--c-border); border-radius: var(--r-md); }
 .power-library-search input { width: 100%; min-width: 0; background: transparent; color: var(--c-text); border: 0; padding: 10px 0; outline: none; }
-.power-library-search:focus-within { border-color: var(--c-primary); }
+.power-library-search:focus-within { border-color: var(--c-primary); box-shadow: 0 0 0 2px var(--c-primary-muted); outline: none; }
 .power-library-filters > select { display: none; }
 .power-library-workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 170px minmax(260px, .9fr) minmax(0, 1.3fr); }
 .power-library-workspace--no-sidebar { grid-template-columns: minmax(260px, .9fr) minmax(0, 1.3fr); }

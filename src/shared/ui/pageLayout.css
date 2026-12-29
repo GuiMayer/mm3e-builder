@@ -33,15 +33,19 @@
   color: var(--c-text-secondary);
 }
 .page-search:hover, .page-search:focus-within { border-color: var(--c-primary); }
-.page-search:focus-within { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.page-search:focus-within { box-shadow: 0 0 0 2px var(--c-primary-muted); outline: none; }
 .page-search > svg { flex-shrink: 0; }
 .page-search input[type=search] {
   flex: 1;
   min-width: 0;
+  appearance: none;
+  -webkit-appearance: none;
   background: transparent;
   color: var(--c-text);
   border: 0;
   padding: 0;
+  outline: none;
+  box-shadow: none;
   font: inherit;
   font-size: .875rem;
 }

@@ -716,6 +716,13 @@ h1, h2, h3, h4, h5, h6 {
   outline: 2px solid var(--c-text);
   outline-offset: -2px;
 }
+:root .app-root :is(.page-search, .roster-search, .power-library-search) input:focus,
+:root .app-root :is(.page-search, .roster-search, .power-library-search) input:focus-visible,
+:root [role="dialog"] :is(.page-search, .roster-search, .power-library-search) input:focus,
+:root [role="dialog"] :is(.page-search, .roster-search, .power-library-search) input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 :root .app-main :is(button, a, input, select, textarea, [tabindex]):focus-visible:not([role="dialog"] *) {
   scroll-margin-top: 11rem;
 }

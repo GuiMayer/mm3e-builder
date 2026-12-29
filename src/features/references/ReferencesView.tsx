@@ -47,11 +47,15 @@ function ReferenceCard({ section, open, onToggle, favorite, onFavoriteToggle, ch
   const favoriteLabel = t(favorite ? 'ref119.removeFavorite' : 'ref119.addFavorite', { section: referenceText(section.title, i18n.language) });
   return <section data-landmark={section.id} className={`reference-card ${['measurements','size','actions','maneuvers'].includes(section.id) ? 'reference-card--wide' : ''}`}>
     <header className="reference-card__header"><h2><button type="button" className="reference-card__toggle" aria-expanded={open} aria-controls={`reference-${section.id}`} onClick={onToggle}>
-      {open ? <ChevronDown size={17}/> : <ChevronRight size={17}/>}<span>{referenceText(section.title, i18n.language)}</span><small>{t('ref119.pages', { pages: section.pages })}</small>
+      <ChevronRight size={17} className="reference-card__chevron" aria-hidden="true" /><span>{referenceText(section.title, i18n.language)}</span><small>{t('ref119.pages', { pages: section.pages })}</small>
     </button></h2><button type="button" className="reference-card__favorite" aria-pressed={favorite} aria-label={favoriteLabel} title={favoriteLabel} onClick={onFavoriteToggle}>
       <Star size={18} fill={favorite ? 'currentColor' : 'none'} aria-hidden="true"/>
     </button></header>
-    {open && <div className="reference-card__body" id={`reference-${section.id}`}>{children}{section.note && <p className="reference-card__note">{referenceText(section.note, i18n.language)}</p>}</div>}
+    <div className="reference-card__collapse" data-open={open ? 'true' : 'false'} id={`reference-${section.id}`} aria-hidden={!open} inert={!open}>
+      <div className="reference-card__collapse-inner">
+        <div className="reference-card__body">{children}{section.note && <p className="reference-card__note">{referenceText(section.note, i18n.language)}</p>}</div>
+      </div>
+    </div>
   </section>;
 }
 
@@ -128,11 +132,11 @@ function DamageMatrix() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return <div className="reference-matrix">
-    <button type="button" aria-expanded={open} aria-controls="reference-damage-matrix" onClick={() => setOpen(value => !value)}>{open ? <ChevronDown size={15}/> : <ChevronRight size={15}/>} {t('ref119.matrix')}</button>
-    {open && <div id="reference-damage-matrix"><p className="reference-card__note">{t('ref119.matrixHelp')}</p>
+    <button type="button" aria-expanded={open} aria-controls="reference-damage-matrix" onClick={() => setOpen(value => !value)}><ChevronRight size={15} className="reference-card__chevron" aria-hidden="true" /> {t('ref119.matrix')}</button>
+    <div className="reference-card__collapse" data-open={open ? 'true' : 'false'} id="reference-damage-matrix" aria-hidden={!open} inert={!open}><div className="reference-card__collapse-inner"><p className="reference-card__note">{t('ref119.matrixHelp')}</p>
       <div className="reference-matrix__scroll" role="region" tabIndex={0} aria-label={t('ref119.matrix')}><table className="reference-matrix__table"><caption className="sr-only">{t('ref119.matrix')}</caption><thead><tr><th scope="col">{t('ref119.totalVsRank')}</th>{Array.from({ length: 20 }, (_, index) => <th scope="col" key={index}>{index + 1}</th>)}</tr></thead>
         <tbody>{Array.from({ length: 35 }, (_, result) => <tr key={result}><th scope="row">{result + 1}</th>{Array.from({ length: 20 }, (_, rank) => { const degree = damageDegree(result + 1, rank + 1); return <td key={rank} className={`reference-matrix__degree-${degree}`}><span aria-label={t(`ref119.damage.${degree}`)}>{degree || '—'}</span></td>; })}</tr>)}</tbody>
-      </table></div></div>}
+      </table></div></div></div>
   </div>;
 }
 
@@ -192,12 +196,21 @@ export function ReferencesView() {
     }
   }
   function toggle(id: string) { const update = (previous: Set<string>) => { const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next; }; if (searching) setSearchCollapsed(update); else setExpanded(update); }
+  const hasFavorites = favorites.size > 0;
+  const baseCategories = referenceCategories(new Set());
   return <div className="references-view">
     <PageHeader title={t('ref.title')} icon={BookOpen} description={t('ref119.subtitle')} headerRef={headerRef} />
     <PageSearch value={query} onChange={value => { setQuery(value); setSearchCollapsed(new Set()); }}
       label={t(category === 'favorites' ? 'ref119.favoriteSearch' : 'ref119.search')}
       placeholder={t(category === 'favorites' ? 'ref119.favoriteSearchPlaceholder' : 'ref119.searchPlaceholder')} />
-    <div className="reference-layout"><nav className="reference-nav" aria-label={t('ref119.topics')}>{referenceCategories(favorites).map(item => <button type="button" key={item} ref={item === 'quick' ? quickCategoryRef : item === 'favorites' ? favoriteCategoryRef : undefined} aria-pressed={item === category && (!searching || category === 'favorites')} onClick={() => chooseCategory(item)}>{t(`ref119.category.${item}`)}</button>)}</nav>
+    <div className="reference-layout"><nav className="reference-nav" aria-label={t('ref119.topics')}>
+      <div className="reference-nav__favorites-slot" data-visible={hasFavorites ? 'true' : 'false'} aria-hidden={!hasFavorites} inert={!hasFavorites}>
+        <div className="reference-nav__favorites-inner">
+          <button type="button" ref={favoriteCategoryRef} aria-pressed={category === 'favorites'} onClick={() => chooseCategory('favorites')}>{t('ref119.category.favorites')}</button>
+        </div>
+      </div>
+      {baseCategories.map(item => <button type="button" key={item} ref={item === 'quick' ? quickCategoryRef : undefined} aria-pressed={item === category && !searching} onClick={() => chooseCategory(item)}>{t(`ref119.category.${item}`)}</button>)}
+    </nav>
       <div className="reference-content"><div className="reference-toolbar"><p role="status">{searching ? t(category === 'favorites' ? 'ref119.favoriteSearchResults' : 'ref119.searchResults', { count: sections.length }) : t(`ref119.category.${category}`)}</p><div><button type="button" onClick={() => searching ? setSearchCollapsed(new Set()) : setExpanded(new Set(sections.map(section => section.id)))}>{t('ref119.expandAll')}</button><button type="button" onClick={() => searching ? setSearchCollapsed(new Set(sections.map(section => section.id))) : setExpanded(new Set())}>{t('ref119.collapseAll')}</button></div></div>
         {!sections.length && <p className="reference-empty">{t(category === 'favorites' ? 'ref119.noFavoriteResults' : 'ref119.noResults')}</p>}
         <ReferenceGrid>{sections.map(section => <ReferenceCard key={section.id} section={section} open={searching ? !searchCollapsed.has(section.id) : expanded.has(section.id)} onToggle={() => toggle(section.id)} favorite={favorites.has(section.id)} onFavoriteToggle={() => toggleFavorite(section.id)}>
