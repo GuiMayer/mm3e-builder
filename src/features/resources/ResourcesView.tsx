@@ -1,9 +1,9 @@
 import { PageHeader, PageSearch } from '../../shared/ui/PageHeader';
 import { useViewState } from '../../shared/hooks/viewSession';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { replaceResourcePower } from '../../shared/lib/powerEditing';
-import { Archive, CircleCheck, Copy, Edit3, Plus, Trash2, Wand2, X } from 'lucide-react';
+import { Plane, Shield, Footprints, Headphones, Crosshair, ArrowLeft, ArrowDownAZ, Building2, Box, Car, ChevronDown, ChevronRight, Cpu, Ellipsis, Layers, SlidersHorizontal, Users, Zap, Archive, CircleCheck, Copy, Edit3, Plus, Trash2, Wand2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ICharacter, ICharacterPower, IResource, IResourceFeature, IVehicleResource, IHeadquartersResource, ResourceType } from '../../entities/types';
 import { getResourcePricingStrength } from '../../shared/lib/pricingStrength';
@@ -22,12 +22,26 @@ import { createId } from '../../shared/lib/identity';
 import { resolveResourceEditTarget, type ResourceEditTarget, type ResourcePowerTarget } from '../../shared/lib/resourcePowers';
 import { ResourcePowerSummary } from './ResourcePowerSummary';
 import { duplicateResource, getResourceCopyName } from '../../shared/lib/resourceDuplication';
-import { Tooltip } from '../../shared/ui/Tooltip';
+import { calcEquipmentEPCost } from '../../shared/lib/mathEngine';
+import { POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
+import { localizeReference } from '../sheet-core/powerReference';
+import { getActiveValidationRules } from '../../shared/lib/validationRules';
 import { PowerBuilderOverlay } from '../power-builder/PowerBuilderOverlay';
 import { ResourceReviewDialog } from './ResourceReviewDialog';
 import { useResourceDismiss } from './useResourceDismiss';
 import { searchResources, type ResourceAcquisitionFilter, type ResourceTypeFilter } from './resourceSearch';
 import './resources.css';
+
+const icons = { gadget: Cpu, gear: Box, vehicle: Car, headquarters: Building2, custom: Layers };
+const gearIcons: Record<string, typeof Box> = { senses: Headphones, damage: Crosshair, leaping: Footprints, protection: Shield };
+function ResourceIcon({ resource }: { resource: IResource }) {
+  const { type } = resource;
+  const effect = resource.type === 'vehicle' ? resource.movement?.components[0]?.effectId :
+    resource.type === 'headquarters' ? undefined : resource.power.components[0]?.effectId;
+  const Icon = type === 'vehicle' && effect === 'flight' ? Plane :
+    type === 'gear' && effect && Object.hasOwn(gearIcons, effect) ? gearIcons[effect] : icons[type];
+  return <span className={'resource-icon resource-icon--' + type}><Icon size={19} aria-hidden="true" /></span>;
+}
 
 const TYPES: ResourceType[] = ['gadget', 'gear', 'vehicle', 'headquarters', 'custom'];
 const VEHICLE_SIZES: IVehicleResource['size'][] = ['medium', 'large', 'huge', 'gargantuan', 'colossal', 'awesome'];
@@ -67,14 +81,84 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
   const [typeFilter, setTypeFilter] = useViewState('typeFilter', 'all');
   const [acquisitionFilter, setAcquisitionFilter] = useViewState('acquisitionFilter', 'all');
   const search = useDeferredValue(query);
-  const hasFilters = !!query.trim() || typeFilter !== 'all' || acquisitionFilter !== 'all';
+  const [selectedId, select] = useViewState('selectedResource', '');
+  const [detail, showDetail] = useViewState('resourceDetail', false);
+  const [scroll, rememberScroll] = useViewState('resourceScroll', 0);
+  const [usageId, setUsage] = useViewState('resourceUsage', 'all');
+  const [sort, setSort] = useViewState('resourceSort', 'name');
+  const [filters, toggleFilters] = useViewState('resourceFiltersOpen', false);
+  const [priceId, setPriceId] = useState<string>();
+  const [menu, setMenu] = useState<'new' | 'actions'>();
+  const tabs = useCharactersStore(state => state.tabs);
+  const usage = ['all', 'used', 'unused'].includes(usageId) || tabs.some(tab => tab.id === usageId) ? usageId : 'all';
+  const hasFilters = !!query.trim() || typeFilter !== 'all' || acquisitionFilter !== 'all' || usage !== 'all';
   const dialog = useAppDialog();
-  const ordered = useMemo(() => searchResources(resources, { query: search, type: typeFilter, acquisition: acquisitionFilter, language: i18n.language }), [resources, search, typeFilter, acquisitionFilter, i18n.language]);
+  const entries = useMemo(() => {
+    const links = new Map<string, Set<string>>();
+    for (const tab of tabs) for (const link of tab.character.resourceLinks ?? []) {
+      if (!links.has(link.resourceId)) links.set(link.resourceId, new Set());
+      links.get(link.resourceId)!.add(tab.id);
+    }
+    return resources.map(resource => {
+      const strength = getResourcePricingStrength(character, resource, resources);
+      const cost = getResourceCost(resource, undefined, undefined, strength);
+      const users = tabs.filter(tab => links.get(resource.id)?.has(tab.id));
+      return { resource, cost, users, strength };
+    });
+  }, [resources, character, tabs]);
+  const matchesUsage = useCallback((users: typeof tabs) => {
+    if (usage === 'all') return true;
+    if (usage === 'used') return users.length > 0;
+    if (usage === 'unused') return !users.length;
+    return users.some(tab => tab.id === usage);
+  }, [usage]);
+  const ordered = useMemo(() => {
+    const matches = searchResources(resources, { query: search, type: typeFilter, acquisition: acquisitionFilter, language: i18n.language });
+    const byId = new Map(entries.map(entry => [entry.resource.id, entry]));
+    const result = matches.map(item => byId.get(item.id)!).filter(({ users }) => matchesUsage(users));
+    if (sort === 'cost') result.sort((a, b) => b.cost.total - a.cost.total);
+    if (sort === 'recent') result.sort((a, b) => b.resource.updatedAt.localeCompare(a.resource.updatedAt));
+    return result;
+  }, [entries, resources, search, typeFilter, acquisitionFilter, i18n.language, matchesUsage, sort]);
+  const selected = ordered.find(entry => entry.resource.id === selectedId) ?? ordered[0];
+  const mobileDetail = detail && selected?.resource.id === selectedId;
+  const back = useRef<HTMLButtonElement>(null);
+  function openResource(id: string) {
+    select(id);
+    if (!mobileDetail) rememberScroll(window.scrollY);
+    showDetail(true);
+    requestAnimationFrame(() => {
+      if (back.current?.offsetWidth) {
+        window.scrollTo(0, 0);
+        back.current.focus({ preventScroll: true });
+      } else {
+        document.getElementById('resource-' + id)?.scrollIntoView({ block: 'nearest' });
+        const panel = document.querySelector('.resource-card');
+        if (panel && panel.getBoundingClientRect().top < 60) panel.scrollIntoView({ block: 'start' });
+      }
+    });
+  }
+  function returnToList() {
+    showDetail(false);
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scroll);
+      document.getElementById('resource-' + selectedId)?.focus({ preventScroll: true });
+    });
+  }
+  function subtitle(resource: IResource) {
+    if (resource.type === 'headquarters') return t('resources.library.feature', { count: resource.features.length });
+    const component = (resource.type === 'vehicle' ? resource.movement : resource.power)?.components[0];
+    const effect = POWER_DEFS.find(def => def.id === component?.effectId);
+    if (effect && component) return localizeReference(effect, i18n.language).name + ' ' + component.ranks;
+    return resource.type === 'vehicle' ? t('resources.movement.speed') + ' ' + resource.speed : '';
+  }
   const [hiddenId, setHiddenId] = useState<string>();
   const hidden = hiddenId && resources.find(item => item.id === hiddenId);
   const reveal = useRef<string | undefined>(undefined);
   function clearFilters() {
     setHiddenId(undefined);
+    showDetail(false);
+    setUsage('all');
     setQuery('');
     setTypeFilter('all');
     setAcquisitionFilter('all');
@@ -100,9 +184,16 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     const next = { ...merged, updatedAt: new Date().toISOString() };
     if (editing?.isNew ? state.addResource(next) : state.updateResource(next)) {
       setEditing(null);
-      if (editing?.isNew) {
+      if (editing?.isNew || selectedId === next.id) {
         const matches = searchResources([next], { query, type: typeFilter, acquisition: acquisitionFilter });
-        setHiddenId(matches.length ? undefined : next.id);
+        const users = entries.find(entry => entry.resource.id === next.id)?.users ?? [];
+        if (matches.length && matchesUsage(users)) {
+          setHiddenId(undefined);
+          if (editing?.isNew || !mobileDetail) openResource(next.id);
+        } else {
+          showDetail(false);
+          setHiddenId(next.id);
+        }
       }
     }
   }
@@ -111,6 +202,7 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     if (await dialog.confirm({ title: t('resources.deleteTitle'), message: t('resources.deleteConfirm', { name: resource.name || t('resources.unnamed') }), confirmLabel: t('common.delete'), danger: true })) {
       if (useCharactersStore.getState().tabs.some((tab) => tab.character.resourceLinks?.some((link) => link.resourceId === resource.id))) return;
       useResourcesStore.getState().removeResource(resource.id);
+      showDetail(false);
     }
   }
   function duplicate(resourceId: string) {
@@ -119,7 +211,10 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     if (!original) return;
     const name = getResourceCopyName(t('resources.copyName', { name: original.name || t('resources.unnamed') }), state.resources);
     const copy = duplicateResource(original, name);
-    if (state.addResource(copy)) setEditing({ resource: copy, isNew: false });
+    if (state.addResource(copy)) {
+      select(copy.id);
+      setEditing({ resource: copy, isNew: false });
+    }
   }
   function savePower(power: ICharacterPower) {
     if (!powerTarget) return;
@@ -135,46 +230,113 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     if (current?.type === 'vehicle') useResourcesStore.getState().updateResource({ ...current, systems: current.systems.filter((power) => power.id !== id) });
     else if (current?.type === 'headquarters') useResourcesStore.getState().updateResource({ ...current, effects: current.effects.filter((power) => power.id !== id) });
   }
-  return <div className="resources-view">
-    <PageHeader title={t('resources.title')} icon={Archive} description={t('resources.libraryHint')}>
-      <div className="resources-view__new">{TYPES.map((type) => <Button key={type} size="sm" variant="secondary" onClick={() => setEditing({ resource: makeResource(type, character.header.powerLevel), isNew: true })}><Plus size={14} /> {t(`resources.type.${type}`)}</Button>)}</div>
+  function renderDetails(entry: typeof entries[number]) {
+    const { resource, cost, users, strength: pricingStrength } = entry;
+    const stats = resource.type === 'vehicle' || resource.type === 'headquarters' ? [
+      [t('resources.size'), t(`resources.size.${resource.size}`)],
+      [t('resources.toughness'), resource.toughness],
+      ...(resource.type === 'vehicle' ? [[t('resources.strengthShort'), resource.strength], [t('resources.defense'), resource.defense]] :
+        [[t('resources.hq.level'), resource.powerLevel ?? 10],
+         ...(getActiveValidationRules(validationRules).enforcePLLimits ? [[t('resources.library.limit'), (resource.powerLevel ?? 10) * 2 + ' PP']] : [])]),
+    ] : [];
+    const powers = resource.type === 'vehicle' ? resource.systems : resource.type === 'headquarters' ? resource.effects : [];
+    return <article className="resource-card" key={resource.id} aria-label={resource.name || t('resources.unnamed')}>
+      <header>
+        <ResourceIcon resource={resource}/>
+        <div><small>{t(`resources.type.${resource.type}`)}</small><h2>{resource.name || t('resources.unnamed')}</h2></div>
+        <button className="resource-more" aria-label={t('resources.library.more')} onClick={() => setMenu('actions')}><Ellipsis size={19}/></button>
+        <button className="resource-price" aria-label={t('resources.totalCost') + ' ' + cost.total + ' ' + cost.unit}
+          aria-expanded={priceId === resource.id} onClick={() => setPriceId(priceId === resource.id ? undefined : resource.id)}>
+          {cost.total} {cost.unit} <ChevronDown size={16}/>
+        </button>
+      </header>
+      {priceId === resource.id && <div className="resource-card__cost-details"><dl>{getResourceCostDetails(resource, pricingStrength).map((part, index) => <div key={index}><dt>{part.key ? t(part.key) : part.name || t('resources.unnamedEffect')}</dt><dd>{part.cost} {cost.unit}</dd></div>)}</dl></div>}
+      {needsResourceReview(resource) && <p className="resource-warning">{t('resources.review.required')}</p>}
+      {resource.notes && <p>{resource.notes}</p>}
+      {!!stats.length && <dl className="resource-stats">{stats.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+      {(resource.type === 'vehicle' || resource.type === 'headquarters') && resource.features.length > 0 && <><h3>{t('resources.features')}</h3><ul className="resource-card__features">{resource.features.map((feature) => <li key={feature.id}>{feature.name || t('resources.feature')} {(feature.ranks ?? 1) > 1 ? `×${feature.ranks}` : ''}{feature.notes && <small>{feature.notes}</small>}</li>)}</ul></>}
+      {resource.type === 'vehicle' && (resource.movement ? <ResourcePowerSummary power={resource.movement} label={t('resources.movement')} onEdit={() => setPowerTarget({ resourceId: resource.id, kind: 'movement', powerId: resource.movement!.id })}/> : <div className="resource-card__power"><span>{t('resources.movement')}: {resource.speed ? `${t('resources.movement.speed')} ${resource.speed}` : t('resources.movement.none')}</span><button aria-label={t('resources.movement.edit')} onClick={() => setPowerTarget({ resourceId: resource.id, kind: 'movement' })}><Wand2 size={16}/></button></div>)}
+      {resource.type === 'vehicle' || resource.type === 'headquarters' ? <><h3>{t(resource.type === 'vehicle' ? 'resources.systems' : 'resources.effects')} · {powers.length}</h3>{powers.map((power) => <div className="resource-card__system" key={power.id}><ResourcePowerSummary power={power}
+        price={resource.type === 'headquarters' ? 1 : calcEquipmentEPCost(power, POWER_DEFS, MODIFIER_DEFS, resource.strength)}
+        onEdit={() => setPowerTarget({ resourceId: resource.id, kind: resource.type === 'vehicle' ? 'system' : 'headquarters-effect', powerId: power.id })} onRemove={() => void removePower(resource, power.id)}/>{resource.type === 'headquarters' && <><details><summary>{t(resource.effectSettings?.[power.id]?.kind === 'defense-system' ? 'resources.hq.defenseSystem' : 'resources.hq.effect')} · {t(`resources.hq.target.${resource.effectSettings?.[power.id]?.target ?? 'resource'}`)}</summary><label>{t('resources.hq.kind')}<select value={resource.effectSettings?.[power.id]?.kind ?? 'effect'} onChange={(event) => {
+        const current = useResourcesStore.getState().getResource(resource.id);
+        if (current?.type === 'headquarters') useResourcesStore.getState().updateResource({ ...current, effectSettings: { ...current.effectSettings, [power.id]: { ...current.effectSettings?.[power.id], target: current.effectSettings?.[power.id]?.target ?? 'resource', kind: event.target.value as 'effect' | 'defense-system' } } });
+      }}><option value="effect">{t('resources.hq.effect')}</option><option value="defense-system">{t('resources.hq.defenseSystem')}</option></select></label><label>{t('resources.hq.target')}<select value={resource.effectSettings?.[power.id]?.target ?? 'resource'} onChange={(event) => {
+        const current = useResourcesStore.getState().getResource(resource.id);
+        if (current?.type === 'headquarters') useResourcesStore.getState().updateResource({ ...current, effectSettings: { ...current.effectSettings, [power.id]: { ...current.effectSettings?.[power.id], kind: current.effectSettings?.[power.id]?.kind ?? 'effect', target: event.target.value as 'resource' | 'occupants' | 'both' } } });
+      }}>{['resource', 'occupants', 'both'].map((target) => <option key={target} value={target}>{t(`resources.hq.target.${target}`)}</option>)}</select></label></details>{getResourcePowerWarnings(resource, power, character, undefined, undefined, validationRules).map((warning) => <p className="resource-warning" key={warning.key}>{t(warning.key, warning.values)}</p>)}</>}</div>)}</>
+        : <ResourcePowerSummary power={resource.power} onEdit={() => setPowerTarget({ resourceId: resource.id, kind: 'power', powerId: resource.power.id })}/>}
+      <footer>
+        <span title={t('resources.libraryHint')}><Users size={16}/>{users.map(tab => tab.character.header.name || t('resources.unnamed')).join(', ') || t('resources.library.unused')}</span>
+        <Button variant="secondary" onClick={() => setEditing({resource, isNew:false})}><Edit3 size={15}/>{t('resources.editTitle')}</Button>
+        {resource.type === 'vehicle' || resource.type === 'headquarters'
+          ? <Button onClick={() => setPowerTarget({resourceId:resource.id,kind: resource.type === 'vehicle' ? 'system' : 'headquarters-effect'})}><Plus size={16}/>{t(resource.type === 'vehicle' ? 'resources.library.system' : 'resources.library.effect')}</Button>
+          : <Button onClick={() => setPowerTarget({resourceId:resource.id,kind:'power',powerId:resource.power.id})}><Zap size={16}/>{t('builder.title')}</Button>}
+      </footer>
+    </article>;
+  }
+
+  return <div className="resources-view" data-detail={mobileDetail}>
+    <div className="resource-tools">
+    <PageHeader title={<>{t('resources.title')} <small>{resources.length}</small></>} icon={Archive}>
+      <Button onClick={() => setMenu('new')}><Plus size={16}/><span className="resource-wide">{t('resources.library.new')}</span><span className="resource-narrow">{t('resources.library.short')}</span></Button>
     </PageHeader>
     {resources.some(needsResourceReview) && <div className="resource-notice"><p>{t('resources.review.pending')}</p><Button size="sm" onClick={() => setReview(true)}>{t('resources.review.title')}</Button></div>}
-    <div className="resources-view__filters" role="search" aria-label={t('resources.searchPlaceholder')} onChangeCapture={() => setHiddenId(undefined)}>
-      <PageSearch value={query} onChange={value => { setQuery(value); setHiddenId(undefined); }} label={t('resources.librarySearchPlaceholder')} />
-      <label className="resources-view__filter"><span>{t('resources.typeLabel')}</span><select className="app-select" value={typeFilter} aria-label={t('resources.filterLabel')} onChange={event => setTypeFilter(event.target.value as ResourceTypeFilter)}><option value="all">{t('resources.allTypes')}</option>{TYPES.map(type => <option value={type} key={type}>{t(`resources.type.${type}`)}</option>)}</select></label>
-      <label className="resources-view__filter"><span>{t('resources.costMode')}</span><select className="app-select" value={acquisitionFilter} onChange={event => setAcquisitionFilter(event.target.value as ResourceAcquisitionFilter)}><option value="all">{t('resources.allAcquisitions')}</option><option value="equipment">{t('resources.costMode.equipment')}</option><option value="device">{t('resources.costMode.device')}</option></select></label>
+    <div className="resources-view__filters" data-open={filters} role="search" aria-label={t('resources.searchPlaceholder')} onChangeCapture={() => { setHiddenId(undefined); showDetail(false); }}>
+      <PageSearch value={query} onChange={value => { setQuery(value); showDetail(false); setHiddenId(undefined); }} label={t('resources.librarySearchPlaceholder')} placeholder={t('resources.searchPlaceholder')} />
+      <button className="resource-narrow resource-filter-toggle" aria-expanded={filters} onClick={() => toggleFilters(!filters)}><SlidersHorizontal size={16}/>{t('resources.library.filters')}</button>
+      <label className="resources-view__filter"><select className="app-select" value={typeFilter} aria-label={t('resources.filterLabel')} onChange={event => setTypeFilter(event.target.value as ResourceTypeFilter)}><option value="all">{t('resources.allTypes')}</option>{TYPES.map(type => <option value={type} key={type}>{t(`resources.type.${type}`)}</option>)}</select></label>
+      <label className="resources-view__filter"><select className="app-select" aria-label={t('resources.costMode')} value={acquisitionFilter} onChange={event => setAcquisitionFilter(event.target.value as ResourceAcquisitionFilter)}><option value="all">{t('resources.allAcquisitions')}</option><option value="equipment">{t('resources.costMode.equipment')}</option><option value="device">{t('resources.costMode.device')}</option></select></label>
+      <select className="app-select resources-view__filter" aria-label={t('resources.library.usage')} value={usage} onChange={e => setUsage(e.target.value)}>
+        {(['usage','used','unused'] as const).map(key => <option key={key} value={key === 'usage' ? 'all' : key}>{t(`resources.library.${key}`)}</option>)}
+        {tabs.map(tab => <option key={tab.id} value={tab.id}>{tab.character.header.name || t('resources.unnamed')}</option>)}
+      </select>
+      <label className="resource-sort"><ArrowDownAZ size={18}/><span className="resource-wide">{t(`resources.library.${sort}`)}</span>
+        <select aria-label={t('resources.library.sort')} value={sort} onChange={e => setSort(e.target.value as typeof sort)}>
+          {(['name','cost','recent'] as const).map(key => <option key={key} value={key}>{t(`resources.library.${key}`)}</option>)}
+        </select>
+      </label>
     </div>
-    <div className="resources-view__results"><span role="status">{t('resources.resultCount', { count: ordered.length, total: resources.length })}</span>{hasFilters && <Button variant="ghost" size="sm" onClick={clearFilters}>{t('resources.clearFilters')}</Button>}</div>
+    <div hidden={!hasFilters} className="resources-view__results"><span role="status">{t('resources.resultCount', { count: ordered.length, total: resources.length })}</span>{hasFilters && <Button variant="ghost" size="sm" onClick={clearFilters}>{t('resources.clearFilters')}</Button>}</div>
     {hidden && <div className="resources-view__saved">
       <CircleCheck size={18} aria-hidden="true" />
       <span role="status">{t('resources.savedHidden', { name: hidden.name || t('resources.unnamed') })}</span>
-      <Button size="sm" variant="secondary" onClick={() => { reveal.current = hidden.id; clearFilters(); }}>{t('resources.revealSaved')}</Button>
+      <Button size="sm" variant="secondary" onClick={() => { reveal.current = hidden.id; select(hidden.id); clearFilters(); }}>{t('resources.revealSaved')}</Button>
       <button className="resources-view__dismiss" aria-label={t('common.close')} onClick={() => setHiddenId(undefined)}><X size={16} /></button>
     </div>}
-    <div className="resources-view__grid">{ordered.map((resource) => {
-      const pricingStrength = getResourcePricingStrength(character, resource, resources);
-      const cost = getResourceCost(resource, undefined, undefined, pricingStrength);
-      const powers = resource.type === 'vehicle' ? resource.systems : resource.type === 'headquarters' ? resource.effects : [];
-      return <article id={'resource-' + resource.id} tabIndex={-1} data-landmark={resource.id} className="resource-card" key={resource.id}>
-        <div className="resource-card__top"><span>{t(`resources.type.${resource.type}`)}</span><div><Tooltip content={t('resources.duplicate')}><button onClick={() => duplicate(resource.id)} aria-label={t('resources.duplicate')}><Copy size={16}/></button></Tooltip><Tooltip content={t('resources.editInLibrary')}><button onClick={() => setEditing({ resource, isNew: false })} aria-label={t('common.edit')}><Edit3 size={16}/></button></Tooltip><button onClick={() => void remove(resource)} aria-label={t('common.delete')}><Trash2 size={16}/></button></div></div>
-        <h2>{resource.name || t('resources.unnamed')}</h2>{resource.notes && <p>{resource.notes}</p>}
-        {resource.type === 'vehicle' && <p>{t(`resources.size.${resource.size}`)} · {t('resources.strengthShort')} {resource.strength} · {t('resources.defense')} {resource.defense} · {t('resources.toughness')} {resource.toughness}</p>}
-        {resource.type === 'headquarters' && <p>{t(`resources.size.${resource.size}`)} · {t('resources.toughness')} {resource.toughness} · {t('resources.hq.level')} {resource.powerLevel ?? 10}</p>}
-        {(resource.type === 'vehicle' || resource.type === 'headquarters') && resource.features.length > 0 && <ul className="resource-card__features">{resource.features.map((feature) => <li key={feature.id}>{feature.name || t('resources.feature')} {(feature.ranks ?? 1) > 1 ? `×${feature.ranks}` : ''}{feature.notes && <small>{feature.notes}</small>}</li>)}</ul>}
-        {resource.type === 'vehicle' && (resource.movement ? <ResourcePowerSummary power={resource.movement} label={t('resources.movement')} onEdit={() => setPowerTarget({ resourceId: resource.id, kind: 'movement', powerId: resource.movement!.id })}/> : <div className="resource-card__power"><span>{t('resources.movement')}: {resource.speed ? `${t('resources.movement.speed')} ${resource.speed}` : t('resources.movement.none')}</span><button aria-label={t('resources.movement.edit')} onClick={() => setPowerTarget({ resourceId: resource.id, kind: 'movement' })}><Wand2 size={16}/></button></div>)}
-        {resource.type === 'vehicle' || resource.type === 'headquarters' ? <><div className="resource-card__power"><b>{t(resource.type === 'vehicle' ? 'resources.systems' : 'resources.effects')}</b><button onClick={() => setPowerTarget({ resourceId: resource.id, kind: resource.type === 'vehicle' ? 'system' : 'headquarters-effect' })}><Plus size={14}/> {t('common.add')}</button></div>{powers.map((power) => <div className="resource-card__system" key={power.id}><ResourcePowerSummary power={power} onEdit={() => setPowerTarget({ resourceId: resource.id, kind: resource.type === 'vehicle' ? 'system' : 'headquarters-effect', powerId: power.id })} onRemove={() => void removePower(resource, power.id)}/>{resource.type === 'headquarters' && <><label>{t('resources.hq.kind')}<select value={resource.effectSettings?.[power.id]?.kind ?? 'effect'} onChange={(event) => {
-          const current = useResourcesStore.getState().getResource(resource.id);
-          if (current?.type === 'headquarters') useResourcesStore.getState().updateResource({ ...current, effectSettings: { ...current.effectSettings, [power.id]: { ...current.effectSettings?.[power.id], target: current.effectSettings?.[power.id]?.target ?? 'resource', kind: event.target.value as 'effect' | 'defense-system' } } });
-        }}><option value="effect">{t('resources.hq.effect')}</option><option value="defense-system">{t('resources.hq.defenseSystem')}</option></select></label><label>{t('resources.hq.target')}<select value={resource.effectSettings?.[power.id]?.target ?? 'resource'} onChange={(event) => {
-          const current = useResourcesStore.getState().getResource(resource.id);
-          if (current?.type === 'headquarters') useResourcesStore.getState().updateResource({ ...current, effectSettings: { ...current.effectSettings, [power.id]: { ...current.effectSettings?.[power.id], kind: current.effectSettings?.[power.id]?.kind ?? 'effect', target: event.target.value as 'resource' | 'occupants' | 'both' } } });
-        }}>{['resource', 'occupants', 'both'].map((target) => <option key={target} value={target}>{t(`resources.hq.target.${target}`)}</option>)}</select></label>{getResourcePowerWarnings(resource, power, character, undefined, undefined, validationRules).map((warning) => <p className="resource-warning" key={warning.key}>{t(warning.key, warning.values)}</p>)}</>}</div>)}</>
-          : <ResourcePowerSummary power={resource.power} onEdit={() => setPowerTarget({ resourceId: resource.id, kind: 'power', powerId: resource.power.id })}/>}
-        <details className="resource-card__cost-details"><summary>{t('resources.totalCost')}</summary><dl>{getResourceCostDetails(resource, pricingStrength).map((part, index) => <div key={index}><dt>{part.key ? t(part.key) : part.name || t('resources.unnamedEffect')}</dt><dd>{part.cost} {cost.unit}</dd></div>)}</dl></details>
-        <footer>{cost.total} {cost.unit}{needsResourceReview(resource) && <span> · {t('resources.review.required')}</span>}</footer>
-      </article>;
-    })}{!ordered.length && <p className="resources-view__empty">{t(resources.length ? 'resources.noResults' : 'resources.libraryEmpty')}</p>}</div>
+    </div>
+    <button className="resource-back" ref={back} onClick={returnToList}><ArrowLeft size={17}/>{t('resources.library.all')}</button>
+    <div className="resource-workspace">
+    {ordered.length > 0 && <div className="resource-list">
+      {ordered.map(({resource, cost}) => {
+        const description = subtitle(resource);
+        return <button key={resource.id} id={'resource-' + resource.id} data-landmark={resource.id}
+          aria-current={selected?.resource.id === resource.id}
+          onClick={() => openResource(resource.id)}>
+          <ResourceIcon resource={resource}/>
+          <span><strong>{resource.name || t('resources.unnamed')}</strong>
+            <small>{t(`resources.type.${resource.type}`)}{description && ' · ' + description}{needsResourceReview(resource) && ' · ' + t('resources.review.required')}</small>
+          </span>
+          <b>{cost.total} {cost.unit}</b><ChevronRight size={14}/>
+        </button>;
+      })}
+    </div>}
+    {selected && renderDetails(selected)}
+    {!ordered.length && <p className="resources-view__empty">{t(resources.length ? 'resources.noResults' : 'resources.libraryEmpty')}</p>}
+    </div>
+    {menu === 'new' && <Modal isOpen compact onClose={() => setMenu(undefined)} title={t('resources.library.new')}>
+      <div className="resource-choices"><p>{t('resources.libraryHint')}</p>
+      {TYPES.map(type => { const Icon = icons[type]; return <Button variant="secondary" key={type} onClick={() => {
+        setMenu(undefined);
+        setEditing({resource:makeResource(type,character.header.powerLevel),isNew:true});
+      }}><Icon size={18}/>{t(`resources.type.${type}`)}</Button>; })}</div>
+    </Modal>}
+    {menu === 'actions' && selected && <Modal isOpen compact onClose={() => setMenu(undefined)} title={selected.resource.name || t('resources.unnamed')}>
+      <div className="resource-choices">
+        <Button variant="secondary" onClick={() => {setMenu(undefined); duplicate(selected.resource.id);}}><Copy size={16}/>{t('resources.duplicate')}</Button>
+        <Button variant="danger" onClick={() => {setMenu(undefined); void remove(selected.resource);}}><Trash2 size={16}/>{t('common.delete')}</Button>
+      </div>
+    </Modal>}
     {editing && <ResourceEditor resource={editing.resource} isNew={editing.isNew} character={character} resources={resources} onClose={() => setEditing(null)} onSave={save}/>}
     {builderContext && <PowerBuilderOverlay sourceCharacterId={ownerId} key={`${builderContext.resource.id}:${builderContext.kind}:${powerTarget?.powerId ?? 'new'}`} existingPower={currentPower && !currentPower.components.length ? { ...currentPower, components: blankPower().components } : currentPower} resourceContext={builderContext} saveError={saveError} equipmentMode={!isDeviceResource(builderContext.resource)} onSave={savePower} onClose={() => setPowerTarget(null)}/>}
     {review && <ResourceReviewDialog resources={resources} character={character} onClose={() => setReview(false)}/>}

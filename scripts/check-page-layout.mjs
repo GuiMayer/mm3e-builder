@@ -147,6 +147,8 @@ async function check(theme, width, height) {
       ['Power library', '.power-library-embedded'],
       ['References', '.reference-grid'],
     ]) {
+      const trigger = page.locator('.menubar-tabs-trigger');
+      if (await trigger.isVisible()) await trigger.click();
       await page.getByRole('button', { name: tab, exact: true }).first().click();
       await page.locator(selector).waitFor();
       await page.evaluate(() => document.fonts.ready);

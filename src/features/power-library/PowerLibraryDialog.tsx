@@ -1,7 +1,8 @@
+import { useCompactLibrary, focusLibraryPane } from './useLibraryLayout';
 import { PageSearch } from '../../shared/ui/PageHeader';
 import type { PricingStrength } from '../../shared/lib/strengthContributions';
 import { useViewState } from '../../shared/hooks/viewSession';
-import { lazy, Suspense, useEffect, useEffectEvent, useDeferredValue, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Search, X } from 'lucide-react';
 import { POWER_LIBRARY_INDEX, POWER_PROFILES, loadPowerProfile, searchLibrary, type LibraryEntry } from '../../data/power-library';
@@ -57,9 +58,14 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
   const [useName, setUseName] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [pending, setPending] = useState<LibraryEntry | null>(null);
-  const results = searchLibrary(POWER_LIBRARY_INDEX, useDeferredValue(query), profile, language);
+  const compact = useCompactLibrary();
+  const results = useMemo(() => searchLibrary(POWER_LIBRARY_INDEX, query, profile, language), [query, profile, language]);
+  const match = results.find(item => item.id === recipe);
+  const active = match ?? (embedded && !compact ? results[0] : undefined);
+  if (recipe && !match) setRecipe('');
+  const ready = !!active && selected?.id === active.id;
   const select = async (entry: LibraryEntry) => {
-    setRecipe(entry.id);
+
     const serial = ++request.current;
     setPending(entry); setStatus('loading'); setSelected(null); setDraft(null);
     try {
@@ -71,12 +77,20 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
       setUseName(false); setStatus('idle');
     } catch { if (request.current === serial) setStatus('error'); }
   };
-  // Rebuild the preview from the catalog, never replay a purchase or an edited draft.
-  const [initialEntry] = useState(() => embedded && results.find(item => item.id === recipe));
-  const restoreEntry = useEffectEvent((entry: LibraryEntry) => { void select(entry); });
+  // Only load the effective selection. An obsolete request cannot restore a filtered-out power.
+  const activeId = active?.id;
+  const loadSelection = useEffectEvent(() => {
+    if (active) void select(active);
+    else {
+      request.current++;
+      setSelected(null);
+      setDraft(null);
+      setStatus('idle');
+    }
+  });
   useEffect(() => {
-    if (initialEntry) restoreEntry(initialEntry);
-  }, [initialEntry]);
+    loadSelection();
+  }, [activeId]);
   const compatible = draft && (power && target ? canApplyPowerTemplate(power, draft, target) : true);
   const pricing = draft ? calculatePowerPricing(draft, POWER_DEFS, MODIFIER_DEFS, strengthForPower?.(draft) ?? strength) : null;
   const allComponents = draft ? [...draft.components, ...draft.alternateEffects.flatMap(ae => ae.components)] : [];
@@ -104,7 +118,7 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
     ? power.alternateEffects.find(ae => ae.id === target.alternateId)?.name || t('builder.addAlternate')
     : target.alternateId ? t('builder.addLinkedEffect') : power.components[0]?.id === target.componentId ? t('builder.baseEffect') : t('builder.addLinkedEffect');
   const apply = () => {
-    if (!draft) return;
+    if (!draft || !ready) return;
     const choices = allComponents.flatMap((component, index) => (originalComponents[index].choices ?? []).map(choice => {
       const value = component.fieldValues?.[choice.id];
       const option = choice.options?.find(item => item.value === value);
@@ -116,8 +130,8 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
   };
 
   return <div className={embedded ? 'power-library-embedded' : 'power-library-overlay'} onClick={embedded ? undefined : onClose}>
-    <div ref={contentRef} role={embedded ? undefined : 'dialog'} aria-modal={embedded ? undefined : true} aria-labelledby={embedded ? undefined : titleId} tabIndex={-1} className={`power-library-dialog ${draft || status !== 'idle' ? 'power-library-dialog--detail' : ''}`} onClick={event => event.stopPropagation()}>
-      <header><div>{!embedded && <h2 id={titleId}>{t('powerLibrary.title')}</h2>}<p>{embedded ? targetName : t('powerLibrary.target', { name: targetName })}</p></div>{!embedded && <button type="button" aria-label={t('builder.close')} onClick={onClose}><X size={20}/></button>}</header>
+    <div ref={contentRef} role={embedded ? undefined : 'dialog'} aria-modal={embedded ? undefined : true} aria-labelledby={embedded ? undefined : titleId} tabIndex={-1} className={`power-library-dialog ${active ? 'power-library-dialog--detail' : ''}`} onClick={event => event.stopPropagation()}>
+      {!embedded && <header><div><h2 id={titleId}>{t('powerLibrary.title')}</h2><p>{t('powerLibrary.target', { name: targetName })}</p></div><button type="button" aria-label={t('builder.close')} onClick={onClose}><X size={20}/></button></header>}
       {!embedded && <nav className="personal-library-tabs" aria-label={t('personalLibrary.sources')}><button type="button" aria-pressed={source === 'profiles'} onClick={() => setSource('profiles')}>{t('personalLibrary.profiles')}</button><button type="button" aria-pressed={source === 'models'} onClick={() => setSource('models')}>{t('personalLibrary.models')}</button></nav>}
       {source === 'models' && power && target ? <Suspense fallback={<p>{t('common.loading')}</p>}><PersonalModelPicker power={power} target={target} strength={strength} strengthForPower={strengthForPower} costUnit={costUnit} onApply={(recipe, name) => onApply?.(recipe, name)}/></Suspense> : <>
       <div className="power-library-filters">
@@ -128,14 +142,17 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
         <nav className="power-library-profiles" aria-label={t('powerLibrary.profile')}><button type="button" aria-pressed={!profile} onClick={() => setProfile('')}>{t('powerLibrary.allProfiles')}</button>{POWER_PROFILES.filter(item => POWER_LIBRARY_INDEX.some(entry => entry.profileId === item.id)).map(item => <button type="button" key={item.id} aria-pressed={item.id === profile} onClick={() => setProfile(item.id)}>{libraryText(item.name, language)}</button>)}</nav>
         <div className="power-library-results" aria-label={t('powerLibrary.results')}>
           <p className="power-library-count">{t('powerLibrary.count', { count: results.length })}</p>
-          {results.map(entry => <button type="button" className="power-library-result" key={entry.id} aria-pressed={selected?.id === entry.id} onClick={() => { void select(entry); }}><strong>{libraryText(entry.name, language)}</strong><small>{libraryText(POWER_PROFILES.find(item => item.id === entry.profileId)!.name, language)} · {libraryText(entry.section, language)} · p. {entry.page}{entry.referenceOnly ? ` · ${t('powerLibrary.referenceOnly')}` : ''}</small><span>{libraryText(entry.summary, language)}</span></button>)}
+          {results.map(entry => <button type="button" className="power-library-result" key={entry.id} aria-pressed={activeId === entry.id} onClick={event => {
+            setRecipe(entry.id);
+            focusLibraryPane(event.currentTarget, false);
+          }}><strong>{libraryText(entry.name, language)}</strong><small>{libraryText(POWER_PROFILES.find(item => item.id === entry.profileId)!.name, language)} · {libraryText(entry.section, language)} · p. {entry.page}{entry.referenceOnly ? ` · ${t('powerLibrary.referenceOnly')}` : ''}</small><span>{libraryText(entry.summary, language)}</span></button>)}
           {!results.length && <p>{t('powerLibrary.noResults')}</p>}
         </div>
-        <section className="power-library-preview" aria-label={t('powerLibrary.preview')}>
-          <button type="button" className="power-library-back" onClick={() => { request.current++; setRecipe(''); setDraft(null); setSelected(null); setStatus('idle'); }}><ArrowLeft size={16}/>{t('powerLibrary.back')}</button>
-          {status === 'loading' && <p role="status">{t('powerLibrary.loading')}</p>}
-          {status === 'error' && <div role="alert"><p>{t('powerLibrary.loadError')}</p><button type="button" onClick={() => { if (pending) void select(pending); }}>{t('powerLibrary.retry')}</button></div>}
-          {selected && draft && pricing ? <>
+        <section key={activeId} className="power-library-preview" aria-label={t('powerLibrary.preview')}>
+          <button type="button" className="power-library-back" onClick={event => { focusLibraryPane(event.currentTarget, true); setRecipe(''); }}><ArrowLeft size={16}/>{t('powerLibrary.back')}</button>
+          {active && status === 'loading' && <p role="status">{t('powerLibrary.loading')}</p>}
+          {active && pending?.id === activeId && status === 'error' && <div role="alert"><p>{t('powerLibrary.loadError')}</p><button type="button" onClick={() => { if (pending) void select(pending); }}>{t('powerLibrary.retry')}</button></div>}
+          {ready && selected && draft && pricing ? <>
             <h3>{libraryText(selected.name, language)}</h3><p>{libraryText(selected.summary, language)}</p><p className="power-library-source">{powerBookTitle(selected)} · p. {selected.page}{language.startsWith('pt') ? ` · ${selected.name.en}` : ''}</p>
             {selected.audit.discrepancy && <p role="note" className="power-library-discrepancy">{libraryText(selected.audit.discrepancy.reason, language)}</p>}
             {selected.ruleNote && <p role="note" className="power-library-source">{libraryText(selected.ruleNote, language)}</p>}
@@ -173,7 +190,7 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
             {!compatible && <p role="alert">{t('powerLibrary.incompatible')}</p>}
             {missingFields && <p role="status">{t('powerLibrary.requiredChoices')}</p>}
             <footer><div>{allComponents.length ? <><strong>{cost(pricing)} {costUnit}</strong>{finalPricing && <small>{t('powerLibrary.resultTotal', { cost: cost(finalPricing), unit: costUnit })}</small>}</> : <span>{t('powerLibrary.openCompositionCost')}</span>}</div><button type="button" className="power-library-apply" disabled={useDisabled || !compatible || missingFields || pricing.diagnostics.length > 0 || !!selected.requiresCharacterChanges} onClick={apply}>{t(embedded ? 'personalLibrary.useCharacter' : draft.alternateEffects.length ? 'powerLibrary.applyArray' : 'powerLibrary.apply')}</button></footer>
-          </> : status === 'idle' && <p>{t('powerLibrary.choose')}</p>}
+          </> : status === 'idle' && <p>{t(results.length ? 'powerLibrary.choose' : 'powerLibrary.noResults')}</p>}
         </section>
       </div>
       </>}

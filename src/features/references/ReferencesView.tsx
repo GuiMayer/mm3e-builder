@@ -3,7 +3,7 @@ import { useViewState } from '../../shared/hooks/viewSession';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ChevronDown, ChevronUp, ChevronRight, Star } from 'lucide-react';
+import { Activity, ChevronsDownUp, ChevronsUpDown, Dices, LayoutGrid, List, Ruler, Sparkles, Swords, BookOpen, ChevronDown, ChevronUp, ChevronRight, Star } from 'lucide-react';
 import { BASIC_CONDITIONS, COMBINED_CONDITIONS, CONDITIONS } from '../../data/conditions';
 import { NumberInput } from '../../shared/ui/NumberInput';
 import { BENCHMARK_SECTION, REFERENCE_SECTIONS, getSizeSection, referenceText, type ReferenceSection } from './referenceCatalog';
@@ -12,6 +12,11 @@ import { loadMeasurementSystem, saveMeasurementSystem } from './measurementPrefe
 import { loadReferenceFavorites, saveReferenceFavorites } from './favoritePreferences';
 import { QUICK, referenceCategories, selectReferenceSections, type Category } from './referenceNavigation';
 import './references.css';
+
+const categoryIcons = {
+  quick: LayoutGrid, favorites: Star, measurements: Ruler, combat: Swords,
+  conditions: Activity, checks: Dices, hero: Sparkles, all: List,
+};
 
 function ReferenceGrid({ children }: { children: ReactNode }) {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -150,6 +155,7 @@ export function ReferencesView() {
   const headerRef = useRef<HTMLElement>(null);
   const quickCategoryRef = useRef<HTMLButtonElement>(null);
   const favoriteCategoryRef = useRef<HTMLButtonElement>(null);
+  const categorySelect = useRef<HTMLSelectElement>(null);
   const pendingFocusRef = useRef(false);
   const [system, setSystem] = useState<MeasurementSystem>(() => loadMeasurementSystem(i18n.language));
   // Persist the initial language default too, even before the first toggle click.
@@ -171,7 +177,7 @@ export function ReferencesView() {
   useEffect(() => {
     if (pendingFocusRef.current) {
       pendingFocusRef.current = false;
-      quickCategoryRef.current?.focus({ preventScroll: true });
+      (categorySelect.current?.offsetWidth ? categorySelect.current : quickCategoryRef.current)?.focus({ preventScroll: true });
     }
   }, [category]);
   const searching = query.trim().length > 0;
@@ -191,27 +197,45 @@ export function ReferencesView() {
         chooseCategory('quick');
       } else {
         // The removed panel takes its focused star with it; retain a keyboard destination.
-        favoriteCategoryRef.current?.focus({ preventScroll: true });
+        (categorySelect.current?.offsetWidth ? categorySelect.current : favoriteCategoryRef.current)?.focus({ preventScroll: true });
       }
     }
   }
   function toggle(id: string) { const update = (previous: Set<string>) => { const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next; }; if (searching) setSearchCollapsed(update); else setExpanded(update); }
   const hasFavorites = favorites.size > 0;
   const baseCategories = referenceCategories(new Set());
+  const allOpen = sections.every(section => searching ? !searchCollapsed.has(section.id) : expanded.has(section.id));
+  function toggleSections() {
+    const ids = sections.map(section => section.id);
+    if (searching) setSearchCollapsed(new Set(allOpen ? ids : []));
+    else setExpanded(new Set(allOpen ? [] : ids));
+  }
   return <div className="references-view">
-    <PageHeader title={t('ref.title')} icon={BookOpen} description={t('ref119.subtitle')} headerRef={headerRef} />
+    <PageHeader title={t('ref.title')} icon={BookOpen} headerRef={headerRef} />
+    <div className="reference-controls">
     <PageSearch value={query} onChange={value => { setQuery(value); setSearchCollapsed(new Set()); }}
       label={t(category === 'favorites' ? 'ref119.favoriteSearch' : 'ref119.search')}
       placeholder={t(category === 'favorites' ? 'ref119.favoriteSearchPlaceholder' : 'ref119.searchPlaceholder')} />
+      <select className="reference-select app-select" ref={categorySelect} aria-label={t('ref119.topics')}
+        value={searching && category !== 'favorites' ? 'all' : category}
+        onChange={event => chooseCategory(event.target.value as Category)}>
+        {referenceCategories(favorites).map(item => <option key={item} value={item}>{t(`ref119.category.${item}`)}</option>)}
+      </select>
+      <button className="reference-expand" disabled={!sections.length} onClick={toggleSections}>
+        {allOpen ? <ChevronsDownUp size={16}/> : <ChevronsUpDown size={16}/>}
+        {t(allOpen ? 'ref119.collapseAll' : 'ref119.expandAll')}
+      </button>
+    </div>
     <div className="reference-layout"><nav className="reference-nav" aria-label={t('ref119.topics')}>
       <div className="reference-nav__favorites-slot" data-visible={hasFavorites ? 'true' : 'false'} aria-hidden={!hasFavorites} inert={!hasFavorites}>
         <div className="reference-nav__favorites-inner">
-          <button type="button" ref={favoriteCategoryRef} aria-pressed={category === 'favorites'} onClick={() => chooseCategory('favorites')}>{t('ref119.category.favorites')}</button>
+          <button type="button" ref={favoriteCategoryRef} aria-pressed={category === 'favorites'} onClick={() => chooseCategory('favorites')}><Star size={16}/>{t('ref119.category.favorites')}</button>
         </div>
       </div>
-      {baseCategories.map(item => <button type="button" key={item} ref={item === 'quick' ? quickCategoryRef : undefined} aria-pressed={item === category && !searching} onClick={() => chooseCategory(item)}>{t(`ref119.category.${item}`)}</button>)}
+      {baseCategories.map(item => { const Icon = categoryIcons[item]; return <button type="button" key={item} ref={item === 'quick' ? quickCategoryRef : undefined} aria-pressed={item === category && !searching} onClick={() => chooseCategory(item)}><Icon size={16}/>{t(`ref119.category.${item}`)}</button>; })}
     </nav>
-      <div className="reference-content"><div className="reference-toolbar"><p role="status">{searching ? t(category === 'favorites' ? 'ref119.favoriteSearchResults' : 'ref119.searchResults', { count: sections.length }) : t(`ref119.category.${category}`)}</p><div><button type="button" onClick={() => searching ? setSearchCollapsed(new Set()) : setExpanded(new Set(sections.map(section => section.id)))}>{t('ref119.expandAll')}</button><button type="button" onClick={() => searching ? setSearchCollapsed(new Set(sections.map(section => section.id))) : setExpanded(new Set())}>{t('ref119.collapseAll')}</button></div></div>
+      <div className="reference-content">
+        {searching && <div className="reference-toolbar"><p role="status">{t(category === 'favorites' ? 'ref119.favoriteSearchResults' : 'ref119.searchResults', { count: sections.length })}</p></div>}
         {!sections.length && <p className="reference-empty">{t(category === 'favorites' ? 'ref119.noFavoriteResults' : 'ref119.noResults')}</p>}
         <ReferenceGrid>{sections.map(section => <ReferenceCard key={section.id} section={section} open={searching ? !searchCollapsed.has(section.id) : expanded.has(section.id)} onToggle={() => toggle(section.id)} favorite={favorites.has(section.id)} onFavoriteToggle={() => toggleFavorite(section.id)}>
           {section.id === 'measurements' ? <Measurements section={section} system={system} onSystemChange={changeSystem}/> : <>{section.id === 'size' && <div className="reference-tools"><UnitToggle system={system} onChange={changeSystem}/></div>}{section.id === 'damage' && <CheckTools damage/>}{section.id === 'checks' && <CheckTools/>}<ReferenceTable section={section}/></>}

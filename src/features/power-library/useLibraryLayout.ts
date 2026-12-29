@@ -1,0 +1,21 @@
+import { useSyncExternalStore } from 'react';
+
+const query = '(max-width: 860px)';
+function subscribe(listener: () => void) {
+  const media = window.matchMedia(query);
+  media.addEventListener('change', listener);
+  return () => media.removeEventListener('change', listener);
+}
+
+export function useCompactLibrary() {
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
+}
+
+export function focusLibraryPane(element: HTMLElement, back: boolean) {
+  const dialog = element.closest('.power-library-dialog');
+  const origin = dialog?.querySelector<HTMLElement>('.power-library-result[aria-pressed=true]');
+  requestAnimationFrame(() => {
+    const target = back ? origin : dialog?.querySelector<HTMLElement>('.power-library-back');
+    if (target?.offsetWidth) target.focus({preventScroll:true});
+  });
+}

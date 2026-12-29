@@ -6,6 +6,12 @@ export type LibrarySection = 'profiles' | 'characters' | 'models';
 export type CostSection = 'abilities' | 'defenses' | 'advantages' | 'skills' | 'resources' | 'powers';
 interface Fields extends Record<`cost:${CostSection}`, boolean> {
   query: string;
+  selectedResource: string;
+  resourceDetail: boolean;
+  resourceFiltersOpen: boolean;
+  resourceScroll: number;
+  resourceUsage: string;
+  resourceSort: 'name' | 'cost' | 'recent';
   typeFilter: ResourceTypeFilter;
   acquisitionFilter: ResourceAcquisitionFilter;
   category: Category;

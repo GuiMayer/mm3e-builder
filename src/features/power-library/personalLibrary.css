@@ -85,3 +85,85 @@
   .personal-editor { max-height: 100dvh; border-radius: 0; padding: 14px; }
   .power-library-embedded .power-library-dialog { border-radius: var(--r-md); }
 }
+
+/* Page-only layout. The picker in the builder keeps its dialog chrome. */
+.personal-library .page-header { margin-bottom: 18px }
+.personal-library .page-header .library-help {
+  background:transparent; color:var(--c-text-secondary); border:0; cursor:help;
+  min-height:32px; width:30px; display:grid; place-items:center;
+}
+.personal-library .page-header .personal-library-tabs {
+  background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-md);
+  display:flex; flex-wrap:nowrap; padding:3px; gap:3px;
+}
+.personal-library :is(.personal-library-tabs button, .power-library-result, .power-library-apply, .power-library-back, .app-select) { font-family:var(--f-body) }
+.personal-library-tabs button { font-weight:500 }
+.personal-library .personal-library-tabs button {
+  background:transparent; border-color:transparent; border-radius:var(--r-sm);
+  min-height:36px; padding:7px 12px; font-size:.82rem;
+}
+.personal-library .personal-library-tabs button:is(:hover,[aria-pressed=true]) {
+  color:var(--c-primary); background:var(--c-primary-muted);
+}
+.personal-library .personal-library-tabs button[aria-pressed=true] { font-weight:650 }
+.power-library-embedded .power-library-dialog { border:0; border-radius:0; background:transparent; overflow:visible }
+.power-library-embedded .power-library-dialog > header { border:0; padding:0 0 12px; background:transparent }
+.power-library-embedded .power-library-filters { padding:0; margin-bottom:16px; border:0 }
+.power-library-embedded .power-library-filters > select { display:block; width:26%; max-width:310px; min-width:0; font-size:.85rem }
+.power-library-embedded .power-library-profiles { display:none }
+.power-library-embedded .power-library-workspace { grid-template-columns:36% minmax(0,1fr); gap:18px }
+.power-library-embedded :is(.power-library-results,.power-library-preview) {
+  background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-lg);
+  padding:8px; overflow-wrap:anywhere; scrollbar-width:thin; min-height:0;
+}
+.power-library-embedded .power-library-count { font-size:.78rem; margin:6px 10px 8px; color:var(--c-text-secondary) }
+.power-library-embedded .power-library-result {
+  position:relative; border-radius:var(--r-md); border-color:transparent; background:transparent;
+  padding:10px 30px 10px 12px; margin:0; gap:4px; font-size:.89rem; min-height:60px;
+}
+.power-library-embedded .power-library-result::after {
+  content:''; position:absolute; right:15px; top:calc(50% - 3px); width:6px;height:6px;
+  border-right:1.5px solid currentColor; border-top:1.5px solid currentColor; transform:rotate(45deg);
+}
+.power-library-embedded .power-library-result small { color:var(--c-text-secondary); font-size:.76rem }
+.power-library-embedded .power-library-result span {
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.power-library-embedded .power-library-result:hover { background:var(--c-primary-muted) }
+.power-library-embedded .power-library-result[aria-pressed=true] {
+  color:var(--c-primary); background:var(--c-primary-muted);
+  border-color:color-mix(in srgb,var(--c-primary) 45%, transparent);
+}
+.power-library-embedded .power-library-preview { padding:20px; display:flex; flex-direction:column; gap:10px }
+.power-library-embedded .power-library-preview > * { flex-shrink:0; min-width:0 }
+.power-library-embedded .power-library-preview > :is(h3,p) { margin:0 }
+.power-library-embedded .power-library-preview > h3 { font:700 1.28rem/1.3 var(--f-heading) }
+.power-library-embedded .power-library-preview > footer { margin-top:auto; bottom:-20px; z-index:1; flex-wrap:wrap }
+.power-library-embedded .power-library-preview > footer strong { color:var(--c-primary); font-size:1.12rem }
+.power-library-embedded .power-library-component { margin:4px 0; padding:14px }
+.power-library-embedded .power-library-book-reference { margin:0 }
+.power-library-component-header, .personal-rank-inputs label { flex-wrap:wrap }
+:is(.power-library-component-header,.personal-rank-inputs label) .number-input-wrapper {
+  width:144px; max-width:100%; min-width:0;
+}
+:is(.power-library-component-header,.personal-rank-inputs label) .number-input-field { min-width:0; width:0; flex:1 }
+@media(max-width:860px) {
+  .personal-library .page-header { margin-bottom:12px; flex-direction:column; align-items:stretch }
+  .personal-library .personal-library-tabs button { min-height:44px; min-width:0; overflow-wrap:anywhere; font-size:.76rem; padding:6px 4px; flex:1 1 auto }
+  .power-library-embedded .power-library-filters { margin-bottom:12px }
+  .power-library-embedded .power-library-dialog--detail .power-library-back { position:sticky; top:-14px; background:var(--c-surface); z-index:2; width:100% }
+  .power-library-embedded .power-library-preview > footer .power-library-apply { flex-shrink:1; min-width:0; max-width:100% }
+  .power-library-embedded .power-library-filters > select { width:100%; max-width:none }
+  .power-library-embedded .power-library-workspace { display:flex }
+  .power-library-embedded .power-library-results { flex:1; padding-bottom:72px }
+  .power-library-embedded .power-library-preview { display:none; flex:1; padding:14px }
+  .power-library-embedded .power-library-dialog--detail .power-library-preview { display:flex }
+  .power-library-embedded .power-library-dialog--detail :is(.power-library-results,.power-library-filters),
+  .power-library-embedded .power-library-dialog--detail > header { display:none }
+  .power-library-embedded .power-library-back {
+    align-self:flex-start; display:inline-flex; gap:6px; align-items:center; min-height:44px; padding:0;
+    color:var(--c-primary); font-size:.84rem; background:none; border:0; cursor:pointer; margin:0;
+  }
+  .power-library-embedded .power-library-preview > footer { bottom:-14px; padding-right:58px; gap:6px }
+  .power-library-embedded .power-library-preview > footer button { min-height:44px; padding:10px; white-space:normal }
+}

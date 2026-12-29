@@ -1,5 +1,5 @@
 .references-view{color:var(--c-text)}
-.references-view>.page-search{margin-bottom:var(--s-md)}
+
 .reference-toolbar p{color:var(--c-text-muted);font-size:.85rem;margin:0}
 .references-view .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .references-view button{cursor:pointer;font:inherit;color:var(--c-text-secondary);background:transparent;border:1px solid var(--c-border);border-radius:var(--r-sm);min-height:36px}
@@ -12,8 +12,8 @@
 .reference-nav button[aria-pressed=true]{background:var(--c-primary-muted);border-color:var(--c-primary);color:var(--c-primary);font-weight:600}
 .reference-content{min-width:0}
 .reference-toolbar{display:flex;align-items:center;justify-content:space-between;gap:var(--s-sm);margin-bottom:var(--s-sm)}
-.reference-toolbar>div{display:flex;gap:var(--s-xs)}
-.reference-toolbar button{padding:4px 8px;font-size:.75rem}
+
+
 .reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1px;grid-auto-flow:row dense;column-gap:var(--s-md);align-items:start}
 .reference-grid>.reference-card{margin-bottom:var(--s-md)}
 .reference-grid:has(>.reference-card:only-child){grid-template-columns:minmax(0,1fr)}
@@ -96,7 +96,30 @@
 .reference-empty{padding:var(--s-xl);text-align:center;color:var(--c-text-muted);border:1px dashed var(--c-border);border-radius:var(--r-md)}
 .reference-source{margin-top:var(--s-xl);font-size:.75rem;color:var(--c-text-muted);line-height:1.7}
 .reference-source a{color:var(--c-primary)}
-@media(max-width:760px){.reference-nav{position:static}}
 @media(max-width:760px){.reference-table:not(:has(thead th:nth-child(3))) tbody th{width:100%}}
 @media(max-width:1100px){.reference-grid{grid-template-columns:1fr;grid-auto-rows:auto;row-gap:var(--s-md)}.reference-grid>.reference-card{margin-bottom:0}}
-@media(max-width:760px){.reference-layout{grid-template-columns:minmax(0,1fr);gap:var(--s-sm)}.reference-nav{flex-direction:row;flex-wrap:wrap;gap:6px}.reference-nav button{padding:8px 10px;font-size:.76rem}.reference-nav__favorites-slot{grid-template-rows:none;grid-template-columns:0fr;margin-bottom:0;margin-right:-6px;transition:grid-template-columns 240ms cubic-bezier(.22,.8,.25,1),margin-right 240ms cubic-bezier(.22,.8,.25,1),opacity 180ms ease,visibility 0s linear 240ms}.reference-nav__favorites-slot[data-visible=true]{grid-template-columns:1fr;margin-right:0;transition:grid-template-columns 240ms cubic-bezier(.22,.8,.25,1),margin-right 240ms cubic-bezier(.22,.8,.25,1),opacity 200ms ease 40ms,visibility 0s linear 0s}.reference-nav__favorites-inner{min-width:0;transform:scale(.94)}.reference-nav__favorites-slot[data-visible=true] .reference-nav__favorites-inner{transform:scale(1)}.reference-nav__favorites-inner>button{width:auto;white-space:nowrap}.references-view button{min-height:44px}.reference-card__toggle{flex-wrap:wrap}.reference-card__toggle small{white-space:normal}.reference-toolbar{flex-wrap:wrap}.reference-measures{grid-template-columns:repeat(2,minmax(0,1fr))}.reference-table thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}.reference-table tbody tr{display:grid;gap:6px;padding:var(--s-sm) 4px;border-bottom:1px solid var(--c-border)}.reference-table tbody th{width:100%;padding:0;border:0;grid-column:1/-1}.reference-table tbody td{padding:0;border:0}.reference-table tbody td::before{content:attr(data-label) ': ';color:var(--c-text-muted);font-size:.72rem}.reference-card--wide .reference-table tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}.reference-tools{gap:var(--s-sm)}}
+@media(max-width:760px){.reference-layout{grid-template-columns:minmax(0,1fr);gap:var(--s-sm)}.references-view button{min-height:44px}.reference-card__toggle{flex-wrap:wrap}.reference-card__toggle small{white-space:normal}.reference-toolbar{flex-wrap:wrap}.reference-measures{grid-template-columns:repeat(2,minmax(0,1fr))}.reference-table thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}.reference-table tbody tr{display:grid;gap:6px;padding:var(--s-sm) 4px;border-bottom:1px solid var(--c-border)}.reference-table tbody th{width:100%;padding:0;border:0;grid-column:1/-1}.reference-table tbody td{padding:0;border:0}.reference-table tbody td::before{content:attr(data-label) ': ';color:var(--c-text-muted);font-size:.72rem}.reference-card--wide .reference-table tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}.reference-tools{gap:var(--s-sm)}}
+
+.references-view .page-header { margin-bottom:18px }
+.reference-controls { display:flex; gap:10px; margin-bottom:18px }
+.reference-controls .page-search { flex:1 }
+.reference-select { display:none }
+.references-view .reference-expand {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  font-size:.82rem; font-weight:600; padding:0 14px; border-radius:var(--r-md); background:var(--c-surface);
+}
+.references-view .reference-expand:hover { color:var(--c-primary); border-color:var(--c-primary) }
+.reference-nav { padding:8px; gap:4px; border:1px solid var(--c-border); border-radius:var(--r-lg); background:var(--c-surface); top:84px; max-height:calc(100dvh - 104px); overflow:auto }
+.reference-nav button { display:flex; align-items:center; gap:10px; padding:10px; min-height:44px; border-color:transparent; border-radius:var(--r-md); font-size:.81rem }
+.reference-nav button svg { flex-shrink:0 }
+.reference-nav button[aria-pressed=true] { border-color:color-mix(in srgb,var(--c-primary) 45%,transparent) }
+.reference-nav__favorites-slot { margin-bottom:-4px }
+@media(min-width:761px) { .reference-layout { grid-template-columns:218px minmax(0,1fr); gap:18px } }
+@media(max-width:760px) {
+  .reference-nav { display:none }
+  .reference-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-bottom:12px }
+  .reference-controls .page-search { grid-column:1/-1 }
+  .reference-controls .reference-select { display:block; min-width:0; width:100%; min-height:44px; font-size:.83rem }
+  .references-view .reference-expand { padding:0 9px; font-size:.78rem }
+  .reference-content { padding-bottom:72px }
+}

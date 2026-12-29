@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import './pageLayout.css';
 
 interface PageHeaderProps {
-  title: string;
+  title: ReactNode;
   icon: LucideIcon;
   description?: string;
   children?: ReactNode;

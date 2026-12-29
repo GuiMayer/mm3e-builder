@@ -10,6 +10,18 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.33.0] - 2026-12-29
+
+### Changed
+
+- Redesign Resources with a compact list, detailed resource panel, character filters and mobile navigation.
+- Redesign Power Library with compact results, contextual previews and improved mobile navigation.
+- Refresh References navigation and simplify topic selection on mobile.
+
+### Fixed
+
+- Keep Power Library previews consistent with search results and make rank controls and actions accessible on narrow screens.
+
 ## [1.32.6] - 2026-12-29
 
 ### Changed

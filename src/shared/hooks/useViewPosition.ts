@@ -2,7 +2,7 @@ import { useContext, useLayoutEffect } from 'react';
 import { resolveScroll, ViewContext, type LibrarySection, type Position } from './viewSession';
 
 const landmarks = '[data-audit], [data-landmark]';
-const lists = ['power-library-results', 'power-library-profiles', 'power-library-preview', 'reference-nav'];
+const lists = ['power-library-results', 'power-library-profiles', 'power-library-preview', 'reference-nav', 'resource-list'];
 const keyOf = (el: HTMLElement) => el.dataset.audit ?? el.dataset.landmark!;
 const stickyBottom = () => Math.max(0, ...Array.from(document.querySelectorAll('.menubar, .character-tabs-shell'),
   el => el.getBoundingClientRect().bottom));
