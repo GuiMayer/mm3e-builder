@@ -315,6 +315,15 @@ summary .audit-track {
   outline: 2px solid var(--c-primary);
   outline-offset: 3px;
 }
+@media (width > 768px) {
+  /* Animate only the slot width. Keep the label aligned throughout both directions. */
+  .sheet .skill-row .cost-slot {
+    grid-template-columns: 1fr;
+  }
+  .sheet .skill-row .cost-slot > span {
+    text-align: right;
+  }
+}
 @media (max-width: 768px) {
   .sheet-audit .modal-body {
     padding: 13px;

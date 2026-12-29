@@ -10,6 +10,17 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.32.5] - 2026-12-29
+
+### Changed
+
+- Host Inter and Outfit fonts locally.
+- Update Zod, DOMPurify, i18next and uuid to patched versions.
+
+### Fixed
+
+- Smooth the opening and closing of individual Skill point costs on desktop.
+
 ## [1.32.4] - 2026-12-29
 
 ### Changed

@@ -3,13 +3,14 @@
    Industry Standard Theming via :root + data-theme
    ================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/outfit';
 
 /* ── Base Tokens (shared across all themes) ── */
 :root {
   /* Typography */
-  --f-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --f-heading: 'Outfit', 'Inter', system-ui, sans-serif;
+  --f-body: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --f-heading: 'Outfit Variable', 'Inter Variable', system-ui, sans-serif;
 
   /* Spacing Scale */
   --s-xs: 4px;
