@@ -1,3 +1,4 @@
+import { AnimatedDetails } from './AnimatedDetails';
 import { useCompactLibrary, focusLibraryPane } from './useLibraryLayout';
 import { PageSearch } from '../../shared/ui/PageHeader';
 import type { PricingStrength } from '../../shared/lib/strengthContributions';
@@ -157,7 +158,7 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
             {selected.audit.discrepancy && <p role="note" className="power-library-discrepancy">{libraryText(selected.audit.discrepancy.reason, language)}</p>}
             {selected.ruleNote && <p role="note" className="power-library-source">{libraryText(selected.ruleNote, language)}</p>}
             {selected.requiresCharacterChanges && <p role="alert" className="power-library-discrepancy">{libraryText(selected.requiresCharacterChanges, language)}</p>}
-            {selected.sourceFormula && <details className="power-library-book-reference"><summary>{t('powerLibrary.sourceFormula')}</summary><p>{selected.sourceFormula}</p></details>}
+            {selected.sourceFormula && <AnimatedDetails className="power-library-book-reference" summary={t('powerLibrary.sourceFormula')}><p>{selected.sourceFormula}</p></AnimatedDetails>}
             {allComponents.map((component, index) => {
               const definition = effects.find(effect => effect.id === component.effectId);
               const originalComponent = originalComponents[index];
@@ -180,10 +181,10 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
                 {originalComponent.choices?.map(choice => <label className="power-library-choice compact-field" key={choice.id}><span>{libraryText(choice.label, language)}</span>{choice.options ? <select className="app-select" value={component.fieldValues?.[choice.id] as string ?? ''} onChange={event => update(component.id, { fieldValues: { ...component.fieldValues, [choice.id]: event.target.value } })}><option value="">{t('builder.selectOption')}</option>{choice.options.map(option => <option key={option.value} value={option.value}>{libraryText(option.label, language)}</option>)}</select> : <input className="app-input" value={component.fieldValues?.[choice.id] as string ?? ''} onChange={event => update(component.id, { fieldValues: { ...component.fieldValues, [choice.id]: event.target.value } })}/>}</label>)}
                 {originalComponent.chooseEnhancedTrait && <LibraryEnhancedTraitEditor component={component} onChange={values => update(component.id, values)}/>}
                 {originalComponent.chooseSenses && <SenseTraitsEditor traits={component.senseTraits ?? []} onChange={senseTraits => update(component.id, { senseTraits, ranks: senseTraits.reduce((sum, trait) => sum + trait.ranks, 0) })}/>}
-                <details><summary>{t('powerLibrary.effectInfo')}</summary><EffectReference effect={definition} component={component} t={t}/></details>
+                <AnimatedDetails summary={t('powerLibrary.effectInfo')}><EffectReference effect={definition} component={component} t={t}/></AnimatedDetails>
               </article>;
             })}
-            {embedded && allComponents.length > 0 && <details className="personal-alternate"><summary>{t('personalLibrary.fullReference')}</summary><PowerCompositionPreview power={draft} strength={strengthForPower?.(draft) ?? strength} costUnit={costUnit}/></details>}
+            {embedded && allComponents.length > 0 && <AnimatedDetails className="personal-alternate" summary={t('personalLibrary.fullReference')}><PowerCompositionPreview power={draft} strength={strengthForPower?.(draft) ?? strength} costUnit={costUnit}/></AnimatedDetails>}
             {draft.alternateEffects.length > 0 && <p>{t('powerLibrary.includesAlternates', { count: draft.alternateEffects.length })}</p>}
             {!embedded && <><label className="power-library-name-option"><input className="app-checkbox" type="checkbox" checked={useName} onChange={event => setUseName(event.target.checked)}/>{t('powerLibrary.useName')}</label>
             <p className="power-library-impact">{t(draft.alternateEffects.length ? 'powerLibrary.replaceArray' : target?.kind === 'alternate' ? 'powerLibrary.replaceAlternate' : 'powerLibrary.replaceComponent')}</p></>}

@@ -1,7 +1,9 @@
+import { animatePanel } from '../../shared/ui/panelMotion';
+import { useSlidingSelection } from '../../shared/ui/useSlidingSelection';
 import { PageHeader, PageSearch } from '../../shared/ui/PageHeader';
 import { useViewState } from '../../shared/hooks/viewSession';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Activity, ChevronsDownUp, ChevronsUpDown, Dices, LayoutGrid, List, Ruler, Sparkles, Swords, BookOpen, ChevronDown, ChevronUp, ChevronRight, Star } from 'lucide-react';
 import { BASIC_CONDITIONS, COMBINED_CONDITIONS, CONDITIONS } from '../../data/conditions';
@@ -20,29 +22,27 @@ const categoryIcons = {
 
 function ReferenceGrid({ children }: { children: ReactNode }) {
   const gridRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
-    let frame = 0;
     const cards = Array.from(grid.children) as HTMLElement[];
     const update = () => {
       const masonry = getComputedStyle(grid).gridAutoRows === '1px';
-      for (const card of cards) {
-        // One-pixel tracks let the next card occupy the shorter column without
-        // stretching its neighbour. Keep DOM order and component state intact.
+      // Measure the whole grid before writing spans so neighbouring cards
+      // follow the accordion in the same frame, even during Expand all.
+      const spans = cards.map(card => {
+        if (!masonry) return '';
         const gap = parseFloat(getComputedStyle(card).marginBottom) || 0;
-        const span = Math.ceil(card.getBoundingClientRect().height + gap);
-        card.style.gridRowEnd = masonry ? `span ${span}` : '';
-      }
+        return 'span ' + Math.ceil(card.getBoundingClientRect().height + gap);
+      });
+      cards.forEach((card, index) => {
+        if (card.style.gridRowEnd !== spans[index]) card.style.gridRowEnd = spans[index];
+      });
     };
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
-    });
-    observer.observe(grid);
+    const observer = new ResizeObserver(update);
     cards.forEach(card => observer.observe(card));
     update();
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+    return () => observer.disconnect();
   }, [children]);
   return <div className="reference-grid" ref={gridRef}>{children}</div>;
 }
@@ -74,7 +74,8 @@ function ReferenceTable({ section }: { section: ReferenceSection }) {
 
 function UnitToggle({ system, onChange }: { system: MeasurementSystem; onChange: (system: MeasurementSystem) => void }) {
   const { t } = useTranslation();
-  return <fieldset className="reference-unit-toggle"><legend>{t('ref119.units')}</legend><div>{(['metric','imperial'] as const).map(unit => <button type="button" key={unit} aria-pressed={system === unit} onClick={() => onChange(unit)}>{t(`ref119.${unit}`)}</button>)}</div></fieldset>;
+  const selectionRef = useSlidingSelection<HTMLDivElement>(system);
+  return <fieldset className="reference-unit-toggle"><legend>{t('ref119.units')}</legend><div ref={selectionRef} className="sliding-selection">{(['metric','imperial'] as const).map(unit => <button type="button" key={unit} aria-pressed={system === unit} onClick={() => onChange(unit)}>{t(`ref119.${unit}`)}</button>)}</div></fieldset>;
 }
 
 function Measurements({ section, system, onSystemChange }: { section: ReferenceSection; system: MeasurementSystem; onSystemChange: (system: MeasurementSystem) => void }) {
@@ -182,7 +183,10 @@ export function ReferencesView() {
   }, [category]);
   const searching = query.trim().length > 0;
   const sections = selectReferenceSections(catalog, category, query, favorites);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const categoryRef = useSlidingSelection<HTMLElement>(searching && category !== 'favorites' ? '' : category);
   function chooseCategory(next: Category) {
+    if (next !== category || searching) requestAnimationFrame(() => animatePanel(contentRef.current));
     setCategory(next); setQuery('');
     setExpanded(new Set(next === 'all' ? [] : selectReferenceSections(catalog, next, '', favorites).map(section => section.id)));
     headerRef.current?.scrollIntoView({ block: 'start' });
@@ -226,7 +230,7 @@ export function ReferencesView() {
         {t(allOpen ? 'ref119.collapseAll' : 'ref119.expandAll')}
       </button>
     </div>
-    <div className="reference-layout"><nav className="reference-nav" aria-label={t('ref119.topics')}>
+    <div className="reference-layout"><nav ref={categoryRef} className="reference-nav sliding-selection" aria-label={t('ref119.topics')}>
       <div className="reference-nav__favorites-slot" data-visible={hasFavorites ? 'true' : 'false'} aria-hidden={!hasFavorites} inert={!hasFavorites}>
         <div className="reference-nav__favorites-inner">
           <button type="button" ref={favoriteCategoryRef} aria-pressed={category === 'favorites'} onClick={() => chooseCategory('favorites')}><Star size={16}/>{t('ref119.category.favorites')}</button>
@@ -234,7 +238,7 @@ export function ReferencesView() {
       </div>
       {baseCategories.map(item => { const Icon = categoryIcons[item]; return <button type="button" key={item} ref={item === 'quick' ? quickCategoryRef : undefined} aria-pressed={item === category && !searching} onClick={() => chooseCategory(item)}><Icon size={16}/>{t(`ref119.category.${item}`)}</button>; })}
     </nav>
-      <div className="reference-content">
+      <div ref={contentRef} className="reference-content">
         {searching && <div className="reference-toolbar"><p role="status">{t(category === 'favorites' ? 'ref119.favoriteSearchResults' : 'ref119.searchResults', { count: sections.length })}</p></div>}
         {!sections.length && <p className="reference-empty">{t(category === 'favorites' ? 'ref119.noFavoriteResults' : 'ref119.noResults')}</p>}
         <ReferenceGrid>{sections.map(section => <ReferenceCard key={section.id} section={section} open={searching ? !searchCollapsed.has(section.id) : expanded.has(section.id)} onToggle={() => toggle(section.id)} favorite={favorites.has(section.id)} onFavoriteToggle={() => toggleFavorite(section.id)}>

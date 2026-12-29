@@ -1,0 +1,13 @@
+.sliding-selection { position: relative; isolation: isolate; }
+.sliding-selection::before {
+  content: ''; position: absolute; left: 0; top: 0; pointer-events: none; z-index: -1;
+  width: var(--selection-width, 0px); height: var(--selection-height, 0px);
+  transform: translate(var(--selection-x, 0px), var(--selection-y, 0px));
+  border-radius: var(--r-sm); background: var(--c-primary-muted);
+  transition: transform 220ms ease, width 220ms ease, height 220ms ease;
+}
+.sliding-selection[data-selection-ready] > button[aria-pressed='true'] { background: transparent !important; border-color: transparent !important; }
+@media (prefers-reduced-motion: reduce) { .sliding-selection::before { transition: none; } }
+
+.roster-view-switcher.sliding-selection::before { background: var(--c-surface-elevated); }
+.reference-unit-toggle .sliding-selection::before { background: var(--c-primary-muted); box-shadow: inset 0 0 0 1px var(--c-primary); }

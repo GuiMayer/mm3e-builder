@@ -1,0 +1,5 @@
+.animated-details > summary { display:flex; align-items:center; gap:5px; cursor:pointer; list-style:none }
+.animated-details > summary::-webkit-details-marker { display:none }
+.animated-details > summary svg { flex-shrink:0; transition:transform 220ms cubic-bezier(.22,.8,.25,1) }
+.animated-details[data-expanded="true"] > summary svg { transform:rotate(90deg) }
+@media (prefers-reduced-motion: reduce) { .animated-details > summary svg { transition:none } }

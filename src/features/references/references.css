@@ -123,3 +123,14 @@
   .references-view .reference-expand { padding:0 9px; font-size:.78rem }
   .reference-content { padding-bottom:72px }
 }
+
+.reference-nav.sliding-selection { position:sticky }
+.reference-nav.sliding-selection:not([data-selection-ready])::before { opacity:0 }
+.reference-nav.sliding-selection[data-selection-ready] button[aria-pressed=true] { background:transparent }
+.reference-nav.sliding-selection::before { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-primary) 45%,transparent); border-radius:var(--r-md) }
+
+@media (prefers-reduced-motion: reduce) {
+  .references-view :is(.reference-nav__favorites-slot, .reference-card__collapse) {
+    transition-delay: 0s !important;
+  }
+}

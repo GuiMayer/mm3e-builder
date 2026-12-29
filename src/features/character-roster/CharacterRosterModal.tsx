@@ -1,3 +1,4 @@
+import { useSlidingSelection } from '../../shared/ui/useSlidingSelection';
 import { SlidersHorizontal } from 'lucide-react';
 import { ruleDifferences } from '../../shared/lib/ruleGroups';
 import { SheetRulesDialog } from '../../shared/ui/RuleEditor';
@@ -131,6 +132,7 @@ export function CharacterRosterModal({
   const removeCharacterFromGroups = useCharacterGroupsStore((s) => s.removeCharacterFromGroups);
 
   const [viewMode, setViewMode] = useState<RosterViewMode>(() => initialViewMode ?? loadRosterViewPreference());
+  const viewSelectionRef = useSlidingSelection<HTMLDivElement>(viewMode);
   const [sortMode, setSortMode] = useState<RosterSortMode>(loadRosterSortPreference);
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
@@ -1049,7 +1051,7 @@ export function CharacterRosterModal({
               </select>
             </label>
 
-            <div className="roster-view-switcher" role="group" aria-label={t('roster.viewMode')}>
+            <div ref={viewSelectionRef} className="roster-view-switcher sliding-selection" role="group" aria-label={t('roster.viewMode')}>
               <button
                 type="button"
                 aria-pressed={viewMode === 'list'}

@@ -1,3 +1,4 @@
+import { AnimatedDetails } from './AnimatedDetails';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
@@ -41,7 +42,7 @@ export function PersonalModelEditor({ model, onChange, onComposition, onSave, on
         <strong>{alternate ? `${alternate.name} · ` : ''}{label} · {component.ranks}</strong>
         <label>{t('personalLibrary.rankPolicies')}<select className="app-select" value={policy.mode} aria-label={`${t('personalLibrary.rankPolicies')}: ${alternate?.name ? `${alternate.name} · ` : ''}${label}`} onChange={event => update(component.id, { mode: event.target.value as ComponentRankPolicy['mode'] })}><option value="fixed">{t('personalLibrary.fixed')}</option><option value="scalable">{t('personalLibrary.scalable')}</option></select></label>
         {policy.mode === 'scalable' && <>{component.senseTraits?.length ? <p className="personal-notes">{t('personalLibrary.senseDerived')}</p> : <label>{t('personalLibrary.multiplier')}<NumberInput min={0} max={1000000} value={policy.multiplier} aria-label={`${t('personalLibrary.multiplier')}: ${label}`} onChange={value => update(component.id, { multiplier: value })}/></label>}
-          <details><summary>{t('personalLibrary.advanced')}</summary>
+          <AnimatedDetails summary={t('personalLibrary.advanced')}>
             {component.modifiers.map((modifier, index) => {
               const definition = effect && resolveModifierDefinition(modifier, effect, MODIFIER_DEFS).definition;
               const name = `${definition?.i18n?.[i18n.language]?.name ?? definition?.name ?? modifier.modifierId} (${index + 1})`;
@@ -49,10 +50,10 @@ export function PersonalModelEditor({ model, onChange, onComposition, onSave, on
                 {(modifier.affectedRanks !== undefined || typeof modifier.options?.affectedRanks === 'number') && coefficientRow(component.id, 'affectedRanks', modifier.instanceId!, t('personalLibrary.scaleAffected', { name }))}</div>;
             })}
             {component.senseTraits?.map((trait, index) => coefficientRow(component.id, 'senseRanks', String(index), t('personalLibrary.scaleSense', { name: `${t(`powerLibrary.sense.${trait.id}`, { defaultValue: SENSE_TRAITS.find(item => item.id === trait.id)?.label ?? trait.id })} (${index + 1})` })))}
-          </details></>}
+          </AnimatedDetails></>}
       </section>;
     })}
-    <details><summary>{t('powerLibrary.preview')}</summary><PowerCompositionPreview power={model.power}/></details>
+    <AnimatedDetails summary={t('powerLibrary.preview')}><PowerCompositionPreview power={model.power}/></AnimatedDetails>
     {(error || nameError || rankError) && <p role="alert">{t(nameError ? 'personalLibrary.invalidName' : rankError ? 'personalLibrary.invalidRank' : error!)}</p>}
     <footer><Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button onClick={() => {
       if (!model.name.trim() || model.name.trim().length > 200) { setNameError(true); return; }

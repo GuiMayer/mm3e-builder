@@ -1,3 +1,4 @@
+import { AnimatedDetails } from './AnimatedDetails';
 import type { PricingStrength } from '../../shared/lib/strengthContributions';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -73,7 +74,7 @@ export function PowerCompositionPreview({ power, strength = 0, costUnit = 'PP', 
     {power.removable && power.removable !== 'none' && <p>{t(`builder.removable.${power.removable}`)}</p>}
     {power.baseDynamic && <p>{t('rulesInfo.dynamic')}</p>}
     {group(power.components)}
-    {power.alternateEffects.map(alternate => <details key={alternate.id} className="personal-alternate"><summary>{alternate.name || t('rulesInfo.alternate')}{alternate.dynamic ? ` · ${t('rulesInfo.dynamic')}` : ''}</summary>{alternate.notes && <p className="personal-notes">{alternate.notes}</p>}{group(alternate.components)}</details>)}
+    {power.alternateEffects.map(alternate => <AnimatedDetails key={alternate.id} className="personal-alternate" summary={<>{alternate.name || t('rulesInfo.alternate')}{alternate.dynamic ? ` · ${t('rulesInfo.dynamic')}` : ''}</>}>{alternate.notes && <p className="personal-notes">{alternate.notes}</p>}{group(alternate.components)}</AnimatedDetails>)}
     {reference && <Suspense fallback={null}><PowerReferenceDialog target={reference} onClose={() => setReference(null)}/></Suspense>}
   </div>;
 }

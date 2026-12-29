@@ -1,5 +1,7 @@
+import { animatePanel } from '../../shared/ui/panelMotion';
 import { useCompactLibrary, focusLibraryPane } from './useLibraryLayout';
 import { Tooltip } from '../../shared/ui/Tooltip';
+import { useSlidingSelection } from '../../shared/ui/useSlidingSelection';
 import { PageHeader, PageSearch } from '../../shared/ui/PageHeader';
 import { useViewState, type LibrarySection } from '../../shared/hooks/viewSession';
 import { useViewPosition } from '../../shared/hooks/useViewPosition';
@@ -41,6 +43,7 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
   const resources = useResourcesStore(state => state.resources);
   const library = usePersonalLibraryStore();
   const [section, setSection] = useViewState('section', 'profiles');
+  const sectionRef = useSlidingSelection<HTMLElement>(section);
   const [pendingPower, setPendingPower] = useState<ICharacterPower | null>(null);
   const [creatingCharacter,setCreatingCharacter] = useState(false);
   const [destinationError, setDestinationError] = useState<string | null>(null);
@@ -88,12 +91,19 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
       if (text !== null) await downloadBlob(new Blob([text], { type: 'application/json' }), 'power-models-original.json');
     } catch { setError('bundle.exportError'); }
   };
+  function switchSection(value: LibrarySection) {
+    if (section === value) return;
+    setSection(value);
+    setMessage(null);
+    setError(null);
+    requestAnimationFrame(() => animatePanel(sectionRef.current?.closest('.personal-library')?.querySelector('.power-library-embedded'), 'fade'));
+  }
   const help = t(section === 'profiles' ? 'personalLibrary.profilesHelp' : section === 'characters' ? 'personalLibrary.charactersHelp' : 'personalLibrary.backupNotice');
   return <div className="personal-library">
     <PageHeader title={<>{t('personalLibrary.title')}<Tooltip content={help}>
       <button className="library-help" aria-label={help}><Info size={16}/></button>
     </Tooltip></>} icon={Grid2X2}>
-    <nav className="personal-library-tabs" aria-label={t('personalLibrary.sources')}>{(['profiles', 'characters', 'models'] as const).map(value => <button key={value} type="button" aria-pressed={section === value} onClick={() => { setSection(value); setMessage(null); setError(null); }}>{t(`personalLibrary.${value}`)}</button>)}</nav>
+    <nav ref={sectionRef} className="personal-library-tabs sliding-selection" aria-label={t('personalLibrary.sources')}>{(['profiles', 'characters', 'models'] as const).map(value => <button key={value} type="button" aria-pressed={section === value} onClick={() => switchSection(value)}>{t(`personalLibrary.${value}`)}</button>)}</nav>
     </PageHeader>
     {(error || library.error) && <div role="alert"><p>{t(error ?? library.error!)}</p>{library.error && <div className="personal-actions"><button onClick={() => { library.reload(); setError(null); }}>{t('personalLibrary.reload')}</button>{library.source !== null && <button onClick={() => void exportOriginal()}>{t('personalLibrary.exportOriginal')}</button>}</div>}</div>}
     {message && <p role="status">{t(message)}</p>}

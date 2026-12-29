@@ -10,6 +10,14 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.33.1] - 2026-12-29
+
+### Changed
+
+- Animate selection changes in the Power Library, character roster and reference unit controls.
+- Add transitions to Power Library navigation, previews and expandable details.
+- Animate reference category changes and improve accordion movement while respecting reduced-motion preferences.
+
 ## [1.33.0] - 2026-12-29
 
 ### Changed
