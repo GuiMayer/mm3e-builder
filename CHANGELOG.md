@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.32.4] - 2026-12-29
+
+### Changed
+
+- Split the Power Builder into focused components and editing hooks, sharing modifier controls across main, linked and alternate effects.
+- Add regression coverage for modifier editing and the production Power Builder workflow.
+
 ## [1.32.3] - 2026-12-29
 
 ### Changed

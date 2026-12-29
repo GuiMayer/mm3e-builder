@@ -26,6 +26,32 @@ const server = await preview({ preview: { host: '127.0.0.1', open: false } });
 const baseline = new Map();
 const url = server.resolvedUrls.local[0];
 
+async function checkBuilderEditing(page) {
+  const descriptor = page.locator('.build-descriptor-add input');
+  await descriptor.fill('Layout test');
+  await descriptor.press('Enter');
+  assert.equal(await descriptor.inputValue(), '');
+  assert.ok(await descriptor.evaluate((input) => input === document.activeElement));
+  await page.locator('.build-descriptor-tag').filter({ hasText: 'Layout test' })
+    .locator('.build-descriptor-tag-remove').click();
+
+  const modifiers = page.locator('.build-dropzone:visible .applied-mod-name');
+  const original = await modifiers.allTextContents();
+  assert.ok(original.length > 0, 'main modifiers belong inside the drop target');
+  await page.locator('.ps-alternate').first().click();
+  await page.locator('.build-dropzone:visible').waitFor();
+  const alternate = await modifiers.allTextContents();
+  await page.locator('.palette-item-add:visible:enabled').first().click();
+  assert.equal(await modifiers.count(), alternate.length + 1);
+  const base = page.locator('.ps-component').first();
+  await base.click();
+  assert.deepEqual(await modifiers.allTextContents(), original);
+  await page.locator('.ps-alternate').first().click();
+  await page.locator('.build-dropzone:visible .applied-mod-remove').last().click();
+  assert.deepEqual(await modifiers.allTextContents(), alternate);
+  await base.click();
+}
+
 async function checkNavigationAndBuilder(page, width, height, measure) {
   const menu = page.locator('.menubar');
   const toggle = page.locator('.character-tabs-collapse-toggle');
@@ -67,6 +93,7 @@ async function checkNavigationAndBuilder(page, width, height, measure) {
       'compact modifier ranks',
     );
   }
+  if (width === 1440) await checkBuilderEditing(page);
   await page.locator('.builder-close-btn').click();
   await page.locator('.builder-overlay').waitFor({ state: 'detached' });
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
@@ -172,11 +199,11 @@ async function check(theme, width, height) {
 }
 try {
   for (const [width, height] of [
+    [1440, 900],
     [1366, 768],
     [390, 844],
     [2560, 1080],
     [1280, 720],
-    [1440, 900],
     [768, 1024],
     [320, 768],
   ]) {

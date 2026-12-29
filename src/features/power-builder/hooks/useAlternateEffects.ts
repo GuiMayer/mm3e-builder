@@ -1,20 +1,8 @@
-import { useCallback } from 'react';
-import type {
-  ICharacterPower,
-  IAlternateEffect,
-  IPowerEffect,
-  ICharacterPowerComponent,
-  IModifierDef,
-} from '../../../entities/types';
+import type { ICharacterPower, IAlternateEffect, ICharacterPowerComponent } from '../../../entities/types';
 import { createId } from '../../../shared/lib/identity';
-import { addComponentModifier } from '../modifierApplication';
-import { removeComponentModifier, updateComponentModifier } from '../modifierInstances';
 
 interface UseAlternateEffectsParams {
   setPower: React.Dispatch<React.SetStateAction<ICharacterPower>>;
-  /** Needed by addModifierToAEComponent to detect power-specific mods */
-  powerDefs: IPowerEffect[];
-  modifierDefs: IModifierDef[];
   /** Read by removeAlternateEffect to clear expanded state when the open AE is deleted */
   expandedAEId: string | null;
   setExpandedAEId: (id: string | null) => void;
@@ -36,8 +24,6 @@ function getNextAlternateEffectName(alternateEffects: IAlternateEffect[]): strin
 
 export function useAlternateEffects({
   setPower,
-  powerDefs,
-  modifierDefs,
   expandedAEId,
   setExpandedAEId,
   setActiveAEComponentId,
@@ -111,116 +97,11 @@ export function useAlternateEffects({
     }));
   }
 
-  function updateAEComponent(
-    aeId: string,
-    compId: string,
-    update: Partial<ICharacterPowerComponent>
-  ) {
-    setPower((p) => ({
-      ...p,
-      alternateEffects: p.alternateEffects.map((ae) =>
-        ae.id !== aeId ? ae : {
-          ...ae,
-          components: ae.components.map((c) => c.id !== compId ? c : { ...c, ...update }),
-        }
-      ),
-    }));
-  }
-
-  const addModifierToAEComponent = useCallback((
-    aeId: string,
-    compId: string,
-    modId: string,
-    isPowerSpecific?: boolean
-  ) => {
-    setPower((p) => ({
-      ...p,
-      alternateEffects: p.alternateEffects.map((ae) =>
-        ae.id !== aeId ? ae : {
-          ...ae,
-          components: ae.components.map((comp) => {
-            if (comp.id !== compId) return comp;
-            return addComponentModifier(comp, powerDefs.find(effect => effect.id === comp.effectId), modifierDefs, modId, isPowerSpecific);
-          }),
-        }
-      ),
-    }));
-  }, [powerDefs, modifierDefs, setPower]);
-
-  function removeModifierFromAEComponent(aeId: string, compId: string, instanceKey: string) {
-    setPower((p) => ({
-      ...p,
-      alternateEffects: p.alternateEffects.map((ae) =>
-        ae.id !== aeId ? ae : {
-          ...ae,
-          components: ae.components.map((comp) =>
-            comp.id !== compId
-              ? comp
-              : removeComponentModifier(comp, instanceKey)
-          ),
-        }
-      ),
-    }));
-  }
-
-  function updateAEModifierRanks(aeId: string, compId: string, instanceKey: string, ranks: number) {
-    setPower((p) => ({
-      ...p,
-      alternateEffects: p.alternateEffects.map((ae) =>
-        ae.id !== aeId ? ae : {
-          ...ae,
-          components: ae.components.map((comp) =>
-            comp.id !== compId ? comp : updateComponentModifier(comp, instanceKey, { ranks: Math.max(1, ranks) })
-          ),
-        }
-      ),
-    }));
-  }
-
-  function updateAEModifierOption(aeId: string, compId: string, instanceKey: string, option: string) {
-    setPower((p) => ({
-      ...p,
-      alternateEffects: p.alternateEffects.map((ae) =>
-        ae.id !== aeId ? ae : {
-          ...ae,
-          components: ae.components.map((comp) =>
-            comp.id !== compId ? comp : updateComponentModifier(comp, instanceKey, { option })
-          ),
-        }
-      ),
-    }));
-  }
-
-  function updateAEModifierOptions(
-    aeId: string,
-    compId: string,
-    instanceKey: string,
-    options: Record<string, boolean | number | string>
-  ) {
-    setPower((p) => ({
-      ...p,
-      alternateEffects: p.alternateEffects.map((ae) =>
-        ae.id !== aeId ? ae : {
-          ...ae,
-          components: ae.components.map((comp) =>
-            comp.id !== compId ? comp : updateComponentModifier(comp, instanceKey, { options, ...(typeof options.affectedRanks === 'number' ? { affectedRanks: options.affectedRanks } : {}) })
-          ),
-        }
-      ),
-    }));
-  }
-
   return {
     addAlternateEffect,
     removeAlternateEffect,
     updateAlternateEffect,
     addAEComponent,
     removeAEComponent,
-    updateAEComponent,
-    addModifierToAEComponent,
-    removeModifierFromAEComponent,
-    updateAEModifierRanks,
-    updateAEModifierOption,
-    updateAEModifierOptions,
   };
 }

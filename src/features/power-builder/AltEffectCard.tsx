@@ -1,4 +1,4 @@
-import { ModifierDefinitionNotice } from '../../shared/ui/ModifierDefinitionNotice';
+import { AppliedModifiers, type ModifierEditorProps } from './components/AppliedModifiers';
 import { AfflictionConditionsEditor } from './components/AfflictionConditionsEditor';
 import { EnhancedTargetEditor } from './components/EnhancedTargetEditor';
 import { AttackSkillEditor } from './components/AttackSkillEditor';
@@ -9,28 +9,19 @@ import { ModifierDropzone } from './components/ModifierDropzone';
 import { EffectCombobox } from '../../shared/ui/EffectCombobox';
 import { Button } from '../../shared/ui/Button';
 import type { TFunction } from 'i18next';
-import type {
-  IAlternateEffect,
-  ICharacter,
-  IPowerEffect,
-  IModifierDef,
-  ICharacterPowerComponent,
-} from '../../entities/types';
+import type { IAlternateEffect, ICharacter, IPowerEffect, ICharacterPowerComponent } from '../../entities/types';
 import { NumberInput } from '../../shared/ui/NumberInput';
 import { VariableCostSelector } from './components/VariableCostSelector';
 import { ConfigurableFieldSelector } from './components/ConfigurableFieldSelector';
 import { SenseTraitsEditor } from './components/SenseTraitsEditor';
-import { ModifierParameterControls } from './components/ModifierParameterControls';
 import { EffectReference } from './components/EffectReference';
 import { MobileFold } from './components/MobilePowerRail';
 import { PowerNotesTextarea } from './components/PowerNotesTextarea';
 import { PowerLibraryButton } from '../power-library/PowerLibraryButton';
 import type { PowerLibraryTarget } from '../power-library/types';
 import { getComponentCostBreakdown } from '../../shared/lib/mathEngine';
-import { resolveModifierDefinition } from '../../shared/lib/rulesCatalog';
-import { modifierInstanceKey } from './modifierInstances';
 
-interface AltEffectCardProps {
+interface AltEffectCardProps extends ModifierEditorProps {
   associationReviewIds?: ReadonlySet<string>;
   character: ICharacter;
   strength?: number;
@@ -47,20 +38,12 @@ interface AltEffectCardProps {
   activeCompId: string;
   onSetActiveComp: (id: string) => void;
   allEffects: IPowerEffect[];
-  allModDefs: IModifierDef[];
-  genericModifierDefs: IModifierDef[];
-  modifierIncompatibilities: Record<string, string[]>;
-
   activeId: string | null;
   onUpdateAE: (u: Partial<IAlternateEffect>) => void;
   onRemoveAE: () => void;
   onAddComponent: () => void;
   onRemoveComponent: (cId: string) => void;
   onUpdateComponent: (cId: string, u: Partial<ICharacterPowerComponent>) => void;
-  onRemoveModifier: (cId: string, modId: string) => void;
-  onUpdateModifierRanks: (cId: string, modId: string, ranks: number) => void;
-  onUpdateModifierOption: (cId: string, modId: string, opt: string) => void;
-  onUpdateModifierOptions: (cId: string, modId: string, opts: Record<string, boolean | number | string>) => void;
   onInfoClick: (e: IPowerEffect) => void;
   onOpenLibrary: (target: PowerLibraryTarget) => void;
   t: TFunction;
@@ -74,7 +57,7 @@ export function AltEffectCard({
   allEffects, allModDefs, genericModifierDefs, modifierIncompatibilities,
   activeId,
   onUpdateAE, onRemoveAE, onAddComponent, onRemoveComponent, onUpdateComponent,
-  onRemoveModifier, onUpdateModifierRanks, onUpdateModifierOption, onUpdateModifierOptions,
+  onEditComponent,
   onInfoClick, onOpenLibrary, t,
 }: AltEffectCardProps) {
   const { valid, overageBy } = validation;
@@ -264,129 +247,10 @@ export function AltEffectCard({
                           {comp.modifiers.length === 0 && !activeId && (
                             <span className="dropzone-placeholder">{t('builder.dropHere')}</span>
                           )}
-                          {comp.modifiers.map((applied, modifierIndex) => {
-                            const def = effectDef
-                              ? resolveModifierDefinition(applied, effectDef, genericModifierDefs).definition
-                              : undefined;
-                            if (!def) return null;
-                            const applicationNumber = comp.modifiers.filter(modifier => modifier.modifierId === applied.modifierId).length > 1
-                              ? comp.modifiers.slice(0, modifierIndex + 1).filter(modifier => modifier.modifierId === applied.modifierId).length : undefined;
-                            // Check for incompatibilities
-                            const incompatKey = `${ae.id}:${comp.id}:${applied.modifierId}`;
-                            const conflicts = modifierIncompatibilities[incompatKey] || [];
-                            const hasIncompatibility = conflicts.length > 0;
-
-                            return (
-                              <div
-                                key={modifierInstanceKey(applied, modifierIndex)}
-                                className={`applied-mod ${def.category === 'flaw' ? 'applied-mod--flaw' : ''} ${hasIncompatibility ? 'applied-mod--incompatible' : ''}`}
-                              >
-                                <span className="applied-mod-name">{def.name}<ModifierDefinitionNotice effectId={comp.effectId} modifierId={def.id} />{applicationNumber && <small className="applied-mod-instance-number"> #{applicationNumber}</small>}</span>
-                                <ModifierParameterControls
-                                  applied={applied}
-                                  definition={def}
-                                  applicationNumber={applicationNumber}
-                                  effectRanks={Math.max(1, packageRanks ?? getComponentEffectRanks(comp, strength))}
-                                  effectAction={effectDef?.action}
-                                  onRanksChange={(value) => onUpdateModifierRanks(comp.id, modifierInstanceKey(applied, modifierIndex), value)}
-                                  onOptionsChange={(options) => onUpdateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), options)}
-                                />
-                                {def.options && def.options.length > 0 && (
-                                  <>
-                                    <select className="applied-mod-option" value={applied.option ?? ''} onChange={(e) => onUpdateModifierOption(comp.id, modifierInstanceKey(applied, modifierIndex), e.target.value)}>
-                                      <option value="">Shape...</option>
-                                      {def.options.map((opt) => <option key={opt.label} value={opt.label}>{opt.label}</option>)}
-                                    </select>
-                                    {def.id === 'area' && applied.option === 'Perception' && (
-                                      <label className="applied-mod-check"><input className="app-checkbox" type="checkbox" checked={applied.options?.includesSenseDependent === true} onChange={(e) => onUpdateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), { ...applied.options, includesSenseDependent: e.target.checked })} /> Includes Sense-Dependent</label>
-                                    )}
-                                  </>
-                                )}
-                                {def.id === 'affects_objects' && (
-                                  <label className="applied-mod-checkbox">
-                                    <input
-                                      className="app-checkbox"
-                                      type="checkbox"
-                                      checked={applied.options?.affectsOnlyObjects === true}
-                                      onChange={(e) => onUpdateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), {
-                                        ...applied.options,
-                                        affectsOnlyObjects: e.target.checked,
-                                      })}
-                                    />
-                                    {t('builder.affectsOnlyObjects')}
-                                  </label>
-                                )}
-                                {def.id === 'affects_others' && (
-                                  <label className="applied-mod-checkbox">
-                                    <input
-                                      className="app-checkbox"
-                                      type="checkbox"
-                                      checked={applied.options?.affectsOnlyOthers === true}
-                                      onChange={(e) => onUpdateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), {
-                                        ...applied.options,
-                                        affectsOnlyOthers: e.target.checked,
-                                      })}
-                                    />
-                                    {t('builder.affectsOnlyOthers')}
-                                  </label>
-                                )}
-                                {def.id === 'side_effect' && (
-                                  <label className="applied-mod-checkbox">
-                                    <input
-                                      className="app-checkbox"
-                                      type="checkbox"
-                                      checked={applied.options?.sideEffectAlways === true}
-                                      onChange={(e) => onUpdateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), {
-                                        ...applied.options,
-                                        sideEffectAlways: e.target.checked,
-                                      })}
-                                    />
-                                    {t('builder.sideEffectAlways')}
-                                  </label>
-                                )}
-                                {def.id === 'alternate_resistance' && (
-                                  <select
-                                    className="applied-mod-subtype"
-                                    value={(applied.options?.alternateResistanceCost as string) ?? 'equal'}
-                                    onChange={(e) => onUpdateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), {
-                                      ...applied.options,
-                                      alternateResistanceCost: e.target.value,
-                                    })}
-                                  >
-                                    <option value="equal">{t('builder.alternateResistanceEqual')}</option>
-                                    <option value="advantageous">{t('builder.alternateResistanceAdvantageous')}</option>
-                                  </select>
-                                )}
-                                {(def.id === 'reaction' || def.id === 'triggered') && (
-                                  <input
-                                    className="applied-mod-option"
-                                    value={(applied.options?.trigger as string) ?? ''}
-                                    onChange={(e) => onUpdateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), {
-                                      ...applied.options,
-                                      trigger: e.target.value,
-                                    })}
-                                    placeholder={t('builder.triggerPlaceholder')}
-                                    aria-label={t('builder.trigger')}
-                                  />
-                                )}
-                                {hasIncompatibility && (
-                                  <span
-                                    className="applied-mod-incompatible-warning"
-                                    title={`${t('builder.incompatibleWith')}: ${conflicts.map(id => allModDefs.find(d => d.id === id)?.name || id).join(', ')}`}
-                                  >
-                                    <AlertTriangle size={14} />
-                                  </span>
-                                )}
-                                <button
-                                  className="applied-mod-remove"
-                                  aria-label={`${t('common.remove')}: ${def.name}${applicationNumber ? ` (#${applicationNumber})` : ''}`}
-                                  onClick={() => onRemoveModifier(comp.id, modifierInstanceKey(applied, modifierIndex))}
-                                >
-                                  <X size={12} />
-                                </button>
-                              </div>
-                            );
-                          })}
+                          <AppliedModifiers comp={comp} alternateId={ae.id} effectDef={effectDef}
+                            effectRanks={Math.max(1, packageRanks ?? getComponentEffectRanks(comp, strength))}
+                            genericModifierDefs={genericModifierDefs} allModDefs={allModDefs}
+                            modifierIncompatibilities={modifierIncompatibilities} onEditComponent={onEditComponent} />
                         </ModifierDropzone>
                       </div>
                     </div>

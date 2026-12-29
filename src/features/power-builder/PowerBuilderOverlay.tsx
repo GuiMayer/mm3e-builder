@@ -1,40 +1,35 @@
-import { ModifierDefinitionNotice } from '../../shared/ui/ModifierDefinitionNotice';
-import { AfflictionConditionsEditor } from './components/AfflictionConditionsEditor';
-import { EnhancedTargetEditor } from './components/EnhancedTargetEditor';
-import { AttackSkillEditor } from './components/AttackSkillEditor';
+import { BuilderHeader } from './components/BuilderHeader';
+import { BuilderFooter } from './components/BuilderFooter';
+import { MainEffectCard } from './components/MainEffectCard';
+import { BuilderMetadata } from './components/BuilderMetadata';
+import { useComponentEditing } from './hooks/useComponentEditing';
+import { useDescriptors } from './hooks/useDescriptors';
 import { formatDiagnostic } from '../../shared/lib/formatDiagnostic';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
-import { getResourceCharacter, getResourceAttackBonus, type ResourceBuilderContext } from '../../shared/lib/resourceContext';
+import {
+  getResourceCharacter,
+  getResourceAttackBonus,
+  type ResourceBuilderContext,
+} from '../../shared/lib/resourceContext';
 import { getResourcePowerWarnings } from '../../shared/lib/resourceWarnings';
 import { lazy, useLayoutEffect, Suspense, useState, useMemo, useCallback, useId, useRef } from 'react';
 import { PowerStructure } from './PowerStructure';
 import { useStructuredBuilder, useCompactBuilder } from './hooks/useStructuredBuilder';
 import { DndContext, DragOverlay, type Announcements } from '@dnd-kit/core';
-import type {
-  ICharacterPower,
-  IModifierDef,
-  ICharacterPowerComponent,
-  IPowerEffect,
-} from '../../entities/types';
-import { getCharacterStrength, getComponentEffectRanks, getFixedPackageRanks } from '../../shared/lib/componentRanks';
+import type { ICharacterPower, IModifierDef, ICharacterPowerComponent, IPowerEffect } from '../../entities/types';
+import { getCharacterStrength } from '../../shared/lib/componentRanks';
 import { SKILL_DEFS, POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { EffectPalette, type PaletteTab } from './EffectPalette';
 import { AltEffectCard } from './AltEffectCard';
-import { useAlternateEffects } from './hooks/useAlternateEffects';
 import { usePowerDragAndDrop } from './hooks/usePowerDragAndDrop';
 import { usePowerCostCalculation } from './hooks/usePowerCostCalculation';
-import { ModifierDropzone } from './components/ModifierDropzone';
 import { MobileModifierDrawer } from './components/MobileModifierDrawer';
 import { MobileFold, MobilePowerRail } from './components/MobilePowerRail';
-import { ChevronUp, Pencil } from 'lucide-react';
-import { ModifierDrawerFAB } from './components/ModifierDrawerFAB';
-import { createId } from '../../shared/lib/identity';
 import { useMobileDrawer } from './hooks/useMobileDrawer';
 import { useDialogFocus } from '../../shared/hooks/useDialogFocus';
-import { X, Save, Plus, Zap, Info, AlertTriangle, Shield, CircleCheck } from 'lucide-react';
+import { Pencil, X, Plus, Info, AlertTriangle } from 'lucide-react';
 import { useLocalizedData } from '../../shared/hooks/useLocalizedData';
 import { useTranslation } from 'react-i18next';
-import { NumberInput } from '../../shared/ui/NumberInput';
 import { Button } from '../../shared/ui/Button';
 import { useAppDialog } from '../../shared/ui/appDialogContext';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
@@ -47,32 +42,19 @@ import type { BudgetEditTarget } from './budgetProjection';
 import { useAppStore } from '../../store/appStore';
 import { BuilderRules } from '../../shared/hooks/useValidationRules';
 import { getActiveValidationRules } from '../../shared/lib/validationRules';
-import { EffectCombobox } from '../../shared/ui/EffectCombobox';
-import { VariableCostSelector } from './components/VariableCostSelector';
 import { containsVariable } from '../../shared/lib/powerUsage';
 import type { PricingStrength } from '../../shared/lib/strengthContributions';
-import { ConfigurableFieldSelector } from './components/ConfigurableFieldSelector';
-import { SenseTraitsEditor } from './components/SenseTraitsEditor';
-import { ModifierParameterControls } from './components/ModifierParameterControls';
-import { EffectReference } from './components/EffectReference';
 import { PowerNotesTextarea } from './components/PowerNotesTextarea';
-import { PowerLibraryButton } from '../power-library/PowerLibraryButton';
 import type { PowerLibraryTarget } from '../power-library/types';
 import { applyPowerTemplate } from '../power-library/powerTemplateApplication';
 import { validatePowerForSave } from '../../shared/lib/semanticValidation';
-import { addComponentModifier } from './modifierApplication';
-import { modifierInstanceKey, removeComponentModifier, updateComponentModifier } from './modifierInstances';
 import { getBlockingPowerSaveIssues } from './powerSavePolicy';
-import { resolveModifierDefinition } from '../../shared/lib/rulesCatalog';
 import {
   collectModifierDefinitions,
   createPowerDraft,
   findModifierIncompatibilities,
   getPaletteContext,
   completedPower,
-  applyDescriptor,
-  hasDuplicateDescriptor,
-  normalizeDescriptor,
 } from './powerBuilderModel';
 import './powerBuilderOverlay.css';
 
@@ -142,12 +124,9 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   );
   const [originalPower] = useState(power);
   const cleanPower = useMemo(() => completedPower(power), [power]);
-  const [undo, setUndo] = useState<{ name: string; restore: () => void } | null>(null);
   const [paletteTab, setPaletteTab] = useState<PaletteTab>('extras');
   const [scrollPositions] = useState(() => new Map<string, number>());
-  const [descriptorInput, setDescriptorInput] = useState('');
-  const [selectedDescriptorIndex, setSelectedDescriptorIndex] = useState<number | null>(null);
-  const descriptorInputRef = useRef<HTMLInputElement>(null);
+  const descriptorEditor = useDescriptors(power, setPower);
 
   const [paletteFilter, setPaletteFilter] = useState('');
   const [paletteCollapsed, setPaletteCollapsed] = useState(false);
@@ -155,71 +134,17 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     filter: paletteFilter, tab: paletteTab, setActiveTab: setPaletteTab, scrollPositions,
     onFilterChange: (value: string) => { scrollPositions.clear(); setPaletteFilter(value); },
   };
-  const [activeComponentId, setActiveComponentId] = useState<string>(
-    power.components.find(component => component.id === initialComponentId)?.id ?? power.components[0]?.id ?? ''
-  );
+  const {
+    activeComponentId, activeAEComponentId, expandedAEId, currentAE, selectedId,
+    setActiveComponentId, setActiveAEComponentId, setExpandedAEId, selectComponent,
+    addComponent, removeComponent, updateComponent, editComponent, addModifier,
+    addAlternateEffect, updateAlternateEffect, addAEComponent, removeAlternateComponent,
+    deleteAlternate, handleAddModifierFromPalette, undo, setUndo,
+  } = useComponentEditing({ power, setPower, powerDefs, modifierDefs, equipmentMode, initialComponentId });
 
   const [effectModalPower, setEffectModalPower] = useState<IPowerEffect | null>(null);
   const [libraryTarget, setLibraryTarget] = useState<PowerLibraryTarget | null>(null);
-  // AE state: which AE card is expanded + which component within each AE is active
-  const [expandedAEId, setExpandedAEId] = useState<string | null>(() => power.alternateEffects.find(alternate => alternate.components.some(component => component.id === initialComponentId))?.id ?? null);
-  const [activeAEComponentId, setActiveAEComponentId] = useState<Record<string, string>>(() => {
-    const alternate = power.alternateEffects.find(item => item.components.some(component => component.id === initialComponentId));
-    return alternate && initialComponentId ? { [alternate.id]: initialComponentId } : {};
-  });
 
-  const descriptors = power.descriptors ?? [];
-  const normalizedDescriptorInput = normalizeDescriptor(descriptorInput);
-  const hasDescriptorConflict = hasDuplicateDescriptor(
-    descriptors,
-    normalizedDescriptorInput,
-    selectedDescriptorIndex
-  );
-  const canApplyDescriptor = Boolean(normalizedDescriptorInput) && !hasDescriptorConflict;
-
-  function focusDescriptorInput(selectText = false) {
-    requestAnimationFrame(() => {
-      descriptorInputRef.current?.focus();
-      if (selectText) descriptorInputRef.current?.select();
-    });
-  }
-
-  function selectDescriptor(index: number) {
-    setSelectedDescriptorIndex(index);
-    setDescriptorInput(descriptors[index] ?? '');
-    focusDescriptorInput(true);
-  }
-
-  function applyCurrentDescriptor() {
-    if (!canApplyDescriptor) return;
-
-    setPower((current) => ({
-      ...current,
-      descriptors: applyDescriptor(
-        current.descriptors ?? [],
-        descriptorInput,
-        selectedDescriptorIndex
-      ),
-    }));
-    setDescriptorInput('');
-    setSelectedDescriptorIndex(null);
-    focusDescriptorInput();
-  }
-
-  function removeDescriptor(index: number) {
-    setPower((current) => ({
-      ...current,
-      descriptors: (current.descriptors ?? []).filter((_, descriptorIndex) => descriptorIndex !== index),
-    }));
-
-    if (selectedDescriptorIndex === index) {
-      setSelectedDescriptorIndex(null);
-      setDescriptorInput('');
-      focusDescriptorInput();
-    } else if (selectedDescriptorIndex !== null && selectedDescriptorIndex > index) {
-      setSelectedDescriptorIndex(selectedDescriptorIndex - 1);
-    }
-  }
 
   // Mobile drawer state
   const { isOpen: drawerOpen, height: drawerHeight, openDrawer, closeDrawer, setHeight: setDrawerHeight } = useMobileDrawer();
@@ -239,21 +164,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   );
 
   // Use cost calculation hook
-  const {
-    pricing,
-    componentCosts,
-    mainCost,
-    arrayCost,
-    activationDiscount,
-    removableDiscount,
-    totalCost,
-    equipmentEPCost,
-    aeCosts,
-    aeValidations,
-    plViolation,
-    pricingDiagnostics,
-    strengthForBranch,
-  } = usePowerCostCalculation({
+  const costs = usePowerCostCalculation({
     power,
     powerDefs,
     modifierDefs,
@@ -263,7 +174,8 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     attackBonusOverride: resourceContext ? getResourceAttackBonus(resourceContext.resource, power) : undefined,
     pricingStrengthOverride: variableContext?.strength,
   });
-
+  const { pricing, componentCosts, mainCost, totalCost, equipmentEPCost, aeCosts, aeValidations,
+    plViolation, pricingDiagnostics, strengthForBranch, removableDiscount } = costs;
   const semanticWarnings = useMemo(
     () => validatePowerForSave(power, validationRules, {
       powerDefs,
@@ -304,209 +216,18 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
   // Selected target for the mobile palette action
   const fabContextLabel = paletteContext.fabLabel;
-
-  // Define addModifierToComponent before using it in hooks
-  const addModifierToComponent = useCallback(
-    (componentId: string, modId: string, isPowerSpecific?: boolean) => {
-      // Intercept 'removable' — it's a power-level flaw, not a component modifier
-      // In equipment mode, removable is not available (EP system handles it)
-      if (modId === 'removable') {
-        if (equipmentMode) return; // Silently ignore in equipment mode
-        // Toggle: if already removable, upgrade to easily_removable, then back to none
-        setPower((p) => {
-          const current = p.removable ?? 'none';
-          const next = current === 'none' ? 'removable'
-            : current === 'removable' ? 'easily_removable'
-            : 'none';
-          return { ...p, removable: next };
-        });
-        return;
-      }
-
-      setPower((p) => ({
-        ...p,
-        components: p.components.map(comp => comp.id === componentId
-          ? addComponentModifier(comp, powerDefs.find(effect => effect.id === comp.effectId), modifierDefs, modId, isPowerSpecific)
-          : comp),
-      }));
-    },
-    [equipmentMode, modifierDefs, powerDefs]
-  );
-
-  // ── AE CRUD — delegado ao hook useAlternateEffects ──
-  const {
-    addAlternateEffect,
-    removeAlternateEffect,
-    updateAlternateEffect,
-    addAEComponent,
-    removeAEComponent,
-    updateAEComponent,
-    addModifierToAEComponent,
-    removeModifierFromAEComponent,
-    updateAEModifierRanks,
-    updateAEModifierOption,
-    updateAEModifierOptions,
-  } = useAlternateEffects({
-    setPower,
-    powerDefs,
-    modifierDefs,
-    expandedAEId,
-    setExpandedAEId,
-    setActiveAEComponentId,
-  });
-
   // Use drag-and-drop hook
   const { sensors, activeId, activeDrag, collisionDetection, handleDragStart, handleDragEnd, handleDragCancel } = usePowerDragAndDrop({
     powerDefs, modifierDefs,
     onDropToComponent: (id, modifierId, specific) => {
-      setActiveComponentId(id); setExpandedAEId(null);
-      addModifierToComponent(id, modifierId, specific);
+      selectComponent(id, null);
+      addModifier(id, modifierId, specific);
     },
     onDropToAEComponent: (aeId, id, modifierId, specific) => {
-      setExpandedAEId(aeId); setActiveAEComponentId((current) => ({ ...current, [aeId]: id }));
-      if (modifierId === 'removable') addModifierToComponent(id, modifierId, specific);
-      else addModifierToAEComponent(aeId, id, modifierId, specific);
+      selectComponent(id, aeId);
+      addModifier(id, modifierId, specific, aeId);
     },
   });
-
-  const handleAddModifierFromPalette = useCallback((modId: string, isPowerSpecific?: boolean) => {
-    // Intercept 'removable' — power-level flaw, not per-component
-    // In equipment mode, removable is not available
-    if (modId === 'removable') {
-      if (equipmentMode) return; // Silently ignore in equipment mode
-      setPower((p) => {
-        const current = p.removable ?? 'none';
-        const next = current === 'none' ? 'removable'
-          : current === 'removable' ? 'easily_removable'
-          : 'none';
-        return { ...p, removable: next };
-      });
-      return;
-    }
-
-    // Palette serves the AE context when an AE card is expanded
-    if (expandedAEId !== null) {
-      const ae = power.alternateEffects.find((a) => a.id === expandedAEId);
-      const compId = activeAEComponentId[expandedAEId] ?? ae?.components[0]?.id;
-      if (!compId) return;
-      addModifierToAEComponent(expandedAEId, compId, modId, isPowerSpecific);
-      return;
-    }
-    if (!activeComponentId) return;
-    addModifierToComponent(activeComponentId, modId, isPowerSpecific);
-  }, [equipmentMode, expandedAEId, power.alternateEffects, activeAEComponentId, activeComponentId, addModifierToComponent, addModifierToAEComponent]);
-
-  function removeModifier(componentId: string, instanceKey: string) {
-    setPower((p) => ({
-      ...p,
-      components: p.components.map((comp) =>
-        comp.id !== componentId
-          ? comp
-          : removeComponentModifier(comp, instanceKey)
-      ),
-    }));
-  }
-
-  function updateModifierRanks(componentId: string, instanceKey: string, ranks: number) {
-    setPower((p) => ({
-      ...p,
-      components: p.components.map((comp) =>
-        comp.id !== componentId
-          ? comp
-          : updateComponentModifier(comp, instanceKey, { ranks: Math.max(1, ranks) })
-      ),
-    }));
-  }
-
-  function updateModifierOption(componentId: string, instanceKey: string, option: string) {
-    setPower((p) => ({
-      ...p,
-      components: p.components.map((comp) =>
-        comp.id !== componentId
-          ? comp
-          : updateComponentModifier(comp, instanceKey, { option })
-      ),
-    }));
-  }
-
-  function updateModifierOptions(componentId: string, instanceKey: string, options: Record<string, boolean | number | string>) {
-    setPower((p) => ({
-      ...p,
-      components: p.components.map((comp) =>
-        comp.id !== componentId
-          ? comp
-          : updateComponentModifier(comp, instanceKey, { options, ...(typeof options.affectedRanks === 'number' ? { affectedRanks: options.affectedRanks } : {}) })
-      ),
-    }));
-  }
-
-  function addComponent() {
-    const newComp: ICharacterPowerComponent = {
-      id: createId(),
-      effectId: '',
-      ranks: 1,
-      modifiers: [],
-      fieldValues: {},
-    };
-    setPower((p) => ({ ...p, components: [...p.components, newComp] }));
-    setExpandedAEId(null);
-    setActiveComponentId(newComp.id);
-  }
-
-  function rememberComponent(rows: ICharacterPowerComponent[], id: string, parent: string | null) {
-    const index = rows.findIndex(row => row.id === id);
-    const removed = rows[index];
-    if (!removed || rows.length < 2) return;
-    const insert = (components: ICharacterPowerComponent[]) =>
-      [...components.slice(0, index), removed, ...components.slice(index)];
-    setUndo({
-      name: powerDefs.find(def => def.id === removed.effectId)?.name ?? t('builder.componentNumber', { n: index + 1 }),
-      restore: () => {
-        setPower(prev => parent ? {
-          ...prev, alternateEffects: prev.alternateEffects.map(ae =>
-            ae.id === parent ? { ...ae, components: insert(ae.components) } : ae),
-        } : { ...prev, components: insert(prev.components) });
-        selectComponent(id, parent);
-      },
-    });
-  }
-
-  function deleteAlternate(index: number) {
-    const removed = power.alternateEffects[index];
-    const selected = activeAEComponentId[removed.id] ?? removed.components[0]?.id;
-    const baseDynamic = power.baseDynamic;
-    setUndo({
-      name: removed.name || 'AE ' + (index + 1),
-      restore: () => {
-        setPower(prev => ({
-          ...prev,
-          baseDynamic: removed.dynamic && !prev.alternateEffects.some(a => a.dynamic) ? baseDynamic : prev.baseDynamic,
-          alternateEffects: [...prev.alternateEffects.slice(0, index), removed, ...prev.alternateEffects.slice(index)],
-        }));
-        selectComponent(selected, removed.id);
-      },
-    });
-    removeAlternateEffect(removed.id);
-  }
-
-  function removeComponent(componentId: string) {
-    if (power.components.length <= 1) return;
-    rememberComponent(power.components, componentId, null);
-    const remaining = power.components.filter((c) => c.id !== componentId);
-    setPower((p) => ({ ...p, components: remaining }));
-    if (activeComponentId === componentId) {
-      setActiveComponentId(remaining[0]?.id ?? '');
-    }
-  }
-
-  function updateComponent(componentId: string, update: Partial<ICharacterPowerComponent>) {
-    setPower((p) => ({
-      ...p,
-      components: p.components.map((c) =>
-        c.id === componentId ? { ...c, ...update } : c
-      ),
-    }));
-  }
 
   async function handleSave(apply = false) {
     if (!cleanPower.components.length) {
@@ -574,7 +295,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
   const activeMod = activeDrag?.modifier;
   async function requestClose() {
-    const pendingText = descriptorInput.trim() && descriptorInput !== descriptors[selectedDescriptorIndex ?? -1];
+    const pendingText = descriptorEditor.hasPendingText;
     if ((pendingText || JSON.stringify(originalPower) !== JSON.stringify(power)) && !await dialog.confirm({
       title: t('builder.discardTitle'), message: t('builder.discardBody'),
       cancelLabel: t('builder.keepEditing'), confirmLabel: t('builder.discard'), danger: true,
@@ -583,15 +304,6 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   }
   useDialogFocus(overlayRef, true, requestClose, !activeId);
   const hasEffect = power.components.some((c) => c.effectId !== '');
-  const currentAE = power.alternateEffects.find(ae => ae.id === expandedAEId);
-  const selectedId = currentAE
-    ? activeAEComponentId[currentAE.id] ?? currentAE.components[0]?.id ?? ''
-    : activeComponentId;
-  function selectComponent(id: string, parent: string | null) {
-    setExpandedAEId(parent);
-    if (parent) setActiveAEComponentId(prev => ({ ...prev, [parent]: id }));
-    else setActiveComponentId(id);
-  }
   useLayoutEffect(() => {
     if (!isMobile) return;
     const root = overlayRef.current;
@@ -661,33 +373,13 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     onAddAlternate={() => { addAlternateEffect(); closeDrawer(); }} dynamicControl={dynamicControl} />;
   const hasWarnings = saveError || resourceWarnings.length || plViolation || semanticWarnings.length
     || pricingDiagnostics.length || aeValidations.some(item => !item.valid);
+  const modifierEditor = { allModDefs, genericModifierDefs: modifierDefs, modifierIncompatibilities, onEditComponent: editComponent };
   return (
     <BuilderRules.Provider value={validationRules}>
     <div ref={overlayRef} className="builder-overlay" data-structured={desktop || undefined} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-history-shortcuts-disabled>
       <DndContext sensors={sensors} collisionDetection={collisionDetection} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel} accessibility={{ announcements, screenReaderInstructions: { draggable: t('builder.dragInstructions') } }}>
-        {/* Top Bar */}
-        <div className="builder-topbar">
-          <h2 id={titleId} className="builder-topbar-title">
-            <Zap size={18} /> {variableContext ? t('variableReserve.editTitle', { name: variableContext.name }) : t('builder.title')}
-          </h2>
-          <div className="builder-topbar-actions">
-            <button
-              className="builder-action-btn builder-save-btn"
-              onClick={() => void handleSave()}
-              disabled={!hasEffect}
-            >
-              <Save size={14} /> {t('builder.save')}
-            </button>
-            {variableContext?.onApply && <button type="button" className="builder-action-btn builder-save-btn"
-              onClick={() => void handleSave(true)} disabled={!hasEffect || totalCost > variableContext.budget}>
-              {t('variableReserve.saveAndApply')}
-            </button>}
-            {!hasEffect && <span className="builder-save-hint">{t('builder.selectEffectToSave')}</span>}
-            <button className="builder-action-btn builder-close-btn" onClick={requestClose}>
-              <X size={14} /> {t('builder.close')}
-            </button>
-          </div>
-        </div>
+        <BuilderHeader titleId={titleId} variableContext={variableContext} hasEffect={hasEffect}
+          totalCost={totalCost} handleSave={handleSave} requestClose={requestClose} />
 
         {isMobile && <MobilePowerRail
           components={currentAE?.components ?? power.components} effects={powerDefs}
@@ -715,118 +407,9 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
           {/* Main: Build Workspace */}
           <div className="builder-workspace" ref={workspace}>
-            <MobileFold mobile={isMobile} label={<><Pencil size={15} /><span>{power.name || t('builder.powerName')}
-              <small>{[...descriptors, power.activation
-                ? t(power.activation === 'move' ? 'rulesInfo.action.move' : 'rulesInfo.action.standard')
-                : t('builder.activation') + ': ' + t('builder.noActivation')].join(' · ')}</small></span></>}>
-            <div className="builder-meta">
-            {/* Power Name + Removable badge */}
-            <div className="build-section">
-              <label className="build-label">{t('builder.powerName')}</label>
-              <div className="build-name-row">
-                    <input
-                  className="build-input"
-                  value={power.name}
-                  onChange={(e) => setPower((p) => ({ ...p, name: e.target.value }))}
-                  placeholder={t('builder.powerNamePlaceholder')}
-                    />
-                <select className="build-input build-input--small" value={power.activation ?? ''}
-                  onChange={(e) => setPower((current) => ({ ...current, activation: e.target.value === 'move' || e.target.value === 'standard' ? e.target.value : undefined }))}
-                  aria-label={t('builder.activation')}>
-                  <option value="">{t('builder.activation')}: {t('builder.noActivation')}</option>
-                  <option value="move">{t('rulesInfo.action.move')} (−1 {costUnit})</option>
-                  <option value="standard">{t('rulesInfo.action.standard')} (−2 {costUnit})</option>
-                </select>
-                {!equipmentMode && (power.removable === 'removable' || power.removable === 'easily_removable') && (
-                  <span
-                    className="build-removable-badge"
-                    title={t(`builder.removable.${power.removable}_hint`)}
-                    onClick={() => {
-                      // Click cycles: removable → easily_removable → none
-                      setPower((p) => ({
-                        ...p,
-                        removable: p.removable === 'removable' ? 'easily_removable' : 'none',
-                      }));
-                    }}
-                  >
-                    <Shield size={12} />
-                    {t(`builder.removable.${power.removable}`)}
-                    <button
-                      className="build-removable-badge-remove"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setPower((p) => ({ ...p, removable: 'none' }));
-                      }}
-                      title={t('builder.removable.remove')}
-                    >
-                      <X size={10} />
-                    </button>
-                  </span>
-                )}
-              </div>
-              {!equipmentMode && removableDiscount > 0 && (
-                <span className="build-removable-discount">
-                  −{removableDiscount} PP {t('builder.removable.from')} {mainCost} PP
-                </span>
-              )}
-            </div>
-
-            {/* Power Descriptors */}
-            <div className="build-section">
-              <label className="build-label">{t('builder.descriptors')}</label>
-              <div className="build-descriptor-tags">
-                {descriptors.map((desc, idx) => (
-                  <div
-                    key={`${desc}-${idx}`}
-                    className={`build-descriptor-tag${selectedDescriptorIndex === idx ? ' build-descriptor-tag--selected' : ''}`}
-                  >
-                    <button
-                      type="button"
-                      className="build-descriptor-tag-select"
-                      onClick={() => selectDescriptor(idx)}
-                      aria-pressed={selectedDescriptorIndex === idx}
-                    >
-                      {desc}
-                    </button>
-                    <button
-                      type="button"
-                      className="build-descriptor-tag-remove"
-                      onClick={() => removeDescriptor(idx)}
-                      title={t('builder.removeDescriptor')}
-                      aria-label={`${t('builder.removeDescriptor')}: ${desc}`}
-                    >
-                      <X size={10} />
-                    </button>
-                  </div>
-                ))}
-                <div className="build-descriptor-add">
-                <input
-                  ref={descriptorInputRef}
-                  className="build-input"
-                  value={descriptorInput}
-                  onChange={(e) => setDescriptorInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-                      e.preventDefault();
-                      applyCurrentDescriptor();
-                    }
-                  }}
-                  placeholder={t('builder.descriptorsPlaceholder')}
-                  aria-label={t('builder.descriptors')}
-                />
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={applyCurrentDescriptor}
-                    disabled={!canApplyDescriptor}
-                  >
-                    {selectedDescriptorIndex === null ? t('common.add') : t('common.edit')}
-                  </Button>
-                </div>
-              </div>
-            </div>
-            </div>
-            </MobileFold>
+            <BuilderMetadata power={power} setPower={setPower} descriptorEditor={descriptorEditor}
+              costUnit={costUnit} equipmentMode={equipmentMode} removableDiscount={removableDiscount}
+              mainCost={mainCost} isMobile={isMobile} />
             {desktop && <div className="builder-path">
               <span>{power.name || t('powers.unnamed')}</span>
               <span aria-hidden="true">›</span>
@@ -849,303 +432,16 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               )}
 
               {power.components.map((comp, idx) => {
-                const effectDef = powerDefs.find((d) => d.id === comp.effectId);
-                const packageRanks = getFixedPackageRanks(effectDef, comp.variableCostOption);
-                const costInfo = componentCosts[idx];
                 const isActive = comp.id === activeComponentId;
                 if (structured && !isActive) return null;
-
-                return (
-                  <div
-                    key={comp.id}
-                    className={`component-card ${isActive ? 'component-card--active' : ''}`}
-                    onClick={() => selectComponent(comp.id, null)}
-                  >
-                    {/* Component header */}
-                    <div className="component-header">
-                      <span className="component-label">
-                        {idx === 0
-                          ? (power.alternateEffects.length > 0 ? t('builder.baseEffect') : t('builder.mainEffect'))
-                          : t('builder.linkedComponent', { n: idx + 1 })}
-                      </span>
-                      <PowerLibraryButton targetLabel={idx === 0 ? t('builder.baseEffect') : t('builder.linkedComponent', { n: idx + 1 })}
-                        label={variableContext && idx === 0 ? t('variableReserve.library') : isMobile ? t('nav.powerLibraryCompact') : undefined}
-                        onClick={() => setLibraryTarget({ kind: 'component', componentId: comp.id })}/>
-                      {costInfo.total > 0 && (
-                        <span className="component-cost">{costInfo.total} {costUnit}</span>
-                      )}
-                      {power.components.length > 1 && (
-                        <button
-                          className="component-remove"
-                          onClick={(e) => { e.stopPropagation(); removeComponent(comp.id); }}
-                          title={t('builder.removeComponent')}
-                        >
-                          <X size={12} />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className={`build-effect-layout ${effectDef ? 'build-effect-layout--with-reference' : ''}`}>
-                      <div className="build-effect-controls">
-                        {/* Effect selector with search */}
-                        <div className="build-row build-effect-selector-row" style={{ alignItems: 'flex-end' }}>
-                          <div className="build-section build-section--flex">
-                            <EffectCombobox
-                              value={comp.effectId}
-                              onChange={(effectId) => updateComponent(comp.id, {
-                                effectId,
-                                ranks: 1,
-                                variableCostOption: undefined,
-                                enhancedTarget: undefined,
-                                fieldValues: {},
-                                senseTraits: effectId === 'senses' ? [] : undefined,
-                              })}
-                              allEffects={powerDefs}
-                              t={t}
-                              onInfo={(e) => setEffectModalPower(e)}
-                            />
-                          </div>
-                          <div className="build-section">
-                            <label className="build-label">{t('builder.ranks')}</label>
-                            <NumberInput
-                              variant="small"
-                              className="build-input build-input--small"
-                              aria-label={t('builder.ranks')} value={packageRanks ?? comp.ranks}
-                              onChange={(value) =>
-                                updateComponent(comp.id, {
-                                  ranks: Math.max(1, value),
-                                })
-                              }
-                              onClick={(e) => e.stopPropagation()}
-                              min={1}
-                              disabled={effectDef?.variableCost?.costType === 'flat'}
-                            />
-                          </div>
-                        </div>
-
-                        {comp.effectId === 'enhanced-trait' && <EnhancedTargetEditor reviewAssociation={associationReviewIds.has(comp.id)} component={comp} character={character} onChange={update => updateComponent(comp.id, update)} />}
-                        {effectDef?.variableCost && comp.effectId !== 'enhanced-trait' && (
-                          <div onClick={(e) => e.stopPropagation()}>
-                            <VariableCostSelector
-                              options={effectDef.variableCost.options}
-                              costType={effectDef.variableCost.costType}
-                              selected={comp.variableCostOption}
-                              onChange={(optionName) => updateComponent(comp.id, {
-                                variableCostOption: optionName,
-                                ...(effectDef.variableCost?.costType === 'flat' ? { ranks: 1 } : {}),
-                              })}
-                              t={t}
-                              name={`variable-cost-${comp.id}`}
-                            />
-                          </div>
-                        )}
-
-                        {effectDef?.configurableFields && effectDef.configurableFields.length > 0 && (
-                          <div onClick={(e) => e.stopPropagation()}>
-                            <ConfigurableFieldSelector
-                              fields={effectDef.configurableFields}
-                              values={comp.fieldValues || {}}
-                              onChange={(fieldId, value) => updateComponent(comp.id, {
-                                fieldValues: { ...(comp.fieldValues || {}), [fieldId]: value },
-                              })}
-                              t={t}
-                            />
-                          </div>
-                        )}
-                        {comp.fieldValues?.attackSkill && <AttackSkillEditor component={comp} character={character} onChange={fieldValues=>updateComponent(comp.id,{fieldValues})}/>}
-                        {comp.effectId === 'affliction' && <AfflictionConditionsEditor component={comp} onChange={fieldValues => updateComponent(comp.id, { fieldValues })} />}
-                        {comp.effectId === 'senses' && comp.senseTraits !== undefined && (
-                          <SenseTraitsEditor traits={comp.senseTraits} onChange={(senseTraits) => updateComponent(comp.id, { senseTraits, ranks: senseTraits.reduce((sum, trait) => sum + trait.ranks, 0) })} />
-                        )}
-
-                        {/* Modifier dropzone */}
-                        <div className="build-section" onClick={(e) => e.stopPropagation()}>
-                          <label className="build-label">{t(isMobile ? 'builder.modifierPanel' : 'builder.modifiers')}</label>
-                          <ModifierDropzone componentId={comp.id} effectId={comp.effectId} label={effectDef?.name ?? t('builder.mainEffect')}>
-                            {comp.modifiers.length === 0 && !activeId && (
-                              <span className="dropzone-placeholder">{t(comp.effectId ? 'builder.dropHere' : 'builder.chooseEffectForModifiers')}</span>
-                            )}
-                            {comp.modifiers.map((applied, modifierIndex) => {
-                              const def = effectDef
-                                ? resolveModifierDefinition(applied, effectDef, modifierDefs).definition
-                                : undefined;
-                              if (!def) return null;
-
-                              const applicationNumber = comp.modifiers.filter(modifier => modifier.modifierId === applied.modifierId).length > 1
-                                ? comp.modifiers.slice(0, modifierIndex + 1).filter(modifier => modifier.modifierId === applied.modifierId).length : undefined;
-                              // Check for incompatibilities
-                              const incompatKey = `${comp.id}:${applied.modifierId}`;
-                              const conflicts = modifierIncompatibilities[incompatKey] || [];
-                              const hasIncompatibility = conflicts.length > 0;
-
-                              return (
-                                <div
-                                  key={modifierInstanceKey(applied, modifierIndex)}
-                                  className={`applied-mod ${def.category === 'flaw' ? 'applied-mod--flaw' : ''} ${applied.isPowerSpecific ? 'applied-mod--specific' : ''} ${hasIncompatibility ? 'applied-mod--incompatible' : ''}`}
-                                >
-                                  <span className="applied-mod-name">{def.name}<ModifierDefinitionNotice effectId={comp.effectId} modifierId={def.id} />{applicationNumber && <small className="applied-mod-instance-number"> #{applicationNumber}</small>}</span>
-                                  <ModifierParameterControls
-                                    applied={applied}
-                                    definition={def}
-                                    applicationNumber={applicationNumber}
-                                    effectRanks={Math.max(1, packageRanks ?? getComponentEffectRanks(comp, getCharacterStrength(character)))}
-                                    effectAction={effectDef?.action}
-                                    onRanksChange={(value) => updateModifierRanks(comp.id, modifierInstanceKey(applied, modifierIndex), value)}
-                                    onOptionsChange={(options) => updateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), options)}
-                                  />
-                                  {/* Sub-option dropdown */}
-                                  {def.options && def.options.length > 0 && (
-                                    <>
-                                      <select
-                                        className="applied-mod-option"
-                                        value={applied.option ?? ''}
-                                        onChange={(e) => updateModifierOption(comp.id, modifierInstanceKey(applied, modifierIndex), e.target.value)}
-                                      >
-                                        <option value="">Shape...</option>
-                                        {def.options.map((opt) => <option key={opt.label} value={opt.label}>{opt.label}</option>)}
-                                      </select>
-                                      {def.id === 'area' && applied.option === 'Perception' && (
-                                        <label className="applied-mod-check"><input className="app-checkbox" type="checkbox" checked={applied.options?.includesSenseDependent === true} onChange={(e) => updateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), { ...applied.options, includesSenseDependent: e.target.checked })} /> Includes Sense-Dependent</label>
-                                      )}
-                                    </>
-                                  )}
-                                  {/* Conditional checkbox for Affects Objects */}
-                                  {def.id === 'affects_objects' && (
-                                    <label className="applied-mod-checkbox">
-                                      <input
-                                        className="app-checkbox"
-                                        type="checkbox"
-                                        checked={applied.options?.affectsOnlyObjects === true}
-                                        onChange={(e) => {
-                                          const newOptions = {
-                                            ...applied.options,
-                                            affectsOnlyObjects: e.target.checked,
-                                          };
-                                          updateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), newOptions);
-                                        }}
-                                      />
-                                      {t('builder.affectsOnlyObjects')}
-                                    </label>
-                                  )}
-                                  {def.id === 'affects_others' && (
-                                    <label className="applied-mod-checkbox">
-                                      <input
-                                        className="app-checkbox"
-                                        type="checkbox"
-                                        checked={applied.options?.affectsOnlyOthers === true}
-                                        onChange={(e) => {
-                                          updateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), {
-                                            ...applied.options,
-                                            affectsOnlyOthers: e.target.checked,
-                                          });
-                                        }}
-                                      />
-                                      {t('builder.affectsOnlyOthers')}
-                                    </label>
-                                  )}
-                                  {def.id === 'side_effect' && (
-                                    <label className="applied-mod-checkbox">
-                                      <input
-                                        className="app-checkbox"
-                                        type="checkbox"
-                                        checked={applied.options?.sideEffectAlways === true}
-                                        onChange={(e) => {
-                                          updateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), {
-                                            ...applied.options,
-                                            sideEffectAlways: e.target.checked,
-                                          });
-                                        }}
-                                      />
-                                      {t('builder.sideEffectAlways')}
-                                    </label>
-                                  )}
-                                  {def.id === 'alternate_resistance' && (
-                                    <select
-                                      className="applied-mod-subtype"
-                                      value={(applied.options?.alternateResistanceCost as string) ?? 'equal'}
-                                      onChange={(e) => {
-                                        updateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), {
-                                          ...applied.options,
-                                          alternateResistanceCost: e.target.value,
-                                        });
-                                      }}
-                                    >
-                                      <option value="equal">{t('builder.alternateResistanceEqual')}</option>
-                                      <option value="advantageous">{t('builder.alternateResistanceAdvantageous')}</option>
-                                    </select>
-                                  )}
-                                  {(def.id === 'reaction' || def.id === 'triggered') && (
-                                    <input
-                                      className="applied-mod-option"
-                                      value={(applied.options?.trigger as string) ?? ''}
-                                      onChange={(e) => {
-                                        updateModifierOptions(comp.id, modifierInstanceKey(applied, modifierIndex), {
-                                          ...applied.options,
-                                          trigger: e.target.value,
-                                        });
-                                      }}
-                                      placeholder={t('builder.triggerPlaceholder')}
-                                      aria-label={t('builder.trigger')}
-                                    />
-                                  )}
-                                  {hasIncompatibility && (
-                                    <span
-                                      className="applied-mod-incompatible-warning"
-                                      title={`${t('builder.incompatibleWith')}: ${conflicts.map(id => allModDefs.find(d => d.id === id)?.name || id).join(', ')}`}
-                                    >
-                                      <AlertTriangle size={14} />
-                                    </span>
-                                  )}
-                                  <button
-                                    className="applied-mod-remove"
-                                    aria-label={`${t('common.remove')}: ${def.name}${applicationNumber ? ` (#${applicationNumber})` : ''}`}
-                                    onClick={() => removeModifier(comp.id, modifierInstanceKey(applied, modifierIndex))}
-                                  >
-                                    <X size={12} />
-                                  </button>
-                                </div>
-                              );
-                            })}
-                          </ModifierDropzone>
-                        </div>
-
-                        {/* Cost breakdown for this component */}
-                        {costInfo.breakdown && costInfo.total > 0 && (
-                          <div className="component-breakdown">
-                            {costInfo.breakdown.rankGroups.map((group, groupIndex) => (
-                              <span key={`${group.fromRank}-${group.toRank}`} className={group.isFractional ? 'fractional-cost-line' : undefined}>
-                                {effectDef?.variableCost?.costType === 'flat'
-                                  ? `${costInfo.breakdown?.selectedVariableCost ?? effectDef?.name ?? comp.effectId}: `
-                                  : `R${group.fromRank}${group.toRank > group.fromRank ? `–${group.toRank}` : ''}: `}
-                                {group.isFractional ? (
-                                  <>
-                                    <span className="fractional-cost-badge">1 {costUnit} / {group.ranksPerPP} ranks</span>
-                                    {' '}× {group.rankCount} = {group.subtotal} {costUnit}
-                                  </>
-                                ) : (
-                                  <>{group.costPerRank} {costUnit}/rank × {group.rankCount} = {group.subtotal} {costUnit}</>
-                                )}
-                                {groupIndex < costInfo.breakdown!.rankGroups.length - 1 ? ' + ' : ''}
-                              </span>
-                            ))}
-                            {costInfo.breakdown.flatCost !== 0 && (
-                              <span>{costInfo.breakdown.rankGroups.length > 0 ? ' + ' : ''}{costInfo.breakdown.flatCost} flat</span>
-                            )}
-                            {(costInfo.breakdown.rankGroups.length !== 1
-                              || costInfo.breakdown.flatCost !== 0
-                              || costInfo.breakdown.total !== costInfo.breakdown.rankCost) && (
-                              <span>{' = '}<strong>{costInfo.breakdown.total} {costUnit}</strong></span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                      {effectDef && <MobileFold mobile={isMobile} label={<><Info size={15} />{t('builder.effectReference')}</>}>
-                        <EffectReference effect={effectDef} component={comp} t={t} />
-                      </MobileFold>}
-
-                    </div>
-                  </div>
-                );
+                return <MainEffectCard key={comp.id} comp={comp} idx={idx}
+                  costInfo={componentCosts[idx]} costUnit={costUnit} character={character}
+                  powerDefs={powerDefs} modifierEditor={modifierEditor} isActive={isActive}
+                  isMobile={isMobile} activeId={activeId} reviewAssociation={associationReviewIds.has(comp.id)}
+                  hasAlternates={power.alternateEffects.length > 0} canRemove={power.components.length > 1}
+                  variable={!!variableContext} setLibraryTarget={setLibraryTarget} setEffectModalPower={setEffectModalPower}
+                  onSelect={() => selectComponent(comp.id, null)} onRemove={() => removeComponent(comp.id)}
+                  onUpdate={fields => updateComponent(comp.id, fields)} />;
               })}
             </div>}
 
@@ -1198,26 +494,14 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                   activeCompId={activeAEComponentId[ae.id] ?? ae.components[0]?.id ?? ''}
                   onSetActiveComp={(compId) => setActiveAEComponentId((prev) => ({ ...prev, [ae.id]: compId }))}
                   allEffects={powerDefs}
-                  allModDefs={allModDefs}
-                  genericModifierDefs={modifierDefs}
-                  modifierIncompatibilities={modifierIncompatibilities}
+                  {...modifierEditor}
 
                   activeId={activeId}
                   onUpdateAE={(update) => updateAlternateEffect(ae.id, update)}
                   onRemoveAE={() => deleteAlternate(aeIdx)}
                   onAddComponent={() => addAEComponent(ae.id)}
-                  onRemoveComponent={(cId) => {
-                    rememberComponent(ae.components, cId, ae.id);
-                    if (ae.components.length > 1 && cId === (activeAEComponentId[ae.id] ?? ae.components[0]?.id)) {
-                      selectComponent(ae.components.find(c => c.id !== cId)!.id, ae.id);
-                    }
-                    removeAEComponent(ae.id, cId);
-                  }}
-                  onUpdateComponent={(cId, upd) => updateAEComponent(ae.id, cId, upd)}
-                  onRemoveModifier={(cId, modId) => removeModifierFromAEComponent(ae.id, cId, modId)}
-                  onUpdateModifierRanks={(cId, modId, ranks) => updateAEModifierRanks(ae.id, cId, modId, ranks)}
-                  onUpdateModifierOption={(cId, modId, opt) => updateAEModifierOption(ae.id, cId, modId, opt)}
-                  onUpdateModifierOptions={(cId, modId, opts) => updateAEModifierOptions(ae.id, cId, modId, opts)}
+                  onRemoveComponent={(id) => removeAlternateComponent(ae, id)}
+                  onUpdateComponent={(id, update) => updateComponent(id, update, ae.id)}
                   onInfoClick={setEffectModalPower}
                   onOpenLibrary={setLibraryTarget}
                   t={t}
@@ -1236,74 +520,11 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
           <button type="button" onClick={() => { undo.restore(); setUndo(null); }}>{t('menu.undo')}</button>
           <button type="button" aria-label={t('common.close')} onClick={() => setUndo(null)}><X size={16} /></button>
         </div>}
-        {/* Footer: Cost Summary */}
-        <div className="builder-footer" data-expanded={showCost || undefined}>
-          {isMobile && saveError && <div role="alert" className="pl-violation-banner">{t(saveError)}</div>}
-          {isMobile && <div className="mobile-cost-bar">
-            <button type="button" aria-expanded={showCost} className="mobile-price" onClick={() => setShowCost(prev => !prev)}>
-              <span>{isHQEffect ? t('resources.hq.budgetLabel') : t('builder.total')}
-                <strong>{hasEffect ? (equipmentMode ? equipmentEPCost : totalCost) + ' ' + costUnit : '—'}</strong>
-              </span>
-              {hasWarnings && <AlertTriangle size={16} color="var(--c-warning)" />}
-              <ChevronUp size={16} />
-            </button>
-            <ModifierDrawerFAB onClick={() => { setShowStructure(false); openDrawer('full'); }} contextLabel={fabContextLabel} />
-          </div>}
-          <div className="builder-cost-details">
-          <div className="cost-breakdown">
-            {structured && hasEffect && <>
-              <span className="cost-comp-item">{t('builder.baseEffect')} <b>{componentCosts[0]?.total} {costUnit}</b></span>
-              {componentCosts.length > 1 && <span className="cost-comp-item">
-                {t(variableContext ? 'builder.component' : 'builder.addLinkedEffect')}
-                <b>{mainCost - componentCosts[0].total} {costUnit}</b>
-              </span>}
-            </>}
-            {!structured && power.components.map((comp, idx) => {
-              const effectDef = powerDefs.find((d) => d.id === comp.effectId);
-              const costInfo = componentCosts[idx];
-              if (!effectDef || !costInfo.breakdown) return null;
-              return (
-                <span key={comp.id} className="cost-comp-item">
-                  <span className="cost-comp-name">{effectDef.name}</span>
-                  <span className="cost-comp-val">{costInfo.total} {costUnit}</span>
-                </span>
-              );
-            })}
-            {!structured && power.alternateEffects.map((ae, aeIdx) => {
-              const cost = aeCosts[aeIdx] ?? 0;
-              const valid = aeValidations[aeIdx]?.valid ?? true;
-              if (!ae.components.some((c) => c.effectId)) return null;
-              return (
-                <span key={ae.id} className="cost-comp-item">
-                  <span className="cost-comp-name">↪ {ae.name || 'AE'}</span>
-                  <span className={`cost-comp-val ${valid ? '' : 'cost-comp-val--invalid'}`}>
-                    {cost} {costUnit} {valid ? <CircleCheck size={13} aria-hidden="true" /> : <AlertTriangle size={13} aria-hidden="true" />}
-                  </span>
-                </span>
-              );
-            })}
-            {power.alternateEffects.length > 0 && (
-              <span className="cost-comp-item">
-                <span className="cost-comp-name">{t('builder.arrayCost')}</span>
-                <span className="cost-comp-val">{arrayCost - mainCost} {costUnit}</span>
-              </span>
-            )}
-            {activationDiscount > 0 && (
-              <span className="cost-comp-item">
-                <span className="cost-comp-name">{t('builder.activation')}</span>
-                <span className="cost-comp-val">−{activationDiscount} {costUnit}</span>
-              </span>
-            )}
-          </div>
-          <div className="cost-total">
-            {!equipmentMode && removableDiscount > 0 && (
-              <span className="cost-removable-line">
-                {t(`builder.removable.${power.removable ?? 'none'}`)} −{removableDiscount} PP
-              </span>
-            )}
-            <span className="cost-total-label">{isHQEffect ? t('resources.hq.budgetLabel') : equipmentMode ? t('builder.totalEP') : t('builder.total') + ':'}</span>
-            <span className="cost-total-value">{hasEffect ? (equipmentMode ? equipmentEPCost : totalCost) + ' ' + costUnit : '—'}</span>
-          </div>
+        <BuilderFooter power={power} powerDefs={powerDefs} costs={costs} costUnit={costUnit}
+          showCost={showCost} setShowCost={setShowCost} hasWarnings={!!hasWarnings}
+          isMobile={isMobile} isHQEffect={isHQEffect} structured={structured} hasEffect={hasEffect}
+          equipmentMode={equipmentMode} saveError={saveError} variable={!!variableContext}
+          fabContextLabel={fabContextLabel} onOpenModifiers={() => { setShowStructure(false); openDrawer('full'); }}>
           {variableContext && <div className="pl-violation-banner resource-context-banner">
             <Info size={13} />
             <span>{t('traits.allocationPool', { cost: totalCost, budget: variableContext.budget })}{variableContext.scope ? ` · ${variableContext.scope}` : ''}</span>
@@ -1335,8 +556,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               <Button variant="ghost" onClick={async () => { const original = JSON.stringify(power); const reviewed = await dialog.reviewModifierSources(power, original); if (reviewed) setPower(reviewed); }}>{t('recovery.review')}</Button>
             </div>
           )}
-          </div>
-        </div>
+        </BuilderFooter>
 
         <DragOverlay zIndex={1200} dropAnimation={null}>
           {activeMod && (

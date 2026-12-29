@@ -1,3 +1,4 @@
+import { editPowerComponent } from '../features/power-builder/componentEditing';
 import { describe, expect, it } from 'vitest';
 import { POWER_DEFS, MODIFIER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS } from '../entities/gameDataLoaders';
 import type { ICharacterPower, ICharacterPowerComponent } from '../entities/types';
@@ -20,6 +21,32 @@ const power = (): ICharacterPower => ({ id: 'power', name: 'Independent limits',
 const price = (value: ICharacterPower) => calculatePowerPricing(value, POWER_DEFS, MODIFIER_DEFS).total;
 
 describe('independent modifier applications', () => {
+  it('isolates repeated purchases even when imported branches share component IDs', () => {
+    const draft = prepareModifierInstances(power());
+    const alternate = draft.alternateEffects[0];
+    const target = alternate.components[1];
+    target.id = draft.components[1].id;
+    const updated = editPowerComponent(draft, alternate.id, target.id, row =>
+      updateComponentModifier(row, target.modifiers[2].instanceId!, { options: { affectedRanks: 4 } }));
+    const [base, linked] = updated.alternateEffects[0].components;
+    expect(updated.components).toBe(draft.components);
+    expect(base).toBe(alternate.components[0]);
+    expect(linked.modifiers[1]).toEqual(target.modifiers[1]);
+    expect(linked.modifiers[2]).toMatchObject({ affectedRanks: 4, options: { affectedRanks: 4 } });
+    expect(linked).not.toBe(target);
+  });
+
+  it('removes a purchase from a linked effect without touching the base or alternate effects', () => {
+    const draft = prepareModifierInstances(power());
+    const linked = draft.components[1];
+    const updated = editPowerComponent(draft, undefined, linked.id, row =>
+      removeComponentModifier(row, linked.modifiers[1].instanceId!));
+    expect(updated.components[0]).toBe(draft.components[0]);
+    expect(updated.components[1].modifiers).toEqual([linked.modifiers[0], linked.modifiers[2]]);
+    expect(updated.alternateEffects).toBe(draft.alternateEffects);
+    expect(linked.modifiers).toHaveLength(3);
+  });
+
   it('opens legacy main/linked/alternate entries without changing their fields or prices and leaves the saved power intact', () => {
     const old = power();
     const before = JSON.stringify(old);
