@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.32.3] - 2026-12-29
+
+### Changed
+
+- Move the menu bar, character tabs and Power Builder overlay styles into separate CSS files.
+- Test sticky navigation, tab collapse and Power Builder layout in the production build.
+
 ## [1.32.2] - 2026-12-28
 
 ### Changed

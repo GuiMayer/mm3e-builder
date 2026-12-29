@@ -26,6 +26,52 @@ const server = await preview({ preview: { host: '127.0.0.1', open: false } });
 const baseline = new Map();
 const url = server.resolvedUrls.local[0];
 
+async function checkNavigationAndBuilder(page, width, height, measure) {
+  const menu = page.locator('.menubar');
+  const toggle = page.locator('.character-tabs-collapse-toggle');
+  const bar = page.locator('.character-tabs-collapse');
+  const badge = page.locator('.menubar-character-badge');
+  assert.equal(
+    await badge.evaluate((el) => getComputedStyle(el).justifySelf),
+    width > 768 ? 'center' : 'end',
+  );
+  await page.evaluate(() => window.scrollTo({ top: 450, behavior: 'instant' }));
+  await page.waitForFunction(() => window.scrollY > 0);
+  const header = await menu.boundingBox();
+  assert.equal(header.y, 0, 'menu must stay visible while scrolling');
+  const tabs = await measure('.character-tabs-shell');
+  assert.equal(tabs[1], Math.round(header.height), 'tabs must stick directly below the menu');
+  await toggle.click();
+  // The collapsed shell retains the transparent bottom border of the tab strip.
+  assert.ok(await bar.evaluate((el) => el.offsetHeight <= 1 && getComputedStyle(el).opacity === '0'));
+  assert.ok(await bar.evaluate((el) => el.inert));
+  await toggle.click();
+  assert.equal((await measure('.character-tabs-shell'))[3], tabs[3], 'tabs must reopen at the same height');
+
+  await page.locator('.power-card-actions .power-action-btn:not(.power-action-btn--danger)').first().click();
+  await page.locator('.builder-overlay').waitFor();
+  assert.deepEqual(await measure('.builder-overlay'), [0, 0, width, height]);
+  const ranks = page.locator('.number-input-field.build-input:visible').first();
+  await ranks.waitFor();
+  assert.equal(
+    await ranks.evaluate((el) => getComputedStyle(el).paddingTop),
+    width > 768 ? '8px' : '10px',
+    'rank controls must retain the builder spacing',
+  );
+  if (width > 768) {
+    const mod = page.locator('.number-input-field.applied-mod-ranks:visible').first();
+    await mod.waitFor();
+    assert.equal(
+      await mod.evaluate((el) => getComputedStyle(el).paddingTop),
+      '1px',
+      'compact modifier ranks',
+    );
+  }
+  await page.locator('.builder-close-btn').click();
+  await page.locator('.builder-overlay').waitFor({ state: 'detached' });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+}
+
 async function check(theme, width, height) {
   const page = await browser.newPage({
     viewport: { width, height },
@@ -66,6 +112,7 @@ async function check(theme, width, height) {
       assert.ok(box, selector);
       return [box.x, box.y, box.width, box.height].map(Math.round);
     };
+    await checkNavigationAndBuilder(page, width, height, measure);
     const sheet = await measure('.app-main');
     layout.push([sheet[0], sheet[2]]);
     for (const [tab, selector] of [

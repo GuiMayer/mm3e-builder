@@ -297,16 +297,12 @@ describe('CharacterRosterModal SSR and structural integration', () => {
     expect(appSource).toContain("{activeView === 'sheet' && <CharacterTabs />}");
 
     expect(menuBarSource).toContain('className="menubar-character-badge"');
-    expect(menuBarSource).toContain('justify-self: center;');
     expect(menuBarSource).toContain("onViewChange('sheet');");
     expect(menuBarSource).not.toContain('CharacterAvatar');
     expect(menuBarSource).not.toContain('menubar-character-divider');
 
     expect(tabsSource).toContain('className="character-tabs-collapse-toggle"');
-    expect(tabsSource).toContain('position: sticky;');
-    expect(tabsSource).toContain('top: var(--menubar-height, 57px);');
     expect(tabsSource).toContain('inert={collapsed}');
-    expect(tabsSource).toContain('grid-template-rows: 0fr;');
     expect(menuBarSource).toContain("document.documentElement.style.setProperty('--menubar-height'");
 
     const rosterCss = readSource('src/features/character-roster/characterRoster.css');
