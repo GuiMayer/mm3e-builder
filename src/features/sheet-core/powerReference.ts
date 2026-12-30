@@ -1,9 +1,10 @@
 import type { IAppliedModifier, ICharacterPowerComponent, IModifierDef, IPowerEffect } from '../../entities/types';
-import { resolveModifierDefinition, type ModifierResolutionSource } from '../../shared/lib/rulesCatalog';
+import { componentBaseAction, resolveModifierDefinition, type ModifierResolutionSource } from '../../shared/lib/rulesCatalog';
 
 export interface ModifierReference {
   applied: IAppliedModifier;
   effectId?: string;
+  baseAction?: IPowerEffect['action'];
   definition?: IModifierDef;
   source: ModifierResolutionSource;
 }
@@ -27,7 +28,7 @@ export function buildPowerReferences(components: readonly ICharacterPowerCompone
       component, definition: effect && localizeReference(effect, language),
       modifiers: component.modifiers.map(applied => {
         const resolved = effect ? resolveModifierDefinition(applied, effect, modifiers) : undefined;
-        return { applied, effectId: component.effectId, definition: resolved?.definition && localizeReference(resolved.definition, language), source: resolved?.source ?? 'missing' };
+        return { applied, effectId: component.effectId, baseAction: effect && componentBaseAction(effect, component), definition: resolved?.definition && localizeReference(resolved.definition, language), source: resolved?.source ?? 'missing' };
       }),
     };
   });

@@ -22,7 +22,7 @@ export type EffectType = 'attack' | 'defense' | 'movement' | 'sensory' | 'genera
 export type ActionType = 'standard' | 'move' | 'free' | 'reaction' | 'none';
 
 // ── Range Types ──
-export type RangeType = 'personal' | 'close' | 'ranged' | 'perception';
+export type RangeType = 'rank' | 'personal' | 'close' | 'ranged' | 'perception';
 
 // ── Duration Types ──
 export type DurationType = 'instant' | 'concentration' | 'sustained' | 'continuous' | 'permanent';

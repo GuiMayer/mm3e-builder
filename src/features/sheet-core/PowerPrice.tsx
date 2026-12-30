@@ -40,11 +40,11 @@ export function PowerPrice({
               <small>
                 {t('builder.base')} {b.base}
               </small>
-              {ref.modifiers.map(({ applied, definition }, j) => {
+              {ref.modifiers.map(({ applied, definition, baseAction }, j) => {
                 if (!definition) return <small key={j}> · {applied.modifierId} (?)</small>;
                 const perRank = definition.costType === 'per_rank';
                 const value = perRank
-                  ? getPerRankModifierCost(applied, definition, ref.definition?.action)
+                  ? getPerRankModifierCost(applied, definition, baseAction ?? ref.definition?.action)
                   : calcModifierCost(applied, definition);
                 const affected = perRank && getAffectedRanks(applied);
                 const details = [

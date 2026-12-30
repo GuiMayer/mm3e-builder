@@ -1,7 +1,7 @@
 import { AlertTriangle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ICharacterPowerComponent, IModifierDef, IPowerEffect } from '../../../entities/types';
-import { isAffectsOthersModifier, resolveModifierDefinition } from '../../../shared/lib/rulesCatalog';
+import { componentBaseAction, isAffectsOthersModifier, resolveModifierDefinition } from '../../../shared/lib/rulesCatalog';
 import { ModifierDefinitionNotice } from '../../../shared/ui/ModifierDefinitionNotice';
 import { modifierInstanceKey, removeComponentModifier, updateComponentModifier } from '../modifierInstances';
 import type { ComponentEdit } from '../componentEditing';
@@ -71,7 +71,7 @@ function AppliedModifier({
         definition={def}
         applicationNumber={applicationNumber}
         effectRanks={effectRanks}
-        effectAction={effectDef?.action}
+        effectAction={componentBaseAction(effectDef, comp)}
         costUnit={costUnit}
         onRanksChange={(value) => changeRanks(value)}
         onOptionsChange={(options) => changeOptions(options)}

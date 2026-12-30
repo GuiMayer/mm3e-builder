@@ -109,7 +109,7 @@ describe('Wave 3 validation, parameters, offense, catalog i18n, and UI polish', 
 
   it('emits rangeRank on Range: Rank effects and ignores blank trigger shadowing', () => {
     const rankRangeResult = resolveEffectiveRange(
-      'rank' as unknown as 'personal',
+      getEffect('communication').range,
       { id: 'c1', effectId: 'communication', ranks: 3, modifiers: [{ modifierId: 'reduced_range', ranks: 1 }] },
     );
     expect(rankRangeResult.diagnostics[0]?.messageKey).toBe('builder.validation.rangeRank');

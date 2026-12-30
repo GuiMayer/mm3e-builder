@@ -14,7 +14,7 @@ import type {
   IAlternateEffect,
   IPowerEffect,
 } from '../../entities/types';
-import { isAffectsOthersModifier, resolveModifierDefinition } from './rulesCatalog';
+import { componentBaseAction, isAffectsOthersModifier, resolveModifierDefinition } from './rulesCatalog';
 import { isStrengthBasedDamage } from './abilityRanks';
 import { getAffectedRanks, getFixedPackageRanks, getRankBoundaries } from './componentRanks';
 import { enhancedCostOption } from './traitTargets';
@@ -318,6 +318,7 @@ export function calculateComponentPricing(
     ({ definition }) => definition.costType === 'per_rank'
   );
 
+  const effectAction = componentBaseAction(effectDef, component);
   let baseCost = effectDef.baseCost;
   let fixedPackageCost: number | undefined;
   const variableCostOption = effectDef.id === 'enhanced-trait' && component.enhancedTarget ? enhancedCostOption(component.enhancedTarget) : component.variableCostOption;
@@ -334,12 +335,12 @@ export function calculateComponentPricing(
   let perRankExtras = 0;
   let perRankFlaws = 0;
   for (const { applied, definition } of perRankModifiers) {
-    const effectiveCost = getPerRankModifierCost(applied, definition, effectDef.action);
+    const effectiveCost = getPerRankModifierCost(applied, definition, effectAction);
     if (effectiveCost > 0) perRankExtras += effectiveCost;
     else perRankFlaws += Math.abs(effectiveCost);
   }
 
-  const fullRankPricing = getTierPricing(baseCost, perRankModifiers, effectDef.action);
+  const fullRankPricing = getTierPricing(baseCost, perRankModifiers, effectAction);
   const rankGroups: RankCostGroup[] = [];
 
   const packageRanks = getFixedPackageRanks(effectDef, variableCostOption);
@@ -352,7 +353,7 @@ export function calculateComponentPricing(
       const affectedRanks = getAffectedRanks(applied);
       return affectedRanks === undefined || toRank <= affectedRanks;
     });
-    const pricing = getTierPricing(baseCost, activeModifiers, effectDef.action);
+    const pricing = getTierPricing(baseCost, activeModifiers, effectAction);
     const rankCount = toRank - fromRank + 1;
     rankGroups.push({ fromRank, toRank, rankCount, ...pricing, subtotal: priceRanks(rankCount, pricing) });
     fromRank = toRank + 1;
@@ -367,7 +368,7 @@ export function calculateComponentPricing(
       if (toRank < fromRank) continue;
       const activeModifiers = perRankModifiers.filter(({ applied }) =>
         getAffectedRanks(applied) === undefined || toRank <= getAffectedRanks(applied)!);
-      const pricing = getTierPricing(baseCost, activeModifiers, effectDef.action);
+      const pricing = getTierPricing(baseCost, activeModifiers, effectAction);
       const costPerRank = pricing.isFractional ? 0 : Math.max(0, pricing.costPerRank - baseCost);
       const rankCount = toRank - fromRank + 1;
       rankGroups.push({ fromRank, toRank, rankCount, costPerRank, isFractional: false, ranksPerPP: 1, subtotal: rankCount * costPerRank });

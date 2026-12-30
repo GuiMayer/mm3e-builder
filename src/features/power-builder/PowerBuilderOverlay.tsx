@@ -219,6 +219,8 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     [power, powerDefs, activeComponentId, expandedAEId, activeAEComponentId]
   );
   const paletteSelectedEffect = paletteContext.selectedEffect;
+  const rankRange = paletteSelectedEffect?.range === 'rank'
+    && !(paletteSelectedEffect.id === 'teleport' && paletteContext.component?.modifiers.some(m => m.modifierId === 'attack'));
 
   const paletteContextName = useMemo(() => {
     if (expandedAEId === null) return null;
@@ -478,7 +480,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
             {structured && !paletteCollapsed && <h3>{t('builder.modifierPanel')}</h3>}
             <EffectPalette
               {...paletteState}
-              selectedEffect={paletteSelectedEffect}
+              selectedEffect={paletteSelectedEffect} rankRange={rankRange}
               onAddModifier={handleAddModifierFromPalette}
               collapsed={paletteCollapsed}
               onToggleCollapse={togglePalette}
@@ -665,7 +667,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
         >
           {showStructure ? structure : <EffectPalette
             {...paletteState}
-            selectedEffect={paletteSelectedEffect}
+            selectedEffect={paletteSelectedEffect} rankRange={rankRange}
             onAddModifier={handleAddModifierFromPalette}
             collapsed={false}
             onToggleCollapse={closeDrawer}

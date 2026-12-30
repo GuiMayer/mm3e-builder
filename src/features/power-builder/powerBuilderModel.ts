@@ -164,6 +164,7 @@ export function getPaletteContext(
       (candidate) => candidate.id === componentId
     ) ?? -1;
     return {
+      component,
       selectedEffect: component
         ? powerDefs.find((definition) => definition.id === component.effectId)
         : undefined,
@@ -181,6 +182,7 @@ export function getPaletteContext(
     ? powerDefs.find((definition) => definition.id === component.effectId)
     : undefined;
   return {
+    component,
     selectedEffect,
     contextName: null,
     fabLabel: selectedEffect?.name || 'Main',

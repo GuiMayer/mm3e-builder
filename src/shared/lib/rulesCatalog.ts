@@ -1,5 +1,6 @@
 import type {
   IAppliedModifier,
+  ICharacterPowerComponent,
   IModifierDef,
   IPowerEffect,
 } from '../../entities/types';
@@ -91,4 +92,14 @@ export function isAffectsOthersModifier(modifierId: string): boolean {
 
 export function isAttackModifier(modifierId: string): boolean {
   return ATTACK_MODIFIER_IDS.has(modifierId);
+}
+
+/** Teleport uses its rank for travel distance but is explicitly eligible for Attack. */
+export function canConvertToAttack(effect: IPowerEffect): boolean {
+  return effect.range === 'personal' || effect.id === 'teleport';
+}
+
+export function componentBaseAction(effect: IPowerEffect, component: ICharacterPowerComponent) {
+  return canConvertToAttack(effect) && component.modifiers.some(m => isAttackModifier(m.modifierId))
+    ? 'standard' : effect.action;
 }

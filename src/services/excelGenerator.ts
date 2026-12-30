@@ -43,7 +43,7 @@ import {
 import { buildTargetedEffectProfiles, type IOffenseEntry } from '../shared/lib/offenseSummary';
 import { downloadBlob, sanitizeFileName } from './downloadHelper';
 import { getLinkedResourceCharges } from '../shared/lib/resourceCalculations';
-import { resolveModifierDefinition } from '../shared/lib/rulesCatalog';
+import { componentBaseAction, resolveModifierDefinition } from '../shared/lib/rulesCatalog';
 import { getEffectiveAbilityRank } from '../shared/lib/abilityRanks';
 import { describeResource } from './resourceDescription';
 import { createPDFLabels, localizePDFPowers, localizePDFModifiers } from './pdf/pdfMessages';
@@ -933,18 +933,18 @@ function formatPowerModifiers(power: ICharacterPower, gameData: GameDataRefs, la
     const effectDef = localizedPowers.find(
       (definition) => definition.id === component.effectId
     );
-    return component.modifiers.map((applied) => ({ applied, effectDef }));
+    return component.modifiers.map((applied) => ({ applied, effectDef, component }));
   });
   if (modifiers.length === 0) return '—';
   return modifiers
-    .map(({ applied, effectDef }) => {
+    .map(({ applied, effectDef, component }) => {
       const def = effectDef
         ? resolveModifierDefinition(applied, effectDef, localizedModifiers).definition
         : undefined;
       const badge = formatAppliedModifierBadge(applied, def, lang, pdfLabels);
       if (!def) return badge;
       const costValue = def.costType === 'per_rank'
-        ? getPerRankModifierCost(applied, def, effectDef?.action)
+        ? getPerRankModifierCost(applied, def, effectDef && componentBaseAction(effectDef, component))
         : calcModifierCost(applied, def);
       const sign = costValue >= 0 ? '+' : '';
       const costStr = def.costType === 'per_rank'

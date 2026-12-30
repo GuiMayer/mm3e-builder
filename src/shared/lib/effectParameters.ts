@@ -1,4 +1,4 @@
-import { isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
+import { canConvertToAttack, isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
 import { getSelectedModifierSubtypeId } from './mathEngine';
 import type {
   ActionType,
@@ -52,7 +52,8 @@ export function resolveEffectiveRange(
   const targetsOthers = modifiers.some(({ modifierId }) =>
     isAffectsOthersModifier(modifierId) || isAttackModifier(modifierId)
   );
-  let startingRange: RangeType = baseRange === 'personal' && targetsOthers
+  const teleportAttack = component.effectId === 'teleport' && modifiers.some(m => isAttackModifier(m.modifierId));
+  let startingRange: RangeType = (baseRange === 'personal' && targetsOthers) || teleportAttack
     ? 'close'
     : baseRange;
   const remaining = resolvedModifiers.flatMap(({ applied, source }) => {
@@ -83,13 +84,9 @@ export function resolveEffectiveRange(
   if (startingIndex === -1) {
     if (increasedRanks > 0 || reducedRanks > 0) {
       const modifierId = increasedRanks > 0 ? 'increased_range' : 'reduced_range';
-      diagnostics.push((startingRange as string) === 'rank'
+      diagnostics.push(startingRange === 'rank'
         ? { modifierId, message: 'Range modifiers do not change a Range: Rank effect; adjust the effect rank instead.', messageKey: 'builder.validation.rangeRank' }
         : { modifierId, message: 'Range modifiers do not change an unmodified Personal effect.', messageKey: 'builder.validation.rangePersonal' });
-
-
-
-
     }
     return { value: startingRange, diagnostics };
   }
@@ -212,6 +209,8 @@ export interface EffectiveActionResolution extends EffectParameterResolution<Act
 export function resolveEffectiveAction(baseAction: ActionType, component: ICharacterPowerComponent, context?: EffectParameterContext): EffectiveActionResolution {
   const diagnostics: EffectParameterDiagnostic[] = [];
   const modifiers = resolved(component, context);
+  if (modifiers.some(({ applied }) => isAttackModifier(applied.modifierId))
+    && (!context || canConvertToAttack(context.effect))) baseAction = 'standard';
   const replacements: { action: ActionType; applied: IAppliedModifier }[] = [];
   let increased = 0;
   for (const { applied, definition, source } of modifiers) {

@@ -50,7 +50,7 @@ function AppliedModifierDescription({ reference, effectName, effectAction }: { r
   const optionDetails = formatModifierOptionDetails(applied, definition, i18n.language, labels);
   const effectiveDefinition = definition
     ? definition.costType === 'per_rank'
-      ? { ...definition, costValue: getPerRankModifierCost(applied, definition, effectAction) }
+      ? { ...definition, costValue: getPerRankModifierCost(applied, definition, reference.baseAction ?? effectAction) }
       : subtype
         ? { ...definition, costValue: subtype.costValue }
         : definition

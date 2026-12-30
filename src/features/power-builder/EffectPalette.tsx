@@ -20,6 +20,7 @@ interface Props {
   scrollPositions: Map<string, number>;
   onFilterChange: (val: string) => void;
   selectedEffect?: IPowerEffect;
+  rankRange?: boolean;
   onAddModifier: (modId: string, isPowerSpecific?: boolean) => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
@@ -38,6 +39,7 @@ function EffectPaletteComponent({
   filter, tab, setActiveTab, scrollPositions,
   onFilterChange,
   selectedEffect,
+  rankRange = selectedEffect?.range === 'rank',
   onAddModifier,
   collapsed,
   onToggleCollapse,
@@ -91,6 +93,7 @@ function EffectPaletteComponent({
       // directly to a component.
       m.id !== 'alternate_effect' &&
       m.id !== 'linked' &&
+      !(rankRange && m.id === 'increased_range') &&
       (normalizeSearchText(m.name).includes(normalizedFilter) ||
         normalizeSearchText(m.description).includes(normalizedFilter))
   );
@@ -100,6 +103,7 @@ function EffectPaletteComponent({
       // Power-wide flaws are edited in the dedicated top power controls.
       m.id !== 'activation' &&
       m.id !== 'removable' &&
+      !(rankRange && m.id === 'reduced_range') &&
       (normalizeSearchText(m.name).includes(normalizedFilter) ||
         normalizeSearchText(m.description).includes(normalizedFilter))
   );

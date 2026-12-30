@@ -116,6 +116,7 @@ export function fmtOffenseEntry(entry: IOffenseEntry): { main: string; desc: str
     ranged:      'Ranged',
     perception:  'Perception',
     personal:    'Personal',
+    rank:        'Rank',
   };
   const rangeLabel = rangeLabelMap[entry.range] ?? entry.range;
 

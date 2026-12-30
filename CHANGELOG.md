@@ -10,6 +10,14 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.10] - 2026-12-30
+
+### Fixed
+
+- Attack conversions now target others without changing the user's traits. Teleport Attack starts at Close range with a Standard action. Reaction pricing uses the converted action.
+- Communication, Environment, Remote Sensing and Teleport now use rank-based distance. The builder hides incompatible range changes for new builds and flags existing ones for review while preserving their costs.
+- Damaging Move Object now appears in attack profiles with the correct Toughness DC and Power Level warnings, including partial ranks and Perception range.
+
 ## [1.35.9] - 2026-12-30
 
 ### Fixed

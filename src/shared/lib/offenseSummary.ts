@@ -109,6 +109,10 @@ function hasResistibleModifier(comp: ICharacterPowerComponent): boolean {
   return comp.modifiers.some((modifier) => modifier.modifierId === 'resistible' || modifier.modifierId.startsWith('resistible_'));
 }
 
+function inflictsDamage(def: IPowerEffect, component: ICharacterPowerComponent): boolean {
+  return def.id === 'damage' || (def.id === 'move-object' && hasModifier(component, 'damaging'));
+}
+
 /** Ranks of 'Accurate' extra on a component (+2 to attack per rank). */
 function getAccurateBonus(
   comp: ICharacterPowerComponent,
@@ -287,12 +291,13 @@ function getResistanceLabel(
     ? alternate.options.subtypeId
     : configuredValue;
   if (def.id === 'nullify') return nullifyResistanceLabel(effectRank, capitalize(resistance ?? (hasModifier(comp, 'alternate_resistance') ? 'alternate' : 'will')));
-  const resistibleSuffix = hasResistibleModifier(comp) && (def.id === 'damage' || def.id === 'mind-reading' || def.id === 'illusion')
+  const damage = inflictsDamage(def, comp);
+  const resistibleSuffix = hasResistibleModifier(comp) && (damage || def.id === 'mind-reading' || def.id === 'illusion')
     ? ' (+ Resistible)'
     : '';
-  if (resistance) return `${capitalize(resistance)} DC ${(def.id === 'damage' ? 15 : 10) + effectRank}${resistibleSuffix}`;
+  if (resistance) return `${capitalize(resistance)} DC ${(damage ? 15 : 10) + effectRank}${resistibleSuffix}`;
 
-  if (def.id === 'damage') return `Toughness DC ${15 + effectRank}${hasResistibleModifier(comp) ? ' (+ Resistible)' : ''}`;
+  if (damage) return `Toughness DC ${15 + effectRank}${hasResistibleModifier(comp) ? ' (+ Resistible)' : ''}`;
   if (def.id === 'mind-reading') return `Will DC ${10 + effectRank}${hasResistibleModifier(comp) ? ' (+ Resistible)' : ''}`;
   if (def.id === 'illusion') return `Insight DC ${10 + effectRank}${hasResistibleModifier(comp) ? ' (+ Resistible)' : ''}`;
   if (hasResistibleModifier(comp) || def.type === 'attack' || hasAttackExtra(comp)) return `Resistance DC ${10 + effectRank}`;
@@ -307,7 +312,7 @@ function getInteraction(
   const hasArea = hasAreaExtra(comp, modifierDefs, def);
   const effectiveRange = resolveEffectiveRange(def.range, comp, { effect: def, modifierDefs }).value;
   const mindReadingNeedsContact = def.id === 'mind-reading' && (effectiveRange === 'close' || effectiveRange === 'ranged');
-  const hasAttack = def.type === 'attack' || hasAttackExtra(comp) || mindReadingNeedsContact;
+  const hasAttack = def.type === 'attack' || inflictsDamage(def, comp) || hasAttackExtra(comp) || mindReadingNeedsContact;
   const causesResistance = hasResistibleModifier(comp) || def.id === 'mind-reading' || def.id === 'illusion';
 
   if (hasAttack) {

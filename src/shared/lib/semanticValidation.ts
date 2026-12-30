@@ -14,7 +14,7 @@ import type {
 import { validateComponentModifiers } from './modifierValidation';
 import { validateRequiredPowerFields } from './validation';
 import { resolveEffectiveAction, resolveEffectiveDuration, resolveEffectiveRange } from './effectParameters';
-import { isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
+import { canConvertToAttack, componentBaseAction, isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
 import { getAffectedRanks, getRankBoundaries, getFixedPackageRanks, getComponentEffectRanks, getCharacterStrength } from './componentRanks';
 import { buildTargetedEffectProfiles, type IOffenseEntry } from './offenseSummary';
 import { validateAttackEffect } from './validation';
@@ -165,15 +165,13 @@ function validateCoreModifierApplicability(
       issues.push(issue(modifierPath, 'Affects Others can only modify a Personal effect.', 'error', 'diagnostic.affectsOthers'));
     }
 
-    if (isAttackModifier(modifier.modifierId) && effectDef.range !== 'personal') {
-      issues.push(issue(modifierPath, 'Attack is intended for Personal effects.', 'warning', 'diagnostic.attackPersonal'));
+    if (isAttackModifier(modifier.modifierId) && !canConvertToAttack(effectDef)) {
+      issues.push(issue(modifierPath, 'Attack is intended for Personal effects or Teleport.', 'warning', 'diagnostic.attackPersonal'));
     }
 
     if (
       modifier.modifierId === 'reaction'
-      && effectDef.action !== 'standard'
-      && effectDef.action !== 'move'
-      && effectDef.action !== 'free'
+      && !['standard', 'move', 'free'].includes(componentBaseAction(effectDef, component))
     ) {
       issues.push(issue(modifierPath, 'Reaction can only modify an effect with a standard, move, or free default action.', 'error', 'diagnostic.reaction'));
     }
