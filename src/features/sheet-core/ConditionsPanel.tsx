@@ -3,7 +3,7 @@ import { useId, useRef, useState } from 'react';
 import { useSessionStore } from '../../store/sessionStore';
 import { useTranslation } from 'react-i18next';
 import { CONDITIONS, type ICondition } from '../../data/conditions';
-import { ChevronDown, ChevronRight, ChevronUp, Info, Plus, Search, X } from 'lucide-react';
+import { ChevronRight, ChevronUp, Info, Plus, Search, X } from 'lucide-react';
 import { Modal } from '../../shared/ui/Modal';
 import { useSlidingSelection } from '../../shared/ui/useSlidingSelection';
 import './sheetDisclosure.css';
@@ -159,87 +159,85 @@ export function ConditionsPanel() {
             >
               {realActive > 0 ? t('conditions.activeCount', { count: realActive }) : t('conditions.normal')}
             </span>
-            {open ? (
-              <ChevronDown size={16} aria-hidden="true" />
-            ) : (
-              <ChevronRight size={16} aria-hidden="true" />
-            )}
+            <ChevronRight size={16} aria-hidden="true" />
           </button>
         </h2>
       </div>
 
-      <div id={bodyId} hidden={!open}>
-        {realActive > 0 && (
-          <div className="condition-cards">
-            {active.map((c) => {
-              const name = t(`conditions.${c.id}`),
-                type = t(c.combined ? 'conditions.combinedLabel' : 'conditions.basicLabel');
-              return (
-                <article key={c.id} className="condition-card">
-                  <div>
-                    <strong>{name}</strong>
-                    <small>{type}</small>
-                    <RuleButton condition={c} show={show} />
-                    <button
-                      type="button"
-                      className="condition-icon condition-remove"
-                      aria-label={t('conditions.remove', { name, type })}
-                      onClick={(e) => {
-                        const card = e.currentTarget.closest('article');
-                        const next = (
-                          card?.nextElementSibling ?? card?.previousElementSibling
-                        )?.querySelector<HTMLButtonElement>('.condition-remove');
-                        toggleCondition(c.id);
-                        (next ?? trigger.current)?.focus({ preventScroll: true });
-                      }}
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                  <p>{t(`conditions.summary.${c.id}`)}</p>
-                </article>
-              );
-            })}
-          </div>
-        )}
-        <div className="condition-actions">
+      <div id={bodyId} className="sheet-disclosure-body" inert={!open}>
+        <div>
           {realActive > 0 && (
+            <div className="condition-cards">
+              {active.map((c) => {
+                const name = t(`conditions.${c.id}`),
+                  type = t(c.combined ? 'conditions.combinedLabel' : 'conditions.basicLabel');
+                return (
+                  <article key={c.id} className="condition-card">
+                    <div>
+                      <strong>{name}</strong>
+                      <small>{type}</small>
+                      <RuleButton condition={c} show={show} />
+                      <button
+                        type="button"
+                        className="condition-icon condition-remove"
+                        aria-label={t('conditions.remove', { name, type })}
+                        onClick={(e) => {
+                          const card = e.currentTarget.closest('article');
+                          const next = (
+                            card?.nextElementSibling ?? card?.previousElementSibling
+                          )?.querySelector<HTMLButtonElement>('.condition-remove');
+                          toggleCondition(c.id);
+                          (next ?? trigger.current)?.focus({ preventScroll: true });
+                        }}
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                    <p>{t(`conditions.summary.${c.id}`)}</p>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+          <div className="condition-actions">
+            {realActive > 0 && (
+              <button
+                type="button"
+                className="conditions-clear-btn"
+                onClick={() => {
+                  clearConditions();
+                  trigger.current?.focus({ preventScroll: true });
+                }}
+              >
+                <X size={15} />
+                {t('conditions.clearAll')}
+              </button>
+            )}
             <button
               type="button"
-              className="conditions-clear-btn"
-              onClick={() => {
-                clearConditions();
-                trigger.current?.focus({ preventScroll: true });
-              }}
+              ref={trigger}
+              className="condition-trigger"
+              aria-expanded={expanded}
+              aria-controls={pickerId}
+              onClick={() => setExpanded(!expanded)}
             >
-              <X size={15} />
-              {t('conditions.clearAll')}
+              {expanded ? <ChevronUp size={16} /> : <Plus size={16} />}
+              {t(expanded ? 'conditions.closePicker' : 'conditions.add')}
             </button>
-          )}
-          <button
-            type="button"
-            ref={trigger}
-            className="condition-trigger"
-            aria-expanded={expanded}
-            aria-controls={pickerId}
-            onClick={() => setExpanded(!expanded)}
+          </div>
+          <div
+            id={pickerId}
+            hidden={!expanded}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setExpanded(false);
+                trigger.current?.focus();
+              }
+            }}
           >
-            {expanded ? <ChevronUp size={16} /> : <Plus size={16} />}
-            {t(expanded ? 'conditions.closePicker' : 'conditions.add')}
-          </button>
-        </div>
-        <div
-          id={pickerId}
-          hidden={!expanded}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.preventDefault();
-              setExpanded(false);
-              trigger.current?.focus();
-            }
-          }}
-        >
-          {expanded && <ConditionPicker active={activeConditions} add={toggleCondition} show={show} />}
+            {expanded && <ConditionPicker active={activeConditions} add={toggleCondition} show={show} />}
+          </div>
         </div>
       </div>
       {rule && (

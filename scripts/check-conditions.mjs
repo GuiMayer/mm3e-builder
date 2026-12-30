@@ -28,6 +28,41 @@ const url = server.resolvedUrls.local[0];
 
 const out = process.env.CONDITION_SHOTS;
 const errors = [];
+async function checkDisclosure(page, panel) {
+  const trigger = panel.locator('.sheet-disclosure-toggle');
+  const body = panel.locator('.sheet-disclosure-body');
+  const initiallyOpen = (await trigger.getAttribute('aria-expanded')) === 'true';
+  for (const motion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion: motion });
+    for (const open of [!initiallyOpen, initiallyOpen]) {
+      const result = await body.evaluate(async (element) => {
+        const start = element.getBoundingClientRect().height;
+        element.closest('section').querySelector('.sheet-disclosure-toggle').click();
+        await new Promise(requestAnimationFrame);
+        const transitions = element.getAnimations();
+        const grid = transitions.find((t) => t.transitionProperty === 'grid-template-rows');
+        let middle;
+        if (grid) {
+          grid.pause();
+          grid.currentTime = grid.effect.getTiming().duration * 0.4;
+          middle = element.getBoundingClientRect().height;
+          grid.play();
+        }
+        await Promise.all(transitions.map((t) => t.finished));
+        return { start, middle, end: element.getBoundingClientRect().height, inert: element.inert };
+      });
+      assert.equal(result.inert, !open);
+      assert.equal(result.end > 0, open, JSON.stringify(result));
+      if (motion === 'reduce') assert.equal(result.middle, undefined);
+      else
+        assert.ok(
+          result.middle > 0 && result.middle < Math.max(result.start, result.end),
+          JSON.stringify(result),
+        );
+    }
+  }
+}
+
 async function check(theme) {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 970 },
@@ -139,6 +174,25 @@ async function check(theme) {
     assert.equal(await counter.textContent(), '2 ativas');
     assert.equal(await trigger.isVisible(), false);
     await section.locator('.sheet-disclosure-toggle').click();
+    if (theme === 'light-glass') {
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        await checkDisclosure(page, section);
+        const notes = page.locator('.notes-panel');
+        await checkDisclosure(page, notes);
+        const toggle = notes.locator('.sheet-disclosure-toggle');
+        const textarea = notes.locator('textarea');
+        await toggle.click();
+        await textarea.fill('Notes ' + width);
+        await toggle.click();
+        await textarea.waitFor({ state: 'hidden' });
+        await toggle.click();
+        await textarea.waitFor();
+        assert.equal(await textarea.inputValue(), 'Notes ' + width);
+        await toggle.click();
+        await textarea.waitFor({ state: 'hidden' });
+      }
+    }
     await section.locator('.conditions-clear-btn').click();
     assert.equal(await counter.textContent(), 'Normal');
     assert.equal(await cards.count(), 0);

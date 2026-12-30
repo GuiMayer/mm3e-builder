@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.3] - 2026-12-30
+
+### Fixed
+
+- Use a single rotating chevron so expanding Background & Notes cannot reference an undefined icon.
+- Animate both opening and closing in Conditions and Background & Notes. Keep collapsed controls out of keyboard navigation and respect reduced motion.
+
 ## [1.35.2] - 2026-12-30
 
 ### Changed

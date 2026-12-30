@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useCharacterSelector } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import './sheetDisclosure.css';
 
 /**
@@ -41,13 +41,14 @@ function NotesPanelComponent() {
             {notes && !open && (
               <span className="sheet-disclosure-status" id={countId}>{t('notes.charCount', { count: notes.length })}</span>
             )}
-            {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+            {/* The same icon rotates with aria-expanded in both states. */}
+            <ChevronRight size={16} aria-hidden="true" />
           </button>
         </h2>
       </div>
 
-      <div id={bodyId} hidden={!open}>
-        {open && <>
+      <div id={bodyId} className="sheet-disclosure-body" inert={!open}>
+        <div>
           <textarea
             className="notes-textarea"
             aria-labelledby={titleId}
@@ -61,7 +62,7 @@ function NotesPanelComponent() {
               {t('notes.charCount', { count: notes.length })}
             </div>
           )}
-        </>}
+        </div>
       </div>
 
       <style>{`
