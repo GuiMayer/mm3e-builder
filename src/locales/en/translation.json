@@ -14,6 +14,8 @@
   "pack.active": "Active",
   "pack.inactive": "Inactive",
   "pack.locked": "Locked",
+  "nav.sections": "Sections",
+  "nav.referencesCompact": "Refs",
   "pack.newPack": "New pack",
   "pack.empty": "Your first pack",
   "pack.intro": "Group archetypes, NPCs, powers and resources to share them in one file. You can also import a pack from another player.",

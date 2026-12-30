@@ -15,19 +15,19 @@ const VIEWS = [
   { id: 'resources', labelKey: 'nav.resources', icon: Archive },
   { id: 'power-library', labelKey: 'nav.powerLibrary', compactKey: 'nav.powerLibraryCompact', icon: Grid2X2 },
   { id:'packs', labelKey:'pack.title', icon: Package },
-  { id: 'references', labelKey: 'nav.references', icon: Library },
+  { id: 'references', labelKey: 'nav.references', compactKey: 'nav.referencesCompact', icon: Library },
 ] as const;
 
 /**
  * View navigation tabs component.
- * Renders inline tabs on wide desktop and mobile, and a smoothly animated
+ * Renders inline tabs on wide desktop and a bottom bar on mobile, and a smoothly animated
  * cascade dropdown on compact desktop viewports (769px–1439px) so the menu bar
  * stays on a single row.
  */
 export function ViewTabs({ activeView, onViewChange }: ViewTabsProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const menuId = useId();
@@ -119,7 +119,8 @@ export function ViewTabs({ activeView, onViewChange }: ViewTabsProps) {
   }
 
   return (
-    <div
+    <nav
+      aria-label={t('nav.sections')}
       ref={containerRef}
       className="menubar-tabs"
       data-open={open ? 'true' : 'false'}
@@ -181,6 +182,6 @@ export function ViewTabs({ activeView, onViewChange }: ViewTabsProps) {
           })}
         </div>
       </div>
-    </div>
+    </nav>
   );
 }

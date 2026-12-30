@@ -14,6 +14,8 @@
   "pack.active": "Ativo",
   "pack.inactive": "Inativo",
   "pack.locked": "Bloqueado",
+  "nav.sections": "Seções",
+  "nav.referencesCompact": "Refs.",
   "pack.newPack": "Novo pacote",
   "pack.empty": "Seu primeiro pacote",
   "pack.intro": "Reúna arquétipos, NPCs, poderes e recursos em um arquivo para compartilhar. Você também pode importar um pacote de outro jogador.",

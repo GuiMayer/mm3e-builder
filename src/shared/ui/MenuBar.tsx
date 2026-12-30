@@ -22,6 +22,7 @@ import { ResourceImportConflictDialog } from './ResourceImportConflictDialog';
 import { ThemeSelector } from './ThemeSelector';
 import { PRESET_THEMES } from '../../features/themes/themeModel';
 import { LanguageSelector } from './LanguageSelector';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { ViewTabs } from './ViewTabs';
 import { Settings, Download, Upload, Eraser, FileSpreadsheet, FileText, Loader2, Menu, Undo2, Redo2, ChevronsUpDown, Plus, Users } from 'lucide-react';
 import { useTabSessionStore } from '../../features/sheet-core/tabSessionStore';
@@ -117,6 +118,7 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
   const rosterFromSettings = useRef(false);
   const headerRef = useRef<HTMLElement>(null);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobile = useIsMobile();
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const characterBadgeRef = useRef<HTMLButtonElement>(null);
   const dialog = useAppDialog();
@@ -222,9 +224,9 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
     if (!confirmed) return;
     try {
       const {clearArchetypes} = await import('../../features/character-creation/archetypeStore');
+      await (await import('../../features/content-packs/store')).clearPacks();
       await clearArchetypes();
       await clearPortraits();
-      await (await import('../../features/content-packs/store')).clearPacks();
       localStorage.clear();
       clearDraftMulti();
       window.location.reload();
@@ -238,12 +240,12 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
     event.target.value = '';
     if (!file) return;
     try {
-      const { readTransfer } = await import('../../services/dataTransfer');
-      const parsed = await readTransfer(file);
       if (/\.mm3epack(?:\.zip)?$/i.test(file.name)){
         (await import('../../features/content-packs/store')).usePacks.setState({file});
         onViewChange('packs');return;
       }
+      const { readTransfer } = await import('../../services/dataTransfer');
+      const parsed = await readTransfer(file);
       if (parsed.type === 'character') return await importCharacter(file);
       if (parsed.type === 'selection') {
         const { tabs, activeId, resources } = parsed.data;
@@ -337,8 +339,8 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
         </button>
 
         <h1 className="menubar-title">{t('app.title')}</h1>
-        <ViewTabs activeView={activeView} onViewChange={onViewChange} />
-        <button
+        {!mobile && <ViewTabs activeView={activeView} onViewChange={onViewChange} />}
+        {activeView === 'sheet' && <button
           ref={characterBadgeRef}
           type="button"
           className="menubar-character-badge"
@@ -390,7 +392,7 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
               <span>{t('menu.characterBadge.empty')}</span>
             </span>
           )}
-        </button>
+        </button>}
       </div>
 
       <nav className="menubar-actions" aria-label={t('menu.actions')}>
@@ -462,6 +464,7 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
       </nav>
 
       </header>
+      {mobile && <ViewTabs activeView={activeView} onViewChange={onViewChange} />}
       {settingsOpen && (
         <DesktopSettingsPanel
           id={desktopSettingsId}

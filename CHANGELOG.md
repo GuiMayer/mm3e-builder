@@ -10,6 +10,17 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.1] - 2026-12-30
+
+### Changed
+
+- Move mobile navigation to a bottom bar with icons and labels. Show the character selector only on the sheet.
+
+### Fixed
+
+- Keep the dice button in the same position when switching tabs.
+- Prevent sheet content from showing through the Minimalist navigation bar and the backdrop from darkening Glass settings on mobile.
+
 ## [1.35.0] - 2026-12-30
 
 ### Added

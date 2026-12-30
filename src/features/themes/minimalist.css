@@ -34,7 +34,7 @@
   box-shadow: none;
 }
 
-:root[data-style="minimalist"] :is(.menubar-tabs, .character-tab, .targeted-filter, .menubar-character-badge, .roster-view-switcher) {
+:root[data-style="minimalist"] :is(.menubar-tabs:where(.menubar *), .character-tab, .targeted-filter, .menubar-character-badge, .roster-view-switcher) {
   border-color: transparent;
   background: transparent;
 }

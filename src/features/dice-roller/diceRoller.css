@@ -68,7 +68,7 @@
 .roll-choices-list>strong{font-size:.8rem;overflow-wrap:anywhere;}
 .roll-choices-list::backdrop{background:rgba(var(--c-overlay-rgb, 0, 0, 0), calc(var(--c-overlay-alpha, .6) * .25));}
 @media(max-width:768px){
- .dice-toggle{top:auto;bottom:calc(18px + env(safe-area-inset-bottom));right:16px;transform:none;border-right:1px solid var(--c-border);border-radius:50%;width:48px;height:48px;padding:0;box-shadow:var(--shadow-lg);}
+ .dice-toggle{top:auto;bottom:calc(12px + var(--bottom-nav, 0px));right:16px;transform:none;border-right:1px solid var(--c-border);border-radius:50%;width:48px;height:48px;padding:0;box-shadow:var(--shadow-lg);}
  .dice-panel{top:auto;bottom:0;right:0;width:100%;max-width:100%;height:70dvh;max-height:650px;border-radius:var(--r-lg) var(--r-lg) 0 0;padding-bottom:env(safe-area-inset-bottom);}
  .dice-panel{transform:translateY(calc(100% + 24px));}
  .dice-panel[data-open=true]{transform:translateY(0);}
