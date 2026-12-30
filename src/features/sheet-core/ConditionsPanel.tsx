@@ -1,34 +1,144 @@
 import { useViewState } from '../../shared/hooks/viewSession';
-import { Tooltip } from '../../shared/ui/Tooltip';
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useSessionStore } from '../../store/sessionStore';
 import { useTranslation } from 'react-i18next';
-import { CONDITIONS, BASIC_CONDITIONS, COMBINED_CONDITIONS } from '../../data/conditions';
-import { ChevronDown, ChevronRight, X } from 'lucide-react';
+import { CONDITIONS, type ICondition } from '../../data/conditions';
+import { ChevronDown, ChevronRight, ChevronUp, Info, Plus, Search, X } from 'lucide-react';
+import { Modal } from '../../shared/ui/Modal';
+import { useSlidingSelection } from '../../shared/ui/useSlidingSelection';
 import './sheetDisclosure.css';
+import './conditions.css';
 
-/**
- * F-16: Active Conditions Tracker
- * Session-only state — never persisted to the character save file.
- * Shows a grid of clickable condition badges with hover tooltip.
- */
+const catalog = CONDITIONS.filter((c) => c.id !== 'normal');
+const categories = ['all', 'basic', 'combined'] as const;
+type Category = (typeof categories)[number];
+const normalize = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+
+function ConditionPicker({
+  show,
+  add,
+  active,
+}: {
+  show: (c: ICondition) => void;
+  add: (id: string) => void;
+  active: Set<string>;
+}) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<Category>('all');
+  const slider = useSlidingSelection<HTMLDivElement>(category);
+  const list = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const term = normalize(query);
+  const matches = catalog.filter(
+    (c) =>
+      !active.has(c.id) &&
+      (category === 'all' || c.combined === (category === 'combined')) &&
+      (normalize(t(`conditions.${c.id}`)).includes(term) || normalize(c.name).includes(term)),
+  );
+  function choose(id: string, index: number) {
+    add(id);
+    requestAnimationFrame(() => {
+      const buttons = list.current?.querySelectorAll<HTMLButtonElement>('.condition-add');
+      const next = buttons?.[index] ?? buttons?.[index - 1];
+      if (next) next.focus({ preventScroll: true });
+      else search.current?.focus({ preventScroll: true });
+    });
+  }
+  return (
+    <div className="condition-picker">
+      <div className="condition-tools">
+        <label className="condition-search">
+          <Search size={16} aria-hidden />
+          <input
+            type="search"
+            ref={search}
+            value={query}
+            placeholder={t('conditions.search')}
+            aria-label={t('conditions.search')}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              list.current?.scrollTo(0, 0);
+            }}
+          />
+        </label>
+        <div
+          className="condition-tabs sliding-selection"
+          ref={slider}
+          role="group"
+          aria-label={t('conditions.title')}
+        >
+          {categories.map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={category === k}
+              onClick={() => {
+                setCategory(k);
+                list.current?.scrollTo(0, 0);
+              }}
+            >
+              {t(`conditions.${k}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="condition-results" ref={list}>
+        {matches.map((c, index) => (
+          <div key={c.id} className="condition-option">
+            <button className="condition-add" type="button" onClick={() => choose(c.id, index)}>
+              {t(`conditions.${c.id}`)}
+              <small>{t(c.combined ? 'conditions.combinedLabel' : 'conditions.basicLabel')}</small>
+            </button>
+            <RuleButton condition={c} show={show} />
+          </div>
+        ))}
+        {!matches.length && <p role="status">{t('conditions.none')}</p>}
+      </div>
+    </div>
+  );
+}
+
+function RuleButton({ condition, show }: { condition: ICondition; show: (c: ICondition) => void }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="condition-icon"
+      aria-label={t('conditions.info', {
+        name: t(`conditions.${condition.id}`),
+        type: t(condition.combined ? 'conditions.combinedLabel' : 'conditions.basicLabel'),
+      })}
+      onClick={() => show(condition)}
+    >
+      <Info size={16} />
+    </button>
+  );
+}
+
 export function ConditionsPanel() {
   const { t } = useTranslation();
-  const activeConditions = useSessionStore((s) => s.activeConditions);
-  const toggleCondition = useSessionStore((s) => s.toggleCondition);
-  const clearConditions = useSessionStore((s) => s.clearConditions);
-
+  const { activeConditions, toggleCondition, clearConditions } = useSessionStore();
   const [open, setOpen] = useViewState('conditions', true);
+  const [expanded, setExpanded] = useState(false);
+  const [rule, show] = useState<ICondition>();
+  const trigger = useRef<HTMLButtonElement>(null);
   const bodyId = useId();
-  const titleId = `${bodyId}-title`;
-  const statusId = `${bodyId}-status`;
-
-  // Only count non-'normal' active conditions
-  const realActive = [...activeConditions].filter((id) => id !== 'normal').length;
-
+  const titleId = bodyId + '-title',
+    statusId = bodyId + '-status',
+    pickerId = bodyId + '-picker';
+  const active = [...activeConditions].flatMap((id) => catalog.filter((c) => c.id === id));
+  const realActive = active.length;
   return (
     <section data-landmark="conditions" className="panel conditions-panel">
-      <div className={`panel-header sheet-disclosure-header${open ? '' : ' sheet-disclosure-header--collapsed'}`}>
+      <div
+        className={`panel-header sheet-disclosure-header${open ? '' : ' sheet-disclosure-header--collapsed'}`}
+      >
         <h2 className="panel-title">
           <button
             type="button"
@@ -42,153 +152,105 @@ export function ConditionsPanel() {
             <span className="sheet-disclosure-title" id={titleId}>
               {t('conditions.title')}
             </span>
-            <span id={statusId} className={`sheet-disclosure-status${realActive > 0 ? ' conditions-badge--alert' : ''}`}>
+            <span
+              id={statusId}
+              aria-live="polite"
+              className={`sheet-disclosure-status${realActive > 0 ? ' conditions-badge--alert' : ''}`}
+            >
               {realActive > 0 ? t('conditions.activeCount', { count: realActive }) : t('conditions.normal')}
             </span>
-            {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+            {open ? (
+              <ChevronDown size={16} aria-hidden="true" />
+            ) : (
+              <ChevronRight size={16} aria-hidden="true" />
+            )}
           </button>
         </h2>
       </div>
 
       <div id={bodyId} hidden={!open}>
-        {open && <div className="conditions-body">
-          {/* Basic conditions */}
-          <div className="conditions-section-heading">
-            <h3 className="conditions-section-label">{t('conditions.basic')}</h3>
-            <button type="button" className="conditions-clear-btn" onClick={clearConditions} disabled={realActive === 0}>
-              <X size={13} aria-hidden="true" /> {t('conditions.clearAll')}
+        {realActive > 0 && (
+          <div className="condition-cards">
+            {active.map((c) => {
+              const name = t(`conditions.${c.id}`),
+                type = t(c.combined ? 'conditions.combinedLabel' : 'conditions.basicLabel');
+              return (
+                <article key={c.id} className="condition-card">
+                  <div>
+                    <strong>{name}</strong>
+                    <small>{type}</small>
+                    <RuleButton condition={c} show={show} />
+                    <button
+                      type="button"
+                      className="condition-icon condition-remove"
+                      aria-label={t('conditions.remove', { name, type })}
+                      onClick={(e) => {
+                        const card = e.currentTarget.closest('article');
+                        const next = (
+                          card?.nextElementSibling ?? card?.previousElementSibling
+                        )?.querySelector<HTMLButtonElement>('.condition-remove');
+                        toggleCondition(c.id);
+                        (next ?? trigger.current)?.focus({ preventScroll: true });
+                      }}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <p>{t(`conditions.summary.${c.id}`)}</p>
+                </article>
+              );
+            })}
+          </div>
+        )}
+        <div className="condition-actions">
+          {realActive > 0 && (
+            <button
+              type="button"
+              className="conditions-clear-btn"
+              onClick={() => {
+                clearConditions();
+                trigger.current?.focus({ preventScroll: true });
+              }}
+            >
+              <X size={15} />
+              {t('conditions.clearAll')}
             </button>
-          </div>
-          <div className="conditions-grid">
-            {BASIC_CONDITIONS.filter((c) => c.id !== 'normal').map((cond) => {
-              const isActive = activeConditions.has(cond.id);
-              return (
-                <Tooltip key={cond.id} content={cond.description}><button
-                  className={`condition-badge ${isActive ? 'condition-badge--active' : ''}`}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => toggleCondition(cond.id)}
-                >
-                  {t(`conditions.${cond.id}`, { defaultValue: cond.name })}
-                </button></Tooltip>
-              );
-            })}
-          </div>
-
-          {/* Combined conditions */}
-          <h3 className="conditions-section-label">{t('conditions.combined')}</h3>
-          <div className="conditions-grid">
-            {COMBINED_CONDITIONS.map((cond) => {
-              const isActive = activeConditions.has(cond.id);
-              return (
-                <Tooltip key={cond.id} content={`${cond.description}${cond.components ? `\n\n= ${cond.components.map((id) => t(`conditions.${id}`, { defaultValue: CONDITIONS.find((c) => c.id === id)?.name ?? id })).join(' + ')}` : ''}`}><button
-                  className={`condition-badge condition-badge--combined ${isActive ? 'condition-badge--active' : ''}`}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => toggleCondition(cond.id)}
-                >
-                  {t(`conditions.${cond.id}`, { defaultValue: cond.name })}
-                </button></Tooltip>
-              );
-            })}
-          </div>
-
-        </div>}
+          )}
+          <button
+            type="button"
+            ref={trigger}
+            className="condition-trigger"
+            aria-expanded={expanded}
+            aria-controls={pickerId}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? <ChevronUp size={16} /> : <Plus size={16} />}
+            {t(expanded ? 'conditions.closePicker' : 'conditions.add')}
+          </button>
+        </div>
+        <div
+          id={pickerId}
+          hidden={!expanded}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              setExpanded(false);
+              trigger.current?.focus();
+            }
+          }}
+        >
+          {expanded && <ConditionPicker active={activeConditions} add={toggleCondition} show={show} />}
+        </div>
       </div>
-
-      <style>{`
-        .conditions-panel {
-          background: var(--c-surface);
-          border: 1px solid var(--c-border);
-          border-radius: var(--r-lg);
-          overflow: hidden;
-        }
-        .conditions-badge--alert {
-          background: rgba(var(--c-error-rgb, 239, 68, 68), 0.15);
-          border: 1px solid rgba(var(--c-error-rgb, 239, 68, 68), 0.4);
-          color: var(--c-status-error, #ef4444);
-        }
-        .conditions-clear-btn {
-          display: flex;
-          align-items: center;
-          gap: 4px;
-          background: transparent;
-          border: 1px solid var(--c-border);
-          border-radius: var(--r-sm);
-          padding: 2px var(--s-sm);
-          color: var(--c-text-muted);
-          font-family: var(--f-body);
-          font-size: 0.72rem;
-          min-height: 28px;
-          cursor: pointer;
-          transition: all var(--t-fast);
-          flex-shrink: 0;
-        }
-        .conditions-clear-btn:disabled { opacity: .55; cursor: default; }
-        .conditions-panel button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
-        .conditions-clear-btn:hover:not(:disabled) {
-          color: var(--c-error);
-          border-color: var(--c-error);
-        }
-
-        .conditions-body {
-          display: flex;
-          flex-direction: column;
-          gap: var(--s-sm);
-        }
-        .conditions-section-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--s-sm); }
-        .conditions-section-label {
-          font-size: 0.68rem;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.07em;
-          color: var(--c-text-muted);
-          margin: 0;
-        }
-        .conditions-grid {
-          display: flex;
-          flex-wrap: wrap;
-          gap: var(--s-xs);
-          margin-bottom: var(--s-sm);
-        }
-        .condition-badge {
-          padding: 4px 10px;
-          border-radius: var(--r-full);
-          border: 1px solid var(--c-border);
-          background: var(--c-bg);
-          color: var(--c-text-secondary);
-          font-family: var(--f-body);
-          font-size: 0.78rem;
-          cursor: pointer;
-          transition: all var(--t-fast);
-          user-select: none;
-        }
-        .condition-badge:hover {
-          border-color: var(--c-primary);
-          color: var(--c-text);
-          background: var(--c-primary-muted);
-        }
-        .condition-badge--combined {
-          border-style: dashed;
-          opacity: 0.85;
-        }
-        .condition-badge--active {
-          background: rgba(var(--c-error-rgb, 239, 68, 68), 0.12);
-          border-color: rgba(var(--c-error-rgb, 239, 68, 68), 0.5);
-          color: var(--c-status-error, #ef4444);
-          font-weight: 600;
-          border-style: solid;
-          opacity: 1;
-          box-shadow: 0 0 6px rgba(var(--c-error-rgb, 239, 68, 68), 0.15);
-        }
-        .condition-badge--active:hover {
-          background: rgba(var(--c-error-rgb, 239, 68, 68), 0.2);
-        }
-        .conditions-grid:last-child { margin-bottom: 0; }
-        @media (pointer: coarse) {
-          .conditions-clear-btn, .condition-badge { min-height: var(--touch-target-min); }
-        }
-      `}</style>
+      {rule && (
+        <Modal compact isOpen onClose={() => show(undefined)} title={t(`conditions.${rule.id}`)}>
+          <div className="condition-rule">
+            <strong>{t(rule.combined ? 'conditions.combinedLabel' : 'conditions.basicLabel')}</strong>
+            {rule.components && <p>{rule.components.map((id) => t(`conditions.${id}`)).join(' + ')}</p>}
+            <p>{t(`conditions.desc.${rule.id}`, { defaultValue: rule.description })}</p>
+          </div>
+        </Modal>
+      )}
     </section>
   );
 }

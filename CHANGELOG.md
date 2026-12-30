@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.34.1] - 2026-12-29
+
+### Changed
+
+- Redesigned Conditions on desktop and mobile. Active conditions show a short rules summary in English or Brazilian Portuguese. Select the info button for the full rule or remove a condition directly from the summary.
+- Added an expandable picker with search and filters for basic and combined conditions. You can add several conditions without closing the picker.
+
 ## [1.34.0] - 2026-12-29
 
 ### Added
@@ -1368,7 +1375,8 @@ If you encounter issues, please report at: https://github.com/GuiMayer/mm3e-buil
 
 ---
 
-[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.34.0...HEAD
+[Unreleased]: https://github.com/GuiMayer/mm3e-builder/compare/v1.34.1...HEAD
+[1.34.1]: https://github.com/GuiMayer/mm3e-builder/compare/v1.34.0...v1.34.1
 [1.34.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.33.2...v1.34.0
 [1.32.0]: https://github.com/GuiMayer/mm3e-builder/compare/v1.31.5...v1.32.0
 [1.31.5]: https://github.com/GuiMayer/mm3e-builder/compare/v1.31.4...v1.31.5
