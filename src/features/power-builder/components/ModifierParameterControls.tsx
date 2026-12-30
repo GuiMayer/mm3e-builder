@@ -18,6 +18,7 @@ interface ModifierParameterControlsProps {
   effectRanks: number;
   effectAction?: string;
   applicationNumber?: number;
+  costUnit?: 'PP' | 'EP';
   onRanksChange: (ranks: number) => void;
   onOptionsChange: (options: Record<string, boolean | number | string>) => void;
 }
@@ -28,6 +29,7 @@ export function ModifierParameterControls({
   effectRanks,
   effectAction,
   applicationNumber,
+  costUnit = 'PP',
   onRanksChange,
   onOptionsChange,
 }: ModifierParameterControlsProps) {
@@ -94,7 +96,7 @@ export function ModifierParameterControls({
               {definition.subtypes.map((subtype) => (
                 <option key={subtype.id} value={subtype.id}>
                   {subtype.i18n?.[i18n.language]?.label ?? subtype.label}
-                  {' '}({subtype.costValue >= 0 ? '+' : ''}{subtype.costValue}/{t('common.rank')})
+                  {definition.id !== 'alternate_resistance' && ` (${subtype.costValue >= 0 ? '+' : ''}${subtype.costValue}/${t('common.rank')})`}
                 </option>
               ))}
             </select>
@@ -115,7 +117,7 @@ export function ModifierParameterControls({
       <span className="applied-mod-cost">
         {definition.costType === 'per_rank'
           ? `${cost >= 0 ? '+' : ''}${cost}/${t('common.rank')}`
-          : `${cost > 0 ? '+' : ''}${cost}pp`}
+          : `${cost > 0 ? '+' : ''}${cost} ${costUnit}`}
       </span>
 
       {maxRanks !== undefined && applied.ranks > maxRanks && (

@@ -9,7 +9,7 @@ import { ModifierDropzone } from './components/ModifierDropzone';
 import { EffectCombobox } from '../../shared/ui/EffectCombobox';
 import { Button } from '../../shared/ui/Button';
 import type { TFunction } from 'i18next';
-import type { IAlternateEffect, ICharacter, IPowerEffect, ICharacterPowerComponent } from '../../entities/types';
+import type { IAlternateEffect, IAppliedModifier, ICharacter, IPowerEffect, ICharacterPowerComponent } from '../../entities/types';
 import { NumberInput } from '../../shared/ui/NumberInput';
 import { VariableCostSelector } from './components/VariableCostSelector';
 import { ConfigurableFieldSelector } from './components/ConfigurableFieldSelector';
@@ -49,6 +49,31 @@ interface AltEffectCardProps extends ModifierEditorProps {
   t: TFunction;
 }
 
+function clampModifierAffectedRanks(
+  modifiers: IAppliedModifier[],
+  nextRanks: number,
+): IAppliedModifier[] {
+  let changed = false;
+  const updated = modifiers.map((modifier) => {
+    const optionAffected =
+      modifier.options?.affectedRanks !== undefined &&
+      Number(modifier.options.affectedRanks) >= nextRanks;
+    const directAffected =
+      modifier.affectedRanks !== undefined && modifier.affectedRanks >= nextRanks;
+    if (!optionAffected && !directAffected) return modifier;
+    changed = true;
+    const next: IAppliedModifier = { ...modifier };
+    if (directAffected) delete next.affectedRanks;
+    if (optionAffected && modifier.options) {
+      const rest = { ...modifier.options };
+      delete rest.affectedRanks;
+      next.options = rest;
+    }
+    return next;
+  });
+  return changed ? updated : modifiers;
+}
+
 export function AltEffectCard({
   associationReviewIds,
   character,
@@ -76,6 +101,7 @@ export function AltEffectCard({
           onChange={(e) => { e.stopPropagation(); onUpdateAE({ name: e.target.value }); }}
           onClick={(e) => e.stopPropagation()}
           placeholder={`AE ${aeIdx + 1}`}
+          aria-label={t('builder.alternateEffectName', { n: aeIdx + 1 })}
         />
         <span className={`ae-cost-badge ${valid ? 'ae-cost-badge--ok' : 'ae-cost-badge--over'}`}>
           {valid ? <CircleCheck size={13} aria-hidden="true" /> : <AlertTriangle size={13} aria-hidden="true" />} {cost}/{cap} {costUnit}
@@ -99,7 +125,8 @@ export function AltEffectCard({
         <button
           className="ae-remove-btn"
           onClick={(e) => { e.stopPropagation(); onRemoveAE(); }}
-          title="Remover"
+          title={t('builder.removeAlternateEffect')}
+          aria-label={t('builder.removeAlternateEffect')}
         >
           <X size={13} />
         </button>
@@ -133,7 +160,7 @@ export function AltEffectCard({
                 >
                   {/* Component header */}
                   <div className="ae-comp-header">
-                    <span className="ae-comp-label">Comp. {cIdx + 1}</span>
+                    <span className="ae-comp-label">{t('builder.componentShort', { n: cIdx + 1 })}</span>
                     <PowerLibraryButton targetLabel={`${ae.name || `AE ${aeIdx + 1}`} · ${cIdx + 1}`}
                       onClick={() => onOpenLibrary({ kind: 'component', componentId: comp.id, alternateId: ae.id })}/>
                     {ae.components.length > 1 && (
@@ -176,9 +203,13 @@ export function AltEffectCard({
                             variant="small"
                             className="build-input build-input--small"
                             aria-label={t('builder.ranks')} value={packageRanks ?? comp.ranks}
-                            onChange={(value) =>
-                              onUpdateComponent(comp.id, { ranks: Math.max(1, value) })
-                            }
+                            onChange={(value) => {
+                              const nextRanks = Math.max(1, value);
+                              onUpdateComponent(comp.id, {
+                                ranks: nextRanks,
+                                modifiers: clampModifierAffectedRanks(comp.modifiers, nextRanks),
+                              });
+                            }}
                             onClick={(e) => e.stopPropagation()}
                             min={1}
                             disabled={effectDef?.variableCost?.costType === 'flat'}
@@ -218,7 +249,14 @@ export function AltEffectCard({
                       {comp.fieldValues?.attackSkill && <AttackSkillEditor component={comp} character={character} onChange={fieldValues=>onUpdateComponent(comp.id,{fieldValues})}/>}
                       {comp.effectId === 'affliction' && <AfflictionConditionsEditor component={comp} onChange={fieldValues => onUpdateComponent(comp.id, { fieldValues })} />}
                         {comp.effectId === 'senses' && comp.senseTraits !== undefined && (
-                        <SenseTraitsEditor traits={comp.senseTraits} onChange={(senseTraits) => onUpdateComponent(comp.id, { senseTraits, ranks: senseTraits.reduce((sum, trait) => sum + trait.ranks, 0) })} />
+                        <SenseTraitsEditor traits={comp.senseTraits} onChange={(senseTraits) => {
+                          const nextRanks = senseTraits.reduce((sum, trait) => sum + trait.ranks, 0);
+                          onUpdateComponent(comp.id, {
+                            senseTraits,
+                            ranks: nextRanks,
+                            modifiers: clampModifierAffectedRanks(comp.modifiers, Math.max(1, nextRanks)),
+                          });
+                        }} />
                       )}
 
                       {costBreakdown && (
@@ -249,6 +287,7 @@ export function AltEffectCard({
                           )}
                           <AppliedModifiers comp={comp} alternateId={ae.id} effectDef={effectDef}
                             effectRanks={Math.max(1, packageRanks ?? getComponentEffectRanks(comp, strength))}
+                            costUnit={costUnit}
                             genericModifierDefs={genericModifierDefs} allModDefs={allModDefs}
                             modifierIncompatibilities={modifierIncompatibilities} onEditComponent={onEditComponent} />
                         </ModifierDropzone>

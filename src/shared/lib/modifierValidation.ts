@@ -17,9 +17,47 @@ import { resolveModifierDefinition } from './rulesCatalog';
 export interface ModifierViolation extends RuleDiagnostic {
   type: 'incompatible' | 'duplicate_modifier' | 'max_ranks' | 'accurate_pl_cap' | 'power_specific';
   modifierId: string;
+  isPowerSpecific?: boolean;
   message: string;
   severity: 'error' | 'warning';
   reference?: string;  // Page reference from official book
+}
+
+interface PairedModifier {
+  applied: IAppliedModifier;
+  definition: IModifierDef | undefined;
+  isPowerSpecific?: boolean;
+}
+
+function validatePairedIncompatibleModifiers(entries: PairedModifier[]): ModifierViolation[] {
+  const violations: ModifierViolation[] = [];
+  const appliedIds = new Set(entries.map((entry) => entry.applied.modifierId));
+  const seenPairs = new Set<string>();
+
+  for (const { applied, definition: def, isPowerSpecific } of entries) {
+    if (!def || !def.incompatibleWith || def.incompatibleWith.length === 0) continue;
+
+    for (const incompatibleId of def.incompatibleWith) {
+      if (!appliedIds.has(incompatibleId)) continue;
+      const pairKey = [applied.modifierId, incompatibleId].sort().join(':');
+      if (seenPairs.has(pairKey)) continue;
+      seenPairs.add(pairKey);
+
+      const incompatibleDef = entries.find((entry) => entry.applied.modifierId === incompatibleId)?.definition;
+      violations.push({
+        type: 'incompatible',
+        messageKey: 'diagnostic.incompatible',
+        names: { modifier: { kind: 'modifier', id: def.id }, other: { kind: 'modifier', id: incompatibleId } },
+        modifierId: applied.modifierId,
+        isPowerSpecific,
+        message: `${def.name} is incompatible with ${incompatibleDef?.name || incompatibleId}`,
+        severity: 'error',
+        reference: 'Modifiers p.187',
+      });
+    }
+  }
+
+  return violations;
 }
 
 /**
@@ -30,26 +68,61 @@ export function validateIncompatibleModifiers(
   appliedModifiers: IAppliedModifier[],
   modifierDefs: IModifierDef[]
 ): ModifierViolation[] {
+  const entries: PairedModifier[] = appliedModifiers.map((applied) => ({
+    applied,
+    definition: modifierDefs.find((d) => d.id === applied.modifierId),
+    isPowerSpecific: applied.isPowerSpecific,
+  }));
+  return validatePairedIncompatibleModifiers(entries);
+}
+
+function validatePairedModifierMaxRanks(
+  entries: PairedModifier[],
+  effectRank?: number
+): ModifierViolation[] {
   const violations: ModifierViolation[] = [];
-  const appliedIds = new Set(appliedModifiers.map((m) => m.modifierId));
 
-  for (const applied of appliedModifiers) {
-    const def = modifierDefs.find((d) => d.id === applied.modifierId);
-    if (!def || !def.incompatibleWith || def.incompatibleWith.length === 0) continue;
+  for (const { applied, definition: def, isPowerSpecific } of entries) {
+    if (!def) continue;
 
-    for (const incompatibleId of def.incompatibleWith) {
-      if (appliedIds.has(incompatibleId)) {
-        const incompatibleDef = modifierDefs.find((d) => d.id === incompatibleId);
-        violations.push({
-          type: 'incompatible',
-          messageKey: 'diagnostic.incompatible',
-          names: { modifier: { kind: 'modifier', id: def.id }, other: { kind: 'modifier', id: incompatibleId } },
-          modifierId: applied.modifierId,
-          message: `${def.name} is incompatible with ${incompatibleDef?.name || incompatibleId}`,
-          severity: 'error',
-          reference: 'Modifiers p.187',
-        });
-      }
+    let emittedMaxRanks = false;
+    if (def.maxRanks !== undefined && applied.ranks > def.maxRanks) {
+      emittedMaxRanks = true;
+      violations.push({
+        type: 'max_ranks',
+        messageKey: 'diagnostic.maxRanks',
+        params: { ranks: applied.ranks, max: def.maxRanks },
+        names: { modifier: { kind: 'modifier', id: def.id } },
+        modifierId: applied.modifierId,
+        isPowerSpecific,
+        message: `${def.name} exceeds maximum ranks (${applied.ranks} > ${def.maxRanks})`,
+        severity: 'error',
+        reference: def.id === 'accurate' ? 'Hero\'s Handbook p.137' : undefined,
+      });
+    }
+
+    if (
+      !emittedMaxRanks &&
+      effectRank !== undefined &&
+      effectRank > 0 &&
+      applied.ranks > effectRank &&
+      (
+        def.id === 'penetrating' ||
+        def.id === 'split' ||
+        def.id === 'affects_corporeal' ||
+        (def.category === 'flaw' && (def.costType === 'flat' || def.costType === 'flat_ranked'))
+      )
+    ) {
+      violations.push({
+        type: 'max_ranks',
+        messageKey: 'diagnostic.effectRankCap',
+        params: { ranks: applied.ranks, max: effectRank },
+        names: { modifier: { kind: 'modifier', id: def.id } },
+        modifierId: applied.modifierId,
+        isPowerSpecific,
+        message: `${def.name} exceeds effect rank (${applied.ranks} > ${effectRank})`,
+        severity: 'warning',
+      });
     }
   }
 
@@ -62,26 +135,39 @@ export function validateIncompatibleModifiers(
  */
 export function validateModifierMaxRanks(
   appliedModifiers: IAppliedModifier[],
-  modifierDefs: IModifierDef[]
+  modifierDefs: IModifierDef[],
+  effectRank?: number
 ): ModifierViolation[] {
+  const entries: PairedModifier[] = appliedModifiers.map((applied) => ({
+    applied,
+    definition: modifierDefs.find((d) => d.id === applied.modifierId),
+    isPowerSpecific: applied.isPowerSpecific,
+  }));
+  return validatePairedModifierMaxRanks(entries, effectRank);
+}
+
+function validatePairedDuplicateModifiers(entries: PairedModifier[]): ModifierViolation[] {
   const violations: ModifierViolation[] = [];
+  const counts = new Map<string, number>();
 
-  for (const applied of appliedModifiers) {
-    const def = modifierDefs.find((d) => d.id === applied.modifierId);
-    if (!def || def.maxRanks === undefined) continue;
+  for (const { applied } of entries) {
+    counts.set(applied.modifierId, (counts.get(applied.modifierId) ?? 0) + 1);
+  }
 
-    if (applied.ranks > def.maxRanks) {
-      violations.push({
-        type: 'max_ranks',
-        messageKey: 'diagnostic.maxRanks',
-        params: { ranks: applied.ranks, max: def.maxRanks },
-        names: { modifier: { kind: 'modifier', id: def.id } },
-        modifierId: applied.modifierId,
-        message: `${def.name} exceeds maximum ranks (${applied.ranks} > ${def.maxRanks})`,
-        severity: 'error',
-        reference: def.id === 'accurate' ? 'Hero\'s Handbook p.137' : undefined,
-      });
-    }
+  for (const [modifierId, count] of counts.entries()) {
+    if (count <= 1) continue;
+    const match = entries.find((entry) => entry.applied.modifierId === modifierId);
+    const def = match?.definition;
+    violations.push({
+      type: 'duplicate_modifier',
+      messageKey: 'diagnostic.duplicateModifier',
+      params: { count },
+      names: { modifier: { kind: 'modifier', id: modifierId } },
+      modifierId,
+      isPowerSpecific: match?.isPowerSpecific,
+      message: `${def?.name || modifierId} appears ${count} times.`,
+      severity: 'warning',
+    });
   }
 
   return violations;
@@ -95,28 +181,12 @@ export function validateDuplicateModifiers(
   appliedModifiers: IAppliedModifier[],
   modifierDefs: IModifierDef[]
 ): ModifierViolation[] {
-  const violations: ModifierViolation[] = [];
-  const counts = new Map<string, number>();
-
-  for (const applied of appliedModifiers) {
-    counts.set(applied.modifierId, (counts.get(applied.modifierId) ?? 0) + 1);
-  }
-
-  for (const [modifierId, count] of counts.entries()) {
-    if (count <= 1) continue;
-    const def = modifierDefs.find((d) => d.id === modifierId);
-    violations.push({
-      type: 'duplicate_modifier',
-      messageKey: 'diagnostic.duplicateModifier',
-      params: { count },
-      names: { modifier: { kind: 'modifier', id: modifierId } },
-      modifierId,
-      message: `${def?.name || modifierId} appears ${count} times.`,
-      severity: 'warning',
-    });
-  }
-
-  return violations;
+  const entries: PairedModifier[] = appliedModifiers.map((applied) => ({
+    applied,
+    definition: modifierDefs.find((d) => d.id === applied.modifierId),
+    isPowerSpecific: applied.isPowerSpecific,
+  }));
+  return validatePairedDuplicateModifiers(entries);
 }
 
 /**
@@ -195,9 +265,7 @@ export function validatePowerSpecificModifiers(
   // Check each applied modifier
   for (const applied of component.modifiers) {
     if (!validModifierIds.has(applied.modifierId)) {
-      // Find the modifier definition to get its name
-      const modDef = universalModifierDefs.find((m) => m.id === applied.modifierId);
-      const modName = modDef?.name || applied.modifierId;
+      const modName = applied.modifierId;
 
       violations.push({
         type: 'power_specific',
@@ -224,30 +292,34 @@ export function validateComponentModifiers(
   modifierDefs: IModifierDef[],
   validationRules: IValidationRules,
   baseAttackBonus: number = 0,
-  powerLevel: number = 10
+  powerLevel: number = 10,
+  effectRank: number = component.ranks
 ): ModifierViolation[] {
   const violations: ModifierViolation[] = [];
-  const resolvedModifierDefs = component.modifiers
-    .map((applied) => resolveModifierDefinition(
+  const pairedModifiers: PairedModifier[] = component.modifiers.map((applied) => {
+    const resolved = resolveModifierDefinition(applied, effectDef, modifierDefs);
+    return {
       applied,
-      effectDef,
-      modifierDefs
-    ).definition)
-    .filter((definition): definition is IModifierDef => definition !== undefined);
+      definition: resolved.definition,
+      isPowerSpecific: resolved.source === 'missing'
+        ? applied.isPowerSpecific
+        : resolved.source === 'power-specific',
+    };
+  });
 
   // Check incompatible modifiers
   if (validationRules.enforceIncompatibleModifiers) {
-    violations.push(...validateIncompatibleModifiers(component.modifiers, resolvedModifierDefs));
+    violations.push(...validatePairedIncompatibleModifiers(pairedModifiers));
   }
 
   // Check duplicate modifier entries
   if (validationRules.enforceDuplicateModifiers) {
-    violations.push(...validateDuplicateModifiers(component.modifiers, resolvedModifierDefs));
+    violations.push(...validatePairedDuplicateModifiers(pairedModifiers));
   }
 
   // Check max ranks
   if (validationRules.enforceModifierMaxRanks) {
-    violations.push(...validateModifierMaxRanks(component.modifiers, resolvedModifierDefs));
+    violations.push(...validatePairedModifierMaxRanks(pairedModifiers, effectRank));
   }
 
   // Check Accurate PL cap

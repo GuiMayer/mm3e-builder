@@ -1,7 +1,7 @@
 import { ModifierDefinitionNotice } from '../../shared/ui/ModifierDefinitionNotice';
 import { formatPaletteModifierCost, modifierDefinitionVersion } from '../../shared/lib/modifierPresentation';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
-import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { useLocalizedData } from '../../shared/hooks/useLocalizedData';
@@ -66,12 +66,21 @@ function EffectPaletteComponent({
     return () => el.removeEventListener('scroll', remember);
   }, [activeTab, collapsed, selectedEffect?.id, filter, scrollPositions]);
   const [modalMod, setModalMod] = useState<IModifierDef | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+
+  const handleAdd = useCallback((modId: string, isPowerSpecific?: boolean) => {
+    onAddModifier(modId, isPowerSpecific);
+    const source = isPowerSpecific ? orderedSpecificModifiers : orderedModifiers;
+    const mod = source.find((m) => m.id === modId);
+    if (mod) {
+      setAnnouncement(t('palette.addedToEffect', { name: mod.name }));
+    }
+  }, [onAddModifier, orderedModifiers, orderedSpecificModifiers, t]);
 
   // Phase 4: Use valid modifiers hook to check power-specific availability
   const { powerSpecificModifiers } = useValidModifiers(selectedEffect, modifierDefs);
   const powerSpecificIds = new Set(powerSpecificModifiers.map((m) => m.id));
 
-  const lowerFilter = filter.toLowerCase();
   const normalizedFilter = normalizeSearchText(filter.trim());
 
   const generalExtras = orderedModifiers.filter(
@@ -82,7 +91,8 @@ function EffectPaletteComponent({
       // directly to a component.
       m.id !== 'alternate_effect' &&
       m.id !== 'linked' &&
-      (m.name.toLowerCase().includes(lowerFilter) || m.description.toLowerCase().includes(lowerFilter))
+      (normalizeSearchText(m.name).includes(normalizedFilter) ||
+        normalizeSearchText(m.description).includes(normalizedFilter))
   );
   const generalFlaws = orderedModifiers.filter(
     (m) =>
@@ -90,11 +100,12 @@ function EffectPaletteComponent({
       // Power-wide flaws are edited in the dedicated top power controls.
       m.id !== 'activation' &&
       m.id !== 'removable' &&
-      (m.name.toLowerCase().includes(lowerFilter) || m.description.toLowerCase().includes(lowerFilter))
+      (normalizeSearchText(m.name).includes(normalizedFilter) ||
+        normalizeSearchText(m.description).includes(normalizedFilter))
   );
 
   // When searching in Extras/Flaws, guide users to the dedicated controls instead of showing an empty dead end.
-  const powerWideMatches = useMemo(() => {
+  const powerWideMatches = (() => {
     if (!normalizedFilter || activeTab === 'specific') return [];
     const keywords: Record<'activation' | 'removable' | 'linked' | 'alternate_effect', string[]> = {
       activation: [
@@ -146,10 +157,11 @@ function EffectPaletteComponent({
       );
       return haystack.includes(normalizedFilter);
     });
-  }, [activeTab, equipmentMode, normalizedFilter, orderedModifiers, t]);
+  })();
 
   const specificMods = orderedSpecificModifiers.filter((modifier) =>
-    modifier.name.toLowerCase().includes(lowerFilter) || modifier.description.toLowerCase().includes(lowerFilter));
+    normalizeSearchText(modifier.name).includes(normalizedFilter) ||
+    normalizeSearchText(modifier.description).includes(normalizedFilter));
 
   const specificCount = specificMods.length;
 
@@ -304,7 +316,7 @@ function EffectPaletteComponent({
               selectedEffect={selectedEffect}
               selectedEffectName={selectedEffect?.name}
               selectedEffectId={selectedEffect?.id}
-              onAdd={onAddModifier}
+              onAdd={handleAdd}
               onInfo={setModalMod}
             />
           ))}
@@ -318,7 +330,7 @@ function EffectPaletteComponent({
               selectedEffect={selectedEffect}
               selectedEffectName={selectedEffect?.name}
               selectedEffectId={selectedEffect?.id}
-              onAdd={onAddModifier}
+              onAdd={handleAdd}
               onInfo={setModalMod}
             />
           ))}
@@ -338,11 +350,13 @@ function EffectPaletteComponent({
               isPowerSpecific={true}
               selectedEffect={selectedEffect}
               selectedEffectId={selectedEffect?.id}
-              onAdd={onAddModifier}
+              onAdd={handleAdd}
               onInfo={setModalMod}
             />
           ))}
       </div>
+
+      <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
 
       {/* Modifier detail modal */}
       {modalMod && (
@@ -354,20 +368,20 @@ function EffectPaletteComponent({
           <div className="mod-modal-content">
             <div className="mod-modal-meta">
               <span className={`mod-badge ${modalMod.category === 'flaw' ? 'mod-badge--flaw' : 'mod-badge--extra'}`}>
-                {modalMod.category === 'extra' ? 'Extra' : 'Flaw'}
+                {modalMod.category === 'extra' ? t('palette.extra') : t('palette.flaw')}
               </span>
               <span className="mod-badge mod-badge--cost">
                 {formatPaletteModifierCost(modalMod, selectedEffect, t)}
               </span>
               {modalMod.maxRanks && (
-                <span className="mod-badge mod-badge--max">max {modalMod.maxRanks}</span>
+                <span className="mod-badge mod-badge--max">{t('builder.maxRanksBadge', { max: modalMod.maxRanks })}</span>
               )}
             </div>
             <ModifierDefinitionNotice effectId={selectedEffect?.id} modifierId={modalMod.id} detailed />
             <p className="mod-modal-desc">{modalMod.longDescription || modalMod.description}</p>
             {modalMod.options && modalMod.options.length > 0 && (
               <div className="mod-modal-options">
-                <h4>Options:</h4>
+                <h4>{t('builder.optionsHeading')}</h4>
                 <ul>
                   {modalMod.options.map((opt) => (
                     <li key={opt.label}><strong>{opt.label}</strong>: {opt.notes}</li>
@@ -385,6 +399,10 @@ function EffectPaletteComponent({
           border-right: 1px solid var(--c-border);
           display: flex; flex-direction: column; overflow: hidden;
           transition: width var(--t-fast);
+        }
+        .palette .sr-only {
+          position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+          overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
         .palette-header {
           display: flex; align-items: center;
@@ -658,8 +676,8 @@ function DraggableModifierComponent({
   // Phase 4: Show tooltip when power-specific version exists
   const version = isPowerSpecific ? modifierDefinitionVersion(selectedEffectId, mod.id) : undefined;
   const tooltipText = version ? `${mod.name}: ${t(`catalog.version.${version}`)}` : hasPowerSpecificVersion && selectedEffectName
-    ? `${mod.name} - Power-specific version available for ${selectedEffectName} in "Specific" tab`
-    : `${mod.category === 'extra' ? 'Extra' : 'Flaw'}: ${mod.name}, cost ${costLabel}`;
+    ? `${mod.name} - ${t('palette.specificAvailable')}`
+    : `${mod.category === 'extra' ? t('palette.extra') : t('palette.flaw')}: ${mod.name}, ${costLabel}`;
 
   return (
     <div
@@ -674,7 +692,7 @@ function DraggableModifierComponent({
       </button>
       <span className="palette-item-name">
         {mod.name}<ModifierDefinitionNotice effectId={selectedEffectId} modifierId={mod.id} />
-        {hasPowerSpecificVersion && <span className="palette-item-specific-indicator" title="Power-specific version available"><Zap size={12} aria-hidden="true" /></span>}
+        {hasPowerSpecificVersion && <span className="palette-item-specific-indicator" title={t('palette.specificAvailable')}><Zap size={12} aria-hidden="true" /></span>}
         <span className="palette-item-cost">{costLabel}</span>
       </span>
       <div className="palette-item-actions">

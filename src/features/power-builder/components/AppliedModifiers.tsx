@@ -12,6 +12,7 @@ export interface ModifierEditorProps {
   genericModifierDefs: IModifierDef[];
   modifierIncompatibilities: Record<string, string[]>;
   onEditComponent: (id: string, edit: ComponentEdit, alternateId?: string) => void;
+  costUnit?: 'PP' | 'EP';
 }
 interface Props extends ModifierEditorProps {
   comp: ICharacterPowerComponent;
@@ -37,6 +38,7 @@ function AppliedModifier({
   genericModifierDefs,
   modifierIncompatibilities,
   onEditComponent,
+  costUnit,
   index,
   instanceKey,
 }: Props & { index: number; instanceKey: string }) {
@@ -70,6 +72,7 @@ function AppliedModifier({
         applicationNumber={applicationNumber}
         effectRanks={effectRanks}
         effectAction={effectDef?.action}
+        costUnit={costUnit}
         onRanksChange={(value) => changeRanks(value)}
         onOptionsChange={(options) => changeOptions(options)}
       />
@@ -79,11 +82,12 @@ function AppliedModifier({
             className="applied-mod-option"
             value={applied.option ?? ''}
             onChange={(e) => changeOption(e.target.value)}
+            aria-label={`${def.name}: ${t('builder.optionsHeading')}`}
           >
-            <option value="">Shape...</option>
+            <option value="">{t('builder.selectOption')}</option>
             {def.options.map((opt) => (
               <option key={opt.label} value={opt.label}>
-                {opt.label}
+                {(opt as { label: string; displayLabel?: string }).displayLabel ?? opt.label}
               </option>
             ))}
           </select>
@@ -178,6 +182,7 @@ function AppliedModifier({
               alternateResistanceCost: e.target.value,
             })
           }
+          aria-label={`${def.name}: ${t('builder.alternateResistanceEqual')}`}
         >
           <option value="equal">{t('builder.alternateResistanceEqual')}</option>
           <option value="advantageous">{t('builder.alternateResistanceAdvantageous')}</option>

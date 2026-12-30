@@ -25,7 +25,6 @@ export function useComponentEditing({
   setPower,
   powerDefs,
   modifierDefs,
-  equipmentMode,
   initialComponentId,
 }: EditingOptions) {
   const { t } = useTranslation();
@@ -79,19 +78,7 @@ export function useComponentEditing({
   const addModifier = useCallback(
     (id: string, modId: string, specific?: boolean, alternateId?: string) => {
       // Power-wide flaws are configured in the top power metadata controls, never on a single component.
-      if (modId === 'removable' || modId === 'activation') {
-        if (modId === 'removable' && !equipmentMode)
-          setPower((current) => ({
-            ...current,
-            removable:
-              current.removable === 'removable'
-                ? 'easily_removable'
-                : current.removable === 'easily_removable'
-                  ? 'none'
-                  : 'removable',
-          }));
-        return;
-      }
+      if (modId === 'removable' || modId === 'activation') return;
       if (id)
         editComponent(
           id,
@@ -106,7 +93,7 @@ export function useComponentEditing({
           alternateId,
         );
     },
-    [editComponent, equipmentMode, modifierDefs, powerDefs, setPower],
+    [editComponent, modifierDefs, powerDefs],
   );
 
   const handleAddModifierFromPalette = useCallback(

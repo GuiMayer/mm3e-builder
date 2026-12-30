@@ -1,6 +1,6 @@
 import { ModifierDropzone } from './ModifierDropzone';
 import { useTranslation } from 'react-i18next';
-import type { ICharacter, ICharacterPowerComponent, IPowerEffect } from '../../../entities/types';
+import type { IAppliedModifier, ICharacter, ICharacterPowerComponent, IPowerEffect } from '../../../entities/types';
 import { Info, X } from 'lucide-react';
 import { MobileFold } from './MobilePowerRail';
 import type { usePowerCostCalculation } from '../hooks/usePowerCostCalculation';
@@ -42,6 +42,31 @@ interface Props {
   onSelect: () => void;
   onRemove: () => void;
   onUpdate: (fields: Partial<ICharacterPowerComponent>) => void;
+}
+
+function clampModifierAffectedRanks(
+  modifiers: IAppliedModifier[],
+  nextRanks: number,
+): IAppliedModifier[] {
+  let changed = false;
+  const updated = modifiers.map((modifier) => {
+    const optionAffected =
+      modifier.options?.affectedRanks !== undefined &&
+      Number(modifier.options.affectedRanks) >= nextRanks;
+    const directAffected =
+      modifier.affectedRanks !== undefined && modifier.affectedRanks >= nextRanks;
+    if (!optionAffected && !directAffected) return modifier;
+    changed = true;
+    const next: IAppliedModifier = { ...modifier };
+    if (directAffected) delete next.affectedRanks;
+    if (optionAffected && modifier.options) {
+      const rest = { ...modifier.options };
+      delete rest.affectedRanks;
+      next.options = rest;
+    }
+    return next;
+  });
+  return changed ? updated : modifiers;
 }
 
 export function MainEffectCard({
@@ -138,11 +163,13 @@ export function MainEffectCard({
                 className="build-input build-input--small"
                 aria-label={t('builder.ranks')}
                 value={packageRanks ?? comp.ranks}
-                onChange={(value) =>
+                onChange={(value) => {
+                  const nextRanks = Math.max(1, value);
                   onUpdate({
-                    ranks: Math.max(1, value),
-                  })
-                }
+                    ranks: nextRanks,
+                    modifiers: clampModifierAffectedRanks(comp.modifiers, nextRanks),
+                  });
+                }}
                 onClick={(e) => e.stopPropagation()}
                 min={1}
                 disabled={effectDef?.variableCost?.costType === 'flat'}
@@ -206,9 +233,14 @@ export function MainEffectCard({
           {comp.effectId === 'senses' && comp.senseTraits !== undefined && (
             <SenseTraitsEditor
               traits={comp.senseTraits}
-              onChange={(senseTraits) =>
-                onUpdate({ senseTraits, ranks: senseTraits.reduce((sum, trait) => sum + trait.ranks, 0) })
-              }
+              onChange={(senseTraits) => {
+                const nextRanks = senseTraits.reduce((sum, trait) => sum + trait.ranks, 0);
+                onUpdate({
+                  senseTraits,
+                  ranks: nextRanks,
+                  modifiers: clampModifierAffectedRanks(comp.modifiers, Math.max(1, nextRanks)),
+                });
+              }}
             />
           )}
 
@@ -236,6 +268,7 @@ export function MainEffectCard({
                   packageRanks ?? getComponentEffectRanks(comp, getCharacterStrength(character)),
                 )}
                 {...modifierEditor}
+                costUnit={costUnit}
               />
             </ModifierDropzone>
           </div>
@@ -254,13 +287,13 @@ export function MainEffectCard({
                   {group.isFractional ? (
                     <>
                       <span className="fractional-cost-badge">
-                        1 {costUnit} / {group.ranksPerPP} ranks
+                        1 {costUnit} / {group.ranksPerPP} {t('common.ranks')}
                       </span>{' '}
                       × {group.rankCount} = {group.subtotal} {costUnit}
                     </>
                   ) : (
                     <>
-                      {group.costPerRank} {costUnit}/rank × {group.rankCount} = {group.subtotal} {costUnit}
+                      {group.costPerRank} {costUnit}/{t('common.rank')} × {group.rankCount} = {group.subtotal} {costUnit}
                     </>
                   )}
                   {groupIndex < costInfo.breakdown!.rankGroups.length - 1 ? ' + ' : ''}
@@ -269,7 +302,7 @@ export function MainEffectCard({
               {costInfo.breakdown.flatCost !== 0 && (
                 <span>
                   {costInfo.breakdown.rankGroups.length > 0 ? ' + ' : ''}
-                  {costInfo.breakdown.flatCost} flat
+                  {costInfo.breakdown.flatCost} {t('common.flat')}
                 </span>
               )}
               {(costInfo.breakdown.rankGroups.length !== 1 ||

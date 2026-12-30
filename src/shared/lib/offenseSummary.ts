@@ -198,13 +198,18 @@ export function calcAttackBonus(
     if (skillRanks !== 0) parts.push(`Close Combat: ${attackSkill} ${skillRanks}`);
 
     if (accurateBonus > 0) parts.push(`Accurate ${accurateBonus}`);
-    if (inaccuratePenalty > 0) parts.push(`Inaccurate -${inaccuratePenalty}`);
+
 
     const total = base + closeAdvRanks + skillRanks + accurate;
-    return { value: total, breakdown: parts.join(' + '), isNoRoll: false };
+    const baseBreakdown = parts.join(' + ');
+  const breakdown = inaccuratePenalty > 0
+    ? (baseBreakdown ? `${baseBreakdown} · Inaccurate -${inaccuratePenalty}` : `Inaccurate -${inaccuratePenalty}`)
+    : baseBreakdown;
+  return { value: total, breakdown, isNoRoll: false };
   }
 
   // ── Ranged ──────────────────────────────────────────────────────
+  if (absentAbilities.includes('dex')) return { value: null, breakdown: '—', isNoRoll: true };
   const base = getEffectiveAbilityRank(abilities, absentAbilities, 'dex');
   parts.push(`DEX ${base}`);
 
@@ -214,16 +219,20 @@ export function calcAttackBonus(
 
   const skillEntry = skills.find((s) => {
     const def = skillDefs.find((d) => d.id === s.skillId);
-    return def?.id === 'ranged_combat' && s.subtype?.toLowerCase() === attackSkill.toLowerCase();
+    return def?.id === 'ranged_combat' && attackNameKey(s.subtype) === attackNameKey(attackSkill);
   });
   const skillRanks = (skillEntry?.ranks ?? 0) + (skillEntry?.otherBonus ?? 0) + (skillEntry ? circumstanceBonus(character, { kind: 'skill', skillId: skillEntry.skillId, subtype: skillEntry.subtype }) : 0);
   if (skillRanks !== 0) parts.push(`Ranged Combat: ${attackSkill} ${skillRanks}`);
 
   if (accurateBonus > 0) parts.push(`Accurate ${accurateBonus}`);
-  if (inaccuratePenalty > 0) parts.push(`Inaccurate -${inaccuratePenalty}`);
+
 
   const total = base + rangedAdvRanks + skillRanks + accurate;
-  return { value: total, breakdown: parts.join(' + '), isNoRoll: false };
+  const baseBreakdown = parts.join(' + ');
+  const breakdown = inaccuratePenalty > 0
+    ? (baseBreakdown ? `${baseBreakdown} · Inaccurate -${inaccuratePenalty}` : `Inaccurate -${inaccuratePenalty}`)
+    : baseBreakdown;
+  return { value: total, breakdown, isNoRoll: false };
 }
 
 /** Extract notable modifier notes from a component (Crit, Multiattack, etc.). */
@@ -234,12 +243,31 @@ function criticalNote(character: ICharacter, attackName: string, modifierRanks =
   return criticalRanks > 0 ? `Crit ${20 - Math.min(4, criticalRanks)}–20` : '';
 }
 
-function extractNotes(comp: ICharacterPowerComponent, critical: string): string {
+function extractNotes(comp: ICharacterPowerComponent, critical: string, effectRank: number): string {
   const flags: string[] = [];
   if (critical) flags.push(critical);
   for (const mod of comp.modifiers) {
-    if (mod.modifierId === 'multiattack')       flags.push('Multiattack');
-    if (mod.modifierId === 'penetrating')        flags.push(`Penetrating ${mod.ranks}`);
+    if (mod.modifierId === 'multiattack') flags.push('Multiattack');
+    else if (mod.modifierId === 'penetrating') flags.push(`Penetrating ${mod.ranks}`);
+    else if (mod.modifierId === 'extended_range') flags.push(`Extended Range ${mod.ranks}`);
+    else if (mod.modifierId === 'diminished_range') flags.push(`Diminished Range ${mod.ranks}`);
+    else if (mod.modifierId === 'reach') flags.push(`Reach ${mod.ranks}`);
+    else if (mod.modifierId === 'affects_corporeal') flags.push(`Affects Corporeal ${mod.ranks}`);
+    else if (mod.modifierId === 'affects_insubstantial') flags.push(`Affects Insubstantial ${mod.ranks}`);
+    else if (mod.modifierId === 'split') flags.push(`Split ${mod.ranks}`);
+    else if (mod.modifierId === 'homing') flags.push(`Homing ${mod.ranks}`);
+    else if (mod.modifierId === 'indirect') flags.push(`Indirect ${mod.ranks}`);
+    else if (mod.modifierId === 'ricochet') flags.push(`Ricochet ${mod.ranks}`);
+    else if (mod.modifierId === 'selective') flags.push('Selective');
+    else if (mod.modifierId === 'area') {
+      const shape = mod.option?.trim();
+      flags.push(
+        shape
+          ? `Area (${shape}, Dodge DC ${10 + effectRank} ${shape === 'Perception' ? 'negates' : 'half'})`
+          : `Area (Dodge DC ${10 + effectRank} half)`
+      );
+    }
+
   }
   return flags.join(', ');
 }
@@ -258,12 +286,15 @@ function getResistanceLabel(
   const resistance = typeof alternate?.options?.subtypeId === 'string' && alternate.options.subtypeId
     ? alternate.options.subtypeId
     : configuredValue;
-  if (def.id === 'nullify') return nullifyResistanceLabel(effectRank, capitalize(resistance ?? (hasModifier(comp, 'alternate_resistance') ? 'fortitude' : 'will')));
-  if (resistance) return `${capitalize(resistance)} DC ${(def.id === 'damage' ? 15 : 10) + effectRank}`;
+  if (def.id === 'nullify') return nullifyResistanceLabel(effectRank, capitalize(resistance ?? (hasModifier(comp, 'alternate_resistance') ? 'alternate' : 'will')));
+  const resistibleSuffix = hasResistibleModifier(comp) && (def.id === 'damage' || def.id === 'mind-reading' || def.id === 'illusion')
+    ? ' (+ Resistible)'
+    : '';
+  if (resistance) return `${capitalize(resistance)} DC ${(def.id === 'damage' ? 15 : 10) + effectRank}${resistibleSuffix}`;
 
-  if (def.id === 'damage') return `Toughness DC ${15 + effectRank}`;
-  if (def.id === 'mind-reading') return `Will DC ${10 + effectRank}`;
-  if (def.id === 'illusion') return `Insight DC ${10 + effectRank}`;
+  if (def.id === 'damage') return `Toughness DC ${15 + effectRank}${hasResistibleModifier(comp) ? ' (+ Resistible)' : ''}`;
+  if (def.id === 'mind-reading') return `Will DC ${10 + effectRank}${hasResistibleModifier(comp) ? ' (+ Resistible)' : ''}`;
+  if (def.id === 'illusion') return `Insight DC ${10 + effectRank}${hasResistibleModifier(comp) ? ' (+ Resistible)' : ''}`;
   if (hasResistibleModifier(comp) || def.type === 'attack' || hasAttackExtra(comp)) return `Resistance DC ${10 + effectRank}`;
   return undefined;
 }
@@ -344,6 +375,7 @@ function createComponentProfile(
 
   const effectiveRange = resolveEffectiveRange(def.range, comp, { effect: def, modifierDefs }).value;
   if (effectiveRange === 'close' && character.absentAbilities.includes('fgt') && interaction.interaction === 'attack') return null;
+  if (effectiveRange === 'ranged' && character.absentAbilities.includes('dex') && interaction.interaction === 'attack') return null;
   const strengthContribution = isStrengthBasedDamage(comp)
     ? getEffectiveAbilityRank(character.abilities, character.absentAbilities, 'str')
     : 0;
@@ -365,7 +397,7 @@ function createComponentProfile(
     bonusBreakdown: bonus.breakdown,
     range: effectiveRange,
     effect: `${def.name} ${effectRank}`,
-    notes: extractNotes(comp, critical),
+    notes: extractNotes(comp, critical, effectRank),
     isAE: relationship !== 'base',
     isManual: false,
     isNoRoll: interaction.isNoRoll,
@@ -527,7 +559,7 @@ export function buildTargetedEffectProfiles(
         for (let index = start; index < entries.length; index++) {
           const entry = entries[index];
           entries[index] = { ...entry, name: [resource.name, entry.name].filter(Boolean).join(' — '), sourceName: resource.name || entry.sourceName,
-            ...(fixedBonus !== undefined && entry.requiresAttackCheck ? { bonusValue: fixedBonus, bonus: `+${fixedBonus}`, bonusBreakdown: `PL ${fixedBonus}` } : {}) };
+            ...(fixedBonus !== undefined && entry.requiresAttackCheck ? { bonusValue: fixedBonus, bonus: `${fixedBonus >= 0 ? '+' : ''}${fixedBonus}`, bonusBreakdown: `PL ${fixedBonus}` } : {}) };
         }
       }
     }

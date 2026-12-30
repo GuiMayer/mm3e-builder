@@ -119,26 +119,62 @@
           {
             "id": "will",
             "label": "Will",
-            "costValue": 0
+            "costValue": 0,
+            "i18n": {
+              "pt-BR": {
+                "label": "Vontade"
+              }
+            }
           },
           {
             "id": "fortitude",
             "label": "Fortitude",
-            "costValue": 0
+            "costValue": 0,
+            "i18n": {
+              "pt-BR": {
+                "label": "Fortitude"
+              }
+            }
           },
           {
             "id": "dodge",
             "label": "Dodge",
-            "costValue": 0
+            "costValue": 0,
+            "i18n": {
+              "pt-BR": {
+                "label": "Esquiva"
+              }
+            }
           },
           {
             "id": "parry",
             "label": "Parry",
-            "costValue": 0
+            "costValue": 0,
+            "i18n": {
+              "pt-BR": {
+                "label": "Aparar"
+              }
+            }
+          },
+          {
+            "id": "toughness",
+            "label": "Toughness",
+            "costValue": 0,
+            "i18n": {
+              "pt-BR": {
+                "label": "Resistência"
+              }
+            }
           }
         ],
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Resistência Alternativa",
+            "description": "Algumas Aflições podem ser resistidas inicialmente por Esquiva. Os testes de resistência posteriores para remover as condições costumam continuar sendo de Fortitude ou Vontade.",
+            "longDescription": "Algumas Aflições podem ser resistidas inicialmente por Esquiva, representando a necessidade de reação rápida ou reflexos para evitar o efeito. Nesse caso, os testes de resistência posteriores para remover as condições da Aflição costumam continuar baseados em Fortitude ou Vontade. Por exemplo, um alvo pode fazer um teste de Esquiva para evitar um clarão ofuscante ou jato de líquido, mas um teste de Fortitude para eliminar o efeito se a Esquiva inicial falhar."
+          }
+        }
       },
       {
         "id": "concentration_affliction",
@@ -149,7 +185,13 @@
         "description": "Once you hit, so long as you take a standard action each turn to maintain, the target must make a new resistance check with no attack check required.",
         "longDescription": "Once you have hit with a Concentration Affliction, so long as you continue to take a standard action each turn to maintain the effect, the target must make a new resistance check against it, with no attack check required.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Concentração",
+            "description": "Após acertar, enquanto você gastar uma ação padrão a cada turno para manter o efeito, o alvo deve fazer um novo teste de resistência sem necessidade de teste de ataque.",
+            "longDescription": "Depois de acertar com uma Aflição de Concentração, enquanto você continuar gastando uma ação padrão a cada turno para manter o efeito, o alvo deve fazer um novo teste de resistência contra ele, sem necessidade de teste de ataque."
+          }
+        }
       },
       {
         "id": "variable_conditions",
@@ -451,7 +493,12 @@
         "costValue": -1,
         "description": "You can only comprehend a broad type of subject (only elves, canines, avians, or sea creatures, for example).",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Tipo (Amplo)",
+            "description": "Você só consegue compreender um tipo amplo de assunto (como apenas elfos, caninos, aves ou criaturas marinhas, por exemplo)."
+          }
+        }
       },
       {
         "id": "type_narrow",
@@ -461,7 +508,12 @@
         "costValue": -2,
         "description": "You can only comprehend a narrow type of subject (dogs, falcons, or dolphins, for example).",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Tipo (Restrito)",
+            "description": "Você só consegue compreender um tipo restrito de assunto (como cães, falcões ou golfinhos, por exemplo)."
+          }
+        }
       }
     ]
   },
@@ -977,7 +1029,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Refletir",
-            "description": "Pode refletir ataques de volta ao atacante como uma ação livre. Primeiro, deve defletir o ataque com sucesso, depois fazer um teste de ataque normal usando seu próprio modificador de ataque para acertar com o ataque refletido. Tem seu efeito normal se acertar."
+            "description": "Pode refletir ataques de volta ao atacante como uma ação livre. Primeiro, deve defletir o ataque com sucesso, depois fazer um teste de ataque normal usando seu próprio modificador de ataque para acertar com o ataque refletido. Tem seu efeito normal se acertar.",
+            "longDescription": "Você pode refletir ataques de volta ao atacante como uma ação livre. Primeiro, deve defletir o ataque com sucesso; depois, faz um teste de ataque normal usando seu próprio modificador de ataque para acertar com o ataque refletido. Se acertar, o ataque tem seu efeito normal."
           }
         }
       },
@@ -993,7 +1046,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Redirecionar",
-            "description": "Pode redirecionar ataques que defletir com sucesso para qualquer alvo dentro do alcance normal do ataque, como Refletir. Deve ter o extra Refletir para usar este."
+            "description": "Pode redirecionar ataques que defletir com sucesso para qualquer alvo dentro do alcance normal do ataque, como Refletir. Deve ter o extra Refletir para usar este.",
+            "longDescription": "Você pode redirecionar ataques que defletir com sucesso para qualquer alvo dentro do alcance normal do ataque, como em Refletir. É necessário possuir o extra Refletir para adquirir este."
           }
         }
       }
@@ -1081,7 +1135,13 @@
         "description": "Enhanced Trait only works under certain conditions (Nighttime Only, While Angry, Underwater, etc.).",
         "longDescription": "Your Enhanced Trait only works under certain conditions, such as Nighttime (or Daytime) Only, While Angry (or in another emotional state), Underwater (or in some other environment), and so forth. A limit that rarely comes into play—like losing your Enhanced Trait during a new moon—can be handled as a power loss complication.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Limitado",
+            "description": "Característica Aumentada funciona apenas sob certas condições (apenas à noite, enquanto enfurecido, debaixo d'água, etc.).",
+            "longDescription": "Sua Característica Aumentada funciona apenas sob certas condições, como Apenas à Noite (ou de Dia), Enquanto Enfurecido (ou em outro estado emocional), Debaixo d'Água (ou em outro ambiente) e assim por diante. Uma limitação que raramente entra em jogo — como perder sua Característica Aumentada durante a lua nova — pode ser tratada como uma complicação de perda de poder."
+          }
+        }
       },
       {
         "id": "permanent_enhanced_trait",
@@ -1092,7 +1152,13 @@
         "description": "Your Enhanced Trait is a permanent improvement. Cannot be turned on/off or improved by extra effort.",
         "longDescription": "At no change in cost, your Enhanced Trait may be a permanent improvement, rather than a sustained effect. The primary difference is that your permanent enhancement cannot be turned on and off and cannot be improved by extra effort, including using it to perform power stunts. There is no action to use a Permanent Enhanced Trait, as it is always active.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Permanente",
+            "description": "Sua Característica Aumentada é uma melhoria permanente. Não pode ser ligada/desligada nem aprimorada por Esforço Extra.",
+            "longDescription": "Sem alteração no custo, sua Característica Aumentada pode ser uma melhoria permanente, em vez de um efeito Sustentado. A principal diferença é que o aumento permanente não pode ser ligado e desligado e não pode ser aprimorado com Esforço Extra, inclusive para realizar truques de poder. Não há ação para usar uma Característica Aumentada Permanente, pois ela está sempre ativa."
+          }
+        }
       },
       {
         "id": "reduced_trait",
@@ -1103,7 +1169,13 @@
         "description": "One or more of your traits is lowered while others are enhanced.",
         "longDescription": "One or more of your traits is lowered while others are enhanced. This flaw is worth as many points as the reduction in the affected trait(s). So, for example, if you lose Intellect while you gain in Strength, treat the value of the lost Intellect ranks as the value of the flaw. As with all flaws, the effect must still cost at least 1 power point.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Característica Reduzida",
+            "description": "Uma ou mais de suas características são reduzidas enquanto outras são aumentadas.",
+            "longDescription": "Uma ou mais de suas características são reduzidas enquanto outras são aumentadas. Esta falha vale tantos pontos quanto a redução na(s) característica(s) afetada(s). Por exemplo, se você perde Intelecto enquanto ganha Força, trate o valor das graduações perdidas de Intelecto como o valor da falha. Como em todas as falhas, o efeito ainda deve custar pelo menos 1 Ponto de Poder."
+          }
+        }
       },
       {
         "id": "source_enhanced_trait",
@@ -1297,7 +1369,13 @@
         "description": "Using your Extra Limbs is distracting, making you vulnerable.",
         "longDescription": "Using your Extra Limbs is distracting, making you vulnerable (see the Vulnerable condition) while using them.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Perturbador",
+            "description": "Usar seus Membros Extras é perturbador, deixando você Vulnerável.",
+            "longDescription": "Usar seus Membros Extras é perturbador, deixando você Vulnerável (veja a condição Vulnerável) enquanto os utiliza."
+          }
+        }
       }
     ]
   },
@@ -1350,7 +1428,13 @@
         "description": "You can move underwater as easily as in the air. Water speed = Flight rank - 2.",
         "longDescription": "You can move underwater as easily as in the air. You have a water speed equal to your Flight rank, minus 2, subject to the usual rules for swimming. You can make Athletics checks to swim as routine checks. This power does not allow you to breathe underwater (for that see Immunity). This is the Swimming power as an Alternate Effect.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Aquático",
+            "description": "Você se move debaixo d'água com a mesma facilidade que no ar. Velocidade na água = graduação de Voo − 2.",
+            "longDescription": "Você se move debaixo d'água com a mesma facilidade que no ar. Sua velocidade aquática é igual à sua graduação de Voo menos 2, sujeita às regras normais de natação. Você pode fazer testes de Atletismo para nadar como testes rotineiros. Este poder não permite respirar debaixo d'água (para isso, veja Imunidade). Trata-se do poder Natação como um Efeito Alternativo."
+          }
+        }
       },
       {
         "id": "continuous_flight",
@@ -1361,7 +1445,13 @@
         "description": "Flight operates even when incapacitated. You remain hanging in the air or float safely down.",
         "longDescription": "Continuous Flight operates even when the user is incapacitated or otherwise unable to sustain it. The user remains hanging in the air, maintaining relative position to the ground, if necessary. Alternately, the user might float safely down to the ground when unable to maintain Flight as a kind of \"safety net,\" your choice when you apply the modifier.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Contínuo",
+            "description": "Voo opera mesmo quando Incapacitado. Você permanece suspenso no ar ou flutua em segurança até o chão.",
+            "longDescription": "Voo Contínuo opera mesmo quando o usuário está Incapacitado ou incapaz de sustentá-lo. O usuário permanece suspenso no ar, mantendo sua posição relativa ao solo, se necessário. Alternativamente, pode flutuar em segurança até o chão quando incapaz de manter o Voo, como uma espécie de \"rede de segurança\" (sua escolha ao aplicar o modificador)."
+          }
+        }
       },
       {
         "id": "subtle_flight",
@@ -1373,7 +1463,13 @@
         "longDescription": "The default Flight effect is noticeable, whether from the rush of air, the roar of jets, or a glowing contrail or aurora. This modifier reduces, and then eliminates, these traces. If your Flight is completely Subtle, you do not need to make Stealth checks to move silently while flying (you do so automatically), although you may still need to do so to avoid being seen or otherwise detected.",
         "incompatibleWith": [],
         "maxRanks": 2,
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Sutil",
+            "description": "Reduz ou elimina os rastros do voo (deslocamento de ar, rugido de jatos, trilha). Totalmente Sutil = movimento silencioso automático.",
+            "longDescription": "O efeito Voo padrão é perceptível, seja pelo deslocamento de ar, pelo rugido de jatos ou por um rastro ou aura brilhante. Este modificador reduz e, em seguida, elimina esses vestígios. Se seu Voo for completamente Sutil, você não precisa fazer testes de Furtividade para se mover silenciosamente enquanto voa (faz isso automaticamente), embora ainda possa precisar fazê-lo para evitar ser visto ou detectado de outra forma."
+          }
+        }
       }
     ],
     "flaws": [
@@ -1437,7 +1533,13 @@
         "description": "You can fly, but can't do much else at the same time.",
         "longDescription": "Flight requiring concentration means you can fly, but can't do much else at the same time. You must maintain concentration to keep flying.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Concentração",
+            "description": "Você consegue voar, mas não pode fazer muito mais ao mesmo tempo.",
+            "longDescription": "Voo que exige concentração significa que você consegue voar, mas não pode fazer muito mais ao mesmo tempo. Você precisa manter a concentração para continuar voando."
+          }
+        }
       },
       {
         "id": "distracting_flight",
@@ -1448,7 +1550,13 @@
         "description": "You are not very maneuverable and therefore vulnerable while flying.",
         "longDescription": "You are not very maneuverable and therefore vulnerable while flying (see the Vulnerable condition). This represents poor control or difficulty maintaining flight.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Perturbador",
+            "description": "Você não é muito manobrável e, portanto, fica Vulnerável enquanto voa.",
+            "longDescription": "Você não é muito manobrável e, portanto, fica Vulnerável enquanto voa (veja a condição Vulnerável). Isso representa pouco controle ou dificuldade para manter o voo."
+          }
+        }
       },
       {
         "id": "platform",
@@ -1459,7 +1567,13 @@
         "description": "Flight relies on a platform. If knocked off or grabbed from ground, you cannot fly until reactivated.",
         "longDescription": "Your Flight is reliant on some sort of platform on which you stand or sit. If you fail a resistance check while flying, or you are grabbed by someone standing on the ground, you're knocked or pulled off your platform and cannot fly. You can regain the use of your flying platform by reactivating your Flight effect on your next turn.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Plataforma",
+            "description": "O Voo depende de uma plataforma. Se for derrubado dela ou agarrado a partir do chão, não pode voar até reativá-la.",
+            "longDescription": "Seu Voo depende de algum tipo de plataforma sobre a qual você fica em pé ou sentado. Se falhar em um teste de resistência enquanto voa, ou for agarrado por alguém que esteja no chão, você é derrubado ou puxado da plataforma e não pode voar. Você recupera o uso da plataforma voadora ao reativar seu efeito Voo no próximo turno."
+          }
+        }
       }
     ]
   },
@@ -1491,7 +1605,13 @@
         "description": "Your Growth is permanent. You are always at your increased size.",
         "longDescription": "Your Growth is permanent. You are always at your increased size and cannot return to normal size, although the effect can still be Nullified unless it is also Innate.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Permanente",
+            "description": "Seu Crescimento é Permanente. Você está sempre com o tamanho aumentado.",
+            "longDescription": "Seu Crescimento é Permanente. Você está sempre com o tamanho aumentado e não pode voltar ao tamanho normal, embora o efeito ainda possa ser Anulado, a menos que também seja Inato."
+          }
+        }
       }
     ],
     "flaws": []
@@ -1577,7 +1697,13 @@
         "description": "Reduces the action required to use Healing. Cannot use more than once per turn.",
         "longDescription": "This extra reduces the action required for you to use Healing. You cannot use Healing more than once per turn regardless. To heal multiple subjects at once, apply the Area modifier.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Ação",
+            "description": "Reduz a ação necessária para usar Cura. Não pode ser usado mais de uma vez por turno.",
+            "longDescription": "Este extra reduz a ação necessária para usar Cura. Independentemente disso, você não pode usar Cura mais de uma vez por turno. Para curar vários alvos ao mesmo tempo, aplique o modificador Área."
+          }
+        }
       },
       {
         "id": "affects_objects_healing",
@@ -1588,7 +1714,13 @@
         "description": "Your Healing can also \"heal\" damage to non-living subjects.",
         "longDescription": "Your Healing can also \"heal\" damage to non-living subjects. You make a Healing check against the subject's worst damage condition, as normal.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Afeta Objetos",
+            "description": "Sua Cura também pode \"curar\" dano em alvos não vivos.",
+            "longDescription": "Sua Cura também pode \"curar\" dano em alvos não vivos. Você faz um teste de Cura contra a pior condição de dano do objeto, normalmente."
+          }
+        }
       },
       {
         "id": "area_healing",
@@ -1599,7 +1731,13 @@
         "description": "Healing grants the same benefit to all subjects in the affected area.",
         "longDescription": "Healing with this extra grants the same benefit to all subjects in the affected area. Area Empathic Healing is an unwise combination, as the healer takes on all of the damage conditions of the affected subjects at once!",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Área",
+            "description": "A Cura concede o mesmo benefício a todos os alvos na área afetada.",
+            "longDescription": "Cura com este extra concede o mesmo benefício a todos os alvos na área afetada. Cura Empática em Área é uma combinação imprudente, pois o curador absorve de uma vez todas as condições de dano dos alvos afetados!"
+          }
+        }
       },
       {
         "id": "energizing",
@@ -1610,7 +1748,13 @@
         "description": "Can heal fatigued and exhausted conditions. DC 10: one degree for fatigued, two for exhausted. You take on the removed conditions.",
         "longDescription": "You can heal the fatigued and exhausted conditions as well as damage conditions: DC 10, one degree of success for fatigued, two degrees of success for exhausted. However, you take on the removed conditions and cannot use Healing to eliminate your own fatigue (although you can still use hero points to recover from them). If the Healing check fails, you must wait the normal recovery time or use extra effort to try again.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Energizante",
+            "description": "Pode curar as condições Fatigado e Exausto. CD 10: um grau para Fatigado, dois para Exausto. Você assume as condições removidas.",
+            "longDescription": "Você pode curar as condições Fatigado e Exausto além das condições de dano: CD 10, um grau de sucesso para Fatigado e dois graus de sucesso para Exausto. Contudo, você assume as condições removidas e não pode usar Cura para eliminar sua própria fadiga (embora ainda possa usar Pontos de Herói para se recuperar). Se o teste de Cura falhar, você deve aguardar o tempo normal de recuperação ou usar Esforço Extra para tentar novamente."
+          }
+        }
       },
       {
         "id": "perception_healing",
@@ -1621,7 +1765,13 @@
         "description": "Applied to Ranged Healing, does not require an attack check to \"touch\" the subject.",
         "longDescription": "Applied to Ranged Healing, Perception Ranged Healing does not require an attack check to \"touch\" the subject. You must still be able to perceive the target.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Percepção",
+            "description": "Aplicado a Cura À Distância, dispensa o teste de ataque para \"tocar\" o alvo.",
+            "longDescription": "Aplicado a Cura À Distância, Cura com Alcance de Percepção não exige teste de ataque para \"tocar\" o alvo. Você ainda precisa conseguir perceber o alvo."
+          }
+        }
       },
       {
         "id": "ranged_healing",
@@ -1632,7 +1782,13 @@
         "description": "Ranged Healing requires an attack check to \"touch\" the subject.",
         "longDescription": "Ranged Healing requires an attack check to \"touch\" the subject with the Healing effect. The GM may waive the check for a willing subject holding completely still, but the subject is defenseless that round, making it an unwise decision in the midst of combat.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "À Distância",
+            "description": "Cura À Distância exige um teste de ataque para \"tocar\" o alvo.",
+            "longDescription": "Cura À Distância exige um teste de ataque para \"tocar\" o alvo com o efeito Cura. O Mestre pode dispensar o teste para um alvo voluntário completamente imóvel, mas esse alvo fica Indefeso na rodada, o que torna a escolha arriscada no meio do combate."
+          }
+        }
       },
       {
         "id": "resurrection",
@@ -1643,7 +1799,13 @@
         "description": "Can restore life to the dead! DC 20 check if dead for fewer minutes than your rank.",
         "longDescription": "You can restore life to the dead! If the subject has been dead for fewer minutes than your Healing rank, make a DC 20 Healing check. If successful, the patient's condition becomes incapacitated, as if just stabilized. If the check fails, you can only try again using extra effort.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Ressurreição",
+            "description": "Pode devolver a vida aos mortos! Teste CD 20 se morto há menos minutos que sua graduação.",
+            "longDescription": "Você pode devolver a vida aos mortos! Se o alvo estiver morto há menos minutos do que sua graduação de Cura, faça um teste de Cura CD 20. Em caso de sucesso, a condição do paciente passa a ser Incapacitado, como se tivesse acabado de ser estabilizado. Se o teste falhar, você só pode tentar novamente usando Esforço Extra."
+          }
+        }
       },
       {
         "id": "selective_healing",
@@ -1654,7 +1816,13 @@
         "description": "Area Healing may have this extra, allowing you to choose who in the area does and does not gain the benefits.",
         "longDescription": "Area Healing may have this extra, allowing you to choose who in the area does and does not gain the benefits.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Seletivo",
+            "description": "Cura em Área pode ter este extra, permitindo escolher quem na área recebe ou não os benefícios.",
+            "longDescription": "Cura em Área pode receber este extra, permitindo que você escolha quem na área recebe e quem não recebe os benefícios."
+          }
+        }
       },
       {
         "id": "bonus_effect_healing",
@@ -1697,7 +1865,13 @@
         "description": "When you cure someone else of a condition, you acquire the condition yourself.",
         "longDescription": "When you successfully cure someone else of a condition, you acquire the condition yourself and must recover from it normally. You can use Healing and Regeneration to cure your own conditions. You can have the Resurrection modifier for Healing, but if you successfully use it, you die! This may not be as bad as it seems if you have Immortality, allowing you to return to life.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Empático",
+            "description": "Quando você cura uma condição de outra pessoa, você mesmo adquire essa condição.",
+            "longDescription": "Quando você cura com sucesso uma condição de outra pessoa, você mesmo adquire a condição e precisa se recuperar normalmente. Você pode usar Cura e Regeneração para curar suas próprias condições. Pode combinar com o modificador Ressurreição em Cura, mas se obtiver sucesso ao usá-lo, você morre! Isso pode não ser tão ruim se você tiver Imortalidade, permitindo retornar à vida."
+          }
+        }
       },
       {
         "id": "limited_healing",
@@ -1708,7 +1882,13 @@
         "description": "Healing is limited in some way (One Type of Damage, Objects only, Others only, Self only).",
         "longDescription": "Examples of ways in which Healing may be Limited include: One Type of Damage (such as energy or bludgeoning damage), Objects (in conjunction with Affects Objects), Others (you can't use Healing on yourself), or Self (you can only use Healing on yourself).",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Limitado",
+            "description": "A Cura é limitada de alguma forma (um tipo de dano, apenas objetos, apenas outros ou apenas a si mesmo).",
+            "longDescription": "Exemplos de formas pelas quais Cura pode ser Limitada incluem: Um Tipo de Dano (como energia ou concussão), Objetos (em conjunto com Afeta Objetos), Outros (você não pode usar Cura em si mesmo) ou Si Mesmo (você só pode usar Cura em si mesmo)."
+          }
+        }
       },
       {
         "id": "temporary_healing",
@@ -1719,7 +1899,13 @@
         "description": "Benefits last one hour. Subject then regains any damage conditions you healed.",
         "longDescription": "The benefits of your Healing are temporary, lasting for one hour. The subject then regains any damage conditions you healed. These conditions stack with others the subject acquired since the initial healing, which may result in more severe damage or even death.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Temporário",
+            "description": "Os benefícios duram uma hora. Depois disso, o alvo recupera quaisquer condições de dano curadas.",
+            "longDescription": "Os benefícios da sua Cura são temporários, durando uma hora. Em seguida, o alvo recupera todas as condições de dano que você curou. Essas condições se acumulam com outras que o alvo tenha sofrido desde a cura inicial, o que pode resultar em dano mais grave ou até na morte."
+          }
+        }
       },
       {
         "id": "source_healing",
@@ -1790,7 +1976,13 @@
         "description": "Active illusions only require a free action to maintain, rather than a standard action.",
         "longDescription": "Your active illusions only require a free action to maintain, rather than a standard action. This allows you to maintain complex, moving illusions while still taking other actions.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Independente",
+            "description": "Ilusões ativas exigem apenas uma ação livre para serem mantidas, em vez de uma ação padrão.",
+            "longDescription": "Suas ilusões ativas exigem apenas uma ação livre para serem mantidas, em vez de uma ação padrão. Isso permite manter ilusões complexas e em movimento enquanto realiza outras ações."
+          }
+        }
       },
       {
         "id": "selective_illusion",
@@ -1801,7 +1993,13 @@
         "description": "You choose who perceives your Illusion and who doesn't.",
         "longDescription": "You choose who perceives your Illusion and who doesn't. This allows you to create illusions visible only to specific targets.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Seletivo",
+            "description": "Você escolhe quem percebe sua Ilusão e quem não a percebe.",
+            "longDescription": "Você escolhe quem percebe sua Ilusão e quem não a percebe. Isso permite criar ilusões visíveis apenas para alvos específicos."
+          }
+        }
       }
     ],
     "flaws": [
@@ -1814,7 +2012,13 @@
         "description": "A successful damaging attack on one of your illusions causes you to suffer damage.",
         "longDescription": "Although Illusion does not have a physical \"manifestation\" per se, it can apply this flaw, in which case a successful damaging attack on one of your illusions causes you to suffer damage, using the guidelines given in the description of the Feedback flaw.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Reação (Feedback)",
+            "description": "Um ataque de dano bem-sucedido contra uma de suas ilusões faz você sofrer dano.",
+            "longDescription": "Embora Ilusão não tenha uma \"manifestação\" física propriamente dita, ela pode receber esta falha; nesse caso, um ataque de dano bem-sucedido contra uma de suas ilusões faz você sofrer dano, seguindo as diretrizes da falha Reação (Feedback)."
+          }
+        }
       },
       {
         "id": "limited_one_subject",
@@ -1825,7 +2029,13 @@
         "description": "Only a single subject at a time can perceive your Illusion.",
         "longDescription": "Only a single subject at a time can perceive your Illusion. This significantly limits the utility of the power.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Limitado a Um Alvo",
+            "description": "Apenas um único alvo por vez pode perceber sua Ilusão.",
+            "longDescription": "Apenas um único alvo por vez pode perceber sua Ilusão. Isso reduz significativamente a utilidade do poder."
+          }
+        }
       },
       {
         "id": "ranged_illusion",
@@ -1836,7 +2046,13 @@
         "description": "Illusion's range is reduced. Being able to perceive the affected area is important.",
         "longDescription": "It is left to the GM's discretion whether or not Illusion's range can be reduced at all, since being able to perceive the affected area is important in creating and directing the illusion. In order to solely alter your own appearance, see the Morph effect, possibly with the Resistible modifier.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "À Distância",
+            "description": "O alcance da Ilusão é reduzido. Conseguir perceber a área afetada é importante.",
+            "longDescription": "Fica a critério do Mestre se o alcance de Ilusão pode ou não ser reduzido, já que conseguir perceber a área afetada é importante para criar e direcionar a ilusão. Para alterar apenas a própria aparência, veja o efeito Morfar, possivelmente com o modificador Resistível."
+          }
+        }
       },
       {
         "id": "resistible_illusion",
@@ -1847,7 +2063,13 @@
         "description": "Illusions Resistible by Will (hallucinatory) or Fortitude (biochemical). Targets immune to the resistance are unaffected.",
         "longDescription": "Illusions Resistible by Will are typically hallucinatory effects projected into the target's mind. This flaw is commonly combined with Selective, so only the targets you choose perceive your illusions. Illusions Resistible by Fortitude may represent a hallucinatory drug or similar biochemical effect. As usual, targets immune to effects targeting the resistance are unaffected by the illusion as well. This resistance check is in addition to the usual Insight check.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Resistível",
+            "description": "Ilusões Resistíveis por Vontade (alucinatórias) ou Fortitude (bioquímicas). Alvos imunes à resistência não são afetados.",
+            "longDescription": "Ilusões Resistíveis por Vontade costumam ser efeitos alucinatórios projetados na mente do alvo. Essa falha é comumente combinada com Seletivo para que apenas os alvos escolhidos percebam suas ilusões. Ilusões Resistíveis por Fortitude podem representar uma droga alucinógena ou efeito bioquímico semelhante. Como de costume, alvos imunes a efeitos que visam essa resistência também não são afetados pela ilusão. Esse teste de resistência é feito além do teste normal de Intuição."
+          }
+        }
       }
     ]
   },
@@ -2154,7 +2376,13 @@
         "description": "Required for any effect that works on corporeal targets while you are incorporeal.",
         "longDescription": "This extra is required for any effect that works on corporeal targets while you are incorporeal. See the Affects Corporeal extra description for details and cost.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Afeta Corpóreos",
+            "description": "Necessário para qualquer efeito que funcione em alvos corpóreos enquanto você estiver incorpóreo.",
+            "longDescription": "Este extra é necessário para qualquer efeito que funcione em alvos corpóreos enquanto você estiver incorpóreo. Veja a descrição do extra Afeta Corpóreos para detalhes e custo."
+          }
+        }
       },
       {
         "id": "affects_others_insubstantial",
@@ -2165,7 +2393,13 @@
         "description": "Allows you to extend your Insubstantial effect to another character by touch.",
         "longDescription": "This modifier allows you to extend your Insubstantial effect to another character by touch, taking them Insubstantial with you. If you ever withdraw the effect while someone is inside a solid object, see the effect's description for the unpleasant results.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Afeta Outros",
+            "description": "Permite estender seu efeito Insubstancial a outro personagem por meio do toque.",
+            "longDescription": "Este modificador permite estender seu efeito Insubstancial a outro personagem por toque, tornando-o Insubstancial junto com você. Se você encerrar o efeito enquanto alguém estiver dentro de um objeto sólido, consulte a descrição do efeito para ver os resultados desagradáveis."
+          }
+        }
       },
       {
         "id": "attack_insubstantial",
@@ -2176,7 +2410,13 @@
         "description": "Makes Insubstantial into a close range effect able to turn targets Insubstantial.",
         "longDescription": "Applied to Insubstantial, this extra makes it into a close range effect able to turn targets Insubstantial. You must be able to physically touch the target to make an Insubstantial Attack, meaning it must have the Affects Corporeal modifier to use it while you are incorporeal. This modifier is most effective for ranks 2 through 4, since the victim loses some or all ability to interact with the physical world. The default resistance for an Insubstantial Attack is Dodge, although it can be Fortitude or Will, as best suits the effect's descriptors.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Ataque",
+            "description": "Transforma Insubstancial em um efeito de alcance Corpo a corpo capaz de tornar alvos Insubstanciais.",
+            "longDescription": "Aplicado a Insubstancial, este extra transforma o poder em um efeito de alcance Corpo a corpo capaz de tornar alvos Insubstanciais. Você precisa tocar fisicamente o alvo para realizar um Ataque Insubstancial, o que significa que ele precisa ter o modificador Afeta Corpóreos para ser usado enquanto você estiver incorpóreo. Este modificador é mais eficaz nas graduações 2 a 4, pois a vítima perde parte ou toda a capacidade de interagir com o mundo físico. A resistência padrão de um Ataque Insubstancial é Esquiva, embora possa ser Fortitude ou Vontade, conforme os descritores do efeito."
+          }
+        }
       },
       {
         "id": "continuous_insubstantial",
@@ -2187,7 +2427,13 @@
         "description": "Allows you to remain Insubstantial until you choose to return to corporeal form.",
         "longDescription": "Extending the effect's duration to continuous allows you to remain Insubstantial until you choose to return to your corporeal form.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Contínuo",
+            "description": "Permite permanecer Insubstancial até escolher retornar à forma corpórea.",
+            "longDescription": "Estender a duração do efeito para Contínuo permite que você permaneça Insubstancial até decidir retornar à sua forma corpórea."
+          }
+        }
       },
       {
         "id": "innate_insubstantial",
@@ -2198,7 +2444,13 @@
         "description": "Your character's form is naturally or innately Insubstantial, particularly if the effect is permanent.",
         "longDescription": "Use this modifier if your character's form is naturally or innately Insubstantial, particularly if the effect is permanent in duration.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Inato",
+            "description": "A forma do personagem é naturalmente ou inatamente Insubstancial, especialmente se o efeito for Permanente.",
+            "longDescription": "Use este modificador se a forma do seu personagem for natural ou inatamente Insubstancial, especialmente se o efeito tiver duração Permanente."
+          }
+        }
       },
       {
         "id": "precise_insubstantial",
@@ -2209,7 +2461,13 @@
         "description": "Allows you to selectively make some portions of your body insubstantial while keeping others substantial.",
         "longDescription": "This modifier allows you to selectively make some portions of your body insubstantial while keeping others substantial (or vice versa). This allows you to do things like reach through a wall, solidify your hand to pick up an object or tap someone on the shoulder (or punch them in the face), and become incorporeal again to withdraw it on the following round.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Preciso",
+            "description": "Permite tornar seletivamente partes do corpo insubstanciais enquanto mantém outras substanciais.",
+            "longDescription": "Este modificador permite tornar seletivamente algumas partes do seu corpo insubstanciais enquanto mantém outras substanciais (ou vice-versa). Isso possibilita ações como atravessar uma parede com o braço, solidificar a mão para pegar um objeto ou tocar o ombro de alguém (ou dar um soco) e voltar a ficar incorpóreo para recolhê-la na rodada seguinte."
+          }
+        }
       },
       {
         "id": "progressive_insubstantial",
@@ -2220,7 +2478,13 @@
         "description": "You can assume lower ranked forms of Insubstantial, but must progress through them in order.",
         "longDescription": "You can assume lower ranked forms of Insubstantial, but you must progress through them in order to reach the higher-ranked ones. For example if you have Progressive Insubstantial 3, you can assume fluid, gaseous, or energy forms, but to assume energy form, you must first progress through fluid and gaseous, becoming less and less substantial. Since you can only activate the effect once per turn, it takes you three turns to get there.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Progressivo",
+            "description": "Você pode assumir formas de graduação inferior de Insubstancial, mas precisa progredir por elas em ordem.",
+            "longDescription": "Você pode assumir formas de graduação inferior de Insubstancial, mas precisa progredir por elas em ordem para alcançar as de graduação maior. Por exemplo, se você tiver Insubstancial Progressivo 3, pode assumir forma fluida, gasosa ou de energia, mas para chegar à forma de energia deve passar primeiro pela fluida e pela gasosa, tornando-se cada vez menos substancial. Como só é possível ativar o efeito uma vez por turno, leva três turnos para chegar lá."
+          }
+        }
       },
       {
         "id": "reaction_insubstantial",
@@ -2231,7 +2495,13 @@
         "description": "Allows you to switch forms \"reflexively\" in response to hazards, even if it is not your turn.",
         "longDescription": "Becoming Insubstantial is normally a free action, meaning you can't switch to an Insubstantial form when surprised or otherwise unable to take action. At the GM's option, applying the Action extra to use Insubstantial as a reaction allows you to switch forms \"reflexively\" in response to such hazards, even if it is not your turn.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Reação",
+            "description": "Permite trocar de forma \"reflexivamente\" em resposta a perigos, mesmo fora do seu turno.",
+            "longDescription": "Tornar-se Insubstancial é normalmente uma ação livre, o que impede alternar para a forma Insubstancial quando surpreendido ou incapaz de agir. A critério do Mestre, aplicar o extra Ação para usar Insubstancial como Reação permite trocar de forma \"reflexivamente\" em resposta a esses perigos, mesmo quando não for o seu turno."
+          }
+        }
       },
       {
         "id": "subtle_insubstantial",
@@ -2243,7 +2513,13 @@
         "longDescription": "This extra makes your Insubstantial nature less noticeable to observers. Rank 1 requires a Perception check (DC 20) to detect that you are Insubstantial, while 2 ranks mean you look entirely normal in Insubstantial form (which may cause opponents to waste effort on you, not knowing you are immune to their attacks, for example).",
         "incompatibleWith": [],
         "maxRanks": 2,
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Sutil",
+            "description": "Torna sua natureza Insubstancial menos perceptível para observadores.",
+            "longDescription": "Este extra torna sua natureza Insubstancial menos perceptível para observadores. A graduação 1 exige um teste de Percepção (CD 20) para detectar que você está Insubstancial, enquanto 2 graduações fazem você parecer completamente normal em forma Insubstancial (o que pode levar oponentes a desperdiçar ataques contra você sem saber que é imune, por exemplo)."
+          }
+        }
       }
     ],
     "flaws": [
@@ -2256,7 +2532,13 @@
         "description": "Applies only to rank 1 Insubstantial. Removes your effective Strength while in that form.",
         "longDescription": "This flaw applies only to rank 1 Insubstantial and removes your effective Strength while in that form, leaving you with limited ability to affect the physical world like the higher ranks of the effect.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Força Ausente",
+            "description": "Aplica-se apenas a Insubstancial graduação 1. Remove sua Força efetiva enquanto nessa forma.",
+            "longDescription": "Esta falha aplica-se apenas à graduação 1 de Insubstancial e remove sua Força efetiva enquanto você estiver nessa forma, deixando sua capacidade de afetar o mundo físico limitada, semelhante às graduações mais altas do efeito."
+          }
+        }
       },
       {
         "id": "permanent_insubstantial",
@@ -2267,7 +2549,13 @@
         "description": "You are always Insubstantial; you cannot assume solid form.",
         "longDescription": "You are always Insubstantial; you cannot assume solid form, although your Insubstantial effect can still be Nullified unless it is also Innate.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Permanente",
+            "description": "Você está sempre Insubstancial; não pode assumir forma sólida.",
+            "longDescription": "Você está sempre Insubstancial e não pode assumir forma sólida, embora seu efeito Insubstancial ainda possa ser Anulado, a menos que também seja Inato."
+          }
+        }
       }
     ]
   },
@@ -2385,7 +2673,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Sorte",
-            "description": "Cada rank neste extra concede o benefício de um rank na vantagem Sorte. Está sujeito aos mesmos limites da vantagem Sorte definidos pelo Mestre."
+            "description": "Cada rank neste extra concede o benefício de um rank na vantagem Sorte. Está sujeito aos mesmos limites da vantagem Sorte definidos pelo Mestre.",
+            "longDescription": "Cada graduação neste extra concede o benefício de uma graduação na vantagem Sorte. Está sujeito aos mesmos limites da vantagem Sorte definidos pelo Mestre. Custo fixo de +1 ponto por graduação de Sorte."
           }
         }
       },
@@ -2465,7 +2754,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Efeito Colateral",
-            "description": "Como um efeito colateral específico do Controle da Sorte, se seu esforço para alterar a sorte falhar, você sofre um revés sem ganhar um ponto de herói. Efetivamente o Mestre ganha uma complicação 'gratuita' contra você."
+            "description": "Como um efeito colateral específico do Controle da Sorte, se seu esforço para alterar a sorte falhar, você sofre um revés sem ganhar um ponto de herói. Efetivamente o Mestre ganha uma complicação 'gratuita' contra você.",
+            "longDescription": "Como um efeito colateral específico de Controle da Sorte, se sua tentativa de alterar a sorte falhar, você sofre um revés sem ganhar um Ponto de Herói. Efetivamente, o Mestre ganha uma complicação \"gratuita\" contra você. Custo de −1 ou −2 por graduação."
           }
         }
       }
@@ -2771,7 +3061,13 @@
         "description": "Move Object is not disrupted when you are unable to maintain it, but still requires conscious attention.",
         "longDescription": "Move Object generally cannot have a continuous duration, since it is an active effect and requires at least a modicum of attention to maintain. The GM may allow Continuous Move Object as a variation that is not disrupted when you are unable to maintain it, but that still requires your conscious attention to do anything other than have the affected object hang in midair. There's no change in the cost of the extra, this is just a limitation of the Move Object effect.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Contínuo",
+            "description": "Mover Objeto não é interrompido quando você não pode mantê-lo, mas ainda exige atenção consciente.",
+            "longDescription": "Mover Objeto geralmente não pode ter duração Contínua, pois é um efeito ativo que requer ao menos um mínimo de atenção para ser mantido. O Mestre pode permitir Mover Objeto Contínuo como uma variação que não é interrompida quando você fica incapaz de sustentá-lo, mas que ainda exige atenção consciente para fazer qualquer coisa além de manter o objeto suspenso no ar. Não há mudança no custo do extra; trata-se apenas de uma limitação do efeito Mover Objeto."
+          }
+        }
       },
       {
         "id": "damaging",
@@ -2785,7 +3081,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Causar Dano",
-            "description": "Usa Mover Objetos para infligir dano."
+            "description": "Usa Mover Objetos para infligir dano.",
+            "longDescription": "Seu efeito pode infligir dano, como uma aplicação de Força normal com dano igual à sua graduação. Isso inclui causar dano a alvos agarrados e realizar ataques de \"golpe\" à distância."
           }
         }
       },
@@ -2798,7 +3095,13 @@
         "description": "You are particularly adept at using objects as weapons with your power. Each rank increases damage by 1.",
         "longDescription": "You are particularly adept at using objects as weapons with your power. Each rank of either advantage increases the damage of objects wielded or thrown using Move Object by 1.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Arma Improvisada ou Maestria em Arremesso",
+            "description": "Você é especialmente hábil ao usar objetos como armas com seu poder. Cada graduação aumenta o dano em 1.",
+            "longDescription": "Você é especialmente hábil ao usar objetos como armas com seu poder. Cada graduação de qualquer uma dessas vantagens aumenta em 1 o dano dos objetos empunhados ou arremessados com Mover Objeto."
+          }
+        }
       },
       {
         "id": "perception_move_object",
@@ -2812,7 +3115,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Percepção",
-            "description": "Move qualquer coisa que possa ver."
+            "description": "Move qualquer coisa que possa ver.",
+            "longDescription": "Mover Objeto com Alcance de Percepção pode afetar qualquer objeto que você consiga perceber com precisão, sem necessidade de teste de ataque."
           }
         }
       },
@@ -2825,7 +3129,13 @@
         "description": "Move Object with this modifier can be used for tasks involving fine manipulation.",
         "longDescription": "Move Object with this modifier can be used for tasks involving fine manipulation.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Preciso",
+            "description": "Mover Objeto com este modificador pode ser usado em tarefas que exigem manipulação fina.",
+            "longDescription": "Mover Objeto com este modificador pode ser usado em tarefas que exigem manipulação fina."
+          }
+        }
       },
       {
         "id": "subtle_move_object",
@@ -2837,7 +3147,13 @@
         "longDescription": "The default version of Move Object involves some noticeable manifestation like a \"tractor beam,\" a glow around your head or hands (along with a corresponding glow around the affected object), big glowing hands, blazing \"energy talons,\" a lasso, whip, or the like. Apply the Subtle modifier for a less noticeable Move Object effect, such as invisible \"psychokinesis\" (which is generally also Perception Range).",
         "incompatibleWith": [],
         "maxRanks": 2,
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Sutil",
+            "description": "Um efeito de Mover Objeto menos perceptível, como psicocinese invisível.",
+            "longDescription": "A versão padrão de Mover Objeto envolve alguma manifestação perceptível, como um \"raio trator\", um brilho ao redor da cabeça ou das mãos (e do objeto afetado), grandes mãos luminosas, \"garras de energia\" flamejantes, um laço, chicote ou algo similar. Aplique o modificador Sutil para um efeito de Mover Objeto menos perceptível, como uma \"psicocinese\" invisível (que normalmente também possui Alcance de Percepção)."
+          }
+        }
       }
     ],
     "flaws": [
@@ -2850,7 +3166,13 @@
         "description": "Move Object is reduced to close range. May represent \"tactile telekinesis\" or supernatural influence over touched objects.",
         "longDescription": "Since Move Object works on things at a distance by definition, it cannot generally be reduced to close ranged. At the GM's discretion, a Close Ranged Move Object effect may represent \"tactile telekinesis\" or a supernatural influence over objects you are able to touch, but such things are usually better represented by the Enhanced Strength effect.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Corpo a corpo",
+            "description": "Mover Objeto é reduzido a alcance Corpo a corpo. Pode representar \"telecinese tátil\" ou influência sobrenatural sobre objetos tocados.",
+            "longDescription": "Como Mover Objeto age sobre coisas à distância por definição, geralmente não pode ser reduzido a alcance Corpo a corpo. A critério do Mestre, um efeito Mover Objeto de alcance Corpo a corpo pode representar \"telecinese tátil\" ou influência sobrenatural sobre objetos que você toca, mas esse conceito costuma ser mais bem representado pelo efeito Força Aumentada."
+          }
+        }
       },
       {
         "id": "concentration_move_object",
@@ -2861,7 +3183,13 @@
         "description": "Concentration Move Object requires more attention to maintain. You cannot concentrate to increase lifting capacity or grab/move another object while holding the first.",
         "longDescription": "Concentration Move Object requires more attention to maintain. You cannot concentrate to increase your lifting capacity or to grab or move another object while you are still \"holding\" your first.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Concentração",
+            "description": "Mover Objeto de Concentração exige mais atenção para ser mantido. Não pode se concentrar para aumentar a capacidade de carga nem agarrar/mover outro objeto enquanto segura o primeiro.",
+            "longDescription": "Mover Objeto de Concentração exige mais atenção para ser mantido. Você não pode se concentrar para aumentar sua capacidade de carga nem agarrar ou mover outro objeto enquanto ainda estiver \"segurando\" o primeiro."
+          }
+        }
       },
       {
         "id": "limited_direction",
@@ -2875,7 +3203,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Direção Limitada",
-            "description": "Move apenas em uma direção."
+            "description": "Move apenas em uma direção.",
+            "longDescription": "Você só pode mover objetos em uma direção ou trajetória específica, como apenas para cima e para baixo (em direção ao solo e para longe dele), apenas diretamente em sua direção ou para longe de você (atração e repulsão) e assim por diante. Útil para versões \"gravitacionais\" ou \"magnéticas\" do efeito."
           }
         }
       },
@@ -2889,7 +3218,13 @@
         "description": "You can only move a particular type of object or material, such as only metals, plants, rock, water, etc.",
         "longDescription": "You can only move a particular type of object or material, such as only metals, plants, rock, water, and so forth. The GM may allow a –2 cost per rank flaw for a particularly limited type of material, such as only precious metals, leaves, sand, or petroleum.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Material Limitado",
+            "description": "Você só pode mover um tipo específico de objeto ou material, como apenas metais, plantas, rocha, água, etc.",
+            "longDescription": "Você só pode mover um tipo específico de objeto ou material, como apenas metais, plantas, rocha, água e assim por diante. O Mestre pode permitir uma falha de −2 no custo por graduação para um tipo de material especialmente restrito, como apenas metais preciosos, folhas, areia ou petróleo."
+          }
+        }
       }
     ]
   },
@@ -2924,7 +3259,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Portal",
-            "description": "Abre uma passagem que outras pessoas podem usar com uma opção de viagem, como Viagem Espacial ou Dimensional."
+            "description": "Abre uma passagem que outras pessoas podem usar com uma opção de viagem, como Viagem Espacial ou Dimensional.",
+            "longDescription": "Um efeito de viagem cria um portal que outras pessoas podem atravessar. Nos Perfis de Poder, Distorção Espacial usa Movimento (Viagem Espacial) com Portal, +2 no custo por graduação."
           }
         }
       }
@@ -2994,7 +3330,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Simultâneo",
-            "description": "Anular Simultâneo pode anular todos os efeitos de um descritor específico (como fogo ou magia) de uma vez."
+            "description": "Anular Simultâneo pode anular todos os efeitos de um descritor específico (como fogo ou magia) de uma vez.",
+            "longDescription": "Anular Simultâneo pode contrariar todos os efeitos de um descritor específico (como fogo ou magia) de uma só vez."
           }
         }
       },
@@ -3010,29 +3347,60 @@
           {
             "id": "will",
             "label": "Will",
-            "costValue": 0
+            "costValue": 0,
+            "i18n": {
+              "pt-BR": {
+                "label": "Vontade"
+              }
+            }
           },
           {
             "id": "fortitude",
             "label": "Fortitude",
-            "costValue": 0
+            "costValue": 0,
+            "i18n": {
+              "pt-BR": {
+                "label": "Fortitude"
+              }
+            }
           },
           {
             "id": "dodge",
             "label": "Dodge",
-            "costValue": 0
+            "costValue": 0,
+            "i18n": {
+              "pt-BR": {
+                "label": "Esquiva"
+              }
+            }
           },
           {
             "id": "parry",
             "label": "Parry",
-            "costValue": 0
+            "costValue": 0,
+            "i18n": {
+              "pt-BR": {
+                "label": "Aparar"
+              }
+            }
+          },
+          {
+            "id": "toughness",
+            "label": "Toughness",
+            "costValue": 0,
+            "i18n": {
+              "pt-BR": {
+                "label": "Resistência"
+              }
+            }
           }
         ],
         "incompatibleWith": [],
         "i18n": {
           "pt-BR": {
             "name": "Resistência Alternativa",
-            "description": "Anular pode exigir um teste de Fortitude ao invés de Vontade para representar um efeito resistido por saúde e vigor ao invés de força de vontade."
+            "description": "Anular pode exigir um teste de Fortitude ao invés de Vontade para representar um efeito resistido por saúde e vigor ao invés de força de vontade.",
+            "longDescription": "Anular pode exigir um teste de Fortitude em vez de Vontade para representar um efeito resistido por saúde e vigor em vez de força de vontade."
           }
         }
       },
@@ -3048,7 +3416,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Área",
-            "description": "Anular em Área funciona em todos os alvos na área. Faça um único teste de poder e compare o resultado contra os testes opostos dos alvos. Alvos sem efeitos que você possa anular não são afetados."
+            "description": "Anular em Área funciona em todos os alvos na área. Faça um único teste de poder e compare o resultado contra os testes opostos dos alvos. Alvos sem efeitos que você possa anular não são afetados.",
+            "longDescription": "Um efeito Anular em Área funciona em todos os alvos na área. Faça um único teste de poder e compare o resultado com os testes opostos dos alvos. Alvos sem efeitos que você possa anular não são afetados, naturalmente. Se seu Anular em Área tiver duração maior que Instantâneo, escolha se o efeito permanece na área escolhida (afetando quem entrar ou sair dela) ou se acompanha os alvos atingidos pelo efeito inicial."
           }
         }
       },
@@ -3064,7 +3433,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Concentração",
-            "description": "Qualquer efeito anulado é suprimido e não pode ser reativado enquanto você se concentra. O usuário do efeito anulado pode usar esforço extra para obter outro teste oposto de Anular."
+            "description": "Qualquer efeito anulado é suprimido e não pode ser reativado enquanto você se concentra. O usuário do efeito anulado pode usar esforço extra para obter outro teste oposto de Anular.",
+            "longDescription": "Qualquer efeito anulado é suprimido e não pode ser reativado enquanto você se concentra. O usuário do efeito anulado pode usar Esforço Extra para obter outro teste oposto de Anular. Se tiver sucesso, o efeito pode ser reativado."
           }
         }
       },
@@ -3080,7 +3450,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Sem Esforço",
-            "description": "Tentar novamente após dois ou mais graus de falha não requer esforço extra. Você pode tentar Anular um número ilimitado de vezes."
+            "description": "Tentar novamente após dois ou mais graus de falha não requer esforço extra. Você pode tentar Anular um número ilimitado de vezes.",
+            "longDescription": "Tentar novamente após dois ou mais graus de falha não exige Esforço Extra. Você pode repetir uma tentativa de Anular um número ilimitado de vezes."
           }
         }
       },
@@ -3096,7 +3467,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Preciso",
-            "description": "Se você pode Anular múltiplos efeitos, este modificador permite escolher quais são anulados e quais não são."
+            "description": "Se você pode Anular múltiplos efeitos, este modificador permite escolher quais são anulados e quais não são.",
+            "longDescription": "Se você pode Anular múltiplos efeitos, este modificador permite escolher quais são anulados e quais não são."
           }
         }
       },
@@ -3112,7 +3484,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Aleatorizar",
-            "description": "Ao invés de ser anulado, o(s) efeito(s) alvo do seu Anular adquirem a falha Descontrolado e saem de controle (conforme ditado pelo Mestre)."
+            "description": "Ao invés de ser anulado, o(s) efeito(s) alvo do seu Anular adquirem a falha Descontrolado e saem de controle (conforme ditado pelo Mestre).",
+            "longDescription": "Em vez de serem anulados, o(s) efeito(s) alvo do seu Anular adquirem a falha Descontrolado e saem de controle (conforme ditado pelo Mestre)."
           }
         }
       },
@@ -3128,7 +3501,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Seletivo",
-            "description": "Se você tem um efeito Anular em Área, este extra permite escolher quem na área é afetado, anulando alguns alvos e não outros."
+            "description": "Se você tem um efeito Anular em Área, este extra permite escolher quem na área é afetado, anulando alguns alvos e não outros.",
+            "longDescription": "Se você possui um efeito Anular em Área, este extra permite escolher quem na área é afetado, anulando alguns alvos e não outros."
           }
         }
       },
@@ -3144,7 +3518,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Sustentado",
-            "description": "Se este modificador for aplicado a Anular com Concentração, manter o(s) efeito(s) anulado(s) suprimido(s) é apenas uma ação livre para você a cada turno."
+            "description": "Se este modificador for aplicado a Anular com Concentração, manter o(s) efeito(s) anulado(s) suprimido(s) é apenas uma ação livre para você a cada turno.",
+            "longDescription": "Se este modificador for aplicado a Anular de Concentração, manter o(s) efeito(s) anulado(s) suprimido(s) passa a ser apenas uma ação livre a cada turno."
           }
         }
       }
@@ -3162,7 +3537,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Efeito Colateral",
-            "description": "Se você falhar em anular um efeito, pode sofrer algum tipo de 'contragolpe' ou efeito colateral similar."
+            "description": "Se você falhar em anular um efeito, pode sofrer algum tipo de 'contragolpe' ou efeito colateral similar.",
+            "longDescription": "Se você falhar em anular um efeito, pode sofrer algum tipo de \"contragolpe\" ou efeito colateral semelhante."
           }
         }
       }
@@ -3200,7 +3576,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Sustentado",
-            "description": "Sua Proteção é um efeito sustentado, ao invés de permanente. O efeito pode ser ligado e desligado e pode ser melhorado usando esforço extra, incluindo usá-lo para realizar truques. Proteção Sustentada pode ser um poder como um campo de força pessoal, ou a habilidade de conscientemente endurecer sua pele e transformá-la em armadura."
+            "description": "Sua Proteção é um efeito sustentado, ao invés de permanente. O efeito pode ser ligado e desligado e pode ser melhorado usando esforço extra, incluindo usá-lo para realizar truques. Proteção Sustentada pode ser um poder como um campo de força pessoal, ou a habilidade de conscientemente endurecer sua pele e transformá-la em armadura.",
+            "longDescription": "Proteção Sustentada altera a duração de Permanente para Sustentado. É um modificador líquido de +0 em relação à duração Permanente base de Proteção. Isso permite ligar e desligar o efeito, aprimorá-lo com Esforço Extra e usá-lo para truques de poder."
           }
         }
       }
@@ -3238,7 +3615,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Limitado a Um Tipo",
-            "description": "Sua Rapidez se aplica apenas a tarefas físicas ou mentais, não ambas."
+            "description": "Sua Rapidez se aplica apenas a tarefas físicas ou mentais, não ambas.",
+            "longDescription": "Sua Rapidez se aplica apenas a tarefas físicas ou mentais, não ambas. Isso limita significativamente a versatilidade do efeito."
           }
         }
       },
@@ -3254,7 +3632,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Limitado a Uma Tarefa",
-            "description": "Sua Rapidez se aplica apenas a uma tarefa específica, como leitura, cálculos matemáticos, etc."
+            "description": "Sua Rapidez se aplica apenas a uma tarefa específica, como leitura, cálculos matemáticos, etc.",
+            "longDescription": "Sua Rapidez se aplica apenas a uma tarefa específica, como leitura, cálculos matemáticos e assim por diante. Isso restringe severamente o efeito a uma aplicação muito específica."
           }
         }
       }
@@ -3380,7 +3759,13 @@
         "description": "Sensory effects targeted where you have displaced your senses do not affect you, but neither can you use perception ranged effects via your Remote Sensing.",
         "longDescription": "Sensory effects targeted where you have displaced your senses do not affect you, but neither can you use perception ranged effects via your Remote Sensing. Despite the built-in limitation, this is an extra, since it allows you to use your Remote Sensing to observe subjects in relative safety.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Sem Conduto",
+            "description": "Efeitos sensoriais direcionados ao ponto para onde você deslocou seus sentidos não o afetam, mas você também não pode usar efeitos de alcance de Percepção através do Sentido Remoto.",
+            "longDescription": "Efeitos sensoriais direcionados ao local para onde você deslocou seus sentidos não o afetam, mas você também não pode usar efeitos de alcance de Percepção por meio do seu Sentido Remoto. Apesar dessa limitação embutida, trata-se de um extra, pois permite usar Sentido Remoto para observar alvos em relativa segurança."
+          }
+        }
       },
       {
         "id": "simultaneous",
@@ -3770,7 +4155,12 @@
         "costValue": 1,
         "description": "You have a mental link with your minions, allowing you to communicate with them and issue orders telepathically like the Communication Link effect.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Elo Mental",
+            "description": "Você possui um elo mental com seus capangas, permitindo se comunicar com eles e dar ordens telepaticamente como no efeito Elo de Comunicação."
+          }
+        }
       },
       {
         "id": "multiple_minions",
@@ -3810,7 +4200,12 @@
         "costValue": 1,
         "description": "You can summon different minions of a general type (like elementals, birds, fish, etc.).",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Tipo Variável (Geral)",
+            "description": "Você pode invocar diferentes capangas de um tipo geral (como elementais, aves, peixes, etc.)."
+          }
+        }
       },
       {
         "id": "variable_type_broad",
@@ -3820,7 +4215,12 @@
         "costValue": 2,
         "description": "You can summon different minions of a broad type (like animals, demons, humanoids, etc.).",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Tipo Variável (Amplo)",
+            "description": "Você pode invocar diferentes capangas de um tipo amplo (como animais, demônios, humanoides, etc.)."
+          }
+        }
       },
       {
         "id": "multiple_minions_ranked",
@@ -3851,7 +4251,12 @@
         "costValue": -1,
         "description": "Your summoned minions are indifferent. You can use interaction skills and other effects to get your summoned minions to cooperate, but success is by no means assured.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Atitude (Indiferente)",
+            "description": "Seus capangas invocados são indiferentes. Você pode usar perícias de interação e outros efeitos para tentar fazê-los cooperar, mas o sucesso não é garantido."
+          }
+        }
       },
       {
         "id": "attitude_unfriendly",
@@ -3861,7 +4266,12 @@
         "costValue": -2,
         "description": "Your summoned minions are unfriendly. You can use interaction skills and other effects to get your summoned minions to cooperate, but success is by no means assured.",
         "incompatibleWith": [],
-        "i18n": {}
+        "i18n": {
+          "pt-BR": {
+            "name": "Atitude (Hostil)",
+            "description": "Seus capangas invocados são hostis/pouco amigáveis. Você pode usar perícias de interação e outros efeitos para tentar fazê-los cooperar, mas o sucesso não é garantido."
+          }
+        }
       },
       {
         "id": "resistible",
@@ -3890,7 +4300,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Deslocamento Próprio",
-            "description": "Os agentes invocados precisam viajar até o invocador com seu próprio movimento."
+            "description": "Os agentes invocados precisam viajar até o invocador com seu próprio movimento.",
+            "longDescription": "Os agentes invocados não aparecem perto do invocador. Eles precisam viajar até lá a partir de sua localização atual usando seu próprio movimento. Perfis de Poder p. 181. −1 no custo por graduação."
           }
         }
       }
@@ -4150,8 +4561,28 @@
     "id": "variable",
     "name": "Variable",
     "configurableFields": [
-      { "id": "variable_name", "label": "Reserve name", "control": "text", "required": false, "i18n": { "pt-BR": { "label": "Nome da reserva" } } },
-      { "id": "variable_scope", "label": "Scope and descriptors", "control": "text", "required": false, "i18n": { "pt-BR": { "label": "Escopo e descritores" } } }
+      {
+        "id": "variable_name",
+        "label": "Reserve name",
+        "control": "text",
+        "required": false,
+        "i18n": {
+          "pt-BR": {
+            "label": "Nome da reserva"
+          }
+        }
+      },
+      {
+        "id": "variable_scope",
+        "label": "Scope and descriptors",
+        "control": "text",
+        "required": false,
+        "i18n": {
+          "pt-BR": {
+            "label": "Escopo e descritores"
+          }
+        }
+      }
     ],
     "type": "general",
     "baseCost": 7,
@@ -4409,7 +4840,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Afeta Objetos",
-            "description": "Enfraquecer com este modificador funciona em objetos inanimados, embora o efeito ainda possa afetar apenas traços que os objetos possuem. Mais frequentemente aplicado a Enfraquecer Resistência para um efeito que pode enfraquecer criaturas e objetos."
+            "description": "Enfraquecer com este modificador funciona em objetos inanimados, embora o efeito ainda possa afetar apenas traços que os objetos possuem. Mais frequentemente aplicado a Enfraquecer Resistência para um efeito que pode enfraquecer criaturas e objetos.",
+            "longDescription": "Enfraquecer com este modificador funciona em objetos inanimados, embora o efeito ainda possa afetar apenas características que os objetos possuam. Costuma ser aplicado a Enfraquecer Resistência para um efeito capaz de enfraquecer tanto criaturas quanto objetos. +1 no custo por graduação, +0 para Afeta Apenas Objetos."
           }
         }
       },
@@ -4425,7 +4857,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Concentração",
-            "description": "Uma vez que você acertou com um Enfraquecer de Concentração, enquanto continuar a usar uma ação padrão a cada turno para manter o efeito, o alvo deve fazer um novo teste de resistência contra ele, sem necessidade de teste de ataque."
+            "description": "Uma vez que você acertou com um Enfraquecer de Concentração, enquanto continuar a usar uma ação padrão a cada turno para manter o efeito, o alvo deve fazer um novo teste de resistência contra ele, sem necessidade de teste de ataque.",
+            "longDescription": "Depois de acertar com um Enfraquecer de Concentração, enquanto você continuar gastando uma ação padrão a cada turno para manter o efeito, o alvo deve fazer um novo teste de resistência contra ele, sem necessidade de teste de ataque."
           }
         }
       },
@@ -4442,7 +4875,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Incurável",
-            "description": "Enfraquecer com este modificador não pode ter seus efeitos anulados por outro poder (como Cura Restauradora) sem o modificador Persistente; o alvo deve se recuperar do Enfraquecer normalmente."
+            "description": "Enfraquecer com este modificador não pode ter seus efeitos anulados por outro poder (como Cura Restauradora) sem o modificador Persistente; o alvo deve se recuperar do Enfraquecer normalmente.",
+            "longDescription": "Enfraquecer com este modificador não pode ter seus efeitos revertidos por outro poder (como Cura Restauradora) sem o modificador Persistente; o alvo deve se recuperar do Enfraquecer normalmente."
           }
         }
       },
@@ -4458,7 +4892,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Preciso",
-            "description": "Um efeito Enfraquecer capaz de reduzir mais de um traço de uma vez pode ter este modificador, permitindo escolher quais traços são afetados, sem afetar outros. Note que isso difere do extra Seletivo."
+            "description": "Um efeito Enfraquecer capaz de reduzir mais de um traço de uma vez pode ter este modificador, permitindo escolher quais traços são afetados, sem afetar outros. Note que isso difere do extra Seletivo.",
+            "longDescription": "Um efeito Enfraquecer capaz de reduzir mais de uma característica de uma vez pode ter este modificador, permitindo escolher quais características são afetadas e quais não são. Note que isso difere do extra Seletivo."
           }
         }
       },
@@ -4474,7 +4909,8 @@
         "i18n": {
           "pt-BR": {
             "name": "Seletivo",
-            "description": "Este extra é aplicado a um Enfraquecer em Área para que afete apenas alguns alvos e não outros. Combinado com Preciso, você pode usar um Enfraquecer em Área para afetar seletivamente apenas certos traços de certos alvos."
+            "description": "Este extra é aplicado a um Enfraquecer em Área para que afete apenas alguns alvos e não outros. Combinado com Preciso, você pode usar um Enfraquecer em Área para afetar seletivamente apenas certos traços de certos alvos.",
+            "longDescription": "Este extra é aplicado a um Enfraquecer em Área para que afete apenas alguns alvos e não outros. Combinado com Preciso, você pode usar um Enfraquecer em Área para afetar seletivamente apenas certas características de certos alvos."
           }
         }
       }

@@ -271,15 +271,15 @@ describe('modifiers.json — RAW semantic rules', () => {
     }
   });
 
-  it('Alternate Resistance has exactly 4 subtypes (Will, Fortitude, Dodge, Parry)', () => {
+  it('Alternate Resistance has exactly 5 subtypes (Will, Fortitude, Dodge, Parry, Toughness)', () => {
     const altRes = modifiers.find((m) => m.id === 'alternate_resistance');
     expect(altRes, 'alternate_resistance modifier not found').toBeDefined();
     const altResWithSubtypes = altRes as ModifierWithSubtypes;
     const subtypes = altResWithSubtypes.subtypes;
     expect(subtypes).toBeDefined();
-    expect(subtypes!.length).toBe(4);
+    expect(subtypes!.length).toBe(5);
     const ids = subtypes!.map((s) => s.id).sort();
-    expect(ids).toEqual(['dodge', 'fortitude', 'parry', 'will']);
+    expect(ids).toEqual(['dodge', 'fortitude', 'parry', 'toughness', 'will']);
   });
 
   it('Alternate Resistance keeps the selected defense separate from its GM-set +0/+1 cost', () => {

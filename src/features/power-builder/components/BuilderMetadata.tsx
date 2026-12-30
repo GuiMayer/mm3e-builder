@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
+import { useId, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HelpCircle, Pencil, X } from 'lucide-react';
 import type { ICharacterPower, IModifierDef } from '../../../entities/types';
@@ -39,6 +39,8 @@ export function BuilderMetadata({
   highlightedGlobal,
 }: Props) {
   const { t } = useTranslation();
+  const powerNameId = useId();
+  const descriptorsId = useId();
   const modifierDefs = useLocalizedData(MODIFIER_DEFS) as IModifierDef[];
   const [infoMod, setInfoMod] = useState<IModifierDef | null>(null);
   const {
@@ -78,10 +80,15 @@ export function BuilderMetadata({
       ? power.removable
       : 'none';
 
+  const effectiveRemovableDiscount = Math.max(
+    0,
+    adjustedArrayCost - Math.max(1, adjustedArrayCost - removableDiscount),
+  );
+
   const discountPill =
-    !equipmentMode && removableDiscount > 0 ? (
+    !equipmentMode && effectiveRemovableDiscount > 0 ? (
       <span className="build-removable-discount">
-        −{removableDiscount} PP {t('builder.removable.from')} {adjustedArrayCost} PP
+        −{effectiveRemovableDiscount} PP {t('builder.removable.from')} {adjustedArrayCost} PP
       </span>
     ) : null;
 
@@ -108,9 +115,10 @@ export function BuilderMetadata({
           {/* Left column: Power Name + desktop Power Modifiers */}
           <div className="builder-meta-primary">
             <div className="build-section">
-              <label className="build-label">{t('builder.powerName')}</label>
+              <label className="build-label" htmlFor={powerNameId}>{t('builder.powerName')}</label>
               <div className="build-name-row">
                 <input
+                  id={powerNameId}
                   className="build-input"
                   value={power.name}
                   onChange={(e) => setPower((p) => ({ ...p, name: e.target.value }))}
@@ -193,7 +201,7 @@ export function BuilderMetadata({
 
           {/* Power Descriptors */}
           <div className="build-section">
-            <label className="build-label">{t('builder.descriptors')}</label>
+            <label className="build-label" htmlFor={descriptorsId}>{t('builder.descriptors')}</label>
             <div className="build-descriptor-tags">
               {descriptors.map((desc, idx) => (
                 <div
@@ -221,6 +229,7 @@ export function BuilderMetadata({
               ))}
               <div className="build-descriptor-add">
                 <input
+                  id={descriptorsId}
                   ref={descriptorInputRef}
                   className="build-input"
                   value={descriptorInput}
@@ -325,11 +334,13 @@ export function BuilderMetadata({
         <InfoDialog isOpen={true} title={infoMod.name} onClose={() => setInfoMod(null)}>
           <div className="build-global-mod-modal">
             <div className="build-global-mod-meta">
-              <span className="build-global-mod-badge build-global-mod-badge--flaw">Flaw</span>
+              <span className="build-global-mod-badge build-global-mod-badge--flaw">{t('palette.flaw')}</span>
               <span className="build-global-mod-badge">
                 {infoMod.id === 'removable'
-                  ? '−1 / −2 PP per 5 PP'
-                  : `${infoMod.costValue} ${costUnit}`}
+                  ? t('builder.removable.perFiveCost')
+                  : infoMod.id === 'activation'
+                    ? `−1 / −2 ${costUnit}`
+                    : `${infoMod.costValue} ${costUnit}`}
               </span>
             </div>
             <p className="build-global-mod-desc">{infoMod.longDescription || infoMod.description}</p>

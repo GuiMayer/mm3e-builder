@@ -455,7 +455,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     onAddAlternate={() => { addAlternateEffect(); closeDrawer(); }} dynamicControl={dynamicControl} />;
   const hasWarnings = saveError || resourceWarnings.length || plViolation || semanticWarnings.length
     || pricingDiagnostics.length || aeValidations.some(item => !item.valid);
-  const modifierEditor = { allModDefs, genericModifierDefs: modifierDefs, modifierIncompatibilities, onEditComponent: editComponent };
+  const modifierEditor = { allModDefs, genericModifierDefs: modifierDefs, modifierIncompatibilities, onEditComponent: editComponent, costUnit: (costUnit === 'EP' ? 'EP' : 'PP') as 'PP' | 'EP' };
   return (
     <BuilderRules.Provider value={validationRules}>
     <div ref={overlayRef} className="builder-overlay" data-structured={desktop || undefined} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-history-shortcuts-disabled>
@@ -550,7 +550,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               <div className="ae-section-header">
                 <label className="build-label">{t('builder.alternateEffects')}</label>
                 {mainCost > 0 && (
-                  <span className="ae-cap-badge">Cap: {mainCost} {costUnit}</span>
+                  <span className="ae-cap-badge">{t('builder.capLabel', { cap: mainCost, unit: costUnit })}</span>
                 )}
               </div>
               {mainCost > 0 && (
@@ -567,7 +567,6 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                   associationReviewIds={associationReviewIds}
                   character={character}
                   strength={strengthForBranch(ae.components)}
-                  costUnit={costUnit}
                   key={ae.id}
                   ae={ae}
                   aeIdx={aeIdx}
@@ -708,10 +707,14 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
           <div className="effect-modal-content">
             <div className="effect-modal-meta">
               <span className="effect-badge">{effectModalPower.type}</span>
-              <span className="effect-detail">{effectModalPower.action}</span>
-              <span className="effect-detail">{effectModalPower.range}</span>
-              <span className="effect-detail">{effectModalPower.duration}</span>
-              <span className="effect-detail">{effectModalPower.baseCost} PP/rank</span>
+              <span className="effect-detail">{t(`rulesInfo.action.${effectModalPower.action}`)}</span>
+              <span className="effect-detail">{t(`rulesInfo.range.${effectModalPower.range}`)}</span>
+              <span className="effect-detail">{t(`rulesInfo.duration.${effectModalPower.duration}`)}</span>
+              <span className="effect-detail">
+                {effectModalPower.variableCost
+                  ? t('rulesInfo.variableCost')
+                  : `${effectModalPower.baseCost} ${costUnit}/${t('common.rank')}`}
+              </span>
             </div>
             <p className="effect-modal-desc">
               {effectModalPower.longDescription || effectModalPower.description}

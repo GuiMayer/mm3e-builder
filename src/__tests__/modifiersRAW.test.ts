@@ -66,7 +66,7 @@ describe('modifiers.json — Extras RAW validation', () => {
     expect(mod.costType).toBe('per_rank');
     expect(mod.costValue).toBe(0); // Base cost, actual cost from subtypes
     expect(mod.subtypes).toBeDefined();
-    expect(mod.subtypes!.length).toBe(4);
+    expect(mod.subtypes!.length).toBe(5);
   });
 
   it('Area: per_rank, +1/rank, has 7 shape options', () => {

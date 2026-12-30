@@ -14,7 +14,7 @@ import type {
 import { validateComponentModifiers } from './modifierValidation';
 import { validateRequiredPowerFields } from './validation';
 import { resolveEffectiveAction, resolveEffectiveDuration, resolveEffectiveRange } from './effectParameters';
-import { isAffectsOthersModifier, resolveModifierDefinition } from './rulesCatalog';
+import { isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
 import { buildTargetedEffectProfiles } from './offenseSummary';
 import { validateAttackEffect } from './validation';
 
@@ -113,7 +113,25 @@ function validatePowerComponentForSave(
       });
       continue;
     }
-    issues.push({ ...issue(`${path}.modifiers.${violation.modifierId}`, violation.message), ...violation, names: violation.names && Object.fromEntries(Object.entries(violation.names).map(([key, name]) => [key, name.kind === 'modifier' ? { ...name, effectId: effectDef.id, isPowerSpecific: component.modifiers.find(modifier => modifier.modifierId === name.id)?.isPowerSpecific } : name])), severity: 'error' });
+    issues.push({
+      ...issue(`${path}.modifiers.${violation.modifierId}`, violation.message),
+      ...violation,
+      names: violation.names && Object.fromEntries(
+        Object.entries(violation.names).map(([key, name]) => [
+          key,
+          name.kind === 'modifier'
+            ? {
+                ...name,
+                effectId: effectDef.id,
+                isPowerSpecific: key === 'modifier'
+                  ? violation.isPowerSpecific
+                  : component.modifiers.find(modifier => modifier.modifierId === name.id)?.isPowerSpecific,
+              }
+            : name,
+        ])
+      ),
+      severity: violation.messageKey === 'diagnostic.effectRankCap' ? violation.severity : 'error',
+    });
   }
 
   if (rules.enforceAfflictionProgression) issues.push(...validateAfflictionComponent(component, effectDef, context.modifierDefs).map(diagnostic => ({ ...diagnostic, severity: 'warning' as const, path: `${path}.fieldValues.afflictionDegrees` })));
@@ -146,6 +164,10 @@ function validateCoreModifierApplicability(
       issues.push(issue(modifierPath, 'Affects Others can only modify a Personal effect.', 'error', 'diagnostic.affectsOthers'));
     }
 
+    if (isAttackModifier(modifier.modifierId) && effectDef.range !== 'personal') {
+      issues.push(issue(modifierPath, 'Attack is intended for Personal effects.', 'warning', 'diagnostic.attackPersonal'));
+    }
+
     if (
       modifier.modifierId === 'reaction'
       && effectDef.action !== 'standard'
@@ -166,7 +188,7 @@ function validateCoreModifierApplicability(
       issues.push(issue(modifierPath, `${fallbackLabel} requires a triggering circumstance.`, 'error', 'diagnostic.trigger', {}, { modifier: modifierName }));
     }
 
-    if (modifier.modifierId === 'triggered' && effectDef.duration !== 'instant') {
+    if (modifier.modifierId === 'triggered' && resolveEffectiveDuration(effectDef.duration, component, { effect: effectDef, modifierDefs }).value !== 'instant') {
       issues.push(issue(modifierPath, 'Triggered can only modify an Instant effect.', 'error', 'diagnostic.triggered'));
     }
 

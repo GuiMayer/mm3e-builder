@@ -47,16 +47,17 @@ export function resolveEffectiveRange(
   context?: EffectParameterContext,
 ): EffectParameterResolution<RangeType> {
   const diagnostics: EffectParameterDiagnostic[] = [];
-  const modifiers = resolved(component, context).map(item => item.applied);
+  const resolvedModifiers = resolved(component, context);
+  const modifiers = resolvedModifiers.map(item => item.applied);
   const targetsOthers = modifiers.some(({ modifierId }) =>
     isAffectsOthersModifier(modifierId) || isAttackModifier(modifierId)
   );
   let startingRange: RangeType = baseRange === 'personal' && targetsOthers
     ? 'close'
     : baseRange;
-  const remaining = modifiers.flatMap(applied => {
+  const remaining = resolvedModifiers.flatMap(({ applied, source }) => {
     const change = SPECIFIC_RANGE_CHANGES[applied.modifierId];
-    return change && change.effect === component.effectId && applied.isPowerSpecific !== false ? [{ ...change, id: applied.modifierId }] : [];
+    return change && change.effect === component.effectId && source === 'power-specific' ? [{ ...change, id: applied.modifierId }] : [];
   });
   const visited = new Set<RangeType>([startingRange]);
   while (remaining.length) {
@@ -82,11 +83,13 @@ export function resolveEffectiveRange(
   if (startingIndex === -1) {
     if (increasedRanks > 0 || reducedRanks > 0) {
       const modifierId = increasedRanks > 0 ? 'increased_range' : 'reduced_range';
-      diagnostics.push({
-        modifierId,
-        message: 'Range modifiers do not change an unmodified Personal effect.',
-        messageKey: 'builder.validation.rangePersonal',
-      });
+      diagnostics.push((startingRange as string) === 'rank'
+        ? { modifierId, message: 'Range modifiers do not change a Range: Rank effect; adjust the effect rank instead.', messageKey: 'builder.validation.rangeRank' }
+        : { modifierId, message: 'Range modifiers do not change an unmodified Personal effect.', messageKey: 'builder.validation.rangePersonal' });
+
+
+
+
     }
     return { value: startingRange, diagnostics };
   }
@@ -239,6 +242,6 @@ export function resolveEffectiveAction(baseAction: ActionType, component: IChara
   const maintenanceAction: ActionType | undefined = repeatedCheck || duration === 'concentration' ? 'standard' : duration === 'sustained' ? 'free' : duration === 'permanent' ? 'none' : undefined;
   // Permanent passive effects become conscious free-action effects when Sustained.
   if (baseAction === 'none' && duration && ['sustained', 'continuous', 'concentration'].includes(duration) && !replacements.length && !increased) value = 'free';
-  const trigger = modifiers.find(({ applied }) => ['reaction', 'triggered', 'reaction_insubstantial'].includes(applied.modifierId))?.applied.options?.trigger;
+  const trigger = modifiers.find(({ applied }) => ['reaction', 'triggered', 'reaction_insubstantial'].includes(applied.modifierId) && typeof applied.options?.trigger === 'string' && applied.options.trigger.trim().length > 0)?.applied.options?.trigger;
   return { value, diagnostics, maintenanceAction, ...(typeof trigger === 'string' && trigger.trim() ? { trigger: trigger.trim() } : {}), ...(diagnostics.length ? { provisional: true } : {}) };
 }

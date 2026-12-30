@@ -30,7 +30,7 @@ function RuleDescription({ definition, component }: { definition?: IPowerEffect 
         <span>{definition.variableCost ? t('rulesInfo.variableCost') : definition.baseCost + ' ' + t('common.pp') + '/' + t('common.rank')}</span>
       </> : <>
         <span>{t(`rulesInfo.${definition.category}`)}</span>
-        {definition.appliesToPower || ['activation', 'removable'].includes(definition.id) ? <span>{t('rulesInfo.powerLevel')}</span> : <span>{definition.costValue > 0 ? '+' : ''}{definition.costValue} {t(`rulesInfo.cost.${definition.costType}`)}</span>}
+        {definition.appliesToPower ? <span>{t('rulesInfo.powerLevel')}</span> : <span>{definition.costValue > 0 ? '+' : ''}{definition.costValue} {t(`rulesInfo.cost.${definition.costType}`)}</span>}
       </>}
     </div>
     {(action?.provisional || duration?.provisional) && <p>{t('builder.validation.provisional')}</p>}

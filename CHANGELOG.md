@@ -10,6 +10,23 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.8] - 2026-12-30
+
+### Changed
+
+- Complete PT-BR localization for all 213 power-specific modifiers in `powers.json` (56 newly translated blocks and 27 backfilled `longDescription` entries), rename PT-BR `diminished_range` to `Alcance Diminuído` (resolving collision with `reduced_range`), align `palette.flatRank` (`fixo/rank`) and `diagnostic.triggered` (`Gatilho`), and add `Toughness` (`Resistência`) plus localized labels to `alternate_resistance` subtypes across `modifiers.json` and `powers.json`.
+- Apply accent-insensitive search (`normalizeSearchText`) across all `EffectPalette` tabs, add polite `aria-live` confirmation when adding modifiers, remove remaining hardcoded EN/PT-BR Power Builder strings, add missing `htmlFor`/`aria-label` associations, and localize `options` (`displayLabel`/`notes`) in `useLocalizedData.ts`.
+- Document the optional Removable *Indestructible* adjustment as a manual table rule in `REGRAS_CALCULO_MM3E.md`.
+
+### Fixed
+
+- Deduplicate symmetric `incompatibleWith` violations, validate colliding generic and power-specific modifier IDs independently without `.find()` cross-contamination, remove a dead lookup in `validatePowerSpecificModifiers`, and add non-blocking `diagnostic.effectRankCap` warnings when `Penetrating`, `Split`, `Affects Corporeal`, or flat/flat-ranked flaws exceed the effect rank.
+- Emit non-blocking `diagnostic.attackPersonal` when `Attack` is applied to a non-personal effect and check `resolveEffectiveDuration` for `Triggered`.
+- Fix `effectParameters.ts` to check `source === 'power-specific'` on range transitions, emit `builder.validation.rangeRank` on `Range: Rank` effects, and skip blank triggers when selecting an active trigger string.
+- Guard `getRankBoundaries` against non-positive ranks (preventing negative `Damage` ranks under heavy negative Strength).
+- Harden `offenseSummary.ts` with absent-DEX checks for Ranged attacks, trimmed `Ranged Combat` skill matching, cleaner `Inaccurate -N` breakdown formatting, expanded offensive modifier notes (including `Area` shape/Dodge DC and `Selective`), `(+ Resistible)` labels on `Damage`/`Mind Reading`/`Illusion`, `Alternate` fallback for unconfigured `Nullify + alternate_resistance`, and conditional sign formatting on fixed HQ attack bonuses.
+- Clamp the Removable discount pill in `BuilderMetadata.tsx` by the 1 PP minimum floor, clear stale `affectedRanks` when shrinking effect ranks in `MainEffectCard.tsx` and `AltEffectCard.tsx`, remove redundant `(+0/rank)` suffixes on `alternate_resistance` subtypes, forward `costUnit` (`PP`/`EP`) through `ModifierParameterControls.tsx`, add `appliesToPower: true` to `activation` (simplifying `PowerReferenceDialog.tsx`), and remove the dead `removable` branch in `useComponentEditing.ts`.
+
 ## [1.35.7] - 2026-12-30
 
 ### Changed

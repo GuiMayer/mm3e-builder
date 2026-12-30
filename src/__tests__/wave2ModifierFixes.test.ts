@@ -110,8 +110,8 @@ describe('Wave 2 catalog, presentation, and Power Builder UX fixes', () => {
     expect(getSpecific('burrowing', 'ranged')).toMatchObject({ repeatable: true, maxRanks: 2 });
     expect(getSpecific('senses', 'ranged_senses')).toMatchObject({ repeatable: true, maxRanks: 2 });
 
-    expect(getSpecific('affliction', 'alternate_resistance').subtypes?.map((s) => s.id)).toEqual(['will', 'fortitude', 'dodge', 'parry']);
-    expect(getSpecific('nullify', 'alternate_resistance').subtypes?.map((s) => s.id)).toEqual(['will', 'fortitude', 'dodge', 'parry']);
+    expect(getSpecific('affliction', 'alternate_resistance').subtypes?.map((s) => s.id)).toEqual(['will', 'fortitude', 'dodge', 'parry', 'toughness']);
+    expect(getSpecific('nullify', 'alternate_resistance').subtypes?.map((s) => s.id)).toEqual(['will', 'fortitude', 'dodge', 'parry', 'toughness']);
     expect(getSpecific('concealment', 'area').repeatable).toBe(true);
     expect(getSpecific('burrowing', 'limited').repeatable).toBe(true);
     expect(getSpecific('communication', 'limited').repeatable).toBe(true);

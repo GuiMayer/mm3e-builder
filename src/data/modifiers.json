@@ -126,22 +126,52 @@
                          {
                              "id":  "will",
                              "label":  "Will",
-                             "costValue":  0
+                             "costValue":  0,
+                             "i18n":  {
+                                          "pt-BR":  {
+                                                        "label":  "Vontade"
+                                                    }
+                                      }
                          },
                          {
                              "id":  "fortitude",
                              "label":  "Fortitude",
-                             "costValue":  0
+                             "costValue":  0,
+                             "i18n":  {
+                                          "pt-BR":  {
+                                                        "label":  "Fortitude"
+                                                    }
+                                      }
                          },
                          {
                              "id":  "dodge",
                              "label":  "Dodge",
-                             "costValue":  0
+                             "costValue":  0,
+                             "i18n":  {
+                                          "pt-BR":  {
+                                                        "label":  "Esquiva"
+                                                    }
+                                      }
                          },
                          {
                              "id":  "parry",
                              "label":  "Parry",
-                             "costValue":  0
+                             "costValue":  0,
+                             "i18n":  {
+                                          "pt-BR":  {
+                                                        "label":  "Aparar"
+                                                    }
+                                      }
+                         },
+                         {
+                             "id":  "toughness",
+                             "label":  "Toughness",
+                             "costValue":  0,
+                             "i18n":  {
+                                          "pt-BR":  {
+                                                        "label":  "Resistência"
+                                                    }
+                                      }
                          }
                      ],
         "incompatibleWith":  [
@@ -161,7 +191,7 @@
         "category":  "extra",
         "costType":  "per_rank",
         "costValue":  1,
-        "maxRanks":  20,
+        "repeatable":  true,
         "description":  "The effect covers an area. Standard shapes: Dodge halves rank (min 1). Perception: Dodge negates.",
         "longDescription":  "The effect covers an area rather than a single target. No attack check is needed. Targets in standard area shapes make a Dodge resistance check (DC 10 + effect rank) to reduce the effect to half rank (rounded down, minimum 1). Perception Area instead affects anyone able to perceive the target point with a chosen sense; Dodge negates it completely (no effect), and it includes the Sense-Dependent flaw (+1/rank, or +2/rank if the effect is already Sense-Dependent). Each +1/rank increases the area's distance rank by 1.",
         "options":  [
@@ -829,6 +859,7 @@
         "costType":  "flat",
         "costValue":  -1,
         "maxRanks":  2,
+        "appliesToPower":  true,
         "description":  "Power requires an action to activate before use. -1 (move action) or -2 (standard action).",
         "longDescription":  "The power requires an action to prepare before any of its effects can be used. Move action = -1 point. Standard action = -2 points. Activation applies to the entire power. Effects still require their normal actions after activation.",
         "incompatibleWith":  [
@@ -894,7 +925,7 @@
                              ],
         "i18n":  {
                      "pt-BR":  {
-                                   "name":  "Alcance Reduzido",
+                                   "name":  "Alcance Diminuído",
                                    "description":  "Cada rank reduz os alcances curto, médio e longo do efeito.",
                                    "longDescription":  "Cada rank reduz os multiplicadores de alcance. Rank 1: ×3m/×7.5m/×15m. Rank 2: ×1.5m/×3m/×7.5m. Rank 3 (máx): ×0.6m/×1.5m/×3m."
                                }

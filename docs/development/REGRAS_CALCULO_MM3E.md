@@ -83,7 +83,7 @@ final EP = after Activation
 
 A static alternative already costs +1 PP. Marking it as dynamic changes the slot to +2 PP, so it only adds 1 PP to the total. The dynamic base costs +1 PP.
 
-Global activation discounts 1 PP per move action or 2 PP per standard action. Removable discounts `ceil(cost / 5)` PP; Easily removable discounts double. The calculation uses the cost after Activation, including array slots. Equipment does not receive this discount again, as its purchase already uses EP.
+Global activation discounts 1 PP per move action or 2 PP per standard action. Removable discounts `ceil(cost / 5)` PP; Easily removable discounts double. The calculation uses the cost after Activation, including array slots. Equipment does not receive this discount again, as its purchase already uses EP. The optional *Indestructible* modifier for Removable devices (flat −1 reduction in discount, down to 0) is left as a manual table adjustment rather than a separate schema field.
 
 Usage selection allows you to swap options and distribute dynamic array ranks. The allocation preview includes extras on natural Strength and actually allocated Strength enhancements, comparing consumption with the main budget. Exceeding the budget generates a warning; Concurrent use and fictional restrictions remain at the discretion of the Board.
 

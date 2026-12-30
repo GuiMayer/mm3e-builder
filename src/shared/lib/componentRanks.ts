@@ -23,6 +23,7 @@ export function getFixedPackageRanks(effect: IPowerEffect | undefined, optionNam
 
 /** Boundaries of prefix modifiers, shared by prices and mechanical profiles. */
 export function getRankBoundaries(modifiers: readonly IAppliedModifier[], ranks: number): number[] {
+  if (ranks <= 0) return [];
   return [...new Set([
     ...modifiers.map(getAffectedRanks).filter((value): value is number =>
       value !== undefined && value > 0 && value < ranks),
