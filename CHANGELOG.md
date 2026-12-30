@@ -10,6 +10,19 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.5] - 2026-12-30
+
+### Changed
+
+- Move Activation and Removable into a dedicated Power Modifiers section with accessible selects and inline rule dialogs in desktop Power Builder, and an always-visible two-column bar on mobile.
+- Remove power-wide flaws (Activation and Removable) from the per-effect Flaws palette list and show a search redirect card that scrolls to and highlights the top control.
+
+### Fixed
+
+- Display the Removable discount against the adjusted array cost (including Alternate Effects and Activation) instead of only the main component cost.
+- Prevent Activation from appearing in the Flaws palette or being added as a component-level modifier.
+- Portal `InfoDialog` to `document.body` and scope Glass background blur to live overlays (blurring `.builder-overlay` directly instead of `.app-main`) so closing rule dialogs in Light/Dark Glass no longer flickers or shifts the Power Builder off-screen.
+
 ## [1.35.4] - 2026-12-30
 
 ### Changed

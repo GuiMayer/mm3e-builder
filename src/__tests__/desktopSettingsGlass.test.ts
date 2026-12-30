@@ -88,8 +88,9 @@ describe('Desktop settings glass backdrop fix', () => {
     const fallbackMatches = css.match(glassRulePattern) ?? [];
     expect(fallbackMatches.length).toBeGreaterThanOrEqual(3);
 
-    // Ensure .desktop-settings blurs behind confirmation dialogs opened from Settings.
-    expect(css).toMatch(/:root\[data-style="glass"\]:has\(\.modal-overlay\) :is\([^)]*\.desktop-settings[^)]*\):not\(:has\(\.modal-overlay\)\)/);
-    expect(css).toMatch(/:root\[data-style="glass"\]:has\(\.modal-overlay\) :is\([^)]*\.desktop-settings[^)]*\)/);
+    // Ensure .desktop-settings blurs behind live confirmation dialogs while ignoring exiting snapshots
+    // and avoiding blurring .app-main when it wraps .builder-overlay.
+    expect(css).toMatch(/:root\[data-style="glass"\]:has\(:not\(\[data-dialog-exit\]\) > \.modal-overlay\) :is\([\s\S]*?\.desktop-settings[\s\S]*?\.app-main:not\(:has\(\.builder-overlay\)\), \.builder-overlay\):not\(:has\(:not\(\[data-dialog-exit\]\) > \.modal-overlay\)\)/);
+    expect(css).toMatch(/:root\[data-style="glass"\]:has\(:not\(\[data-dialog-exit\]\) > \.modal-overlay\) :is\([^)]*\.desktop-settings[^)]*\.builder-overlay\)/);
   });
 });

@@ -25,6 +25,11 @@ interface Props {
   onToggleCollapse: () => void;
   contextName?: string | null;   // badge shown when palette serves an AE component
   equipmentMode?: boolean;        // when true, hide 'removable' modifier
+  onFocusPowerModifier?: (modifier: 'activation' | 'removable') => void;
+}
+
+function normalizeSearchText(value: string): string {
+  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 }
 
 function EffectPaletteComponent({
@@ -36,6 +41,7 @@ function EffectPaletteComponent({
   onToggleCollapse,
   contextName,
   equipmentMode,
+  onFocusPowerModifier,
 }: Props) {
   const { t } = useTranslation();
   const modifierDefs = useLocalizedData(MODIFIER_DEFS) as IModifierDef[];
@@ -62,6 +68,7 @@ function EffectPaletteComponent({
   const powerSpecificIds = new Set(powerSpecificModifiers.map((m) => m.id));
 
   const lowerFilter = filter.toLowerCase();
+  const normalizedFilter = normalizeSearchText(filter.trim());
 
   const generalExtras = orderedModifiers.filter(
     (m) =>
@@ -70,16 +77,50 @@ function EffectPaletteComponent({
       // enforces their cap and Dynamic pricing. Do not add this flat modifier
       // directly to a component.
       m.id !== 'alternate_effect' &&
-      m.id !== 'activation' &&
       (m.name.toLowerCase().includes(lowerFilter) || m.description.toLowerCase().includes(lowerFilter))
   );
   const generalFlaws = orderedModifiers.filter(
     (m) =>
       m.category === 'flaw' &&
-      // Hide 'removable' in equipment mode (EP system handles it)
-      !(equipmentMode && m.id === 'removable') &&
+      // Power-wide flaws are edited in the dedicated top power controls.
+      m.id !== 'activation' &&
+      m.id !== 'removable' &&
       (m.name.toLowerCase().includes(lowerFilter) || m.description.toLowerCase().includes(lowerFilter))
   );
+
+  // When searching in Extras/Flaws, guide users to the dedicated top controls instead of showing an empty dead end.
+  const powerWideMatches = useMemo(() => {
+    if (!normalizedFilter || activeTab === 'specific') return [];
+    const keywords: Record<'activation' | 'removable', string[]> = {
+      activation: [
+        'activation',
+        'ativacao',
+        'acao',
+        'action',
+        t('builder.activation'),
+        t('builder.noActivation'),
+      ],
+      removable: [
+        'removable',
+        'removivel',
+        'easily',
+        'facilmente',
+        'device',
+        'dispositivo',
+        t('builder.removable.label'),
+        t('builder.removable.removable'),
+        t('builder.removable.easily_removable'),
+      ],
+    };
+    return orderedModifiers.filter((m) => {
+      if (m.id !== 'activation' && m.id !== 'removable') return false;
+      if (equipmentMode && m.id === 'removable') return false;
+      const haystack = normalizeSearchText(
+        [m.id, m.name, m.description, ...keywords[m.id]].join(' ')
+      );
+      return haystack.includes(normalizedFilter);
+    });
+  }, [activeTab, equipmentMode, normalizedFilter, orderedModifiers, t]);
 
   const specificMods = orderedSpecificModifiers.filter((modifier) =>
     modifier.name.toLowerCase().includes(lowerFilter) || modifier.description.toLowerCase().includes(lowerFilter));
@@ -177,7 +218,33 @@ function EffectPaletteComponent({
 
       {/* List */}
       <div ref={list} className="palette-list-container">
-        {((activeTab === 'extras' && generalExtras.length === 0) || (activeTab === 'flaws' && generalFlaws.length === 0)) && (
+        {powerWideMatches.map((mod) => (
+          <div key={`power-wide-${mod.id}`} className="palette-power-redirect">
+            <div className="palette-power-redirect-head">
+              <strong>{mod.name}</strong>
+              <button
+                type="button"
+                className="palette-item-info"
+                onClick={() => setModalMod(mod)}
+                title={t('builder.viewModifier')}
+                aria-label={t('builder.modifierDetails', { name: mod.name })}
+              >
+                <Info size={12} />
+              </button>
+            </div>
+            <p className="palette-power-redirect-text">{t('palette.powerWideHint')}</p>
+            {onFocusPowerModifier && (
+              <button
+                type="button"
+                className="palette-power-redirect-btn"
+                onClick={() => onFocusPowerModifier(mod.id as 'activation' | 'removable')}
+              >
+                {t('palette.goToPowerControl')}
+              </button>
+            )}
+          </div>
+        ))}
+        {((activeTab === 'extras' && generalExtras.length === 0 && powerWideMatches.length === 0) || (activeTab === 'flaws' && generalFlaws.length === 0 && powerWideMatches.length === 0)) && (
           <p className="palette-empty">{t('palette.noResults')}</p>
         )}
         {activeTab === 'extras' &&
@@ -324,6 +391,27 @@ function EffectPaletteComponent({
           color: var(--c-text-muted); font-size: 0.82rem;
           font-style: italic; text-align: center; padding: var(--s-md);
         }
+        .palette-power-redirect {
+          display: flex; flex-direction: column; gap: 6px;
+          padding: 10px 12px; border-radius: var(--r-md);
+          background: var(--c-primary-muted);
+          border: 1px solid var(--c-border-active, var(--c-primary));
+          color: var(--c-text);
+        }
+        .palette-power-redirect-head {
+          display: flex; align-items: center; justify-content: space-between; gap: 6px;
+          font-size: 0.82rem;
+        }
+        .palette-power-redirect-text {
+          margin: 0; font-size: 0.74rem; line-height: 1.4; color: var(--c-text-secondary);
+        }
+        .palette-power-redirect-btn {
+          align-self: flex-start; border: 0; border-radius: var(--r-sm);
+          background: var(--c-primary); color: var(--c-action-text, var(--c-text-inverse));
+          font: 600 0.74rem var(--f-body); padding: 6px 10px; cursor: pointer;
+        }
+        .palette-power-redirect-btn:hover { filter: brightness(1.06); }
+        .palette-power-redirect-btn:focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
         .mod-modal-content { display: flex; flex-direction: column; gap: var(--s-md); }
         .mod-modal-meta { display: flex; gap: var(--s-xs); flex-wrap: wrap; }
         .mod-badge {

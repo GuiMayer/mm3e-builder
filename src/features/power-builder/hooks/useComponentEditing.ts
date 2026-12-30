@@ -78,9 +78,9 @@ export function useComponentEditing({
 
   const addModifier = useCallback(
     (id: string, modId: string, specific?: boolean, alternateId?: string) => {
-      // Removable applies to the whole power, regardless of the selected effect.
-      if (modId === 'removable') {
-        if (!equipmentMode)
+      // Power-wide flaws are configured in the top power metadata controls, never on a single component.
+      if (modId === 'removable' || modId === 'activation') {
+        if (modId === 'removable' && !equipmentMode)
           setPower((current) => ({
             ...current,
             removable:

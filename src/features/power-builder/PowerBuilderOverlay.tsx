@@ -13,7 +13,7 @@ import {
   type ResourceBuilderContext,
 } from '../../shared/lib/resourceContext';
 import { getResourcePowerWarnings } from '../../shared/lib/resourceWarnings';
-import { lazy, useLayoutEffect, Suspense, useState, useMemo, useCallback, useId, useRef } from 'react';
+import { lazy, useEffect, useLayoutEffect, Suspense, useState, useMemo, useCallback, useId, useRef } from 'react';
 import { PowerStructure } from './PowerStructure';
 import { useStructuredBuilder, useCompactBuilder } from './hooks/useStructuredBuilder';
 import { DndContext, DragOverlay, type Announcements } from '@dnd-kit/core';
@@ -143,6 +143,15 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
 
   const [effectModalPower, setEffectModalPower] = useState<IPowerEffect | null>(null);
   const [libraryTarget, setLibraryTarget] = useState<PowerLibraryTarget | null>(null);
+  const activationSelectRef = useRef<HTMLSelectElement>(null);
+  const removableSelectRef = useRef<HTMLSelectElement>(null);
+  const [highlightedGlobal, setHighlightedGlobal] = useState<'activation' | 'removable' | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+  const focusTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+  }, []);
 
 
   // Mobile drawer state
@@ -173,7 +182,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     attackBonusOverride: resourceContext ? getResourceAttackBonus(resourceContext.resource, power) : undefined,
     pricingStrengthOverride: variableContext?.strength,
   });
-  const { pricing, componentCosts, mainCost, totalCost, equipmentEPCost, aeCosts, aeValidations,
+  const { pricing, componentCosts, mainCost, adjustedArrayCost, totalCost, equipmentEPCost, aeCosts, aeValidations,
     plViolation, pricingDiagnostics, strengthForBranch, removableDiscount } = costs;
   const semanticWarnings = useMemo(
     () => validatePowerForSave(power, validationRules, {
@@ -212,6 +221,32 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
   }, [expandedAEId, power.alternateEffects, activeAEComponentId]);
 
   const togglePalette = useCallback(() => setPaletteCollapsed((value) => !value), []);
+
+  const focusPowerModifier = useCallback((modifier: 'activation' | 'removable') => {
+    if (isMobile) closeDrawer();
+    if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    setHighlightedGlobal(modifier);
+    highlightTimerRef.current = window.setTimeout(() => {
+      highlightTimerRef.current = null;
+      setHighlightedGlobal(null);
+    }, 1200);
+    const performFocus = () => {
+      const target = modifier === 'activation' ? activationSelectRef.current : removableSelectRef.current;
+      if (!target) return;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' });
+      target.focus({ preventScroll: true });
+    };
+    if (isMobile) {
+      focusTimerRef.current = window.setTimeout(() => {
+        focusTimerRef.current = null;
+        performFocus();
+      }, 60);
+    } else {
+      requestAnimationFrame(performFocus);
+    }
+  }, [closeDrawer, isMobile]);
 
   // Selected target for the mobile palette action
   const fabContextLabel = paletteContext.fabLabel;
@@ -401,6 +436,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               onToggleCollapse={togglePalette}
               contextName={paletteContextName ?? paletteSelectedEffect?.name}
               equipmentMode={equipmentMode}
+              onFocusPowerModifier={focusPowerModifier}
             />
           </div>}
 
@@ -408,7 +444,9 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
           <div className="builder-workspace" ref={workspace}>
             <BuilderMetadata power={power} setPower={setPower} descriptorEditor={descriptorEditor}
               costUnit={costUnit} equipmentMode={equipmentMode} removableDiscount={removableDiscount}
-              mainCost={mainCost} isMobile={isMobile} />
+              adjustedArrayCost={adjustedArrayCost} isMobile={isMobile}
+              activationSelectRef={activationSelectRef} removableSelectRef={removableSelectRef}
+              highlightedGlobal={highlightedGlobal} />
             {desktop && <div className="builder-path">
               <span>{power.name || t('powers.unnamed')}</span>
               <span aria-hidden="true">›</span>
@@ -584,6 +622,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
             onToggleCollapse={closeDrawer}
             contextName={paletteContextName ?? paletteSelectedEffect?.name}
             equipmentMode={equipmentMode}
+            onFocusPowerModifier={focusPowerModifier}
           />}
         </MobileModifierDrawer>}
 

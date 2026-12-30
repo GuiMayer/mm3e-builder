@@ -151,7 +151,7 @@
   background: linear-gradient(135deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .08)), color-mix(in srgb, var(--c-surface) 88%, transparent);
 }
 :root[data-style="glass"] .app-main:has(> .modal-overlay) > .cp-view,
-:root[data-style="glass"]:has(.modal-overlay) :is(.menubar, .app-root > .menubar-tabs, .dice-toggle, .desktop-settings, .character-tabs-shell, .character-tabs, .app-main):not(:has(.modal-overlay)) {
+:root[data-style="glass"]:has(:not([data-dialog-exit]) > .modal-overlay) :is(.menubar, .app-root > .menubar-tabs, .dice-toggle, .desktop-settings, .character-tabs-shell, .character-tabs, .app-main:not(:has(.builder-overlay)), .builder-overlay):not(:has(:not([data-dialog-exit]) > .modal-overlay)) {
   filter: blur(7px);
 }
 :root[data-style="glass"] :is(.ability-card, .character-tab:not(.character-tab--active), .sheet-start-action) {
@@ -340,7 +340,7 @@
     backdrop-filter: none;
   }
   :root[data-style="glass"] .app-main:has(> .modal-overlay) > .cp-view,
-  :root[data-style="glass"]:has(.modal-overlay) :is(.menubar, .app-root > .menubar-tabs, .dice-toggle, .desktop-settings, .character-tabs-shell, .character-tabs, .app-main) {
+  :root[data-style="glass"]:has(:not([data-dialog-exit]) > .modal-overlay) :is(.menubar, .app-root > .menubar-tabs, .dice-toggle, .desktop-settings, .character-tabs-shell, .character-tabs, .app-main, .builder-overlay) {
     filter: none;
   }
   :root[data-style="glass"][data-scheme] .modal-content {

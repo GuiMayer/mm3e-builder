@@ -114,6 +114,56 @@
   .mobile-fold .builder-meta { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
   .mobile-fold .build-descriptor-add { min-width: 0; }
   .mobile-fold .build-descriptor-add input { min-width: 0; }
+  .mobile-power-globals {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-md);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .mobile-power-globals-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mobile-power-globals-grid--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mobile-power-globals-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    border-radius: var(--r-sm);
+  }
+  .mobile-power-globals-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .mobile-power-globals-label label {
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--c-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mobile-power-globals-label .build-global-info-btn {
+    width: 22px;
+    height: 22px;
+  }
+  .mobile-power-globals-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 6px 8px;
+    font-size: .8rem;
+  }
   .builder-overlay .builder-workspace > .mobile-fold:has(.builder-power-notes) { order: 2; }
   .builder-overlay .component-card, .builder-overlay .ae-card-body { padding: 11px; }
   .builder-overlay .component-header, .builder-overlay .ae-comp-header { flex-wrap: wrap; gap: 5px; }

@@ -21,12 +21,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   gap: 16px;
+  align-items: start;
   border-bottom: 1px solid var(--c-border);
   padding-bottom: 16px;
 }
 .builder-overlay[data-structured] .build-name-row { flex-wrap: wrap; }
 .builder-overlay[data-structured] .build-name-row .build-input { min-width: 150px; }
-.builder-overlay[data-structured] .build-name-row > select { max-width: 205px; }
 .builder-overlay[data-structured] .build-descriptor-tags { margin-top: 0; }
 .builder-overlay[data-structured] .build-descriptor-add { flex: 1 1 138px; }
 .builder-overlay[data-structured] .build-descriptor-add input { min-width: 0; width: 100%; }

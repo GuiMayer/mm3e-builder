@@ -1,5 +1,6 @@
 .tooltip-bubble{z-index:1200;width:max-content;max-width:calc(100vw - 24px);max-height:min(320px,45dvh);overflow:auto;overscroll-behavior:contain;padding:10px 14px;background:var(--c-surface-elevated);color:var(--c-text);border:1px solid var(--c-border-active);border-radius:var(--r-md);box-shadow:var(--shadow-md);font-family:var(--f-body);font-size:.8rem;line-height:1.55;font-weight:400;text-align:left;white-space:pre-line;overflow-wrap:anywhere;}
 .tooltip-bubble--description{width:min(400px,calc(100vw - 24px));}
+.reference-info .modal-overlay{z-index:1100;}
 .reference-info .modal-content--compact{width:min(760px,calc(100vw - 32px));max-width:760px;max-height:calc(100dvh - 32px);}
 .reference-info .modal-header{gap:16px;}
 .reference-info .modal-title{overflow-wrap:anywhere;}

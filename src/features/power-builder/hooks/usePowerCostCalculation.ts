@@ -60,6 +60,7 @@ export function usePowerCostCalculation({
   const mainCost = pricing.mainCost;
   const arrayCost = pricing.arrayCost;
   const activationDiscount = pricing.activationDiscount;
+  const adjustedArrayCost = pricing.adjustedArrayCost;
   const removableDiscount = pricing.removableDiscount;
   const totalCost = pricing.total;
   const equipmentEPCost = pricing.equipmentTotal;
@@ -86,6 +87,7 @@ export function usePowerCostCalculation({
     mainCost,
     arrayCost,
     activationDiscount,
+    adjustedArrayCost,
     removableDiscount,
     totalCost,
     equipmentEPCost,
