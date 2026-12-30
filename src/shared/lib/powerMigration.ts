@@ -145,6 +145,29 @@ export function migrateAlternateEffect(raw: unknown): IAlternateEffect {
  * Called whenever loading characters from localStorage or JSON files.
  */
 export function migratePower(raw: Record<string, unknown>): ICharacterPower {
+  const power = migratePowerShape(raw);
+  const legacy = [...power.components, ...power.alternateEffects.flatMap(ae => ae.components)]
+    .flatMap(component => component.modifiers.filter(m => m.modifierId === 'removable'));
+  if (!legacy.length) return power;
+
+  // Only lift a single unambiguous choice. Keep conflicting data intact for review.
+  const choices = new Set(legacy.map(m => m.options?.subtypeId || m.option
+    || (m.ranks === 1 ? 'removable' : undefined)));
+  const [choice] = choices;
+  if (choices.size !== 1 || (choice !== 'removable' && choice !== 'easily_removable')
+    || (power.removable && power.removable !== choice)) return power;
+
+  const strip = (component: ICharacterPowerComponent) => ({
+    ...component, modifiers: component.modifiers.filter(m => m.modifierId !== 'removable'),
+  });
+  return {
+    ...power, removable: choice,
+    components: power.components.map(strip),
+    alternateEffects: power.alternateEffects.map(ae => ({ ...ae, components: ae.components.map(strip) })),
+  };
+}
+
+function migratePowerShape(raw: Record<string, unknown>): ICharacterPower {
   // Migrate alternateEffects regardless of power format
   const migratedAEs = (Array.isArray(raw.alternateEffects) ? raw.alternateEffects : []).map((ae) =>
     migrateAlternateEffect(ae as Record<string, unknown>)
@@ -169,6 +192,7 @@ export function migratePower(raw: Record<string, unknown>): ICharacterPower {
   return {
     id: (raw.id as string) ?? createId(),
     name: (raw.name as string) ?? '',
+    ...(raw.removable ? { removable: raw.removable as ICharacterPower['removable'] } : {}),
     components: [
       {
         id: createId(),

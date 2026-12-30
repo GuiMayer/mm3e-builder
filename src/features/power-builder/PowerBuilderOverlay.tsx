@@ -199,9 +199,9 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
       character,
       skillDefs: SKILL_DEFS,
       language: i18n.language,
-    }).filter((validationIssue) => (validationIssue.severity === 'warning'
+    }).filter((validationIssue) => (validationIssue.severity === 'warning' || validationIssue.messageKey === 'diagnostic.permanentArray'
       || NON_BLOCKING_APPLICABILITY_KEYS.has(validationIssue.messageKey ?? ''))
-      && !(variableContext && validationIssue.path === 'components' && validationIssue.messageKey === 'diagnostic.linkedRange')),
+      && !(variableContext && validationIssue.path === 'components' && validationIssue.messageKey?.startsWith('diagnostic.linked'))),
     [modifierDefs, power, powerDefs, validationRules, character, i18n.language, variableContext]
   );
   const resourceWarnings = resourceContext ? getResourcePowerWarnings(resourceContext.resource, power, character, powerDefs, allModDefs, validationRules) : [];

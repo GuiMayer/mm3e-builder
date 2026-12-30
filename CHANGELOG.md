@@ -10,6 +10,16 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.9] - 2026-12-30
+
+### Fixed
+
+- Switching off a power with Activation now removes its permanent benefits until reactivated. Permanent effects in arrays are checked using their effective duration, including Sustained conversions.
+- Power Level checks now consider both purchased effects and the current allocation of Dynamic Arrays, including attack bonuses granted by other active effects.
+- Restore unambiguous legacy Removable discounts at the power level. Preserve conflicting choices for manual review.
+- Warn about Linked effects with different attack bonuses, incompatible ranges on partial ranks or repeated effects. These warnings do not block saving.
+- Update the point calculation notice to explain the Power Builder pricing corrections.
+
 ## [1.35.8] - 2026-12-30
 
 ### Changed

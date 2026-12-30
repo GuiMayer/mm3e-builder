@@ -15,7 +15,8 @@ import { validateComponentModifiers } from './modifierValidation';
 import { validateRequiredPowerFields } from './validation';
 import { resolveEffectiveAction, resolveEffectiveDuration, resolveEffectiveRange } from './effectParameters';
 import { isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
-import { buildTargetedEffectProfiles } from './offenseSummary';
+import { getAffectedRanks, getRankBoundaries, getFixedPackageRanks, getComponentEffectRanks, getCharacterStrength } from './componentRanks';
+import { buildTargetedEffectProfiles, type IOffenseEntry } from './offenseSummary';
 import { validateAttackEffect } from './validation';
 
 export type SemanticSeverity = 'error' | 'warning' | 'info';
@@ -216,7 +217,7 @@ function validateCoreModifierApplicability(
  * Enforce array constraints that are objective in the source rules. Subjective
  * array theme and GM approval remain outside automatic validation.
  */
-function validateArrayRules(power: ICharacterPower): SemanticValidationIssue[] {
+function validateArrayRules(power: ICharacterPower, context: GameDataContext): SemanticValidationIssue[] {
   const issues: SemanticValidationIssue[] = [];
   const hasDynamicAlternate = power.alternateEffects.some((alternate) => alternate.dynamic);
   const hasArray = power.alternateEffects.length > 0;
@@ -231,6 +232,7 @@ function validateArrayRules(power: ICharacterPower): SemanticValidationIssue[] {
   const validateArrayComponent = (
     component: ICharacterPowerComponent,
     componentPath: string,
+    branchName: string,
   ) => {
     if (hasModifier(component, 'alternate_effect')) {
       issues.push(issue(
@@ -238,41 +240,66 @@ function validateArrayRules(power: ICharacterPower): SemanticValidationIssue[] {
         'Use the Alternate Effects section to create an array; do not apply Alternate Effect directly to a component.', 'error', 'diagnostic.directAlternate',
       ));
     }
-    if (hasArray && hasModifier(component, 'permanent_flaw')) {
+    const effect = context.powerDefs.find(def => def.id === component.effectId);
+    const permanent = effect && resolveEffectiveDuration(effect.duration, component, {
+      effect, modifierDefs: context.modifierDefs,
+    }).value === 'permanent';
+    if (hasArray && (permanent || hasModifier(component, 'permanent_flaw'))) {
       issues.push(issue(
         `${componentPath}.modifiers.permanent_flaw`,
         'Permanent effects cannot be part of an Alternate Effect array.', 'error', 'diagnostic.permanentArray',
+        { branch: branchName }, { effect: { kind: 'effect', id: component.effectId } },
       ));
     }
   };
 
   for (const [componentIndex, component] of power.components.entries()) {
-    validateArrayComponent(component, `components.${componentIndex}`);
+    validateArrayComponent(component, `components.${componentIndex}`, power.name);
   }
 
   for (const [alternateIndex, alternate] of power.alternateEffects.entries()) {
     for (const [componentIndex, component] of alternate.components.entries()) {
-      validateArrayComponent(component, `alternateEffects.${alternateIndex}.components.${componentIndex}`);
+      validateArrayComponent(component, `alternateEffects.${alternateIndex}.components.${componentIndex}`, alternate.name);
     }
   }
 
   return issues;
 }
 
-function validateLinkedRanges(power: ICharacterPower, context: GameDataContext): SemanticValidationIssue[] {
+function validateLinkedEffects(power: ICharacterPower, context: GameDataContext, attacks: IOffenseEntry[]): SemanticValidationIssue[] {
   const branches = [{ components: power.components, path: 'components' }, ...power.alternateEffects.map((alternate, index) => ({
     components: alternate.components,
     path: `alternateEffects.${index}.components`,
   }))];
-  return branches.flatMap(({ components, path }) => {
-    const ranges = components.flatMap(component => {
-      const effect = context.powerDefs.find(definition => definition.id === component.effectId);
-      return effect ? [resolveEffectiveRange(effect.range, component, { effect, modifierDefs: context.modifierDefs }).value] : [];
+  const warnings: SemanticValidationIssue[] = [];
+  for (const { components, path } of branches) {
+    const selected = components.filter(c => c.effectId);
+    if (selected.length < 2) continue;
+    const ranges = selected.flatMap(component => {
+      const effect = context.powerDefs.find(def => def.id === component.effectId);
+      if (!effect) return [];
+      const ranks = getFixedPackageRanks(effect, component.variableCostOption)
+        ?? getComponentEffectRanks(component, context.character ? getCharacterStrength(context.character) : 0);
+      return getRankBoundaries(component.modifiers, ranks).map(rank => {
+        const modifiers = component.modifiers.filter(m => (getAffectedRanks(m) ?? ranks) >= rank);
+        return resolveEffectiveRange(effect.range, { ...component, modifiers, ranks: rank },
+          { effect, modifierDefs: context.modifierDefs }).value;
+      });
     });
-    return new Set(ranges).size > 1
-      ? [issue(path, 'Linked effects must have the same range.', 'warning', 'diagnostic.linkedRange')]
-      : [];
-  });
+    if (new Set(ranges).size > 1) {
+      warnings.push(issue(path, 'Linked effects must have the same range.', 'warning', 'diagnostic.linkedRange'));
+    }
+    if (new Set(selected.map(c => c.effectId)).size < selected.length) {
+      warnings.push(issue(path, 'Repeated Linked effect.', 'warning', 'diagnostic.linkedDuplicate'));
+    }
+    const rolls = attacks.filter(profile => profile.bonusValue !== null
+      && selected.some(c => c.id === profile.componentId));
+    if (rolls.some(a => rolls.some(b => a.componentId !== b.componentId && a.range === b.range && a.bonusValue !== b.bonusValue))) {
+      const bonuses = [...new Set(rolls.map(r => r.bonus))].join(' / ');
+      warnings.push(issue(path, 'Linked attack bonuses differ.', 'warning', 'diagnostic.linkedAttack', { bonuses }));
+    }
+  }
+  return warnings;
 }
 
 export function validatePowerForSave(
@@ -281,18 +308,21 @@ export function validatePowerForSave(
   context: GameDataContext,
 ): SemanticValidationIssue[] {
   const issues: SemanticValidationIssue[] = [];
-  if (context.character && rules.enforcePLLimits && rules.enforceAccuratePLCap) {
-    const character = context.character;
+  const character = context.character;
+  const checkAccurate = rules.enforcePLLimits && rules.enforceAccuratePLCap;
+  const checkLinked = rules.enforceIncompatibleModifiers
+    && [power, ...power.alternateEffects].some(branch => branch.components.length > 1);
+  const attacks = character && (checkAccurate || checkLinked) ? buildTargetedEffectProfiles(
+    { ...character, powers: [...character.powers.filter(item => item.id !== power.id), power], manualOffenseRows: [] },
+    context.powerDefs, context.skillDefs ?? [], context.advantageDefs ?? [], context.modifierDefs, undefined, [], false,
+  ).filter(profile => profile.sourceType === 'power' && profile.id.startsWith(`power:${power.id}:`) && profile.requiresAttackCheck) : [];
+  if (character && checkAccurate) {
     const pl = character.header.powerLevel;
     const accurateComponents = new Set([
       ...power.components,
       ...power.alternateEffects.flatMap((alternate) => alternate.components),
     ].filter((component) => component.modifiers.some((modifier) => modifier.modifierId === 'accurate')).map((component) => component.id));
-    const profiles = buildTargetedEffectProfiles(
-      { ...character, powers: [...character.powers.filter(item => item.id !== power.id), power], manualOffenseRows: [] },
-      context.powerDefs, context.skillDefs ?? [], context.advantageDefs ?? [], context.modifierDefs, undefined, [], false,
-    ).filter((profile) => profile.sourceType === 'power' && profile.id.startsWith(`power:${power.id}:`) && profile.requiresAttackCheck
-      && profile.effectRank !== null && accurateComponents.has(profile.componentId ?? ''));
+    const profiles = attacks.filter(profile => profile.effectRank !== null && accurateComponents.has(profile.componentId ?? ''));
     for (const profile of profiles) {
       const rank = profile.effectRank!;
       const violation = validateAttackEffect(profile.bonusValue ?? 0, rank, pl);
@@ -347,8 +377,11 @@ export function validatePowerForSave(
       });
   });
 
-  issues.push(...validateArrayRules(power));
-  if (rules.enforceIncompatibleModifiers) issues.push(...validateLinkedRanges(power, context));
+  issues.push(...validateArrayRules(power, context));
+  if (checkLinked) issues.push(...validateLinkedEffects(power, context, attacks));
+  if ([power, ...power.alternateEffects].some(branch => branch.components.some(c => hasModifier(c, 'removable')))) {
+    issues.push(issue('removable', 'Review legacy Removable modifiers.', 'warning', 'diagnostic.legacyRemovable'));
+  }
 
   return issues;
 }

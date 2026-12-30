@@ -83,7 +83,7 @@ function resolveBasePowerUsage(source: PowerSource, usage: IPowerUsage = {}) {
       }
     } else components = branch.components;
   }
-  if (usage.enabled === false) components = components.filter(isPermanentComponent);
+  if (usage.enabled === false) components = source.power.activation ? [] : components.filter(isPermanentComponent);
   return { components, personal, warnings, branchId: branch?.id ?? 'base', requestedCost };
 }
 

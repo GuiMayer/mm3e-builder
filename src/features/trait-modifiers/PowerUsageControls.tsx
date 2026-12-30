@@ -16,7 +16,7 @@ export function PowerUsageControls({ source, enabledLabel }: { source: PowerSour
   const branches = powerBranches(source.power);
   const branch = branches.find(item => item.id === (usage.branchId ?? 'base')) ?? branches[0];
   const controllable = branch.dynamic ? branches.filter(item => item.dynamic).flatMap(item => item.components) : branch.components;
-  const permanent = controllable.length > 0 && controllable.every(isPermanentComponent);
+  const permanent = !source.power.activation && controllable.length > 0 && controllable.every(isPermanentComponent);
   const [expanded, setExpanded] = useState(false);
   function update(patch: Partial<IPowerUsage>) {
     if (!characterId) return;

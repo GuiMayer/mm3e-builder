@@ -143,6 +143,7 @@ export function collectSheetAudit(
     undefined,
     resources,
     false,
+    true,
   );
   for (const profile of profiles) {
     if (!profile.causesResistance || profile.effectRank === null) continue;

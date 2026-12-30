@@ -21,7 +21,7 @@ import { getResourceCharacter, getResourceAttackBonus } from './resourceContext'
 import { isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
 import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets } from './resourceCalculations';
 import { equipmentPowerUsageKey, resourcePowerUsageKey } from './powerUsageKeys';
-import { getActiveVariableAllocations } from './powerUsage';
+import { getActiveVariableAllocations, getPowerSources, resolvePowerUsage } from './powerUsage';
 
 /**
  * A single row in the Offense panel table.
@@ -461,6 +461,7 @@ export function buildTargetedEffectProfiles(
   translations?: { unarmed: string; damage: string },
   resources: IResource[] = [],
   includeCircumstances = true,
+  includeAllocatedProfiles = false,
 ): IOffenseEntry[] {
   const original = character;
   const withCircumstances = (context: ICharacter) => includeCircumstances ? context : { ...context, traitModifiers: undefined };
@@ -520,6 +521,10 @@ export function buildTargetedEffectProfiles(
     }
   }
 
+  // A purchased branch and the actual mix of dynamic effects can have different PL limits.
+  const allocatedSources = includeAllocatedProfiles && Object.values(original.powerUsage ?? {}).some(use => use?.allocations)
+    ? new Map(getPowerSources(original, resources).map(source => [source.key, source]))
+    : undefined;
   const appendSourceProfiles = (
     sourcePowers: ICharacter['powers'],
     sourceType: SourceType,
@@ -552,6 +557,25 @@ export function buildTargetedEffectProfiles(
           if (!def) continue;
           const alternateSource = { ...source, id: `${source.id}:${ae.id}`, parentId: source.id };
           entries.push(...createComponentProfiles(context, def, comp, skillDefs, modifierDefs, alternateSource, relationship, ae.name));
+        }
+      }
+      const allocation = allocatedSources?.get(sourceKey);
+      const usage = original.powerUsage?.[sourceKey];
+      if (allocation && usage?.allocations && usage.enabled !== false && !alternateItem) {
+        const active = resolvePowerUsage(allocation, usage);
+        const context = resource ? getResourceCharacter(character, resource) : character;
+        for (const component of active.components) {
+          const def = powerDefs.find(effect => effect.id === component.effectId);
+          if (!def) continue;
+          const ae = sourcePower.alternateEffects.find(item => item.components.some(c => c.id === component.id));
+          const profiles = createComponentProfiles(context, def, component, skillDefs, modifierDefs,
+            { ...source, id: source.id + ':allocated', parentId: source.id },
+            ae ? 'dynamic-alternate' : 'base', ae?.name);
+          for (const profile of profiles) {
+            if (!entries.slice(start).some(other => other.componentId === profile.componentId
+              && other.effectRank === profile.effectRank && other.bonusValue === profile.bonusValue
+              && other.requiresAttackCheck === profile.requiresAttackCheck)) entries.push(profile);
+          }
         }
       }
       if (resource) {

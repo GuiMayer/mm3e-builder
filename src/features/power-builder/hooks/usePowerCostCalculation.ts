@@ -108,7 +108,7 @@ export function getPowerPLViolation({ validationRules, character, power, powerDe
     powerDefs,
     SKILL_DEFS,
     [],
-    modifierDefs.length > 0 ? modifierDefs : MODIFIER_DEFS, undefined, [], false
+    modifierDefs.length > 0 ? modifierDefs : MODIFIER_DEFS, undefined, [], false, true
   ).filter((profile) => profile.sourceType === 'power' && [...power.components, ...power.alternateEffects.flatMap(item => item.components)].some(component => component.id === profile.componentId) && profile.causesResistance && profile.effectRank !== null);
 
   for (const profile of profiles) {
