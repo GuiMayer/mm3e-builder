@@ -10,6 +10,17 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.2] - 2026-12-30
+
+### Changed
+
+- Fit more characters on mobile with compact cards and a two-column library on phones.
+- Align the published and personal archetype controls. Keep descriptions in the preview and give search and creation controls more room on small screens.
+
+### Fixed
+
+- Open contextual help when tapping the Power Library info button.
+
 ## [1.35.1] - 2026-12-30
 
 ### Changed

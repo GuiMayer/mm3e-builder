@@ -194,6 +194,9 @@ async function check(theme) {
     assert.equal(await cp.locator('.cp-inspect .cp-main').count(), 0);
     await shot('locked');
     await page.locator('.menubar-tab').filter({ hasText: 'Biblioteca' }).first().click();
+    await page.locator('.library-help').click();
+    await page.locator('.app-dialog').waitFor();
+    await page.keyboard.press('Escape');
     await page.locator('.personal-library-tabs button').last().click();
     await page.locator('.cp-source').first().selectOption('all');
     await page.locator('.power-library-result').filter({ hasText: 'Solar Arrow' }).first().waitFor();

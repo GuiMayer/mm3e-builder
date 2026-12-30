@@ -167,3 +167,10 @@
   .power-library-embedded .power-library-preview > footer { bottom:-14px; padding-right:58px; gap:6px }
   .power-library-embedded .power-library-preview > footer button { min-height:44px; padding:10px; white-space:normal }
 }
+
+@media(max-width:768px) {
+ .personal-library .page-header .library-help {width:40px;min-height:44px;cursor:pointer}
+ .personal-library .page-header:has(.pack-origin) h1 {gap:4px}
+ .personal-library .page-header .pack-origin {margin-left:auto}
+ .personal-library .page-header:has(.pack-origin) > div {width:100%}
+}

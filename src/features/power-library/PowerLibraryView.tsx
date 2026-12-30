@@ -111,7 +111,7 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
   const help = t(section === 'profiles' ? 'personalLibrary.profilesHelp' : section === 'characters' ? 'personalLibrary.charactersHelp' : 'personalLibrary.backupNotice');
   return <div className="personal-library">
     <PageHeader title={<>{t('personalLibrary.title')}<Tooltip content={help}>
-      <button className="library-help" aria-label={help}><Info size={16}/></button>
+      <button className="library-help" aria-label={help} onClick={()=>void dialog.alert({title:t('personalLibrary.title'),message:help})}><Info size={16}/></button>
     </Tooltip>{section==='models'&&packs.filter}</>} icon={Grid2X2}>
     <nav ref={sectionRef} className="personal-library-tabs sliding-selection" aria-label={t('personalLibrary.sources')}>{(['profiles', 'characters', 'models'] as const).map(value => <button key={value} type="button" aria-pressed={section === value} onClick={() => switchSection(value)}>{t(`personalLibrary.${value}`)}</button>)}</nav>
     </PageHeader>

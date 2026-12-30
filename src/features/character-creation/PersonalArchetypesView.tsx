@@ -177,7 +177,7 @@ export function PersonalArchetypesView({
               </option>
             ))}
         </select>
-        <button aria-label={t('arch.new')} disabled={!ready} onClick={() => open()}>
+        <button className="arch-add" title={t('arch.new')} aria-label={t('arch.new')} disabled={!ready} onClick={() => open()}>
           <Plus size={16} />
           <span>{t('arch.new')}</span>
         </button>
@@ -190,9 +190,11 @@ export function PersonalArchetypesView({
       <div ref={pane} className="power-library-workspace power-library-workspace--no-sidebar">
         <div className="power-library-results">
           {!matches.length && (
-            <p className="arch-empty">
-              {t(!ready ? 'common.loading' : items.length ? 'powerLibrary.noResults' : 'arch.empty')}
-            </p>
+            <div className="arch-empty">
+              <LibraryBig size={32} aria-hidden="true"/>
+              <p>{t(!ready ? 'common.loading' : shown.length ? 'powerLibrary.noResults' : 'arch.empty')}</p>
+
+            </div>
           )}
           {matches.map(({ m, cost }) => (
             <button
@@ -205,7 +207,7 @@ export function PersonalArchetypesView({
               <small>
                 {t('roster.plShort')} {m.character.header.powerLevel} · {cost} PP{packs.suffix(m)}
               </small>
-              <span>{m.description}</span>
+
             </button>
           ))}
         </div>

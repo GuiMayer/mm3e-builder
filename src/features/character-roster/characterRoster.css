@@ -1076,3 +1076,39 @@
 @media(max-width:768px){
   .roster-group-menu[data-actions] .roster-group-menu-item{min-height:44px;}
 }
+
+@media (max-width:768px) {
+  .roster-shelf-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .roster-shelf[data-collapsed='true'] .roster-shelf-grid {grid-auto-columns:clamp(148px,43vw,198px)}
+  .roster-poster-media {aspect-ratio:16/10; max-height:136px}
+  .roster-poster-body {padding:9px;gap:4px;min-width:0}
+  .roster-poster-card .roster-budget-text {flex-wrap:wrap;gap:2px 6px}
+  .roster-poster-card .roster-entry-actions {justify-content:space-between}
+  .roster-poster-card .roster-poster-badges {left:5px;right:5px;bottom:5px;gap:3px}
+  .roster-poster-card .roster-pill {font-size:.68rem;padding:2px 5px}
+  .roster-card-grid {grid-template-columns:repeat(auto-fit,minmax(min(278px,100%),1fr));gap:10px}
+  .roster-card {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;min-height:0;padding:12px}
+  .roster-card-top {gap:10px}
+  .roster-card .roster-avatar--card {width:44px;height:44px}
+  .roster-card .roster-entry-actions {grid-area:1/2;align-self:center;margin:0}
+  .roster-card-pills,.roster-card .roster-budget {grid-column:1/-1}
+  .roster-group-card {min-height:0;padding:12px;gap:6px}
+  .roster-group-mosaic {height:44px;width:44px}
+  .roster-modal .roster-entry-actions {gap:2px}
+  .roster-entry-actions .roster-icon-btn {height:38px;width:38px}
+  .roster-modal .roster-entry-name {font-size:.86rem}
+  .roster-modal .roster-select,.roster-modal .roster-entry-subtitle {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .roster-modal .roster-shelf-toggle {min-height:36px}
+  .roster-modal .roster-shelf-controls {gap:4px}
+  .roster-view-switcher button {min-height:38px;min-width:38px}
+}
+@media(min-width:560px) and (max-width:768px){
+ .roster-shelf-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:768px) {
+ .roster-poster-badges .roster-pill--active {background:var(--c-surface);color:var(--c-primary)}
+ .roster-poster-card .roster-entry-actions {border-top:1px solid var(--c-border);padding-top:2px}
+ .roster-poster-card .roster-budget {margin-bottom:3px}
+ .roster-poster-card .roster-avatar--poster img {object-position:50% 32%}
+}
