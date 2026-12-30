@@ -16,9 +16,9 @@ import type {
 import { getEffectiveAbilityRank, isStrengthBasedDamage } from './abilityRanks';
 import { effectiveTraitCharacter, effectiveTraitsForPowerBranch, circumstanceBonus } from './traitValues';
 import { resolveEffectiveRange } from './effectParameters';
-import { getAffectedRanks, getCharacterStrength, getComponentEffectRanks, getRankBoundaries } from './componentRanks';
+import { getAffectedRanks, getCharacterStrength, getComponentEffectRanks, getFixedPackageRanks, getRankBoundaries } from './componentRanks';
 import { getResourceCharacter, getResourceAttackBonus } from './resourceContext';
-import { resolveModifierDefinition } from './rulesCatalog';
+import { isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
 import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets } from './resourceCalculations';
 import { equipmentPowerUsageKey, resourcePowerUsageKey } from './powerUsageKeys';
 import { getActiveVariableAllocations } from './powerUsage';
@@ -95,19 +95,13 @@ function hasAreaExtra(
 }
 
 /** Check if a component has the Affect Others extra. */
-function hasAffectOthers(
-  comp: ICharacterPowerComponent,
-  modifierDefs: IModifierDef[]
-): boolean {
-  return comp.modifiers.some((m) => {
-    const def = modifierDefs.find((d) => d.id === m.modifierId);
-    return def?.id === 'affects_others';
-  });
+function hasAffectOthers(comp: ICharacterPowerComponent): boolean {
+  return comp.modifiers.some((m) => isAffectsOthersModifier(m.modifierId));
 }
 
 /** The Attack extra makes a non-attack effect require an attack check. */
 function hasAttackExtra(comp: ICharacterPowerComponent): boolean {
-  return hasModifier(comp, 'attack');
+  return comp.modifiers.some((m) => isAttackModifier(m.modifierId));
 }
 
 /** Power-specific Resistible flaws use ids such as resistible_illusion. */
@@ -304,7 +298,7 @@ function getInteraction(
     return { interaction: 'targeted', requiresAttackCheck, causesResistance: false, isNoRoll: !requiresAttackCheck };
   }
 
-  if (hasAffectOthers(comp, modifierDefs)) {
+  if (hasAffectOthers(comp)) {
     return { interaction: 'targeted', requiresAttackCheck: false, causesResistance: false, isNoRoll: true };
   }
 
@@ -329,7 +323,7 @@ function getTags(
   if (interaction === 'resistance') tags.push('resistance');
   if (hasAreaExtra(comp, modifierDefs, def)) tags.push('area');
   if (effectiveRange === 'perception') tags.push('perception');
-  if (hasAffectOthers(comp, modifierDefs)) tags.push('affects-others');
+  if (hasAffectOthers(comp)) tags.push('affects-others');
   if (dynamic) tags.push('dynamic');
   return tags;
 }
@@ -342,7 +336,8 @@ function createComponentProfile(
   modifierDefs: IModifierDef[],
   source: { id: string; name: string; type: SourceType; parentId?: string },
   relationship: Extract<IOffenseEntry['relationship'], 'base' | 'alternate' | 'dynamic-alternate'>,
-  alternateName?: string
+  alternateName?: string,
+  resolvedRank?: number
 ): IOffenseEntry | null {
   const interaction = getInteraction(def, comp, modifierDefs);
   if (!interaction) return null;
@@ -352,7 +347,8 @@ function createComponentProfile(
   const strengthContribution = isStrengthBasedDamage(comp)
     ? getEffectiveAbilityRank(character.abilities, character.absentAbilities, 'str')
     : 0;
-  const effectRank = comp.ranks + strengthContribution;
+  const baseRanks = getFixedPackageRanks(def, comp.variableCostOption) ?? comp.ranks;
+  const effectRank = resolvedRank ?? (baseRanks + strengthContribution);
   const profileName = alternateName || source.name || def.name;
   const bonus = interaction.requiresAttackCheck
     ? calcAttackBonus(def.range, profileName, comp, character, skillDefs, modifierDefs, def)
@@ -398,7 +394,8 @@ function createComponentProfiles(
   relationship: Extract<IOffenseEntry['relationship'], 'base' | 'alternate' | 'dynamic-alternate'>,
   alternateName?: string,
 ): IOffenseEntry[] {
-  const ranks = getComponentEffectRanks(component, getCharacterStrength(character));
+  const baseRanks = getFixedPackageRanks(def, component.variableCostOption) ?? component.ranks;
+  const ranks = getComponentEffectRanks({ ...component, ranks: baseRanks }, getCharacterStrength(character));
   const profiles = new Map<string, IOffenseEntry>();
   for (const boundary of getRankBoundaries(component.modifiers, ranks)) {
     const slice: ICharacterPowerComponent = {
@@ -408,7 +405,7 @@ function createComponentProfiles(
       modifiers: component.modifiers.filter((modifier) =>
         getAffectedRanks(modifier) === undefined || boundary <= getAffectedRanks(modifier)!),
     };
-    const profile = createComponentProfile(character, def, slice, skillDefs, modifierDefs, source, relationship, alternateName);
+    const profile = createComponentProfile(character, def, slice, skillDefs, modifierDefs, source, relationship, alternateName, boundary);
     if (!profile) continue;
     // Keep the highest cumulative rank for each distinct mechanical use.
     // Area 4 + Damage 12 yields Area 4 and a direct Damage 12 attack.

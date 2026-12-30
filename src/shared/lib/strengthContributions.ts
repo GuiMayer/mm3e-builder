@@ -1,5 +1,6 @@
 import type { ICharacterPower, ICharacterPowerComponent } from '../../entities/types';
 import { liftingOnly } from './enhancedTraits';
+import { isAffectsOthersModifier } from './rulesCatalog';
 
 /** A numeric value is an explicit Strength; a resolver supplies branch context. */
 export type PricingStrength = number | ((power: ICharacterPower, components: ICharacterPowerComponent[]) => number);
@@ -11,7 +12,7 @@ export interface StrengthSource {
 }
 
 export function affectsOnlyOthers(component: ICharacterPowerComponent): boolean {
-  return component.modifiers.some(modifier => modifier.modifierId === 'affects_others' && modifier.options?.affectsOnlyOthers === true);
+  return component.modifiers.some(modifier => isAffectsOthersModifier(modifier.modifierId) && modifier.options?.affectsOnlyOthers === true);
 }
 
 export function enhancedStrength(components: readonly ICharacterPowerComponent[]): number {

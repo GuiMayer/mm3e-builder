@@ -1540,6 +1540,8 @@
         "category": "extra",
         "costType": "per_rank",
         "costValue": 1,
+        "repeatable": true,
+        "maxRanks": 2,
         "description": "Reduces the action required to use Healing. Cannot use more than once per turn.",
         "longDescription": "This extra reduces the action required for you to use Healing. You cannot use Healing more than once per turn regardless. To heal multiple subjects at once, apply the Area modifier.",
         "incompatibleWith": [],
@@ -2127,7 +2129,7 @@
         "name": "Affects Others",
         "category": "extra",
         "costType": "per_rank",
-        "costValue": 0,
+        "costValue": 1,
         "description": "Allows you to extend your Insubstantial effect to another character by touch.",
         "longDescription": "This modifier allows you to extend your Insubstantial effect to another character by touch, taking them Insubstantial with you. If you ever withdraw the effect while someone is inside a solid object, see the effect's description for the unpleasant results.",
         "incompatibleWith": [],
@@ -2261,7 +2263,7 @@
         "name": "Affects Others",
         "category": "extra",
         "costType": "per_rank",
-        "costValue": 0,
+        "costValue": 1,
         "description": "You can give someone you are touching the ability to leap like you do while the effect lasts. You do not need this extra to simply carry someone while you leap; you can carry what your Strength normally allows.",
         "incompatibleWith": [],
         "i18n": {
@@ -2378,6 +2380,8 @@
         "category": "flaw",
         "costType": "per_rank",
         "costValue": -1,
+        "repeatable": true,
+        "maxRanks": 3,
         "description": "If the action required for Luck Control is increased beyond a reaction, it is only usable during your turn each round, which limits its usefulness in responding to the actions of others.",
         "incompatibleWith": [],
         "i18n": {
@@ -2566,7 +2570,7 @@
         "name": "Limited to Emotions",
         "category": "flaw",
         "costType": "per_rank",
-        "costValue": -2,
+        "costValue": -1,
         "description": "You can only sense the target's emotions, not actual thoughts. This is sometimes called 'empathy' and is more limited than true Mind Reading.",
         "incompatibleWith": [],
         "i18n": {
@@ -2799,6 +2803,7 @@
         "description": "A less noticeable Move Object effect, such as invisible psychokinesis.",
         "longDescription": "The default version of Move Object involves some noticeable manifestation like a \"tractor beam,\" a glow around your head or hands (along with a corresponding glow around the affected object), big glowing hands, blazing \"energy talons,\" a lasso, whip, or the like. Apply the Subtle modifier for a less noticeable Move Object effect, such as invisible \"psychokinesis\" (which is generally also Perception Range).",
         "incompatibleWith": [],
+        "maxRanks": 2,
         "i18n": {}
       }
     ],
@@ -3458,6 +3463,7 @@
         "costValue": 1,
         "description": "This modifier allows you to extend your senses into other dimensions. It's assumed to apply to all your senses, allowing you to sense your proximate location in the other dimension(s).",
         "incompatibleWith": [],
+        "maxRanks": 3,
         "i18n": {
           "pt-BR": {
             "name": "Dimensional",

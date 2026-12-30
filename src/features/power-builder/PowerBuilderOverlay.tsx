@@ -75,6 +75,14 @@ interface Props {
   variableContext?: { name: string; scope?: string; budget: number; strength?: PricingStrength; onApply?: (power: ICharacterPower) => boolean };
 }
 
+const NON_BLOCKING_APPLICABILITY_KEYS = new Set([
+  'diagnostic.affectsOthers',
+  'diagnostic.reaction',
+  'diagnostic.trigger',
+  'diagnostic.triggered',
+  'diagnostic.powerSpecific',
+]);
+
 const PowerLibraryDialog = lazy(() => import('../power-library/PowerLibraryDialog').then(module => ({ default: module.PowerLibraryDialog })));
 
 export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPower, sourceCharacterId, onSave, onClose, equipmentMode, resourceContext, saveError, templateMode, draftCharacter, variableContext }: Props) {
@@ -191,7 +199,8 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
       character,
       skillDefs: SKILL_DEFS,
       language: i18n.language,
-    }).filter((validationIssue) => validationIssue.severity === 'warning'
+    }).filter((validationIssue) => (validationIssue.severity === 'warning'
+      || NON_BLOCKING_APPLICABILITY_KEYS.has(validationIssue.messageKey ?? ''))
       && !(variableContext && validationIssue.path === 'components' && validationIssue.messageKey === 'diagnostic.linkedRange')),
     [modifierDefs, power, powerDefs, validationRules, character, i18n.language, variableContext]
   );

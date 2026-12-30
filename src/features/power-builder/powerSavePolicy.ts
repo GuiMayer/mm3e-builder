@@ -2,6 +2,11 @@ import type { ICharacterPower } from '../../entities/types';
 import { validatePowerForSave } from '../../shared/lib/semanticValidation';
 import { resolveModifierDefinition } from '../../shared/lib/rulesCatalog';
 
+const STRUCTURAL_ARRAY_ERROR_KEYS = new Set([
+  'diagnostic.directAlternate',
+  'diagnostic.permanentArray',
+]);
+
 /** Keep the existing diagnostics intact; only source/structural failures block saving.
  * Applicability, conflicts and modifier caps are decisions for the player/GM.
  */
@@ -25,5 +30,7 @@ export function getBlockingPowerSaveIssues(
     .filter(component => component.effectId !== '').forEach((component, componentIndex) => inspect(component, `alternateEffects.${index}.components.${componentIndex}`)));
   return validatePowerForSave(power, rules, context)
     .filter(issue => issue.severity === 'error'
-      && (!validModifierPaths.has(issue.path) || invalidModifierPaths.has(issue.path)));
+      && (STRUCTURAL_ARRAY_ERROR_KEYS.has(issue.messageKey ?? '')
+        || !validModifierPaths.has(issue.path)
+        || invalidModifierPaths.has(issue.path)));
 }

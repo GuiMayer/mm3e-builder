@@ -1,4 +1,4 @@
-import { resolveModifierDefinition } from './rulesCatalog';
+import { isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
 import { getSelectedModifierSubtypeId } from './mathEngine';
 import type {
   ActionType,
@@ -49,7 +49,7 @@ export function resolveEffectiveRange(
   const diagnostics: EffectParameterDiagnostic[] = [];
   const modifiers = resolved(component, context).map(item => item.applied);
   const targetsOthers = modifiers.some(({ modifierId }) =>
-    modifierId === 'affects_others' || modifierId === 'attack'
+    isAffectsOthersModifier(modifierId) || isAttackModifier(modifierId)
   );
   let startingRange: RangeType = baseRange === 'personal' && targetsOthers
     ? 'close'
@@ -136,6 +136,11 @@ const SPECIFIC_DURATION_CHANGES: Record<string, { from: DurationType; to: Durati
   sustained_nullify: { from: 'concentration', to: 'sustained' },
   concentration_flight: { from: 'sustained', to: 'concentration' },
   concentration_move_object: { from: 'sustained', to: 'concentration' },
+  continuous: { from: 'sustained', to: 'continuous' },
+  continuous_extra_limbs: { from: 'permanent', to: 'continuous' },
+  continuous_flight: { from: 'sustained', to: 'continuous' },
+  continuous_insubstantial: { from: 'sustained', to: 'continuous' },
+  continuous_move_object: { from: 'sustained', to: 'continuous' },
   permanent: { from: 'sustained', to: 'permanent' },
   permanent_growth: { from: 'sustained', to: 'permanent' },
   permanent_insubstantial: { from: 'sustained', to: 'permanent' },
@@ -208,7 +213,7 @@ export function resolveEffectiveAction(baseAction: ActionType, component: IChara
   let increased = 0;
   for (const { applied, definition, source } of modifiers) {
     if (source === 'generic' && applied.modifierId === 'reaction') {
-      if (baseAction === 'standard' || baseAction === 'free') replacements.push({ action: 'reaction', applied });
+      if (baseAction === 'standard' || baseAction === 'move' || baseAction === 'free') replacements.push({ action: 'reaction', applied });
       else diagnostics.push(ambiguous(applied.modifierId));
     }
     if ((source === 'generic' && applied.modifierId === 'increased_action') || (source === 'power-specific' && applied.modifierId === 'action_luck')) increased += Math.max(1, applied.ranks);

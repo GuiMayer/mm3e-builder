@@ -14,7 +14,7 @@ import type {
   IAlternateEffect,
   IPowerEffect,
 } from '../../entities/types';
-import { resolveModifierDefinition } from './rulesCatalog';
+import { isAffectsOthersModifier, resolveModifierDefinition } from './rulesCatalog';
 import { isStrengthBasedDamage } from './abilityRanks';
 import { getAffectedRanks, getFixedPackageRanks, getRankBoundaries } from './componentRanks';
 import { enhancedCostOption } from './traitTargets';
@@ -124,8 +124,14 @@ export function getPerRankModifierCost(
 
   // Affects Others costs +1/rank when the user can also use the effect,
   // and +0/rank only when it affects others exclusively.
-  if (def.id === 'affects_others') {
+  if (isAffectsOthersModifier(def.id)) {
     return applied.options?.affectsOnlyOthers === true ? 0 : 1;
+  }
+
+  // Attack (Insubstantial) is +0/rank when usable only as an attack,
+  // and +1/rank when it can also be used on self.
+  if (def.id === 'attack_insubstantial') {
+    return applied.options?.attackIncludesSelf === true ? 1 : 0;
   }
 
   // The source defines Alternate Resistance by its relative advantage, not
@@ -146,12 +152,14 @@ export function getPerRankModifierCost(
   }
 
   // Area may be purchased repeatedly to expand its dimensions. Perception
-  // Area includes Sense-Dependent at no additional cost; without it, the
-  // Perception shape costs +2/rank rather than the usual +1/rank.
+  // Area costs +1/rank by default; if the effect is already Sense-Dependent,
+  // it costs +2/rank instead.
   if (def.id === 'area') {
     const isPerception = applied.option === 'Perception';
-    const includesSenseDependent = applied.options?.includesSenseDependent === true;
-    return applied.ranks + (isPerception && !includesSenseDependent ? 1 : 0);
+    const alreadySenseDependent =
+      applied.options?.alreadySenseDependent === true
+      || applied.options?.includesSenseDependent === false;
+    return applied.ranks + (isPerception && alreadySenseDependent ? 1 : 0);
   }
 
   // ── Modifiers with subtypes (e.g. Alternate Resistance) ────────────────────

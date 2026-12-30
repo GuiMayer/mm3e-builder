@@ -199,6 +199,9 @@ export default [
             "modifierId": "area",
             "ranks": 1,
             "option": "Perception",
+            "options": {
+              "alreadySenseDependent": true
+            },
             "isPowerSpecific": false
           },
           {

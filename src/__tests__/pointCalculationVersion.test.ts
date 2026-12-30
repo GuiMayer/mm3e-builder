@@ -41,8 +41,8 @@ const resource: IResource = {
 };
 
 describe('point calculation revision notice', () => {
-  it('uses revision 7 for partial fixed-package modifier pricing', () => {
-    expect(POINT_CALCULATION_REVISION).toBe('7');
+  it('uses revision 8 for Wave 1 canonical modifier pricing fixes', () => {
+    expect(POINT_CALCULATION_REVISION).toBe('8');
   });
 
   it('does not bother a first-time user with an empty draft', () => {

@@ -339,6 +339,7 @@ describe('mathEngine', () => {
     it('derives Reaction from the printed default action', () => {
       const applied = { modifierId: 'reaction', ranks: 1 };
       expect(getPerRankModifierCost(applied, reaction, 'free')).toBe(1);
+      expect(getPerRankModifierCost(applied, reaction, 'move')).toBe(3);
       expect(getPerRankModifierCost(applied, reaction, 'standard')).toBe(3);
     });
 
@@ -354,8 +355,10 @@ describe('mathEngine', () => {
     it('prices expanded and Perception Areas correctly', () => {
       const area = { id: 'area', name: 'Area', category: 'extra', costType: 'per_rank', costValue: 1, maxRanks: 20, description: '', incompatibleWith: [] } as IModifierDef;
       expect(getPerRankModifierCost({ modifierId: 'area', ranks: 3, option: 'Burst' }, area)).toBe(3);
-      expect(getPerRankModifierCost({ modifierId: 'area', ranks: 1, option: 'Perception' }, area)).toBe(2);
+      expect(getPerRankModifierCost({ modifierId: 'area', ranks: 1, option: 'Perception' }, area)).toBe(1);
+      expect(getPerRankModifierCost({ modifierId: 'area', ranks: 1, option: 'Perception', options: { alreadySenseDependent: true } }, area)).toBe(2);
       expect(getPerRankModifierCost({ modifierId: 'area', ranks: 1, option: 'Perception', options: { includesSenseDependent: true } }, area)).toBe(1);
+      expect(getPerRankModifierCost({ modifierId: 'area', ranks: 1, option: 'Perception', options: { includesSenseDependent: false } }, area)).toBe(2);
     });
 
     it('distinguishes repeatable modifiers and resolves legacy Variable Action tiers', () => {

@@ -10,6 +10,25 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.6] - 2026-12-30
+
+### Changed
+
+- Treat `Reaction` as valid on `move`-action effects (such as Teleport, matching Power Profiles *Blink Teleport* at +3/rank) across parameter resolution, validation, and diagnostics.
+- Keep `Move Object` Subtle (`maxRanks: 2`) and `Senses` Dimensional (`maxRanks: 3`) as canonical flat modifiers with their official rank caps.
+- Bump `POINT_CALCULATION_REVISION` to `8` for persisted builds affected by canonical modifier pricing corrections.
+
+### Fixed
+
+- Unify prefixed `affects_others_*` and `attack_*` power-specific modifiers (`Insubstantial`, `Leaping`, `Morph`, `Variable`) across pricing (+0/+1 toggles including `attack_insubstantial`), personal-to-close range promotion, Offense Summary profiles, and `affectsOnlyOthers` trait filtering.
+- Fix `Perception Area` default pricing to +1/rank (already includes Sense-Dependent per RAW) with a localized opt-in checkbox (`Already Sense-Dependent (+1/rank)`) for +2/rank, preserving legacy saved options and updating Dazzle Power Library recipes (`electrical`, `fire`).
+- Fix `Mind Reading` `Limited to Emotions` flaw cost from -2/rank to canonical -1/rank, and mark `Healing` Action (`maxRanks: 2`) and `Luck Control` Action (`maxRanks: 3`) repeatable so pricing matches action step scaling.
+- Fix `describeResourcePower` mislabeling `removable: "none"` as Easily Removable.
+- Add all six power-specific `Continuous` extras to `SPECIFIC_DURATION_CHANGES` in `effectParameters.ts`.
+- Resolve fixed-package ranks (`getFixedPackageRanks`) in `offenseSummary.ts` so Immunity 10 displays its package rank instead of rank 1.
+- Expose trigger input and validation for `reaction_insubstantial`.
+- Restore blocking save enforcement for structural array errors (`directAlternate`, `permanentArray`) in `powerSavePolicy.ts` and surface the five non-blocking applicability diagnostics in `PowerBuilderOverlay.tsx`.
+
 ## [1.35.5] - 2026-12-30
 
 ### Changed

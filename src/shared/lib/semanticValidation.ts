@@ -14,7 +14,7 @@ import type {
 import { validateComponentModifiers } from './modifierValidation';
 import { validateRequiredPowerFields } from './validation';
 import { resolveEffectiveAction, resolveEffectiveDuration, resolveEffectiveRange } from './effectParameters';
-import { resolveModifierDefinition } from './rulesCatalog';
+import { isAffectsOthersModifier, resolveModifierDefinition } from './rulesCatalog';
 import { buildTargetedEffectProfiles } from './offenseSummary';
 import { validateAttackEffect } from './validation';
 
@@ -142,23 +142,28 @@ function validateCoreModifierApplicability(
       ? modifier.options.trigger.trim()
       : '';
 
-    if (modifier.modifierId === 'affects_others' && effectDef.range !== 'personal') {
+    if (isAffectsOthersModifier(modifier.modifierId) && effectDef.range !== 'personal') {
       issues.push(issue(modifierPath, 'Affects Others can only modify a Personal effect.', 'error', 'diagnostic.affectsOthers'));
     }
 
     if (
       modifier.modifierId === 'reaction'
       && effectDef.action !== 'standard'
+      && effectDef.action !== 'move'
       && effectDef.action !== 'free'
     ) {
-      issues.push(issue(modifierPath, 'Reaction can only modify an effect with a standard or free default action.', 'error', 'diagnostic.reaction'));
+      issues.push(issue(modifierPath, 'Reaction can only modify an effect with a standard, move, or free default action.', 'error', 'diagnostic.reaction'));
     }
 
     if (
-      (modifier.modifierId === 'reaction' || modifier.modifierId === 'triggered')
+      (modifier.modifierId === 'reaction' || modifier.modifierId === 'triggered' || modifier.modifierId === 'reaction_insubstantial')
       && !trigger
     ) {
-      issues.push(issue(modifierPath, `${modifier.modifierId === 'reaction' ? 'Reaction' : 'Triggered'} requires a triggering circumstance.`, 'error', 'diagnostic.trigger', {}, { modifier: { kind: 'modifier', id: modifier.modifierId } }));
+      const fallbackLabel = modifier.modifierId === 'triggered' ? 'Triggered' : 'Reaction';
+      const modifierName = modifier.modifierId === 'reaction_insubstantial'
+        ? { kind: 'modifier' as const, id: modifier.modifierId, effectId: effectDef.id, isPowerSpecific: modifier.isPowerSpecific }
+        : { kind: 'modifier' as const, id: modifier.modifierId };
+      issues.push(issue(modifierPath, `${fallbackLabel} requires a triggering circumstance.`, 'error', 'diagnostic.trigger', {}, { modifier: modifierName }));
     }
 
     if (modifier.modifierId === 'triggered' && effectDef.duration !== 'instant') {

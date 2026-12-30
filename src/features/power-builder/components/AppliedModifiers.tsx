@@ -1,7 +1,7 @@
 import { AlertTriangle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ICharacterPowerComponent, IModifierDef, IPowerEffect } from '../../../entities/types';
-import { resolveModifierDefinition } from '../../../shared/lib/rulesCatalog';
+import { isAffectsOthersModifier, resolveModifierDefinition } from '../../../shared/lib/rulesCatalog';
 import { ModifierDefinitionNotice } from '../../../shared/ui/ModifierDefinitionNotice';
 import { modifierInstanceKey, removeComponentModifier, updateComponentModifier } from '../modifierInstances';
 import type { ComponentEdit } from '../componentEditing';
@@ -92,12 +92,14 @@ function AppliedModifier({
               <input
                 className="app-checkbox"
                 type="checkbox"
-                checked={applied.options?.includesSenseDependent === true}
-                onChange={(e) =>
-                  changeOptions({ ...applied.options, includesSenseDependent: e.target.checked })
-                }
+                checked={applied.options?.alreadySenseDependent === true || applied.options?.includesSenseDependent === false}
+                onChange={(e) => {
+                  const rest = { ...applied.options };
+                  delete rest.includesSenseDependent;
+                  changeOptions({ ...rest, alreadySenseDependent: e.target.checked });
+                }}
               />{' '}
-              Includes Sense-Dependent
+              {t('builder.alreadySenseDependent')}
             </label>
           )}
         </>
@@ -118,7 +120,7 @@ function AppliedModifier({
           {t('builder.affectsOnlyObjects')}
         </label>
       )}
-      {def.id === 'affects_others' && (
+      {isAffectsOthersModifier(def.id) && (
         <label className="applied-mod-checkbox">
           <input
             className="app-checkbox"
@@ -132,6 +134,22 @@ function AppliedModifier({
             }
           />
           {t('builder.affectsOnlyOthers')}
+        </label>
+      )}
+      {def.id === 'attack_insubstantial' && (
+        <label className="applied-mod-checkbox">
+          <input
+            className="app-checkbox"
+            type="checkbox"
+            checked={applied.options?.attackIncludesSelf === true}
+            onChange={(e) =>
+              changeOptions({
+                ...applied.options,
+                attackIncludesSelf: e.target.checked,
+              })
+            }
+          />
+          {t('builder.attackIncludesSelf')}
         </label>
       )}
       {def.id === 'side_effect' && (
@@ -165,7 +183,7 @@ function AppliedModifier({
           <option value="advantageous">{t('builder.alternateResistanceAdvantageous')}</option>
         </select>
       )}
-      {(def.id === 'reaction' || def.id === 'triggered') && (
+      {(def.id === 'reaction' || def.id === 'triggered' || def.id === 'reaction_insubstantial') && (
         <input
           className="applied-mod-option"
           value={(applied.options?.trigger as string) ?? ''}

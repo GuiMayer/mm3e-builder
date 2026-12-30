@@ -72,3 +72,23 @@ export function getModifierDefinitionsForEffect(
 ): IModifierDef[] {
   return [...genericModifierDefs, ...effectDef.extras, ...effectDef.flaws];
 }
+
+const AFFECTS_OTHERS_MODIFIER_IDS = new Set([
+  'affects_others',
+  'affects_others_insubstantial',
+  'affects_others_leaping',
+  'affects_others_variable',
+]);
+const ATTACK_MODIFIER_IDS = new Set([
+  'attack',
+  'attack_insubstantial',
+  'attack_morph',
+]);
+
+export function isAffectsOthersModifier(modifierId: string): boolean {
+  return AFFECTS_OTHERS_MODIFIER_IDS.has(modifierId);
+}
+
+export function isAttackModifier(modifierId: string): boolean {
+  return ATTACK_MODIFIER_IDS.has(modifierId);
+}
