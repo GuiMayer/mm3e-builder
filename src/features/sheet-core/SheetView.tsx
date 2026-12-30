@@ -10,6 +10,8 @@ import { useResourcesStore } from '../../store/resourcesStore';
 import { SheetAudit, type AuditTab } from './SheetAudit';
 import { allAlternateWarnings } from './auditCosts';
 import './audit.css';
+import './pointSummary.css';
+import { useIsMobile } from '../../shared/hooks/useIsMobile';
 import { useSheetAudit } from '../../shared/hooks/usePLValidation';
 import { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
 import { AbilitiesPanel } from './AbilitiesPanel';
@@ -55,6 +57,21 @@ export function SheetView({
   const alerts = auditWarnings(audit, pp, alternates, character, t);
   const pct = pp.totalAvailable > 0 ? Math.min(100, (pp.totalSpent / pp.totalAvailable) * 100) : 0;
   const isOver = pp.isOverBudget;
+  const mobile = useIsMobile();
+  const progress = (
+    <div
+      className="pp-progress-bar"
+      data-unlimited={!pp.isBudgetEnforced}
+      data-over={pp.isBudgetEnforced && isOver}
+    >
+      <div
+        className="pp-progress-fill"
+        style={{ width: pp.isBudgetEnforced && !isOver ? `${Math.max(0, pct)}%` : '100%' }}
+        data-over={pp.isBudgetEnforced && isOver}
+        data-unlimited={!pp.isBudgetEnforced}
+      />
+    </div>
+  );
 
   function section(id: Section, children: ReactNode) {
     if (!editor) return children;
@@ -118,59 +135,52 @@ export function SheetView({
           <span className="pp-summary-label">{t('summary.powers')}</span>
           <span className="pp-summary-value">{pp.powersCost}</span>
         </div>
-        <div className="pp-summary-item">
-          <span className="pp-summary-label">{t('summary.totalSpent')}</span>
-          <span
-            className={`pp-summary-value ${pp.isBudgetEnforced && isOver ? 'pp-summary-value--error' : 'pp-summary-value--primary'}`}
-          >
-            {pp.totalSpent}
-          </span>
-        </div>
-        <div className="pp-summary-item">
-          <span className="pp-summary-label">{t('summary.remaining')}</span>
-          <span
-            className={`pp-summary-value pp-summary-morph ${
-              !pp.isBudgetEnforced
-                ? 'pp-summary-value--primary'
-                : isOver
-                  ? 'pp-summary-value--error'
-                  : 'pp-summary-value--success'
-            }`}
-          >
-            <span className="pp-summary-num" aria-hidden={!pp.isBudgetEnforced}>
-              {pp.remaining}
-            </span>
+        <div className="pp-summary-budget">
+          <div className="pp-summary-item">
+            <span className="pp-summary-label">{t('summary.totalSpent')}</span>
             <span
-              className="pp-summary-infinity"
-              role="img"
-              aria-label="∞"
-              aria-hidden={pp.isBudgetEnforced}
+              className={`pp-summary-value ${pp.isBudgetEnforced && isOver ? 'pp-summary-value--error' : 'pp-summary-value--primary'}`}
             >
-              <svg viewBox="0 0 28 16" width="24" height="14" fill="none" aria-hidden="true">
-                <path
-                  d="M14 8 C10.8 2.4 4.5 2.4 4.5 8 S10.8 13.6 14 8 S23.5 2.4 23.5 8 S17.2 13.6 14 8"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-              </svg>
+              {pp.totalSpent}
+              {mobile && <small>{pp.isBudgetEnforced ? ` / ${pp.totalAvailable} PP` : ' PP'}</small>}
             </span>
-          </span>
+          </div>
+          <div className="pp-summary-item">
+            <span className="pp-summary-label">{t('summary.remaining')}</span>
+            <span
+              className={`pp-summary-value pp-summary-morph ${
+                !pp.isBudgetEnforced
+                  ? 'pp-summary-value--primary'
+                  : isOver
+                    ? 'pp-summary-value--error'
+                    : 'pp-summary-value--success'
+              }`}
+            >
+              <span className="pp-summary-num" aria-hidden={!pp.isBudgetEnforced}>
+                {mobile ? t(isOver ? 'audit.excess' : 'summary.left', { value: Math.abs(pp.remaining) }) : pp.remaining}
+              </span>
+              <span
+                className="pp-summary-infinity"
+                role="img"
+                aria-label={t('audit.unlimited')}
+                aria-hidden={pp.isBudgetEnforced}
+              >
+                <svg viewBox="0 0 28 16" width="24" height="14" fill="none" aria-hidden="true">
+                  <path
+                    d="M14 8 C10.8 2.4 4.5 2.4 4.5 8 S10.8 13.6 14 8 S23.5 2.4 23.5 8 S17.2 13.6 14 8"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </span>
+          </div>
         </div>
+        {mobile && progress}
       </div>
 
-      <div
-        className="pp-progress-bar"
-        data-unlimited={!pp.isBudgetEnforced}
-        data-over={pp.isBudgetEnforced && isOver}
-      >
-        <div
-          className="pp-progress-fill"
-          style={{ width: pp.isBudgetEnforced ? `${Math.min(100, pct)}%` : '100%' }}
-          data-over={pp.isBudgetEnforced && isOver}
-          data-unlimited={!pp.isBudgetEnforced}
-        />
-      </div>
+      {!mobile && progress}
 
       <style>{`
         .sheet {
@@ -186,14 +196,6 @@ export function SheetView({
           .sheet {
             gap: var(--s-md);
             padding-bottom: var(--s-2xl);
-          }
-          .pp-summary-footer {
-            flex-wrap: wrap;
-            gap: var(--s-xs);
-          }
-          .pp-summary-item {
-            flex: 1 1 calc(50% - var(--s-xs));
-            min-width: 120px;
           }
         }
       `}</style>

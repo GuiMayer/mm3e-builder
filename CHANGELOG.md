@@ -10,6 +10,12 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.4] - 2026-12-30
+
+### Changed
+
+- Compact mobile PP summary at the bottom of the sheet. All five category costs now fit in one row below the total and progress bar. Unlimited budgets still show points spent and the infinity symbol.
+
 ## [1.35.3] - 2026-12-30
 
 ### Fixed

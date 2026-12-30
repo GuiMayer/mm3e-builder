@@ -817,6 +817,7 @@
   "summary.advantages": "Advantages",
   "summary.powers": "Powers",
   "summary.totalSpent": "Total Spent",
+  "summary.left": "{{value}} PP left",
   "summary.remaining": "Remaining",
   "common.pp": "PP",
   "common.rank": "rank",
