@@ -10,6 +10,14 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.0] - 2026-12-30
+
+### Added
+
+- Create, inspect and export versioned content packs with archetypes, NPCs, powers and resources. Imported packs start locked. Review additions, removals and local conflicts before updating a pack.
+- Switch between the personal library, an active pack and All in resource, power model and archetype selectors. Copies on character sheets remain independent of their source.
+- Include packs in full backups and keep support for older saves.
+
 ## [1.34.1] - 2026-12-29
 
 ### Changed

@@ -1,3 +1,4 @@
+import {usePackSource} from '../content-packs/usePackSource';
 import { animatePanel } from '../../shared/ui/panelMotion';
 import { useCompactLibrary, focusLibraryPane } from './useLibraryLayout';
 import { Tooltip } from '../../shared/ui/Tooltip';
@@ -78,7 +79,8 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
     .filter(item => (!characterFilter || item.tab.id === characterFilter) && words.every(word => normalize([item.power.name, item.power.notes, item.tab.character.header.name, ...(item.power.descriptors ?? [])].join(' ')).includes(word)))
     .sort((a, b) => a.power.name.localeCompare(b.power.name, i18n.language) || a.tab.character.header.name.localeCompare(b.tab.character.header.name, i18n.language));
   const currentPower = powers.find(item => item.key === selectedPower) ?? (compact ? undefined : powers[0]);
-  const models = searchPersonalModels(library.models, query, i18n.language);
+  const packs=usePackSource('power',library.models,()=>setSelectedModel(''));
+  const models = searchPersonalModels(packs.values, query, i18n.language);
   const currentModel = models.find(model => model.id === selectedModel) ?? (compact ? undefined : models[0]);
   const activePreviewKey = section === 'characters' ? currentPower?.key : currentModel?.id;
   useLayoutEffect(() => {
@@ -91,7 +93,7 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
     if (!editor) return;
     const name = editor.draft.name.trim();
     const model = { ...editor.draft, name, power: { ...editor.draft.power, name }, updatedAt: new Date().toISOString() };
-    if (library.put(model, editor.original)) { setSelectedModel(model.id); setSection('models'); setEditor(null); setError(null); setMessage('personalLibrary.saved'); }
+    if (library.put(model, editor.original)) { packs.personal(); setSelectedModel(model.id); setSection('models'); setEditor(null); setError(null); setMessage('personalLibrary.saved'); }
   };
   const exportOriginal = async () => {
     try {
@@ -110,7 +112,7 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
   return <div className="personal-library">
     <PageHeader title={<>{t('personalLibrary.title')}<Tooltip content={help}>
       <button className="library-help" aria-label={help}><Info size={16}/></button>
-    </Tooltip></>} icon={Grid2X2}>
+    </Tooltip>{section==='models'&&packs.filter}</>} icon={Grid2X2}>
     <nav ref={sectionRef} className="personal-library-tabs sliding-selection" aria-label={t('personalLibrary.sources')}>{(['profiles', 'characters', 'models'] as const).map(value => <button key={value} type="button" aria-pressed={section === value} onClick={() => switchSection(value)}>{t(`personalLibrary.${value}`)}</button>)}</nav>
     </PageHeader>
     {(error || library.error) && <div role="alert"><p>{t(error ?? library.error!)}</p>{library.error && <div className="personal-actions"><button onClick={() => { library.reload(); setError(null); }}>{t('personalLibrary.reload')}</button>{library.source !== null && <button onClick={() => void exportOriginal()}>{t('personalLibrary.exportOriginal')}</button>}</div>}</div>}
@@ -148,11 +150,11 @@ export function PowerLibraryView({ onOpenPower, onTransfer }: { onTransfer: (mod
             setSelectedModel(model.id);
           }
           focusLibraryPane(event.currentTarget, false);
-        }}><strong>{model.name}</strong>{model.description && <span>{model.description}</span>}</button>)}{!models.length && <p>{t('personalLibrary.emptyModels')}</p>}</>}</div>
+        }}><strong>{model.name}</strong>{packs.suffix(model)&&<small>{packs.origin(model)?.name??t('pack.shortPersonal')}</small>}{model.description && <span>{model.description}</span>}</button>)}{!models.length && <p>{t('personalLibrary.emptyModels')}</p>}</>}</div>
         <section ref={previewRef} className="power-library-preview" aria-label={t('powerLibrary.preview')}>
           <button className="power-library-back" onClick={event => { focusLibraryPane(event.currentTarget, true); if (section === 'characters') setSelectedPower(''); else setSelectedModel(''); }}><ArrowLeft size={16}/>{t('powerLibrary.back')}</button>
           {section === 'characters' ? currentPower ? <Fragment key={activePreviewKey}><h3>{currentPower.power.name || t('powers.unnamed')}</h3><p className="power-library-source">{currentPower.tab.character.header.name || t('tabs.unnamed')}</p><div className="personal-actions"><button disabled={library.error === 'personalLibrary.readError'} onClick={() => beginModel(currentPower.power)}>{t('personalLibrary.saveModel')}</button></div><PowerCompositionPreview power={currentPower.power} strength={getPricingStrengthContext(currentPower.tab.character, resources)} showCost={false}/><footer><strong>{calculatePowerPricing(currentPower.power, POWER_DEFS, MODIFIER_DEFS, getPricingStrengthContext(currentPower.tab.character, resources)).total} PP</strong><button className="power-library-apply" onClick={() => onOpenPower({ tabId: currentPower.tab.id, draft: structuredClone(currentPower.power), original: structuredClone(currentPower.power) })}>{t('personalLibrary.editPower')}</button></footer></Fragment> : <p>{t('personalLibrary.choose')}</p> : currentModel ? <Fragment key={activePreviewKey}>
-            <div className="personal-actions"><button onClick={() => { setError(null); setEditor({ draft: structuredClone(currentModel), original: structuredClone(currentModel) }); }}>{t('personalLibrary.edit')}</button><button onClick={() => { const copy = duplicatePersonalModel(currentModel); copy.name = t('personalLibrary.copyName', { name: copy.name.slice(0, 190) }); copy.power.name = copy.name; if (library.put(copy)) setSelectedModel(copy.id); }}>{t('personalLibrary.duplicate')}</button><button onClick={async () => { if (await dialog.confirm({ title: t('personalLibrary.delete'), message: t('personalLibrary.deleteConfirm', { name: currentModel.name }), danger: true }) && library.remove(currentModel)) setSelectedModel(''); }}>{t('personalLibrary.delete')}</button></div>
+            <div className="personal-actions"><button hidden={!!packs.origin(currentModel)} disabled={!!packs.origin(currentModel)} onClick={() => { setError(null); setEditor({ draft: structuredClone(currentModel), original: structuredClone(currentModel) }); }}>{t('personalLibrary.edit')}</button><button onClick={() => { const copy = duplicatePersonalModel(currentModel); copy.name = t('personalLibrary.copyName', { name: copy.name.slice(0, 190) }); copy.power.name = copy.name; if (library.put(copy)) {packs.personal();setSelectedModel(copy.id);} }}>{t('personalLibrary.duplicate')}</button><button hidden={!!packs.origin(currentModel)} disabled={!!packs.origin(currentModel)} onClick={async () => { if (await dialog.confirm({ title: t('personalLibrary.delete'), message: t('personalLibrary.deleteConfirm', { name: currentModel.name }), danger: true }) && library.remove(currentModel)) setSelectedModel(''); }}>{t('personalLibrary.delete')}</button></div>
             <PersonalModelDetail key={`${currentModel.id}:${currentModel.updatedAt}`} model={currentModel} strength={0} strengthForPower={strengthForPower} onUse={usePower} footer/>
           </Fragment> : <p>{t('personalLibrary.choose')}</p>}
         </section>

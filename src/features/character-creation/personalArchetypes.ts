@@ -25,6 +25,7 @@ export const sections = [
   'portrait',
   'notes',
   'rules',
+  'identity',
 ] as const;
 export type Section = (typeof sections)[number];
 export const standard = sections.slice(0, 7);
@@ -45,6 +46,7 @@ export function filteredCharacter(c: ICharacter, included: Section[], resources:
   h.powerLevel = c.header.powerLevel;
   for (const field of included) {
     switch (field) {
+      case 'identity': h.identity=c.header.identity;h.identityType=c.header.identityType;break;
       case 'physical':
         for (const key of physical) h[key] = c.header[key];
         break;

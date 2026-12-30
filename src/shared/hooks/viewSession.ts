@@ -49,6 +49,7 @@ export class ViewMemory {
 export class ViewSession {
   readonly sheets = new Map<string, ViewMemory>();
   readonly resources = new ViewMemory();
+  readonly packs = new ViewMemory();
   readonly references = new ViewMemory();
   readonly library = new ViewMemory();
 

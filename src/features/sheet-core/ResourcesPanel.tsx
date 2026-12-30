@@ -1,3 +1,5 @@
+import {duplicateResource} from '../../shared/lib/resourceDuplication';
+import {usePackSource} from '../content-packs/usePackSource';
 import { useSheetCharacters, useSheetResources } from '../../store/sheetScope';
 import { useSectionCost } from './SectionCost';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -92,15 +94,17 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
     setActiveFilters(new Set());
   }
 
+  const packs=usePackSource('resource',resources)
+  const addResource=useSheetResources(s=>s.addResource)
   const selectableResources = useMemo(() => {
     const linkedResourceIds = new Set(links.map((link) => link.resourceId));
     const term = searchTerm.trim().toLowerCase();
-    return resources.filter((resource) =>
+    return packs.values.filter((resource) =>
       !linkedResourceIds.has(resource.id)
       && (activeFilters.size === 0 || activeFilters.has(resource.type))
       && (term === '' || resource.name.toLowerCase().includes(term))
     ).sort((a, b) => a.name.localeCompare(b.name, i18n.language, { sensitivity: 'base', numeric: true }));
-  }, [activeFilters, links, resources, searchTerm, i18n.language]);
+  }, [packs.values,activeFilters, links, searchTerm, i18n.language]);
 
   return (
     <section data-audit="resources" className="panel resources-panel">
@@ -167,7 +171,7 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
       </div>
 
       {showSelector && (
-        <div className="resources-panel__selector">
+        <div className="resources-panel__selector">{packs.filter}
           <div className="resources-panel__search">
             <Search size={14} className="resources-panel__search-icon" />
             <input
@@ -203,9 +207,9 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
                 type="button"
                 key={resource.id}
                 className="resources-panel__result"
-                onClick={() => addLink(resource.id)}
+                onClick={() => {if(!packs.origin(resource))return addLink(resource.id);const copy=duplicateResource(resource,resource.name);if(addResource(copy))addLink(copy.id)}}
               >
-                <span className="resources-panel__result-name">{resource.name || t('resources.unnamed')}</span>
+                <span className="resources-panel__result-name">{resource.name || t('resources.unnamed')}{packs.suffix(resource)}</span>
                 <span className="resources-panel__result-type">{t(`resources.type.${resource.type}`)}</span>
               </button>
             ))}

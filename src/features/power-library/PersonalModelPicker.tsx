@@ -1,3 +1,4 @@
+import {usePackSource} from '../content-packs/usePackSource';
 import type { PricingStrength } from '../../shared/lib/strengthContributions';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -50,18 +51,20 @@ export function PersonalModelDetail({ model, strength, costUnit = 'PP', strength
 export function PersonalModelPicker({ power, target, strength, strengthForPower, costUnit, onApply }: { power: ICharacterPower; target: PowerLibraryTarget; strength: PricingStrength; strengthForPower?: (recipe: ICharacterPower) => PricingStrength; costUnit: 'PP' | 'EP'; onApply: (recipe: ICharacterPower, useName: boolean) => void }) {
   const { t, i18n } = useTranslation();
   usePersonalLibrarySync();
-  const models = usePersonalLibraryStore(state => state.models);
+  const localModels = usePersonalLibraryStore(state => state.models);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const packs=usePackSource('power',localModels,()=>setSelectedId(null));
+  const models=packs.values;
   const error = usePersonalLibraryStore(state => state.error);
   const [query, setQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [useName, setUseName] = useState(false);
   const selected = models.find(model => model.id === selectedId);
   const results = searchPersonalModels(models, useDeferredValue(query), i18n.language);
   return <div className={`personal-picker ${selected ? 'personal-picker--detail' : ''}`}>
-    <label className="power-library-search"><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('personalLibrary.searchModels')} aria-label={t('personalLibrary.searchModels')}/></label>
+    {packs.filter}<label className="power-library-search"><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('personalLibrary.searchModels')} aria-label={t('personalLibrary.searchModels')}/></label>
     {error && <p role="alert">{t(error)}</p>}
     <div className="personal-picker-workspace"><div className="power-library-results">
-      {results.map(model => <button type="button" key={model.id} className="power-library-result" aria-pressed={model.id === selectedId} onClick={() => setSelectedId(model.id)}><strong>{model.name}</strong><span>{model.description}</span></button>)}
+      {results.map(model => <button type="button" key={model.id} className="power-library-result" aria-pressed={model.id === selectedId} onClick={() => setSelectedId(model.id)}><strong>{model.name}</strong>{packs.suffix(model)&&<small>{packs.origin(model)?.name??t('pack.shortPersonal')}</small>}<span>{model.description}</span></button>)}
       {!results.length && <p>{t('personalLibrary.emptyModels')}</p>}
     </div><section className="power-library-preview" aria-label={t('powerLibrary.preview')}>
       {selected ? <><button type="button" className="power-library-back" onClick={() => setSelectedId(null)}><ArrowLeft size={16}/>{t('powerLibrary.back')}</button>

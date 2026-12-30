@@ -1,3 +1,4 @@
+import {usePackSource} from '../content-packs/usePackSource';
 import { blankPower, makeResource } from './resourceDefaults';
 import { PageHeader, PageSearch } from '../../shared/ui/PageHeader';
 import { useViewState } from '../../shared/hooks/viewSession';
@@ -54,7 +55,11 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
   const { t, i18n } = useTranslation();
   const { character, characterId } = useActiveCharacter();
   const [ownerId, setOwnerId] = useState(initialEditTarget || initialCreateType ? characterId : null);
-  const resources = useResourcesStore((state) => state.resources);
+  const localResources = useResourcesStore((state) => state.resources);
+  const [detail, showDetail] = useViewState('resourceDetail', false);
+  const [hiddenId, setHiddenId] = useState<string>();
+  const packs=usePackSource('resource',localResources,()=>{showDetail(false);setHiddenId(undefined)})
+  const resources=packs.values;
   const defaults = useAppStore(state => state.validationRules);
   const owner = useCharactersStore(state => state.tabs.find(tab => tab.id === ownerId)?.character);
   const validationRules = owner?.validationRules ?? defaults;
@@ -76,7 +81,6 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
   const [acquisitionFilter, setAcquisitionFilter] = useViewState('acquisitionFilter', 'all');
   const search = useDeferredValue(query);
   const [selectedId, select] = useViewState('selectedResource', '');
-  const [detail, showDetail] = useViewState('resourceDetail', false);
   const [scroll, rememberScroll] = useViewState('resourceScroll', 0);
   const [usageId, setUsage] = useViewState('resourceUsage', 'all');
   const [sort, setSort] = useViewState('resourceSort', 'name');
@@ -146,7 +150,6 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     if (effect && component) return localizeReference(effect, i18n.language).name + ' ' + component.ranks;
     return resource.type === 'vehicle' ? t('resources.movement.speed') + ' ' + resource.speed : '';
   }
-  const [hiddenId, setHiddenId] = useState<string>();
   const hidden = hiddenId && resources.find(item => item.id === hiddenId);
   const reveal = useRef<string | undefined>(undefined);
   function clearFilters() {
@@ -177,6 +180,7 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
     const merged = current && resource.type === 'vehicle' && current.type === 'vehicle' ? { ...resource, systems: current.systems, movement: current.movement } : current && resource.type === 'headquarters' && current.type === 'headquarters' ? { ...resource, effects: current.effects, effectSettings: current.effectSettings } : current && resource.type !== 'vehicle' && resource.type !== 'headquarters' && current.type !== 'vehicle' && current.type !== 'headquarters' ? { ...resource, power: { ...current.power, removable: resource.power.removable } } : resource;
     const next = { ...merged, updatedAt: new Date().toISOString() };
     if (editing?.isNew ? state.addResource(next) : state.updateResource(next)) {
+      if(editing?.isNew) packs.personal();
       setEditing(null);
       if (editing?.isNew || selectedId === next.id) {
         const matches = searchResources([next], { query, type: typeFilter, acquisition: acquisitionFilter });
@@ -226,6 +230,7 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
   }
   function renderDetails(entry: typeof entries[number]) {
     const { resource, cost, users, strength: pricingStrength } = entry;
+    const origin=packs.origin(resource); if(origin)return <article className="resource-card"><h2>{resource.name}</h2><p>{origin.name} · {cost.total} {cost.unit}</p><p>{resource.notes}</p><button className="app-btn" onClick={()=>{const copy=duplicateResource(resource,resource.name);if(useResourcesStore.getState().addResource(copy)){packs.personal();clearFilters();openResource(copy.id)}}}>{t('pack.copy')}</button></article>
     const stats = resource.type === 'vehicle' || resource.type === 'headquarters' ? [
       [t('resources.size'), t(`resources.size.${resource.size}`)],
       [t('resources.toughness'), resource.toughness],
@@ -272,10 +277,10 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
 
   return <div className="resources-view" data-detail={mobileDetail}>
     <div className="resource-tools">
-    <PageHeader title={<>{t('resources.title')} <small>{resources.length}</small></>} icon={Archive}>
-      <Button onClick={() => setMenu('new')}><Plus size={16}/><span className="resource-wide">{t('resources.library.new')}</span><span className="resource-narrow">{t('resources.library.short')}</span></Button>
+    <PageHeader title={<>{t('resources.title')} <small>{resources.length}</small>{packs.filter}</>} icon={Archive}>
+      <Button aria-label={t('resources.library.new')} onClick={() => setMenu('new')}><Plus size={16}/><span className="resource-wide">{t('resources.library.new')}</span><span className="resource-narrow">{t('resources.library.short')}</span></Button>
     </PageHeader>
-    {resources.some(needsResourceReview) && <div className="resource-notice"><p>{t('resources.review.pending')}</p><Button size="sm" onClick={() => setReview(true)}>{t('resources.review.title')}</Button></div>}
+    {localResources.some(needsResourceReview) && <div className="resource-notice"><p>{t('resources.review.pending')}</p><Button size="sm" onClick={() => setReview(true)}>{t('resources.review.title')}</Button></div>}
     <div className="resources-view__filters" data-open={filters} role="search" aria-label={t('resources.searchPlaceholder')} onChangeCapture={() => { setHiddenId(undefined); showDetail(false); }}>
       <PageSearch value={query} onChange={value => { setQuery(value); showDetail(false); setHiddenId(undefined); }} label={t('resources.librarySearchPlaceholder')} placeholder={t('resources.searchPlaceholder')} />
       <button className="resource-narrow resource-filter-toggle" aria-expanded={filters} onClick={() => toggleFilters(!filters)}><SlidersHorizontal size={16}/>{t('resources.library.filters')}</button>
@@ -309,7 +314,7 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
           onClick={() => openResource(resource.id)}>
           <ResourceIcon resource={resource}/>
           <span><strong>{resource.name || t('resources.unnamed')}</strong>
-            <small>{t(`resources.type.${resource.type}`)}{description && ' · ' + description}{needsResourceReview(resource) && ' · ' + t('resources.review.required')}</small>
+            <small>{t(`resources.type.${resource.type}`)}{description && ' · ' + description}{packs.suffix(resource)}{needsResourceReview(resource) && ' · ' + t('resources.review.required')}</small>
           </span>
           <b>{cost.total} {cost.unit}</b><ChevronRight size={14}/>
         </button>;
@@ -331,9 +336,9 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
         <Button variant="danger" onClick={() => {setMenu(undefined); void remove(selected.resource);}}><Trash2 size={16}/>{t('common.delete')}</Button>
       </div>
     </Modal>}
-    {editing && <ResourceEditor resource={editing.resource} isNew={editing.isNew} character={character} resources={resources} onClose={() => setEditing(null)} onSave={save}/>}
+    {editing && <ResourceEditor resource={editing.resource} isNew={editing.isNew} character={character} resources={localResources} onClose={() => setEditing(null)} onSave={save}/>}
     {builderContext && <PowerBuilderOverlay sourceCharacterId={ownerId} key={`${builderContext.resource.id}:${builderContext.kind}:${powerTarget?.powerId ?? 'new'}`} existingPower={currentPower && !currentPower.components.length ? { ...currentPower, components: blankPower().components } : currentPower} resourceContext={builderContext} saveError={saveError} equipmentMode={!isDeviceResource(builderContext.resource)} onSave={savePower} onClose={() => setPowerTarget(null)}/>}
-    {review && <ResourceReviewDialog resources={resources} character={character} onClose={() => setReview(false)}/>}
+    {review && <ResourceReviewDialog resources={localResources} character={character} onClose={() => setReview(false)}/>}
   </div>;
 }
 export function ResourceEditor({ resource, isNew, character, resources, onClose, onSave }: { resource: IResource; isNew: boolean; character: ICharacter; resources: IResource[]; onClose: () => void; onSave: (resource: IResource) => void }) {

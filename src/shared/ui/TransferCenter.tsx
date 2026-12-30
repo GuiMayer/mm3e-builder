@@ -1,3 +1,4 @@
+import {loadPacks} from '../../features/content-packs/store';
 import { loadArchetypes } from '../../features/character-creation/archetypeStore';
 import { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -191,7 +192,7 @@ export default function TransferCenter(props: CenterProps) {
   const [state,set]=useState<'pending'|'ready'|'failed'>('pending');
   useEffect(()=>{
     let active=true;
-    loadArchetypes().then(()=>{if(active)set('ready');},()=>{if(active)set('failed');});
+    Promise.all([loadPacks(),loadArchetypes()]).then(()=>{if(active)set('ready');},()=>{if(active)set('failed');});
     return ()=>{active=false;};
   },[]);
   if(state==='pending') return null;
@@ -387,7 +388,7 @@ function LoadedTransferCenter({ request, close, onRestore, unavailable }: Center
           full || !!selected.resources.length,
           full ? 'write' : 'export-partial',
         );
-        const file = await makeDownload(selected, full, i18n.language);
+        const file = await makeDownload(full?{...selected,packs:source.packs}:selected, full, i18n.language);
         if (await downloadBlob(file.blob, file.name)) close();
       }
     } catch (e) {
@@ -644,7 +645,7 @@ function LoadedTransferCenter({ request, close, onRestore, unavailable }: Center
                     !summary ||
                     !!missing.length ||
                     (!!failures.length && selection.portraits) ||
-                    (full && unavailable && (!incoming || !!incoming.archetypes)) || (full && !incoming && !source.preferences.theme)
+                    (full && unavailable && (!incoming || !!incoming.archetypes || !!incoming.packs)) || (full && !incoming && !source.preferences.theme)
                   }
                   onClick={(e) => {
                     if (unresolved) {

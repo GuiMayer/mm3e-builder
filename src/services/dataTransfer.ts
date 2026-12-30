@@ -1,3 +1,4 @@
+import {installedSchema,type Installed} from '../features/content-packs/model';
 import { ARCHETYPE_FORMAT, parseArchetypes, serializeArchetypes, type PersonalArchetype } from '../features/character-creation/personalArchetypes';
 import { getActiveValidationRules } from '../shared/lib/validationRules';
 import { z } from 'zod';
@@ -32,6 +33,7 @@ import { parseDraftStorageSnapshot } from './storage/draftUpdateBackup';
 import { readRawBackupArchive } from './storage/rawBackupArchive';
 
 export interface DataSet extends DraftBundle {
+  packs?:Installed[];
   archetypes?: PersonalArchetype[];
   models: PersonalPowerModel[];
   preferences: Preferences;
@@ -91,6 +93,7 @@ const envelope = z
     kind: z.enum(['partial', 'full']),
     draft: z.string(),
     models: z.string(),
+    packs: z.string().optional(),
     archetypes: z.string().optional(),
     preferences: z.unknown(),
   })
@@ -112,6 +115,7 @@ export function encodeTransfer(data: DataSet, full: boolean) {
     date: new Date().toISOString(),
     kind: full ? 'full' : 'partial',
     draft,
+    packs: full && data.packs ? JSON.stringify(data.packs):undefined,
     archetypes: data.archetypes && (full || data.archetypes.length) ? serializeArchetypes(data.archetypes) : undefined,
     models: serializePersonalLibrary(data.models),
     preferences,
@@ -144,6 +148,7 @@ export function decodeTransfer(text: string): Transfer {
   }
   return {
     ...draft,
+    packs:raw.packs===undefined?undefined:installedSchema.parse(JSON.parse(raw.packs)),
     archetypes: raw.archetypes===undefined ? undefined : parseArchetypes(raw.archetypes),
     models: parsePersonalLibrary(raw.models),
     preferences,

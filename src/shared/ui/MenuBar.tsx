@@ -170,7 +170,7 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
   }
   useImperativeHandle(transferRef, () => ({ open: openTransfer }));
   useImperativeHandle(rosterRef, () => ({ open: () => setRosterOpen(true) }));
-  const exportHere = () => openTransfer(activeView === 'resources' ? 'resources' : activeView === 'power-library' ? 'models' : hasOpenCharacter ? 'current' : 'custom');
+  const exportHere = () => activeView==='packs'?document.querySelector<HTMLButtonElement>('.cp-export')?.click():openTransfer(activeView === 'resources' ? 'resources' : activeView === 'power-library' ? 'models' : hasOpenCharacter ? 'current' : 'custom');
   const importHere = () => openTransfer('import');
 
   useEffect(() => {
@@ -224,6 +224,7 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
       const {clearArchetypes} = await import('../../features/character-creation/archetypeStore');
       await clearArchetypes();
       await clearPortraits();
+      await (await import('../../features/content-packs/store')).clearPacks();
       localStorage.clear();
       clearDraftMulti();
       window.location.reload();
@@ -239,6 +240,10 @@ export function MenuBar({ onRestore, transferRef, rosterRef, activeView, onViewC
     try {
       const { readTransfer } = await import('../../services/dataTransfer');
       const parsed = await readTransfer(file);
+      if (/\.mm3epack(?:\.zip)?$/i.test(file.name)){
+        (await import('../../features/content-packs/store')).usePacks.setState({file});
+        onViewChange('packs');return;
+      }
       if (parsed.type === 'character') return await importCharacter(file);
       if (parsed.type === 'selection') {
         const { tabs, activeId, resources } = parsed.data;

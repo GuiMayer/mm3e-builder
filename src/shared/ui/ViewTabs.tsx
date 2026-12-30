@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Archive, Check, ChevronDown, FileText, Grid2X2, Library } from 'lucide-react';
+import { Package, Archive, Check, ChevronDown, FileText, Grid2X2, Library } from 'lucide-react';
 import type { AppView } from '../../app/App';
 
 interface ViewTabsProps {
@@ -14,6 +14,7 @@ const VIEWS = [
   { id: 'sheet', labelKey: 'nav.sheet', compactKey: 'nav.sheetCompact', icon: FileText },
   { id: 'resources', labelKey: 'nav.resources', icon: Archive },
   { id: 'power-library', labelKey: 'nav.powerLibrary', compactKey: 'nav.powerLibraryCompact', icon: Grid2X2 },
+  { id:'packs', labelKey:'pack.title', icon: Package },
   { id: 'references', labelKey: 'nav.references', icon: Library },
 ] as const;
 

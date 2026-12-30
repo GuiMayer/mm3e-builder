@@ -27,6 +27,7 @@ const ResourceDraft = lazy(() => import('./ArchetypeResource'));
 const label = (key: Section) =>
   (
     ({
+      identity:'header.identity',
       physical: 'arch.physical',
       portrait: 'portrait.title',
       attacks: 'creation.attacks',
@@ -42,23 +43,24 @@ function readImage(blob: Blob) {
   });
 }
 interface Props {
+  saveToPack?:(model: ReturnType<typeof makeModel>)=>Promise<void>;
   source: DraftSource;
   exit: (saved?: string) => void;
 }
-export default function ArchetypeEditor({ source, exit }: Props) {
+export default function ArchetypeEditor({ source, exit,saveToPack }: Props) {
   const [session] = useState(() => createArchetypeDraft(source));
   return createPortal(
     <SheetScope.Provider value={session.stores}>
       <ViewContext.Provider value={null}>
         <AppDialogProvider>
-          <Editor session={session} source={source} exit={exit} />
+          <Editor saveToPack={saveToPack} session={session} source={source} exit={exit} />
         </AppDialogProvider>
       </ViewContext.Provider>
     </SheetScope.Provider>,
     document.body,
   );
 }
-function Editor({ source, exit, session }: Props & { session: ReturnType<typeof createArchetypeDraft> }) {
+function Editor({ source, exit, saveToPack, session }: Props & { session: ReturnType<typeof createArchetypeDraft> }) {
   const { t } = useTranslation();
   const dialog = useAppDialog();
   const [library] = useState(() => useArchetypes.getState());
@@ -114,7 +116,7 @@ function Editor({ source, exit, session }: Props & { session: ReturnType<typeof 
     setBusy(true);
     try {
       const model = makeModel(current, included, description, source.id, portrait);
-      await writeArchetypes([model, ...library.items.filter((item) => item.id !== model.id)], library.source);
+      if(saveToPack) await saveToPack(model);else await writeArchetypes([model, ...library.items.filter((item) => item.id !== model.id)], library.source);
       exit(model.id);
     } catch {
       setError(t('arch.writeError'));
@@ -213,7 +215,7 @@ function Editor({ source, exit, session }: Props & { session: ReturnType<typeof 
               <X size={18} />
             </button>
           </div>
-          {sections.map((key) => (
+          {sections.filter(k=>k!=='identity'||source.included.includes(k)).map((key) => (
             <div
               key={key}
               className="arch-option"
@@ -328,6 +330,7 @@ function Editor({ source, exit, session }: Props & { session: ReturnType<typeof 
                 ),
                 extras: (
                   <>
+                    {included.includes('identity')&&<div tabIndex={-1} data-arch-section="identity" className="panel arch-physical"><label>{t('header.identity')}<input className="app-input" value={character.header.identity} onChange={e=>updateHeader({identity:e.target.value})}/></label></div>}
                     {included.includes('physical') && (
                       <div tabIndex={-1} data-arch-section="physical" className="panel arch-physical">
                         {physical.map((k) => (

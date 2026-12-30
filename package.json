@@ -1,7 +1,7 @@
 {
   "name": "mm3e-builder",
   "private": true,
-  "version": "1.34.1",
+  "version": "1.35.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
+    "test:packs": "node scripts/check-packs.mjs",
     "test:conditions": "node scripts/check-conditions.mjs",
     "test:archetypes": "node scripts/check-archetypes.mjs",
     "test:layout": "node scripts/check-page-layout.mjs",

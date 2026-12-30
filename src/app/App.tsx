@@ -37,11 +37,12 @@ const ReferencesView = lazy(() =>
 const ResourcesView = lazy(() =>
   import('../features/resources/ResourcesView').then((module) => ({ default: module.ResourcesView }))
 );
+const Packs = lazy(()=>import('../features/content-packs/Packs'));
 const PowerLibraryView = lazy(() => import('../features/power-library/PowerLibraryView').then(module => ({ default: module.PowerLibraryView })));
 const PowerBuilderOverlay = lazy(() => import('../features/power-builder/PowerBuilderOverlay').then(module => ({ default: module.PowerBuilderOverlay })));
 const CharacterCreationDialog = lazy(() => import('../features/character-creation/CharacterCreationDialog').then(module => ({ default: module.CharacterCreationDialog })));
 
-export type AppView = 'sheet' | 'resources' | 'power-library' | 'references';
+export type AppView = 'sheet' | 'resources' | 'power-library' | 'packs' | 'references';
 
 export function App() {
   const { t, i18n } = useTranslation()
@@ -217,7 +218,7 @@ export function App() {
               <Suspense fallback={<div className="panel">{t('common.loading')}</div>}>
                 <ResourcesView initialEditTarget={resourceEditTarget} initialCreateType={resourceCreateType}/>
               </Suspense>
-            ) : activeView === 'power-library' ? (
+            ) : activeView === 'packs' ? <Suspense fallback={null}><Packs/></Suspense> : activeView === 'power-library' ? (
               <Suspense fallback={<div className="panel">{t('common.loading')}</div>}>
                 <PowerLibraryView onTransfer={mode => transfer.current?.open(mode)} onOpenPower={edit => {
                   const store = useCharactersStore.getState();

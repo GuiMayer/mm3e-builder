@@ -1,3 +1,4 @@
+import {usePacks,writePacks} from '../features/content-packs/store';
 import { useArchetypes, writeArchetypes } from '../features/character-creation/archetypeStore';
 import { useCharactersStore } from '../store/charactersStore';
 import { useResourcesStore } from '../store/resourcesStore';
@@ -20,6 +21,7 @@ export function currentData() {
     tabs,
     activeId: activeCharacterId,
     resources: useResourcesStore.getState().resources,
+    packs:usePacks.getState().items,
     archetypes: useArchetypes.getState().items,
     models: usePersonalLibraryStore.getState().models,
     portraits: [],
@@ -28,6 +30,7 @@ export function currentData() {
 }
 export function captureLocal() {
   const base = currentData();
+  const packSource=usePacks.getState().source;
   const archetypeSource = useArchetypes.getState().source;
   let prefs: (string | null)[] | undefined;
   try {
@@ -37,7 +40,7 @@ export function captureLocal() {
   }
   return {
     base,
-    archetypeSource,
+    packSource,archetypeSource,
     check: (wroteArchetypes = false) => {
       const current = currentData();
       // The autosave acknowledgement changes tab wrappers but not their contents.
@@ -52,7 +55,7 @@ export function captureLocal() {
       if (
         edited ||
         base.resources !== current.resources ||
-        (!wroteArchetypes && base.archetypes !== current.archetypes) ||
+        (!wroteArchetypes && (base.archetypes !== current.archetypes||base.packs!==current.packs)) ||
         base.models !== current.models ||
         base.activeId !== current.activeId ||
         (prefs && preferenceKeys.some((k, i) => localStorage.getItem(k) !== prefs?.[i]))
@@ -188,8 +191,10 @@ export async function commitTransfer(
       const rollbackModels = replaceModels
         ? await writeArchetypes(data.archetypes!, snapshot.archetypeSource)
         : undefined;
+      let rollbackPacks:(()=>Promise<void>)|undefined
       try {
-        if (replaceModels) verify(true);
+        if(full && data.packs)rollbackPacks=await writePacks(data.packs,snapshot.packSource)
+        if (replaceModels||rollbackPacks) verify(true);
         const undoDraft = captureDraftRollback();
         const resource = captureResourceRollback();
         const undoExtra = writeBatch(writes);
@@ -217,7 +222,7 @@ export async function commitTransfer(
           throw error;
         }
       } catch (error) {
-        await rollbackModels?.();
+        try{await rollbackPacks?.()}finally{await rollbackModels?.()}
         throw error;
       }
     },

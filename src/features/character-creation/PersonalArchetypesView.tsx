@@ -1,3 +1,4 @@
+import {usePackSource} from '../content-packs/usePackSource';
 import { useState, useMemo, useEffect, useRef, Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Plus, Search, Pencil, Trash2, Copy, Download, LibraryBig } from 'lucide-react';
@@ -70,7 +71,9 @@ export function PersonalArchetypesView({
       alive = false;
     };
   }, []);
-  const entries = useMemo(() => items.map((m) => ({ m, cost: summaryFor(m).totalSpent })), [items]);
+  const packs=usePackSource('hero',items,()=>{show(false);filter('');select('')})
+  const shown=packs.values
+  const entries = useMemo(() => shown.map((m) => ({ m, cost: summaryFor(m).totalSpent })), [shown]);
   const matches = entries.filter(
     ({ m }) =>
       (!level || String(m.character.header.powerLevel) === level) &&
@@ -118,6 +121,7 @@ export function PersonalArchetypesView({
     };
     try {
       await writeArchetypes([copy, ...items], source);
+      packs.personal();
       focus(copy.id, true);
     } catch {
       setError('arch.writeError');
@@ -144,7 +148,7 @@ export function PersonalArchetypesView({
   }
   return (
     <>
-      <div className="power-library-filters arch-filters">
+      <div className="power-library-filters arch-filters">{packs.filter}
         <button aria-label={t('creation.startBack')} onClick={back}>
           <ArrowLeft size={16} />
           <span>{t('creation.startBack')}</span>
@@ -165,7 +169,7 @@ export function PersonalArchetypesView({
           onChange={(e) => filter(e.target.value)}
         >
           <option value="">{t('arch.all')}</option>
-          {[...new Set(items.map((m) => m.character.header.powerLevel))]
+          {[...new Set(shown.map((m) => m.character.header.powerLevel))]
             .sort((a, b) => a - b)
             .map((n) => (
               <option key={n} value={n}>
@@ -199,7 +203,7 @@ export function PersonalArchetypesView({
             >
               <strong>{m.name}</strong>
               <small>
-                {t('roster.plShort')} {m.character.header.powerLevel} · {cost} PP
+                {t('roster.plShort')} {m.character.header.powerLevel} · {cost} PP{packs.suffix(m)}
               </small>
               <span>{m.description}</span>
             </button>
@@ -224,7 +228,7 @@ export function PersonalArchetypesView({
             <>
               <div className="arch-heading">
                 <h3>{model.name}</h3>
-                <button title={t('common.edit')} aria-label={t('arch.edit')} onClick={() => open(model)}>
+                <button hidden={!!packs.origin(model)} disabled={!!packs.origin(model)} title={t('common.edit')} aria-label={t('arch.edit')} onClick={() => open(model)}>
                   <Pencil size={16} />
                 </button>
                 <button
@@ -239,7 +243,7 @@ export function PersonalArchetypesView({
                   aria-label={t('transfer.export')}
                   onClick={() =>
                     void downloadBlob(
-                      new Blob([serializeArchetypes([model])], { type: 'application/json' }),
+                      new Blob([serializeArchetypes([packs.original(model)])], { type: 'application/json' }),
                       sanitizeFileName(model.name) + '.archetype.json',
                     )
                   }
@@ -247,7 +251,7 @@ export function PersonalArchetypesView({
                   <Download size={16} />
                 </button>
                 <button
-                  title={t('common.delete')}
+                  disabled={!!packs.origin(model)} hidden={!!packs.origin(model)} title={t('common.delete')}
                   aria-label={t('common.delete')}
                   onClick={() => void remove(model)}
                 >
@@ -267,7 +271,7 @@ export function PersonalArchetypesView({
                   {t('roster.plShort')} {model.character.header.powerLevel} · {summaryFor(model).totalSpent}{' '}
                   PP
                 </strong>
-                <button className="power-library-apply" disabled={!hydrated} onClick={() => create(model)}>
+                <button className="power-library-apply" disabled={!hydrated} onClick={() => create(packs.original(model))}>
                   <Plus size={16} />
                   {t('creation.create')}
                 </button>
@@ -287,7 +291,7 @@ export function PersonalArchetypesView({
             source={editing}
             exit={(id) => {
               edit(undefined);
-              if (id) focus(id, true);
+              if (id) {packs.personal();focus(id, true);}
               else show(detail);
             }}
           />

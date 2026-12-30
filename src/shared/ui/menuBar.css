@@ -505,3 +505,10 @@
     transform: none !important;
   }
 }
+
+/* Leave room for the character badge with five destinations. */
+@media (min-width: 1440px) and (max-width: 1730px) {
+ .menubar-btn > span,.menubar-tab-label--full { display:none; }
+ .menubar-tab-label--compact {display:inline}
+ .menubar-btn {min-width:38px;justify-content:center;padding:4px}
+}
