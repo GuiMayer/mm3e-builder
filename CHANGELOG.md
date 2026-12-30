@@ -10,6 +10,22 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.7] - 2026-12-30
+
+### Changed
+
+- Remove `Linked` from the addable Extras palette list and add search redirect cards for both `Linked` and `Alternate Effect` guiding users to the structural Linked Effects and Alternate Effects controls.
+- Display context-aware and range cost badges in `EffectPalette` (`+0/+1/rank`, `+1/+3/rank`, `−1/−2/rank`, `+1/+2/rank`, `−1/−2 flat`, `−1/−2 / 5 PP`).
+- Show the inline modifier note input on single applications for modifiers requiring player specification (`Feature`, `Quirk`, `Limited`, `Check Required`, `Resistible`, `Sense-Dependent`, `Noticeable`, `Side Effect`, `Unreliable`, `Variable Descriptor`, and their power-specific variants).
+- Centralize applied modifier and power-level modifier formatting in `modifierPresentation.ts` across character sheet pills, resource cards, price breakdowns, reference dialogs, PDF, and Excel exports (including `power.activation` in Excel).
+
+### Fixed
+
+- Align `affects_objects.costValue` with its +1/rank default and update symmetric `incompatibleWith` rules (remove erroneous `increased_range`/`diminished_range` conflict; add `extended_range`/`diminished_range`, `grab_based`/`increased_range`, and `subtle`/`noticeable`).
+- Correct RAW descriptions and option notes in `modifiers.json` (`Multiattack`, `Affects Corporeal`, `Area`, `Attack`, `Impervious`, `Contagious`, `Homing`, `Indirect`, `Innate`, `Penetrating`, `Check Required`, `Increased Action`, `Unreliable`, `Resistible`, `Alternate Effect`, `Insidious`, `Selective`, `Subtle`, `Split`) and `powers.json` (`Affliction` `Cumulative`, `Progressive`, `Instant Recovery`).
+- Convert scaled power-specific modifiers (`reduced_trait`, `luck_advantage`, `metamorph`, `improvised_weapon_move_object`, `rapid`) to `flat_ranked`, add official `maxRanks`/`repeatable` caps (`dimensional`, `subtle_mind_reading`, `burrowing.ranged`, `ranged_senses`, `concealment.area`, `limited`, `precise`, `innate`, `noticeable`, `incurable`), add defense subtypes to `affliction`/`nullify` `alternate_resistance`, and wire `side_effect_luck` to the `-1/-2/rank` `sideEffectAlways` toggle.
+- Stop PDF/HTML exports from leaking raw camelCase option keys and fix `PowerReferenceDialog` to show effective `-2/rank` for `Side Effect (Always)` while hiding `Ranks: 1` on unranked flat modifiers.
+
 ## [1.35.6] - 2026-12-30
 
 ### Changed

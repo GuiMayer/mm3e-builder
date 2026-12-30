@@ -29,8 +29,13 @@ import {
   calculateDefensesCost,
   calculateSkillsCost,
   calculateAdvantagesCost,
+  calcModifierCost,
   getPerRankModifierCost,
 } from '../shared/lib/mathEngine';
+import {
+  formatAppliedModifierBadge,
+  formatPowerLevelModifierBadge,
+} from '../shared/lib/modifierPresentation';
 import {
   calculateCharacterPointSummary,
   type CharacterPointSummary,
@@ -603,15 +608,33 @@ function buildPowersSheet(
       .join(' + ');
 
     // Handle field values if present (from effect options)
+    const pdfLabels = createPDFLabels(lang);
+    const localizedModifiers = localizePDFModifiers(gameData.modifierDefs, lang);
+    const localizedPowers = localizePDFPowers(gameData.powerDefs, lang);
     const fieldValuesText = power.components
       .filter(component => component.fieldValues && Object.keys(component.fieldValues).length)
-      .map(component => formatComponentDetails(component, localizePDFPowers(gameData.powerDefs, lang), localizePDFModifiers(gameData.modifierDefs, lang), createPDFLabels(lang)))
+      .map(component => formatComponentDetails(component, localizedPowers, localizedModifiers, pdfLabels, lang))
       .join('\n');
 
-    // Format power name with removable tags
+    // Format power name with activation and removable tags
     let powerName = power.name || '—';
-    if (power.removable === 'removable') powerName += ` (${labels.removable})`;
-    else if (power.removable === 'easily_removable') powerName += ` (${labels.easilyRemovable})`;
+    const powerTags: string[] = [];
+    if (power.activation === 'move' || power.activation === 'standard') {
+      const activationDef = localizedModifiers.find(def => def.id === 'activation');
+      powerTags.push(
+        formatPowerLevelModifierBadge(
+          'activation',
+          power.activation,
+          activationDef?.name ?? pdfLabels('Activation'),
+          pdfLabels
+        )
+      );
+    }
+    if (power.removable === 'removable') powerTags.push(labels.removable);
+    else if (power.removable === 'easily_removable') powerTags.push(labels.easilyRemovable);
+    if (powerTags.length > 0) {
+      powerName += ` (${powerTags.join(', ')})`;
+    }
 
     // Format notes with descriptors and field values
     let notes = power.notes || '';
@@ -903,8 +926,11 @@ export function buildCampaignSheet(wb: ExcelJS.Workbook, char: ICharacter, label
 // ── Helper: format modifier list as text ──
 
 function formatPowerModifiers(power: ICharacterPower, gameData: GameDataRefs, lang: string): string {
+  const pdfLabels = createPDFLabels(lang);
+  const localizedModifiers = localizePDFModifiers(gameData.modifierDefs, lang);
+  const localizedPowers = localizePDFPowers(gameData.powerDefs, lang);
   const modifiers = power.components.flatMap((component) => {
-    const effectDef = gameData.powerDefs.find(
+    const effectDef = localizedPowers.find(
       (definition) => definition.id === component.effectId
     );
     return component.modifiers.map((applied) => ({ applied, effectDef }));
@@ -913,20 +939,18 @@ function formatPowerModifiers(power: ICharacterPower, gameData: GameDataRefs, la
   return modifiers
     .map(({ applied, effectDef }) => {
       const def = effectDef
-        ? resolveModifierDefinition(applied, effectDef, gameData.modifierDefs).definition
+        ? resolveModifierDefinition(applied, effectDef, localizedModifiers).definition
         : undefined;
-      if (!def) return applied.modifierId;
-      const name = locName(def, lang);
+      const badge = formatAppliedModifierBadge(applied, def, lang, pdfLabels);
+      if (!def) return badge;
       const costValue = def.costType === 'per_rank'
         ? getPerRankModifierCost(applied, def, effectDef?.action)
-        : def.costValue;
+        : calcModifierCost(applied, def);
       const sign = costValue >= 0 ? '+' : '';
       const costStr = def.costType === 'per_rank'
-        ? `${sign}${costValue}/rank`
-        : `${sign}${costValue} flat`;
-      return applied.ranks > 1
-        ? `${name} ×${applied.ranks} (${costStr})`
-        : `${name} (${costStr})`;
+        ? `${sign}${costValue}/${pdfLabels('rank')}`
+        : `${sign}${costValue} ${pdfLabels('flat')}`;
+      return `${badge} (${costStr})`;
     })
     .join(', ');
 }

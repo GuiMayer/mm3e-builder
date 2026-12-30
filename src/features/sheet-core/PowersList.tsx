@@ -19,6 +19,8 @@ import { useTranslation } from 'react-i18next';
 import { useAppDialog } from '../../shared/ui/appDialogContext';
 import { buildPowerReferences, localizeReference } from './powerReference';
 import { PowerReferenceDialog, type PowerReferenceTarget } from './PowerReferenceDialog';
+import { createPDFLabels } from '../../services/pdf/pdfMessages';
+import { formatAppliedModifierBadge, formatPowerLevelModifierBadge } from '../../shared/lib/modifierPresentation';
 
 const PowerBuilderOverlay = lazy(() =>
   import('../power-builder/PowerBuilderOverlay').then((module) => ({ default: module.PowerBuilderOverlay }))
@@ -84,6 +86,7 @@ export function PowersList() {
   }
 
   const { powersCost: totalPowersCost, powerPricing } = useCalculatedPP();
+  const modifierLabels = createPDFLabels(i18n.language);
 
   return (
     <section data-audit="powers" className="panel">
@@ -134,13 +137,14 @@ export function PowersList() {
 
               {(appliedModifiers.length > 0 || powerModifierIds.length > 0) && <div className="power-card-mods">
                 {appliedModifiers.map(({ modifier, effectName, componentId }, index) => <Tooltip key={`${componentId}-${index}`} content={effectName + '\n' + (modifier.definition?.description || t('rulesInfo.missing')) + '\n\n' + t('rulesInfo.clickForDetails')}>
-                  <button type="button" className="power-mod-tag power-reference-button" aria-haspopup="dialog" onClick={() => setReferenceTarget({ kind: 'modifier', reference: modifier, effectName })}>{modifier.definition?.name ?? modifier.applied.modifierId}</button>
+                  <button type="button" className="power-mod-tag power-reference-button" aria-haspopup="dialog" onClick={() => setReferenceTarget({ kind: 'modifier', reference: modifier, effectName })}>{formatAppliedModifierBadge(modifier.applied, modifier.definition, i18n.language, modifierLabels)}</button>
                 </Tooltip>)}
                 {powerModifierIds.map(id => {
                   const raw = modifierDefs.find(definition => definition.id === id);
                   const definition = raw && localizeReference(raw, i18n.language);
+                  const value = id === 'activation' ? power.activation! : power.removable!;
                   return <Tooltip key={id} content={(definition?.description || t('rulesInfo.missing')) + '\n\n' + t('rulesInfo.clickForDetails')}>
-                    <button type="button" className="power-mod-tag power-reference-button" aria-haspopup="dialog" onClick={() => setReferenceTarget({ kind: 'modifier', reference: { definition, source: 'generic', applied: { modifierId: id, ranks: 1, options: { subtypeId: id === 'activation' ? power.activation! : power.removable! } } } })}>{definition?.name ?? id}</button>
+                    <button type="button" className="power-mod-tag power-reference-button" aria-haspopup="dialog" onClick={() => setReferenceTarget({ kind: 'modifier', reference: { definition, source: 'generic', applied: { modifierId: id, ranks: 1, options: { subtypeId: value } } } })}>{formatPowerLevelModifierBadge(id as 'activation' | 'removable', value, definition?.name ?? id, modifierLabels)}</button>
                   </Tooltip>;
                 })}
               </div>}

@@ -9,6 +9,7 @@ import {
 } from '../../../shared/lib/mathEngine';
 import { getAffectedRanks } from '../../../shared/lib/componentRanks';
 import { NumberInput } from '../../../shared/ui/NumberInput';
+import { modifierNeedsNote } from '../../../shared/lib/modifierPresentation';
 import { useValidationRules } from '../../../shared/hooks/useValidationRules';
 
 interface ModifierParameterControlsProps {
@@ -101,7 +102,7 @@ export function ModifierParameterControls({
         )}
       </div>
 
-      {(applicationNumber !== undefined || applied.options?.note !== undefined) && (
+      {(applicationNumber !== undefined || applied.options?.note !== undefined || modifierNeedsNote(definition.id)) && (
         <input
           className="applied-mod-instance-note"
           value={typeof applied.options?.note === 'string' ? applied.options.note : ''}

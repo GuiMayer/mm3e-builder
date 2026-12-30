@@ -24,16 +24,16 @@
         "category":  "extra",
         "costType":  "flat_ranked",
         "costValue":  1,
-        "description":  "An insubstantial effect can affect corporeal targets.",
-        "longDescription":  "This modifier allows an effect that only works on insubstantial targets (or an Insubstantial character\u0027s effects) to also affect corporeal (solid) targets. Rank 1: half effect on corporeal targets. Rank 2: full effect.",
+        "description":  "An incorporeal being can use an effect on corporeal targets up to this extra's rank.",
+        "longDescription":  "Lets a character with Insubstantial 4 (incorporeal) use an effect on the corporeal world. The effect's rank against corporeal targets equals the Affects Corporeal rank, up to the effect's full rank. Flat 1 PP per rank. Characters with Insubstantial 1–3 do not need this extra for their effects to work on the physical world, though they can apply it to Strength.",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Afeta Corpóreos",
-                                   "description":  "Efeito insubstancial pode afetar alvos corpóreos.",
-                                   "longDescription":  "Permite que um efeito que só funciona em alvos insubstanciais também afete alvos corpóreos. Rank 1: metade do efeito. Rank 2: efeito completo."
+                                   "description":  "Um ser incorpóreo pode usar o efeito em alvos corpóreos até o rank deste extra.",
+                                   "longDescription":  "Permite que um personagem com Insubstancial 4 (incorpóreo) use um efeito no mundo corpóreo. O rank contra alvos corpóreos é igual ao rank de Afeta Corpóreos, até o rank total do efeito. Custo fixo: 1 pp por rank. Personagens com Insubstancial 1–3 não precisam deste extra para seus efeitos funcionarem no mundo físico, mas podem aplicá-lo à Força."
                                }
                  }
     },
@@ -62,7 +62,7 @@
         "name":  "Affects Objects",
         "category":  "extra",
         "costType":  "per_rank",
-        "costValue":  0,
+        "costValue":  1,
         "description":  "Effect works on objects as well as (or instead of) people.",
         "longDescription":  "A +0 modifier if the effect works only on objects. A +1 per rank modifier if it works on both living beings and objects. For example, Weaken can affect only objects to corrode metal.",
         "incompatibleWith":  [
@@ -101,16 +101,16 @@
         "category":  "extra",
         "costType":  "flat",
         "costValue":  1,
-        "description":  "Add an alternate version of the effect to a power array. +2 if Dynamic.",
-        "longDescription":  "One additional effect can be substituted for the main effect. The total cost of the array is the most expensive effect plus 1 per alternate (2 if Dynamic). Only one effect can be active at a time (or two simultaneously if both are Dynamic).",
+        "description":  "Add an alternate effect to a power array (1 PP static, 2 PP Dynamic; +1 PP to make base Dynamic).",
+        "longDescription":  "Substitutes one effect for another within an array. Each Alternate Effect can cost no more PP than the primary effect (excluding the Alternate Effect modifier cost). Static alternates are mutually exclusive; switching is a free action once per turn. Dynamic Alternate Effects (2 PP each) can share points and operate simultaneously at reduced effectiveness; making the base effect Dynamic costs +1 PP.",
         "incompatibleWith":  [
                                  "permanent_flaw"
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Efeito Alternativo",
-                                   "description":  "Adiciona uma versão alternativa do efeito à matriz. +2 se Dinâmico.",
-                                   "longDescription":  "Um efeito adicional pode ser substituído pelo principal. O custo total é o efeito mais caro + 1 por alternativo (2 se Dinâmico). Apenas um ativo por vez."
+                                   "description":  "Adiciona um efeito alternativo à matriz (1 pp estático, 2 pp Dinâmico; +1 pp para base Dinâmica).",
+                                   "longDescription":  "Substitui um efeito por outro dentro de uma matriz. Cada Efeito Alternativo não pode custar mais pp que o efeito principal (excluindo o custo do modificador Efeito Alternativo). Alternativos estáticos são mutuamente exclusivos; trocar é ação livre uma vez por turno. Efeitos Alternativos Dinâmicos (2 pp cada) compartilham pontos e operam simultaneamente com eficácia reduzida; tornar o efeito base Dinâmico custa +1 pp."
                                }
                  }
     },
@@ -162,36 +162,36 @@
         "costType":  "per_rank",
         "costValue":  1,
         "maxRanks":  20,
-        "description":  "The effect covers an area. Choose shape; targets resist with Dodge.",
-        "longDescription":  "The effect covers an area rather than a single target. Targets in the area make a Dodge resistance check (DC 10 + rank) to avoid half effect (or no effect on success, GM\u0027s choice). Choose a shape: Burst (sphere), Cloud (lingering), Cone, Cylinder, Line, Perception (affects all perceiving targets), or Shapeable.",
+        "description":  "The effect covers an area. Standard shapes: Dodge halves rank (min 1). Perception: Dodge negates.",
+        "longDescription":  "The effect covers an area rather than a single target. No attack check is needed. Targets in standard area shapes make a Dodge resistance check (DC 10 + effect rank) to reduce the effect to half rank (rounded down, minimum 1). Perception Area instead affects anyone able to perceive the target point with a chosen sense; Dodge negates it completely (no effect), and it includes the Sense-Dependent flaw (+1/rank, or +2/rank if the effect is already Sense-Dependent). Each +1/rank increases the area's distance rank by 1.",
         "options":  [
                         {
                             "label":  "Burst",
-                            "notes":  "30-ft radius sphere at rank 1"
+                            "notes":  "30-ft radius sphere (distance rank 0); hemisphere on level surfaces"
                         },
                         {
                             "label":  "Cloud",
-                            "notes":  "Lingers for 1 round after use"
+                            "notes":  "15-ft radius sphere (distance rank -1); lingers 1 round after duration expires"
                         },
                         {
                             "label":  "Cone",
-                            "notes":  "60-ft cone from you"
+                            "notes":  "60-ft length, width, and height (distance rank 1); half height on level surfaces"
                         },
                         {
                             "label":  "Cylinder",
-                            "notes":  "Radius + height = rank"
+                            "notes":  "30-ft radius and height (distance rank 0)"
                         },
                         {
                             "label":  "Line",
-                            "notes":  "5-ft wide, length = rank"
+                            "notes":  "6-ft wide x 30-ft long (distance ranks -2 and 0); width increased separately"
                         },
                         {
                             "label":  "Perception",
-                            "notes":  "Affects all who perceive the effect"
+                            "notes":  "Affects those perceiving target point with chosen sense; Dodge negates. Includes Sense-Dependent (+2/rank if already Sense-Dependent)"
                         },
                         {
                             "label":  "Shapeable",
-                            "notes":  "Any shape, volume rank = effect rank"
+                            "notes":  "30 cu ft contiguous volume (volume rank 5); average human needs 4 cu ft (rank 2)"
                         }
                     ],
         "incompatibleWith":  [
@@ -200,36 +200,36 @@
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Área",
-                                   "description":  "O efeito cobre uma área. Escolha o formato; alvos resistem com Esquiva.",
-                                   "longDescription":  "O efeito cobre uma área em vez de um único alvo. Alvos na área fazem teste de Esquiva (CD 10 + rank) para evitar metade do efeito. Escolha o formato: Explosão, Nuvem, Cone, Cilindro, Linha, Percepção ou Configurável.",
+                                   "description":  "O efeito cobre uma área. Formatos padrão: Esquiva reduz rank à metade (mín. 1). Percepção: Esquiva anula.",
+                                   "longDescription":  "O efeito cobre uma área em vez de um único alvo, sem necessidade de teste de ataque. Alvos em formatos padrão fazem teste de resistência de Esquiva (CD 10 + rank do efeito) para reduzir o efeito à metade do rank (arredondado para baixo, mínimo 1). Área de Percepção afeta quem puder perceber o ponto-alvo com o sentido escolhido; Esquiva anula totalmente (sem efeito) e já inclui a falha Dependente de Sentido (+1/rank, ou +2/rank se o efeito já for Dependente de Sentido). Cada +1/rank aumenta o rank de distância da área em 1.",
                                    "options":  [
                                                    {
                                                        "label":  "Explosão",
-                                                       "notes":  "Esfera de 9m de raio no rank 1"
+                                                       "notes":  "Esfera de 9m de raio (rank de distância 0); hemisfério em superfícies planas"
                                                    },
                                                    {
                                                        "label":  "Nuvem",
-                                                       "notes":  "Persiste por 1 rodada após o uso"
+                                                       "notes":  "Esfera de 4,5m de raio (rank de distância -1); persiste por 1 rodada após o fim da duração"
                                                    },
                                                    {
                                                        "label":  "Cone",
-                                                       "notes":  "Cone de 18m a partir de você"
+                                                       "notes":  "18m de comprimento, largura e altura (rank de distância 1); metade da altura em superfícies planas"
                                                    },
                                                    {
                                                        "label":  "Cilindro",
-                                                       "notes":  "Raio + altura = rank"
+                                                       "notes":  "9m de raio e altura (rank de distância 0)"
                                                    },
                                                    {
                                                        "label":  "Linha",
-                                                       "notes":  "1,5m de largura, comprimento = rank"
+                                                       "notes":  "1,8m de largura × 9m de comprimento (ranks de distância -2 e 0); largura aumentada separadamente"
                                                    },
                                                    {
                                                        "label":  "Percepção",
-                                                       "notes":  "Afeta todos que percebem o efeito"
+                                                       "notes":  "Afeta quem perceber o ponto-alvo com o sentido escolhido; Esquiva anula. Inclui Dependente de Sentido (+2/rank se já for Dependente de Sentido)"
                                                    },
                                                    {
                                                        "label":  "Configurável",
-                                                       "notes":  "Qualquer formato, volume = rank do efeito"
+                                                       "notes":  "Volume contíguo de 30 pés³ (rank de volume 5); humano médio ocupa 4 pés³ (rank 2)"
                                                    }
                                                ]
                                }
@@ -241,16 +241,16 @@
         "category":  "extra",
         "costType":  "per_rank",
         "costValue":  0,
-        "description":  "Converts a non-attack effect into an attack requiring an attack check.",
-        "longDescription":  "This modifier turns a personal or area effect into one requiring an attack check, allowing it to be combined with other attack effects. Cost is +0/rank since it also adds a chance of missing.",
+        "description":  "Converts a personal-range effect into a close attack against others (stops working on you).",
+        "longDescription":  "Applies only to personal-range effects. The effect becomes close range, requires a standard action and an attack check, and no longer works on you. It affects 1 creature of any size or 50 lbs. of inanimate mass. Targets get a resistance check (typically Dodge or Will) that negates the effect on success. You must define reasonably common circumstances that negate the Attack effect entirely.",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Ataque",
-                                   "description":  "Converte efeito não-ataque em ataque que exige teste de ataque.",
-                                   "longDescription":  "Transforma um efeito pessoal ou de área em um que exige teste de ataque. Custo +0/rank pois também adiciona chance de falha."
+                                   "description":  "Converte um efeito pessoal em ataque de perto contra outros (deixa de funcionar em você).",
+                                   "longDescription":  "Aplica-se apenas a efeitos de alcance pessoal. O efeito passa a ter alcance perto, exige ação padrão e teste de ataque, e não funciona mais em você. Afeta 1 criatura de qualquer tamanho ou 25 kg (50 lbs) de massa inanimada. O alvo faz teste de resistência (geralmente Esquiva ou Vontade) que anula o efeito em sucesso. É obrigatório definir circunstâncias razoavelmente comuns que anulem o ataque."
                                }
                  }
     },
@@ -260,16 +260,16 @@
         "category":  "extra",
         "costType":  "per_rank",
         "costValue":  1,
-        "description":  "Effect spreads from initial targets to others they contact.",
-        "longDescription":  "Anyone who comes into contact with a Contagious effect\u0027s subject also becomes affected. The DC of the original effect applies to the secondary targets. Instant effects only spread once; sustained effects may continue to spread each round at GM discretion.",
+        "description":  "Effect spreads from targets to others they contact; new targets also become contagious.",
+        "longDescription":  "Contagious effects work on both the target and anyone coming into contact with the target. New targets resist the effect normally and also become contagious. The effect lingers until all traces of it are eliminated or its duration expires.",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Contagioso",
-                                   "description":  "O efeito se espalha dos alvos iniciais para outros que entrem em contato.",
-                                   "longDescription":  "Quem entrar em contato com o alvo de um efeito Contagioso também é afetado. CD igual ao efeito original. Efeitos instantâneos se espalham uma vez; efeitos sustentados podem continuar se espalhando."
+                                   "description":  "O efeito se espalha dos alvos para quem entrar em contato; novos alvos também se tornam contagiosos.",
+                                   "longDescription":  "Efeitos Contagiosos agem tanto no alvo quanto em quem entrar em contato com ele. Novos alvos resistem normalmente e também se tornam contagiosos. O efeito persiste até que todos os vestígios sejam eliminados ou sua duração expire."
                                }
                  }
     },
@@ -302,7 +302,7 @@
         "description":  "Each rank doubles the effect\u0027s short, medium, and long ranges.",
         "longDescription":  "Each rank of Extended Range doubles the effect\u0027s range increments. So a Ranged effect normally has short/medium/long ranges of (rank×25 ft)/(rank×50 ft)/(rank×100 ft). With Extended Range 1, these become double. Extended Range 2 doubles again, etc.",
         "incompatibleWith":  [
-
+                                 "diminished_range"
                              ],
         "i18n":  {
                      "pt-BR":  {
@@ -337,16 +337,16 @@
         "category":  "extra",
         "costType":  "flat_ranked",
         "costValue":  1,
-        "description":  "If the attack misses, it gets additional attack chances (1 per rank).",
-        "longDescription":  "If a Homing attack misses, it makes additional attack checks at the end of subsequent rounds, one per rank of this modifier, until it either hits or exhausts all attempts. The target can evade using their action on subsequent rounds.",
+        "description":  "Ranged attack retries at the start of your next turn if it misses (1 retry per rank).",
+        "longDescription":  "Applies to ranged effects. If an attack check misses, it attempts to hit again at the start of your next turn (free action to maintain; 1 check per round), up to 1 additional attempt per Homing rank. It tracks using the original attack's accurate sense; lock is lost if it misses due to concealment against that sense, is countered before hitting, or hits a different target.",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Teleguiado",
-                                   "description":  "Se o ataque errar, tem tentativas adicionais de ataque (1 por rank).",
-                                   "longDescription":  "Se um ataque Teleguiado errar, faz testes de ataque adicionais no final de rodadas subsequentes, um por rank deste modificador, até acertar ou esgotar as tentativas."
+                                   "description":  "Ataque à distância tenta novamente no início do seu próximo turno se errar (1 tentativa por rank).",
+                                   "longDescription":  "Aplica-se a efeitos à distância. Se o teste de ataque errar, tenta acertar novamente no início do seu próximo turno (ação livre para manter; 1 teste por rodada), até 1 tentativa adicional por rank de Teleguiado. Rastreia usando o mesmo sentido preciso do ataque original; perde a trava se errar por camuflagem contra esse sentido, for anulado antes de acertar ou atingir outro alvo."
                                }
                  }
     },
@@ -356,16 +356,16 @@
         "category":  "extra",
         "costType":  "per_rank",
         "costValue":  1,
-        "description":  "Defense ignores effects with resistance DC less than half this rank.",
-        "longDescription":  "When applied to a defense (usually Toughness via Protection), attacks with a resistance DC less than half the Impervious rank (rounded up) are automatically ignored—no resistance check needed. Penetrating modifier bypasses Impervious.",
+        "description":  "Defense ignores effects with resistance difficulty modifier <= half Impervious rank (rounded up).",
+        "longDescription":  "Any effect with a resistance difficulty modifier (effect rank) equal to or less than half the Impervious rank (rounded up) has no effect—for example, Impervious Toughness 9 ignores Damage rank 5 or less. Penetrating effects can overcome Impervious Resistance.",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Impenetrável",
-                                   "description":  "A defesa ignora efeitos com CD de resistência menor que metade deste rank.",
-                                   "longDescription":  "Aplicado a uma defesa (normalmente Resistência via Proteção), ataques com CD menor que metade do rank Impenetrável são ignorados automaticamente. O modificador Penetrante anula Impenetrável."
+                                   "description":  "A defesa ignora efeitos com modificador de dificuldade de resistência <= metade do rank (arred. para cima).",
+                                   "longDescription":  "Qualquer efeito com modificador de dificuldade de resistência (rank do efeito) igual ou menor que metade do rank Impenetrável (arredondado para cima) não tem efeito — ex.: Resistência Impenetrável 9 ignora Dano de rank 5 ou menos. Efeitos Penetrantes podem superar Impenetrável."
                                }
                  }
     },
@@ -423,7 +423,7 @@
         "longDescription":  "Each rank of Increased Range moves the effect\u0027s range up one step: close→ranged→perception. Cost is +1/rank of the power for each step.",
         "incompatibleWith":  [
                                  "reduced_range",
-                                 "diminished_range"
+                                 "grab_based"
                              ],
         "i18n":  {
                      "pt-BR":  {
@@ -460,16 +460,16 @@
         "costType":  "flat_ranked",
         "costValue":  1,
         "maxRanks":  4,
-        "description":  "Attack can originate from directions other than from you.",
-        "longDescription":  "Rank 1: fixed point away from you, directed away. Rank 2: any point OR fixed point any direction. Rank 3: any point fixed direction OR fixed point any direction. Rank 4: any point, any direction. Only applies to ranged effects.",
+        "description":  "Ranged attack can originate from a point other than you (ranks 1–4).",
+        "longDescription":  "Applies to ranged effects, ignoring cover between you and the target (not between the origin and target). Rank 1: fixed point away from you. Rank 2: any point away from you, or a fixed point in a fixed direction (not away from you). Rank 3: any point in a fixed direction (not away from you), or a fixed point in any direction. Rank 4: any point and any direction, including toward you.",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Indireto",
-                                   "description":  "O ataque pode originar de direções diferentes de você.",
-                                   "longDescription":  "Rank 1: ponto fixo longe de você. Rank 2: qualquer ponto OU ponto fixo. Rank 3: qualquer ponto direção fixa OU ponto fixo qualquer direção. Rank 4: qualquer ponto, qualquer direção. Apenas para efeitos à distância."
+                                   "description":  "Ataque à distância pode se originar de um ponto diferente de você (ranks 1–4).",
+                                   "longDescription":  "Aplica-se a efeitos à distância, ignorando cobertura entre você e o alvo (mas não entre a origem e o alvo). Rank 1: ponto fixo longe de você. Rank 2: qualquer ponto longe de você, ou ponto fixo em direção fixa (não para longe de você). Rank 3: qualquer ponto em direção fixa (não para longe de você), ou ponto fixo em qualquer direção. Rank 4: qualquer ponto e qualquer direção, inclusive na sua direção."
                                }
                  }
     },
@@ -480,16 +480,16 @@
         "costType":  "flat",
         "costValue":  1,
         "maxRanks":  1,
-        "description":  "Effect cannot be detected or countered as a power (it\u0027s natural).",
-        "longDescription":  "An Innate effect is treated as a natural trait rather than a power for purposes of Nullify, power detection, and similar effects. It cannot be nullified, detected as a power, or analyzed as such.",
+        "description":  "Essential/inborn trait that is unaffected by Nullify.",
+        "longDescription":  "An Innate effect is a truly inborn or essential part of the character's nature (such as an elephant's size or a ghost's incorporeality) and is unaffected by Nullify. If the trait is not normal to the character's species or type, it probably is not Innate.",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Inato",
-                                   "description":  "O efeito não pode ser detectado ou anulado como poder (é natural).",
-                                   "longDescription":  "Um efeito Inato é tratado como traço natural e não como poder para fins de Anulação e detecção de poderes."
+                                   "description":  "Traço essencial/inato que não é afetado por Anular.",
+                                   "longDescription":  "Um efeito Inato é uma parte verdadeiramente inata ou essencial da natureza do personagem (como o tamanho de um elefante ou a incorporeidade de um fantasma) e não é afetado por Anular. Se o traço não for normal para a espécie ou tipo do personagem, provavelmente não é Inato."
                                }
                  }
     },
@@ -500,16 +500,16 @@
         "costType":  "flat",
         "costValue":  1,
         "maxRanks":  1,
-        "description":  "The target is unaware the effect is working on them.",
-        "longDescription":  "The target of an Insidious effect doesn\u0027t realize the effect is working. They aren\u0027t told the resistance check result and may not notice any changes. They can still attempt to detect it with Insight checks.",
+        "description":  "The result of the effect is harder to detect (not the effect itself).",
+        "longDescription":  "Insidious hides the result of an effect rather than the effect itself (use Subtle to hide the effect). Detectable by a DC 20 skill check (usually Perception, or Expertise, Insight, or Treatment) or by a particular unusual sense (e.g., Magical Awareness).",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Insidioso",
-                                   "description":  "O alvo não sabe que o efeito está agindo sobre ele.",
-                                   "longDescription":  "O alvo de um efeito Insidioso não percebe que o efeito está funcionando. Não é informado sobre o resultado do teste de resistência."
+                                   "description":  "O resultado do efeito é mais difícil de detectar (não o efeito em si).",
+                                   "longDescription":  "Insidioso oculta o resultado do efeito, não o efeito em si (use Sutil para ocultar o efeito). Detectável com teste de perícia CD 20 (normalmente Percepção, ou Especialidade, Intuição ou Tratamento) ou por um sentido incomum apropriado (ex.: Percepção Mágica)."
                                }
                  }
     },
@@ -539,16 +539,16 @@
         "category":  "extra",
         "costType":  "per_rank",
         "costValue":  1,
-        "description":  "Lets you attack multiple targets in one action.",
-        "longDescription":  "You can attack multiple targets simultaneously. Make one attack check; compare it against each target\u0027s defense. You can affect up to (1 + effect rank) targets (GM\u0027s discretion on spread). You take a cumulative –2 penalty per additional target beyond the first.",
+        "description":  "Hit a single target harder, hit multiple targets, or lay down a covering attack.",
+        "longDescription":  "Three modes (standard action): Single Target (+2 DC for 2 degrees of success, +5 DC for 3+ degrees; does not count against PL limits, still subject to Impervious before the DC increase). Multiple Targets (one attack check per target in an arc, with a penalty equal to the total number of targets). Covering Attack (grant an ally cover against foes in sight and range; foes ignoring cover are automatically attacked).",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Ataque Múltiplo",
-                                   "description":  "Permite atacar múltiplos alvos em uma ação.",
-                                   "longDescription":  "Você pode atacar múltiplos alvos simultaneamente. Um teste de ataque é comparado à defesa de cada alvo. Penalidade cumulativa de -2 por alvo adicional além do primeiro."
+                                   "description":  "Atinge um alvo com mais força, vários alvos ou faz ataque de cobertura.",
+                                   "longDescription":  "Três modos (ação padrão): Alvo Único (+2 na CD com 2 graus de sucesso, +5 com 3+ graus; não conta no limite de NP, mas ainda sujeito a Impenetrável antes do bônus na CD). Múltiplos Alvos (um teste de ataque por alvo em um arco, com penalidade igual ao número total de alvos). Ataque de Cobertura (concede cobertura a um aliado contra inimigos visíveis no alcance; inimigos que ignorarem a cobertura são atacados automaticamente)."
                                }
                  }
     },
@@ -558,16 +558,16 @@
         "category":  "extra",
         "costType":  "flat_ranked",
         "costValue":  1,
-        "description":  "Bypasses Impervious Toughness up to this modifier\u0027s rank.",
-        "longDescription":  "A Penetrating attack bypasses Impervious Toughness up to the rank of this modifier. If your Penetrating rank equals or exceeds the target\u0027s Impervious rank, the attack is not ignored. Cost is 1 flat point per rank of the modifier (not per rank of the power).",
+        "description":  "Overcomes Impervious Resistance: target resists rank equal to Penetrating rank (up to effect rank).",
+        "longDescription":  "Overcomes Impervious Resistance to a degree: the target must make a resistance check against an effect rank equal to your Penetrating rank (e.g., a rank 4, Penetrating 2 effect forces a target with Impervious 9 to resist rank 2). You cannot have a Penetrating rank greater than your effect rank. Flat 1 PP per rank.",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Penetrante",
-                                   "description":  "Ignora Resistência Impenetrável até o rank deste modificador.",
-                                   "longDescription":  "Um ataque Penetrante ignora Resistência Impenetrável até o rank deste modificador. Custo: 1 ponto fixo por rank do modificador (não do poder)."
+                                   "description":  "Supera Resistência Impenetrável: o alvo resiste a um rank igual ao rank Penetrante (até o rank do efeito).",
+                                   "longDescription":  "Supera Resistência Impenetrável parcialmente: o alvo deve fazer teste de resistência contra um rank de efeito igual ao rank de Penetrante (ex.: efeito rank 4 com Penetrante 2 força um alvo com Impenetrável 9 a resistir rank 2). O rank de Penetrante não pode exceder o rank do efeito. Custo fixo: 1 pp por rank."
                                }
                  }
     },
@@ -693,16 +693,16 @@
         "category":  "extra",
         "costType":  "per_rank",
         "costValue":  1,
-        "description":  "You choose which targets in an area are affected.",
-        "longDescription":  "A Selective effect allows you to exclude targets from an area effect. You must be able to accurately perceive a target to decide whether to affect it. Most useful combined with the Area extra.",
+        "description":  "Choose which targets are affected by a resistible effect (e.g., Area or Reaction).",
+        "longDescription":  "Allows you to decide who is and is not affected by any resistible effect (most useful for Area or Reaction effects). You must accurately perceive a target to exclude it. For selectivity with non-resistible effects, use Precise.",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Seletivo",
-                                   "description":  "Você escolhe quais alvos na área são afetados.",
-                                   "longDescription":  "Um efeito Seletivo permite excluir alvos de um efeito de área. Você deve perceber com precisão o alvo para decidir. Mais útil combinado com o extra Área."
+                                   "description":  "Escolhe quais alvos são afetados por um efeito resistível (ex.: Área ou Reação).",
+                                   "longDescription":  "Permite decidir quem é ou não afetado por qualquer efeito resistível (mais útil em efeitos de Área ou Reação). Você precisa perceber com precisão o alvo para excluí-lo. Para seletividade em efeitos não resistíveis, use Preciso."
                                }
                  }
     },
@@ -731,16 +731,16 @@
         "category":  "extra",
         "costType":  "flat_ranked",
         "costValue":  1,
-        "description":  "Split the effect between multiple targets; each rank adds one more target.",
-        "longDescription":  "The effect can be split between two targets (one additional target per rank beyond the first). You choose how many ranks to apply to each target up to the total. Make one attack check and compare against each target\u0027s defense.",
+        "description":  "Split a resistible effect between 2 targets at rank 1 (+1 target per additional rank).",
+        "longDescription":  "A resistible single-target effect can split between 2 targets at rank 1 (each additional rank adds 1 more target: 3 at rank 2, 4 at rank 3, etc.). Distribute ranks as desired, with a minimum of 1 rank per target and max 1 split per target; maximum Split rank equals the effect's rank. Make one attack check and compare against each target.",
         "incompatibleWith":  [
 
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Dividir",
-                                   "description":  "Divide o efeito entre múltiplos alvos; cada rank adiciona mais um alvo.",
-                                   "longDescription":  "O efeito pode ser dividido entre alvos (um alvo adicional por rank). Você escolhe quantos ranks aplicar a cada alvo. Um único teste de ataque comparado à defesa de cada alvo."
+                                   "description":  "Divide um efeito resistível entre 2 alvos no rank 1 (+1 alvo por rank adicional).",
+                                   "longDescription":  "Um efeito resistível de alvo único pode se dividir entre 2 alvos no rank 1 (cada rank adicional adiciona 1 alvo: 3 no rank 2, 4 no rank 3 etc.). Distribua os ranks como desejar, mínimo de 1 rank por alvo e máximo de 1 divisão por alvo; rank máximo de Dividir é igual ao rank do efeito. Um único teste de ataque comparado a cada alvo."
                                }
                  }
     },
@@ -752,15 +752,15 @@
         "costValue":  1,
         "maxRanks":  2,
         "description":  "Rank 1: hard to notice (DC 20 Perception). Rank 2: completely undetectable.",
-        "longDescription":  "Rank 1: The effect is difficult to notice; a DC 20 Perception check is required, or only detectable by exotic senses. Rank 2: The effect is completely undetectable by any normal means.",
+        "longDescription":  "Rank 1: The effect is difficult to notice; a DC 20 Perception check is required, or only detectable by exotic senses. Rank 2: The effect is completely undetectable.",
         "incompatibleWith":  [
-
+                                 "noticeable"
                              ],
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Sutil",
                                    "description":  "Rank 1: difícil de notar (CD 20 Percepção). Rank 2: completamente indetectável.",
-                                   "longDescription":  "Rank 1: Efeito difícil de notar; CD 20 em Percepção. Rank 2: completamente indetectável por meios normais."
+                                   "longDescription":  "Rank 1: Efeito difícil de notar; CD 20 em Percepção, ou detectável apenas por sentidos exóticos. Rank 2: completamente indetectável."
                                }
                  }
     },
@@ -848,7 +848,7 @@
         "category":  "flaw",
         "costType":  "flat_ranked",
         "costValue":  -1,
-        "description":  "Must succeed on a skill check (DC 10 + ranks) to use the effect.",
+        "description":  "Must succeed on a check (DC 10, +1 per additional rank) to use the effect.",
         "longDescription":  "Using the effect requires a successful check (usually a skill). Base DC is 10, +1 per additional rank in Check Required. Success grants 1 rank of the effect per point exceeding DC. Natural 1 always fails. The check is part of the action to use the effect.",
         "incompatibleWith":  [
 
@@ -856,7 +856,7 @@
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Teste Necessário",
-                                   "description":  "Deve ter sucesso num teste (CD 10 + ranks) para usar o efeito.",
+                                   "description":  "Deve ter sucesso num teste (CD 10, +1 por rank adicional) para usar o efeito.",
                                    "longDescription":  "Usar o efeito requer um teste bem-sucedido (geralmente perícia). CD base 10, +1 por rank adicional. Sucesso concede 1 rank por ponto acima da CD. 1 natural sempre falha."
                                }
                  }
@@ -890,7 +890,7 @@
         "description":  "Each rank reduces the effect\u0027s short, medium, and long ranges.",
         "longDescription":  "Each rank reduces the range multipliers. Rank 1: short×10ft, medium×25ft, long×50ft. Rank 2: ×5/×10/×25. Rank 3 (max): ×2/×5/×10. Maximum 3 ranks.",
         "incompatibleWith":  [
-                                 "increased_range"
+                                 "extended_range"
                              ],
         "i18n":  {
                      "pt-BR":  {
@@ -966,7 +966,7 @@
         "description":  "Must successfully grab target before using this effect.",
         "longDescription":  "The effect requires you to first successfully grab the target. If the grab succeeds, the effect occurs automatically as a reaction. Most useful for close-range effects. If the effect\u0027s default range is not close, apply the Close modifier as well.",
         "incompatibleWith":  [
-
+                                 "increased_range"
                              ],
         "i18n":  {
                      "pt-BR":  {
@@ -1003,7 +1003,7 @@
         "costValue":  -1,
         "maxRanks":  3,
         "description":  "Using the effect requires a longer action than normal (-1/rank per step up).",
-        "longDescription":  "Each step up in action type (free→move→standard→full round) is -1/rank. For example, changing a free action effect to a standard action is -2/rank (-1 for move, -1 more for standard). Full round is -3/rank from free.",
+        "longDescription":  "Each step up in action type (reaction → free → move → standard) is -1/rank. For example, changing a free action effect to a standard action is -2/rank (-1 for move, -1 more for standard). Changing reaction to standard is -3/rank.",
         "incompatibleWith":  [
 
                              ],
@@ -1011,7 +1011,7 @@
                      "pt-BR":  {
                                    "name":  "Ação Aumentada",
                                    "description":  "Usar o efeito exige uma ação mais longa que o normal (-1/rank por passo).",
-                                   "longDescription":  "Cada passo de aumento na ação (livre→movimento→padrão→rodada completa) custa -1/rank. Mudar de livre para padrão = -2/rank."
+                                   "longDescription":  "Cada passo de aumento na ação (reação → livre → movimento → padrão) custa -1/rank. Mudar de livre para padrão = -2/rank; de reação para padrão = -3/rank."
                                }
                  }
     },
@@ -1045,7 +1045,7 @@
         "description":  "A continuous/permanent effect has a noticeable physical manifestation.",
         "longDescription":  "A continuous or permanent effect with this flaw is obviously noticeable in some way. Examples: armored plates for a Protection effect, glowing eyes for a Senses effect. Others can immediately tell the character has some form of power.",
         "incompatibleWith":  [
-
+                                 "subtle"
                              ],
         "i18n":  {
                      "pt-BR":  {
@@ -1156,7 +1156,7 @@
         "category":  "flaw",
         "costType":  "per_rank",
         "costValue":  -1,
-        "description":  "Adds an additional resistance check to an effect that doesn\u0027t normally have one.",
+        "description":  "Adds a resistance check (or a second check if already resistible).",
         "longDescription":  "When applied to a personal or environmental effect, this gives targets a resistance check to avoid the effect. When applied to an effect that already allows resistance, it adds a second check—targets use the better result.",
         "incompatibleWith":  [
 
@@ -1164,7 +1164,7 @@
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Resistível",
-                                   "description":  "Adiciona um teste de resistência extra a um efeito que normalmente não tem.",
+                                   "description":  "Adiciona um teste de resistência (ou um segundo teste se já for resistível).",
                                    "longDescription":  "Aplicado a efeito pessoal ou ambiental, dá aos alvos um teste de resistência. Aplicado a efeito que já permite resistência, adiciona um segundo — alvos usam o melhor resultado."
                                }
                  }
@@ -1251,7 +1251,7 @@
         "category":  "flaw",
         "costType":  "per_rank",
         "costValue":  -1,
-        "description":  "Roll each round; on 10 or less, the effect doesn\u0027t work. Or: 5 uses per scene.",
+        "description":  "Roll each round; on 10 or less, the effect doesn't work. Or: 5 uses until recovered.",
         "longDescription":  "Roll a die each round before using or maintaining the effect. On 10 or less, it doesn\u0027t work that round and the action is still spent. Alternatively: 5 uses where it works normally, then stops until recovered. Hero points can ensure success or immediate recovery.",
         "incompatibleWith":  [
 
@@ -1259,7 +1259,7 @@
         "i18n":  {
                      "pt-BR":  {
                                    "name":  "Falho",
-                                   "description":  "Role a cada rodada; em 10 ou menos, o efeito não funciona. Ou: 5 usos por cena.",
+                                   "description":  "Role a cada rodada; em 10 ou menos, o efeito não funciona. Ou: 5 usos até recuperar.",
                                    "longDescription":  "Role a cada rodada antes de usar ou manter o efeito. Em 10 ou menos não funciona e a ação é gasta. Alternativamente: 5 usos normais, depois para até recuperar. Pontos de herói garantem sucesso ou recuperação imediata."
                                }
                  }

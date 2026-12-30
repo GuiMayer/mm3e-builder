@@ -1,5 +1,5 @@
 import { ModifierDefinitionNotice } from '../../shared/ui/ModifierDefinitionNotice';
-import { modifierDefinitionVersion } from '../../shared/lib/modifierPresentation';
+import { formatPaletteModifierCost, modifierDefinitionVersion } from '../../shared/lib/modifierPresentation';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
 import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
@@ -26,6 +26,8 @@ interface Props {
   contextName?: string | null;   // badge shown when palette serves an AE component
   equipmentMode?: boolean;        // when true, hide 'removable' modifier
   onFocusPowerModifier?: (modifier: 'activation' | 'removable') => void;
+  onFocusLinkedEffect?: () => void;
+  onFocusAlternateEffects?: () => void;
 }
 
 function normalizeSearchText(value: string): string {
@@ -42,6 +44,8 @@ function EffectPaletteComponent({
   contextName,
   equipmentMode,
   onFocusPowerModifier,
+  onFocusLinkedEffect,
+  onFocusAlternateEffects,
 }: Props) {
   const { t } = useTranslation();
   const modifierDefs = useLocalizedData(MODIFIER_DEFS) as IModifierDef[];
@@ -77,6 +81,7 @@ function EffectPaletteComponent({
       // enforces their cap and Dynamic pricing. Do not add this flat modifier
       // directly to a component.
       m.id !== 'alternate_effect' &&
+      m.id !== 'linked' &&
       (m.name.toLowerCase().includes(lowerFilter) || m.description.toLowerCase().includes(lowerFilter))
   );
   const generalFlaws = orderedModifiers.filter(
@@ -88,10 +93,10 @@ function EffectPaletteComponent({
       (m.name.toLowerCase().includes(lowerFilter) || m.description.toLowerCase().includes(lowerFilter))
   );
 
-  // When searching in Extras/Flaws, guide users to the dedicated top controls instead of showing an empty dead end.
+  // When searching in Extras/Flaws, guide users to the dedicated controls instead of showing an empty dead end.
   const powerWideMatches = useMemo(() => {
     if (!normalizedFilter || activeTab === 'specific') return [];
-    const keywords: Record<'activation' | 'removable', string[]> = {
+    const keywords: Record<'activation' | 'removable' | 'linked' | 'alternate_effect', string[]> = {
       activation: [
         'activation',
         'ativacao',
@@ -111,9 +116,30 @@ function EffectPaletteComponent({
         t('builder.removable.removable'),
         t('builder.removable.easily_removable'),
       ],
+      linked: [
+        'linked',
+        'vinculado',
+        'link',
+        'efeito vinculado',
+        t('builder.addLinkedEffect'),
+      ],
+      alternate_effect: [
+        'alternate',
+        'alternativo',
+        'array',
+        'ae',
+        'arranjo',
+        'efeito alternativo',
+        t('builder.alternateEffects'),
+      ],
     };
     return orderedModifiers.filter((m) => {
-      if (m.id !== 'activation' && m.id !== 'removable') return false;
+      if (
+        m.id !== 'activation' &&
+        m.id !== 'removable' &&
+        m.id !== 'linked' &&
+        m.id !== 'alternate_effect'
+      ) return false;
       if (equipmentMode && m.id === 'removable') return false;
       const haystack = normalizeSearchText(
         [m.id, m.name, m.description, ...keywords[m.id]].join(' ')
@@ -218,32 +244,53 @@ function EffectPaletteComponent({
 
       {/* List */}
       <div ref={list} className="palette-list-container">
-        {powerWideMatches.map((mod) => (
-          <div key={`power-wide-${mod.id}`} className="palette-power-redirect">
-            <div className="palette-power-redirect-head">
-              <strong>{mod.name}</strong>
-              <button
-                type="button"
-                className="palette-item-info"
-                onClick={() => setModalMod(mod)}
-                title={t('builder.viewModifier')}
-                aria-label={t('builder.modifierDetails', { name: mod.name })}
-              >
-                <Info size={12} />
-              </button>
+        {powerWideMatches.map((mod) => {
+          const isLinked = mod.id === 'linked';
+          const isAlternate = mod.id === 'alternate_effect';
+          const hintKey = isLinked
+            ? 'palette.linkedHint'
+            : isAlternate
+            ? 'palette.alternateEffectHint'
+            : 'palette.powerWideHint';
+          const actionLabelKey = isLinked
+            ? 'palette.goToLinkedControl'
+            : isAlternate
+            ? 'palette.goToAlternateControl'
+            : 'palette.goToPowerControl';
+          const onAction = isLinked
+            ? onFocusLinkedEffect
+            : isAlternate
+            ? onFocusAlternateEffects
+            : onFocusPowerModifier
+            ? () => onFocusPowerModifier(mod.id as 'activation' | 'removable')
+            : undefined;
+          return (
+            <div key={`power-wide-${mod.id}`} className="palette-power-redirect">
+              <div className="palette-power-redirect-head">
+                <strong>{mod.name}</strong>
+                <button
+                  type="button"
+                  className="palette-item-info"
+                  onClick={() => setModalMod(mod)}
+                  title={t('builder.viewModifier')}
+                  aria-label={t('builder.modifierDetails', { name: mod.name })}
+                >
+                  <Info size={12} />
+                </button>
+              </div>
+              <p className="palette-power-redirect-text">{t(hintKey)}</p>
+              {onAction && (
+                <button
+                  type="button"
+                  className="palette-power-redirect-btn"
+                  onClick={onAction}
+                >
+                  {t(actionLabelKey)}
+                </button>
+              )}
             </div>
-            <p className="palette-power-redirect-text">{t('palette.powerWideHint')}</p>
-            {onFocusPowerModifier && (
-              <button
-                type="button"
-                className="palette-power-redirect-btn"
-                onClick={() => onFocusPowerModifier(mod.id as 'activation' | 'removable')}
-              >
-                {t('palette.goToPowerControl')}
-              </button>
-            )}
-          </div>
-        ))}
+          );
+        })}
         {((activeTab === 'extras' && generalExtras.length === 0 && powerWideMatches.length === 0) || (activeTab === 'flaws' && generalFlaws.length === 0 && powerWideMatches.length === 0)) && (
           <p className="palette-empty">{t('palette.noResults')}</p>
         )}
@@ -254,6 +301,7 @@ function EffectPaletteComponent({
               mod={mod}
               isPowerSpecific={false}
               hasPowerSpecificVersion={powerSpecificIds.has(mod.id)}
+              selectedEffect={selectedEffect}
               selectedEffectName={selectedEffect?.name}
               selectedEffectId={selectedEffect?.id}
               onAdd={onAddModifier}
@@ -267,6 +315,7 @@ function EffectPaletteComponent({
               mod={mod}
               isPowerSpecific={false}
               hasPowerSpecificVersion={powerSpecificIds.has(mod.id)}
+              selectedEffect={selectedEffect}
               selectedEffectName={selectedEffect?.name}
               selectedEffectId={selectedEffect?.id}
               onAdd={onAddModifier}
@@ -287,6 +336,7 @@ function EffectPaletteComponent({
               key={mod.id}
               mod={mod}
               isPowerSpecific={true}
+              selectedEffect={selectedEffect}
               selectedEffectId={selectedEffect?.id}
               onAdd={onAddModifier}
               onInfo={setModalMod}
@@ -307,8 +357,7 @@ function EffectPaletteComponent({
                 {modalMod.category === 'extra' ? 'Extra' : 'Flaw'}
               </span>
               <span className="mod-badge mod-badge--cost">
-                {modalMod.costValue > 0 ? '+' : ''}{modalMod.costValue}
-                {modalMod.costType === 'per_rank' ? '/rank' : modalMod.costType === 'flat_ranked' ? ' flat/rank' : ' flat'}
+                {formatPaletteModifierCost(modalMod, selectedEffect, t)}
               </span>
               {modalMod.maxRanks && (
                 <span className="mod-badge mod-badge--max">max {modalMod.maxRanks}</span>
@@ -574,6 +623,7 @@ function DraggableModifierComponent({
   mod,
   isPowerSpecific,
   hasPowerSpecificVersion,
+  selectedEffect,
   selectedEffectName,
   selectedEffectId,
   onAdd,
@@ -582,6 +632,7 @@ function DraggableModifierComponent({
   mod: IModifierDef;
   isPowerSpecific: boolean;
   hasPowerSpecificVersion?: boolean;
+  selectedEffect?: IPowerEffect;
   selectedEffectName?: string;
   selectedEffectId?: string;
   onAdd: (id: string, isPowerSpecific?: boolean) => void;
@@ -595,12 +646,7 @@ function DraggableModifierComponent({
     data: { kind: 'modifier', modifier: mod, isPowerSpecific, sourceEffectId: selectedEffectId },
   });
 
-  const costLabel =
-    mod.costType === 'per_rank'
-      ? `${mod.costValue > 0 ? '+' : ''}${mod.costValue}/${t('common.rank')}`
-      : mod.costType === 'flat_ranked'
-      ? `${mod.costValue > 0 ? '+' : ''}${mod.costValue} ${t('palette.flatRank')}`
-      : `${mod.costValue > 0 ? '+' : ''}${mod.costValue} ${t('common.flat')}`;
+  const costLabel = formatPaletteModifierCost(mod, selectedEffect, t);
 
   const isExtra = mod.category === 'extra';
   const itemClass = isPowerSpecific

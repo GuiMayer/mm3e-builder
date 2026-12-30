@@ -2,6 +2,10 @@ import { ModifierDefinitionNotice } from '../../shared/ui/ModifierDefinitionNoti
 import { resolveModifierDefinition } from '../../shared/lib/rulesCatalog';
 import { afflictionSummary } from '../../shared/lib/afflictionConfiguration';
 import { resolveEffectiveAction, resolveEffectiveDuration, resolveEffectiveRange } from '../../shared/lib/effectParameters';
+import { getAffectedRanks } from '../../shared/lib/componentRanks';
+import { getPerRankModifierCost, isRankedModifier } from '../../shared/lib/mathEngine';
+import { formatModifierOptionDetails } from '../../shared/lib/modifierPresentation';
+import { createPDFLabels } from '../../services/pdf/pdfMessages';
 import { useTranslation } from 'react-i18next';
 import type { IAlternateEffect, ICharacterPowerComponent, ICharacterPower, IModifierDef, IPowerEffect } from '../../entities/types';
 import { POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
@@ -36,21 +40,32 @@ function RuleDescription({ definition, component }: { definition?: IPowerEffect 
   </>;
 }
 
-function AppliedModifierDescription({ reference, effectName }: { reference: ModifierReference; effectName?: string }) {
+function AppliedModifierDescription({ reference, effectName, effectAction }: { reference: ModifierReference; effectName?: string; effectAction?: string }) {
   const { t, i18n } = useTranslation();
+  const labels = createPDFLabels(i18n.language);
   const { applied, definition, source } = reference;
   const subtype = definition?.subtypes?.find(option => option.id === applied.options?.subtypeId);
-  const optionLabel = applied.option || subtype?.i18n?.[i18n.language]?.label || subtype?.label;
+  const affectedRanks = getAffectedRanks(applied);
+  const showRanks = !definition || isRankedModifier(definition) || applied.ranks > 1;
+  const optionDetails = formatModifierOptionDetails(applied, definition, i18n.language, labels);
+  const effectiveDefinition = definition
+    ? definition.costType === 'per_rank'
+      ? { ...definition, costValue: getPerRankModifierCost(applied, definition, effectAction) }
+      : subtype
+        ? { ...definition, costValue: subtype.costValue }
+        : definition
+    : undefined;
   return <>
     <div className="reference-meta">
       {effectName && <span>{effectName}</span>}
-      <span>{t('common.ranks')}: {applied.ranks}</span>
+      {showRanks && <span>{t('common.ranks')}: {applied.ranks}</span>}
       {source === 'power-specific' && <span>{t('rulesInfo.specific')}</span>}
-      {applied.affectedRanks !== undefined && <span>{t('rulesInfo.affectedRanks', { count: applied.affectedRanks })}</span>}
-      {optionLabel && <span>{optionLabel}</span>}
+      {affectedRanks !== undefined && <span>{t('rulesInfo.affectedRanks', { count: affectedRanks })}</span>}
+      {applied.option && <span>{labels(applied.option)}</span>}
+      {optionDetails.map((detail, index) => <span key={index}>{detail}</span>)}
     </div>
     <ModifierDefinitionNotice effectId={reference.effectId} modifierId={applied.modifierId} detailed />
-    <RuleDescription definition={definition && subtype ? { ...definition, costValue: subtype.costValue } : definition} />
+    <RuleDescription definition={effectiveDefinition} />
   </>;
 }
 
@@ -63,7 +78,7 @@ function EffectDescription({ reference }: { reference: ComponentReference }) {
     {afflictionSummary(component, key => t(key), definition, MODIFIER_DEFS).map(line => <p key={line}>{line}</p>)}
     {modifiers.map((modifier, index) => <details key={index}>
       <summary>{modifier.definition?.name ?? modifier.applied.modifierId}</summary>
-      <AppliedModifierDescription reference={modifier} />
+      <AppliedModifierDescription reference={modifier} effectAction={definition?.action} />
     </details>)}
   </section>;
 }
@@ -75,7 +90,7 @@ export function PowerReferenceDialog({ target, onClose }: { target: PowerReferen
   const modifierDefinition = target.kind === 'modifier' ? modifierEffect ? resolveModifierDefinition(target.reference.applied, modifierEffect, MODIFIER_DEFS).definition : target.reference.definition : undefined;
   const modifierTarget = target.kind === 'modifier' ? { ...target.reference, definition: modifierDefinition && localizeReference(modifierDefinition, i18n.language) } : undefined;
   if (target.kind === 'modifier') return <InfoDialog isOpen title={modifierTarget?.definition?.name ?? target.reference.applied.modifierId} onClose={onClose}>
-    <AppliedModifierDescription reference={modifierTarget!} effectName={target.effectName} />
+    <AppliedModifierDescription reference={modifierTarget!} effectName={target.effectName} effectAction={modifierEffect?.action} />
   </InfoDialog>;
   if (target.kind === 'effect') return <InfoDialog isOpen title={effectTarget?.definition?.name ?? target.reference.component.effectId} onClose={onClose}>
     <EffectDescription reference={effectTarget!} />

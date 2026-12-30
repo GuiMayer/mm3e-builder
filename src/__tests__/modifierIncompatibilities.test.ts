@@ -54,7 +54,7 @@ describe('modifiers.json — Incompatibility rules', () => {
     ).toBe(true);
   });
 
-  it('increased_range and diminished_range are mutually incompatible', () => {
+  it('increased_range and diminished_range are compatible (orthogonal in RAW)', () => {
     const increased = findMod('increased_range');
     const diminished = findMod('diminished_range');
     
@@ -63,13 +63,34 @@ describe('modifiers.json — Incompatibility rules', () => {
     
     expect(
       increased!.incompatibleWith.includes('diminished_range'),
-      'increased_range should be incompatible with diminished_range'
-    ).toBe(true);
+      'increased_range changes range category and should not conflict with diminished_range'
+    ).toBe(false);
     
     expect(
       diminished!.incompatibleWith.includes('increased_range'),
-      'diminished_range should be incompatible with increased_range'
-    ).toBe(true);
+      'diminished_range changes distance multipliers and should not conflict with increased_range'
+    ).toBe(false);
+  });
+
+  it('extended_range and diminished_range are mutually incompatible', () => {
+    const extended = findMod('extended_range');
+    const diminished = findMod('diminished_range');
+    expect(extended!.incompatibleWith).toContain('diminished_range');
+    expect(diminished!.incompatibleWith).toContain('extended_range');
+  });
+
+  it('grab_based and increased_range are mutually incompatible', () => {
+    const grabBased = findMod('grab_based');
+    const increased = findMod('increased_range');
+    expect(grabBased!.incompatibleWith).toContain('increased_range');
+    expect(increased!.incompatibleWith).toContain('grab_based');
+  });
+
+  it('subtle and noticeable are mutually incompatible', () => {
+    const subtle = findMod('subtle');
+    const noticeable = findMod('noticeable');
+    expect(subtle!.incompatibleWith).toContain('noticeable');
+    expect(noticeable!.incompatibleWith).toContain('subtle');
   });
 
   it('all incompatibilities are bidirectional', () => {
@@ -115,7 +136,9 @@ describe('modifiers.json — Known incompatibility coverage', () => {
     const knownPairs = [
       ['accurate', 'inaccurate'],
       ['increased_range', 'reduced_range'],
-      ['increased_range', 'diminished_range'],
+      ['extended_range', 'diminished_range'],
+      ['grab_based', 'increased_range'],
+      ['subtle', 'noticeable'],
     ];
 
     for (const [modA, modB] of knownPairs) {

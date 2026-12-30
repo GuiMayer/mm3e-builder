@@ -61,14 +61,14 @@
         "category": "extra",
         "costType": "per_rank",
         "costValue": 1,
-        "description": "Cumulative Affliction: failed saves stack. Each failure adds a degree even after full recovery.",
-        "longDescription": "In a Cumulative Affliction, multiple failed resistance checks result in additional degrees of the condition, regardless of previous recovery. The target does not recover from prior degrees before new ones are applied.",
+        "description": "Adds further degrees to any existing degrees on the target before recovery.",
+        "longDescription": "Normally, an Affliction does not stack on the same target; you must roll a higher degree to replace an existing result. A Cumulative Affliction adds any further degrees to existing degrees on the target (before recovery). For example, imposing one degree on a target already at the first degree advances them to the second degree.",
         "incompatibleWith": [],
         "i18n": {
           "pt-BR": {
             "name": "Cumulativo",
-            "description": "Aflição Cumulativa: falhas acumulam. Cada falha adiciona um grau mesmo após recuperação completa.",
-            "longDescription": "Numa Aflição Cumulativa, múltiplas falhas nos testes de resistência resultam em graus adicionais da condição, independentemente de recuperação anterior."
+            "description": "Soma novos graus aos graus já existentes no alvo (antes da recuperação).",
+            "longDescription": "Normalmente, uma Aflição não acumula no mesmo alvo; é preciso obter um grau maior para substituir o resultado anterior. Uma Aflição Cumulativa soma quaisquer novos graus aos graus já existentes no alvo (antes da recuperação). Por exemplo, impor um grau a um alvo já no primeiro grau o faz avançar para o segundo grau."
           }
         }
       },
@@ -96,14 +96,14 @@
         "category": "extra",
         "costType": "per_rank",
         "costValue": 2,
-        "description": "Target loses one degree per round even after initial resistance success.",
-        "longDescription": "A Progressive Affliction worsens over time. Even if the target succeeds on their initial resistance check, they still worsen by one degree at the end of each round until they succeed on a resistance check or reach the maximum degree.",
+        "description": "Failing a check to end the Affliction persists and increases it by 1 degree; success still ends it.",
+        "longDescription": "If the target fails a resistance check to end the Affliction, it persists and increases in effect by one degree at the start of their next round. A successful resistance check still ends the Affliction, as usual.",
         "incompatibleWith": [],
         "i18n": {
           "pt-BR": {
             "name": "Progressivo",
-            "description": "O alvo perde um grau por rodada mesmo após sucesso na resistência inicial.",
-            "longDescription": "Uma Aflição Progressiva piora com o tempo. Mesmo que o alvo tenha sucesso no teste inicial, ainda piora um grau ao fim de cada rodada até ter sucesso ou atingir o grau máximo."
+            "description": "Falhar no teste para encerrar a Aflição faz ela persistir e aumentar em 1 grau; sucesso ainda encerra.",
+            "longDescription": "Se o alvo falhar em um teste de resistência para encerrar a Aflição, ela persiste e aumenta em um grau no início do próximo turno dele. Um teste bem-sucedido ainda encerra a Aflição, como de costume."
           }
         }
       },
@@ -115,6 +115,28 @@
         "costValue": 0,
         "description": "Some Afflictions may be initially resisted by Dodge. Later resistance checks are typically still Fortitude or Will.",
         "longDescription": "Some Afflictions may be initially resisted by Dodge, representing the need for quick reaction time or reflexes to avoid the effect. In this case, the later resistance checks to remove the Affliction's conditions are typically still based on Fortitude or Will. For example, a target might make a Dodge check to avoid a blinding light or spray of liquid, but a Fortitude check to eliminate the effect if the initial Dodge fails.",
+        "subtypes": [
+          {
+            "id": "will",
+            "label": "Will",
+            "costValue": 0
+          },
+          {
+            "id": "fortitude",
+            "label": "Fortitude",
+            "costValue": 0
+          },
+          {
+            "id": "dodge",
+            "label": "Dodge",
+            "costValue": 0
+          },
+          {
+            "id": "parry",
+            "label": "Parry",
+            "costValue": 0
+          }
+        ],
         "incompatibleWith": [],
         "i18n": {}
       },
@@ -182,14 +204,14 @@
         "category": "flaw",
         "costType": "per_rank",
         "costValue": -1,
-        "description": "Target recovers instantly after completing their resistance check.",
-        "longDescription": "The target of an Instant Recovery Affliction recovers from all conditions as soon as they succeed on a resistance check, rather than waiting for the normal recovery time.",
+        "description": "Target recovers automatically with no check at the end of the round when duration ends.",
+        "longDescription": "The target of an Instant Recovery Affliction recovers automatically, no resistance check required, at the end of the round in which the duration ends (e.g., an instant Affliction lasts 1 round; a sustained one lasts until no longer sustained).",
         "incompatibleWith": [],
         "i18n": {
           "pt-BR": {
             "name": "Recuperação Instantânea",
-            "description": "O alvo se recupera instantaneamente após completar o teste de resistência.",
-            "longDescription": "O alvo de uma Aflição com Recuperação Instantânea se recupera de todas as condições assim que tiver sucesso no teste de resistência."
+            "description": "O alvo se recupera automaticamente, sem teste, ao fim da rodada em que a duração termina.",
+            "longDescription": "O alvo de uma Aflição com Recuperação Instantânea se recupera automaticamente, sem necessidade de teste de resistência, ao fim da rodada em que a duração termina (ex.: uma Aflição instantânea dura 1 rodada; uma sustentada dura até deixar de ser sustentada)."
           }
         }
       },
@@ -254,6 +276,8 @@
         "category": "extra",
         "costType": "per_rank",
         "costValue": 1,
+        "repeatable": true,
+        "maxRanks": 2,
         "description": "Create tunnels at a distance or grant to others at range.",
         "incompatibleWith": [],
         "i18n": {
@@ -271,6 +295,7 @@
         "category": "flaw",
         "costType": "per_rank",
         "costValue": -1,
+        "repeatable": true,
         "description": "Limited to specific materials (e.g., loose sand, snow).",
         "incompatibleWith": [],
         "i18n": {
@@ -322,6 +347,7 @@
         "category": "extra",
         "costType": "flat",
         "costValue": 1,
+        "maxRanks": 3,
         "description": "Communicate across dimensional barriers.",
         "incompatibleWith": [],
         "i18n": {
@@ -335,7 +361,7 @@
         "id": "rapid",
         "name": "Rapid",
         "category": "extra",
-        "costType": "flat",
+        "costType": "flat_ranked",
         "costValue": 1,
         "description": "Communication is 10x faster per rank.",
         "incompatibleWith": [],
@@ -385,6 +411,7 @@
         "category": "flaw",
         "costType": "per_rank",
         "costValue": -1,
+        "repeatable": true,
         "description": "Only members of a particular group.",
         "incompatibleWith": [],
         "i18n": {
@@ -518,6 +545,7 @@
         "category": "extra",
         "costType": "per_rank",
         "costValue": 1,
+        "repeatable": true,
         "description": "Affects everything in the area.",
         "incompatibleWith": [],
         "i18n": {
@@ -548,6 +576,7 @@
         "category": "extra",
         "costType": "flat",
         "costValue": 1,
+        "maxRanks": 1,
         "description": "Vary Concealment from total to partial at will.",
         "incompatibleWith": [],
         "i18n": {
@@ -580,6 +609,7 @@
         "category": "flaw",
         "costType": "per_rank",
         "costValue": -1,
+        "repeatable": true,
         "description": "Works only under certain conditions (e.g., in shadows).",
         "incompatibleWith": [],
         "i18n": {
@@ -691,6 +721,7 @@
         "category": "extra",
         "costType": "flat",
         "costValue": 1,
+        "maxRanks": 1,
         "description": "Objects are real and cannot be nullified.",
         "incompatibleWith": [],
         "i18n": {
@@ -721,6 +752,7 @@
         "category": "extra",
         "costType": "flat",
         "costValue": 1,
+        "maxRanks": 1,
         "description": "Create detailed objects and moving parts.",
         "incompatibleWith": [],
         "i18n": {
@@ -1066,7 +1098,7 @@
         "id": "reduced_trait",
         "name": "Reduced Trait",
         "category": "flaw",
-        "costType": "flat",
+        "costType": "flat_ranked",
         "costValue": -1,
         "description": "One or more of your traits is lowered while others are enhanced.",
         "longDescription": "One or more of your traits is lowered while others are enhanced. This flaw is worth as many points as the reduction in the affected trait(s). So, for example, if you lose Intellect while you gain in Strength, treat the value of the lost Intellect ranks as the value of the flaw. As with all flaws, the effect must still cost at least 1 power point.",
@@ -2345,7 +2377,7 @@
         "id": "luck_advantage",
         "name": "Luck",
         "category": "extra",
-        "costType": "flat",
+        "costType": "flat_ranked",
         "costValue": 1,
         "description": "Each rank in this extra gives you the benefit of a rank in the Luck advantage. It is subject to the same limits as the Luck advantage set by the GM.",
         "longDescription": "Each rank in this extra gives you the benefit of a rank in the Luck advantage. It is subject to the same limits as the Luck advantage set by the GM. Flat +1 point per rank of Luck.",
@@ -2509,6 +2541,7 @@
         "category": "extra",
         "costType": "flat",
         "costValue": 1,
+        "maxRanks": 2,
         "description": "Your Mind Reading is subtle and difficult to detect. With 2 ranks, it is completely undetectable.",
         "incompatibleWith": [],
         "i18n": {
@@ -2680,7 +2713,7 @@
         "id": "metamorph",
         "name": "Metamorph",
         "category": "extra",
-        "costType": "flat",
+        "costType": "flat_ranked",
         "costValue": 1,
         "description": "Gain a different set of traits for the form.",
         "incompatibleWith": [],
@@ -2760,7 +2793,7 @@
         "id": "improvised_weapon_move_object",
         "name": "Improvised Weapon or Throwing Mastery",
         "category": "extra",
-        "costType": "flat",
+        "costType": "flat_ranked",
         "costValue": 1,
         "description": "You are particularly adept at using objects as weapons with your power. Each rank increases damage by 1.",
         "longDescription": "You are particularly adept at using objects as weapons with your power. Each rank of either advantage increases the damage of objects wielded or thrown using Move Object by 1.",
@@ -2973,6 +3006,28 @@
         "costValue": 0,
         "description": "Nullify may require a Fortitude rather than a Will check to represent an effect resisted by health and stamina rather than strength of will.",
         "longDescription": "Nullify may require a Fortitude rather than a Will check to represent an effect resisted by health and stamina rather than strength of will.",
+        "subtypes": [
+          {
+            "id": "will",
+            "label": "Will",
+            "costValue": 0
+          },
+          {
+            "id": "fortitude",
+            "label": "Fortitude",
+            "costValue": 0
+          },
+          {
+            "id": "dodge",
+            "label": "Dodge",
+            "costValue": 0
+          },
+          {
+            "id": "parry",
+            "label": "Parry",
+            "costValue": 0
+          }
+        ],
         "incompatibleWith": [],
         "i18n": {
           "pt-BR": {
@@ -3306,6 +3361,7 @@
         "category": "extra",
         "costType": "flat",
         "costValue": 1,
+        "maxRanks": 3,
         "description": "Sense into other dimensions.",
         "incompatibleWith": [],
         "i18n": {
@@ -3395,6 +3451,7 @@
         "category": "flaw",
         "costType": "flat",
         "costValue": -1,
+        "maxRanks": 1,
         "description": "Has a noticeable manifestation (e.g., glowing eyes).",
         "incompatibleWith": [],
         "i18n": {
@@ -3492,6 +3549,8 @@
         "category": "extra",
         "costType": "per_rank",
         "costValue": 1,
+        "repeatable": true,
+        "maxRanks": 2,
         "description": "The Ranged extra only applies to Senses that Affect Others, extending the distance at which you can grant their benefits.",
         "incompatibleWith": [],
         "i18n": {
@@ -3524,6 +3583,7 @@
         "category": "flaw",
         "costType": "flat",
         "costValue": -1,
+        "maxRanks": 1,
         "description": "The sense has a noticeable manifestation.",
         "incompatibleWith": [],
         "i18n": {
@@ -4375,6 +4435,7 @@
         "category": "extra",
         "costType": "flat",
         "costValue": 1,
+        "maxRanks": 1,
         "description": "Weaken with this modifier cannot have its effects countered by another power (such as Restorative Healing) without the Persistent modifier; the target must recover from the Weaken normally.",
         "longDescription": "Weaken with this modifier cannot have its effects countered by another power (such as Restorative Healing) without the Persistent modifier; the target must recover from the Weaken normally.",
         "incompatibleWith": [],

@@ -257,6 +257,45 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     }
   }, [closeDrawer, isMobile]);
 
+  const focusBySelectors = useCallback((selectors: string[]) => {
+    if (isMobile) closeDrawer();
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    const performFocus = () => {
+      const root = overlayRef.current;
+      if (!root) return;
+      let target: HTMLElement | null = null;
+      for (const selector of selectors) {
+        const candidate = root.querySelector<HTMLElement>(selector);
+        if (candidate) {
+          target = candidate;
+          break;
+        }
+      }
+      if (!target) return;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' });
+      if (target.matches('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')) {
+        target.focus({ preventScroll: true });
+      }
+    };
+    if (isMobile) {
+      focusTimerRef.current = window.setTimeout(() => {
+        focusTimerRef.current = null;
+        performFocus();
+      }, 60);
+    } else {
+      requestAnimationFrame(performFocus);
+    }
+  }, [closeDrawer, isMobile]);
+
+  const focusLinkedEffect = useCallback(() => {
+    focusBySelectors(['.build-add-comp-btn', '.power-structure button']);
+  }, [focusBySelectors]);
+
+  const focusAlternateEffects = useCallback(() => {
+    focusBySelectors(['.ae-section button', '.ae-section']);
+  }, [focusBySelectors]);
+
   // Selected target for the mobile palette action
   const fabContextLabel = paletteContext.fabLabel;
   // Use drag-and-drop hook
@@ -446,6 +485,8 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               contextName={paletteContextName ?? paletteSelectedEffect?.name}
               equipmentMode={equipmentMode}
               onFocusPowerModifier={focusPowerModifier}
+              onFocusLinkedEffect={focusLinkedEffect}
+              onFocusAlternateEffects={focusAlternateEffects}
             />
           </div>}
 
@@ -632,6 +673,8 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
             contextName={paletteContextName ?? paletteSelectedEffect?.name}
             equipmentMode={equipmentMode}
             onFocusPowerModifier={focusPowerModifier}
+            onFocusLinkedEffect={focusLinkedEffect}
+            onFocusAlternateEffects={focusAlternateEffects}
           />}
         </MobileModifierDrawer>}
 

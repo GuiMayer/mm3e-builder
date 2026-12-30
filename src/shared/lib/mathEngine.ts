@@ -147,7 +147,7 @@ export function getPerRankModifierCost(
   }
 
   // Side Effect is worth -2/rank only when it always occurs.
-  if (def.id === 'side_effect') {
+  if (def.id === 'side_effect' || def.id === 'side_effect_luck') {
     return applied.options?.sideEffectAlways === true ? -2 : -1;
   }
 

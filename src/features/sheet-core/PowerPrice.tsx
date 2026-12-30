@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import type { ICharacterPower } from '../../entities/types';
 import { calcModifierCost, getPerRankModifierCost } from '../../shared/lib/mathEngine';
 import { getAffectedRanks } from '../../shared/lib/componentRanks';
+import { formatModifierOptionDetails } from '../../shared/lib/modifierPresentation';
+import { createPDFLabels } from '../../services/pdf/pdfMessages';
 import { buildPowerReferences } from './powerReference';
 import { POWER_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 
@@ -19,6 +21,7 @@ export function PowerPrice({
   onEdit,
 }: PriceDetail & { onClose: () => void; onEdit?: () => void }) {
   const { t, i18n } = useTranslation();
+  const labels = createPDFLabels(i18n.language);
 
   function components(items: PricedPowerComponent[], source = power.components) {
     const refs = buildPowerReferences(source, POWER_DEFS, MODIFIER_DEFS, i18n.language);
@@ -44,10 +47,15 @@ export function PowerPrice({
                   ? getPerRankModifierCost(applied, definition, ref.definition?.action)
                   : calcModifierCost(applied, definition);
                 const affected = perRank && getAffectedRanks(applied);
+                const details = [
+                  applied.option ? labels(applied.option) : '',
+                  ...formatModifierOptionDetails(applied, definition, i18n.language, labels),
+                ].filter(Boolean);
                 return (
                   <small key={j}>
                     {' '}
-                    · {definition.name} {value >= 0 ? '+' : ''}
+                    · {definition.name}
+                    {details.length > 0 ? ` (${details.join(', ')})` : ''} {value >= 0 ? '+' : ''}
                     {value}
                     {perRank ? '/' + t('common.rank') : ''}
                     {affected ? ' (R1–' + affected + ')' : ''}

@@ -152,7 +152,7 @@ function AppliedModifier({
           {t('builder.attackIncludesSelf')}
         </label>
       )}
-      {def.id === 'side_effect' && (
+      {(def.id === 'side_effect' || def.id === 'side_effect_luck') && (
         <label className="applied-mod-checkbox">
           <input
             className="app-checkbox"
