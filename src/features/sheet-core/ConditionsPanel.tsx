@@ -133,6 +133,7 @@ export function ConditionsPanel() {
     statusId = bodyId + '-status',
     pickerId = bodyId + '-picker';
   const active = [...activeConditions].flatMap((id) => catalog.filter((c) => c.id === id));
+  const present = new Set(active.flatMap(c => [c.id, ...(c.components ?? [])]));
   const realActive = active.length;
   return (
     <section data-landmark="conditions" className="panel conditions-panel">
@@ -169,6 +170,7 @@ export function ConditionsPanel() {
           {realActive > 0 && (
             <div className="condition-cards">
               {active.map((c) => {
+                const superseding = c.supersededBy?.find(id => present.has(id));
                 const name = t(`conditions.${c.id}`),
                   type = t(c.combined ? 'conditions.combinedLabel' : 'conditions.basicLabel');
                 return (
@@ -193,7 +195,9 @@ export function ConditionsPanel() {
                         <X size={16} />
                       </button>
                     </div>
-                    <p>{t(`conditions.summary.${c.id}`)}</p>
+                    <p>{superseding
+                      ? t('conditions.superseded', { name: t(`conditions.${superseding}`) })
+                      : t(`conditions.summary.${c.id}`)}</p>
                   </article>
                 );
               })}

@@ -37,6 +37,17 @@ describe('Session conditions', () => {
     expect(html).toContain('Remover Paralisado (Básica)');
     expect(html.indexOf('Combinada')).toBeLessThan(html.indexOf('Básica'));
   });
+  it.each([
+    ['dazed', 'stunned'], ['compelled', 'controlled'], ['hindered', 'immobile'],
+    ['vulnerable', 'defenseless'], ['dazed', 'incapacitated'],
+  ])('retains %s while superseded by %s', async (lower, higher) => {
+    const html = await render([lower, higher], 'en');
+    expect(html).toContain('Superseded by');
+    const summary = (en as Record<string, string>)[`conditions.summary.${lower}`];
+    expect(html).not.toContain(summary);
+    expect(await render([lower], 'en')).toContain(summary);
+  });
+
   it('summarizes a combined condition without activating its components', async () => {
     const html = await render(['staggered']);
     expect(html).toContain('1 ativa');

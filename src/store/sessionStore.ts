@@ -1,64 +1,53 @@
-/* ================================================
-   Session Store — F-16 Active Conditions Tracker
-   Session state: persists in sessionStorage, never in save files.
-   ================================================ */
+import { useEffect } from 'react';
 import { create } from 'zustand';
-import { persist, devtools } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { useCharactersStore } from './charactersStore';
 
-interface SessionStoreState {
-  activeConditions: Set<string>;
-  toggleCondition: (id: string) => void;
-  clearConditions: () => void;
+interface SessionState {
+  byCharacter: Record<string, string[]>;
+  legacy?: string[];
+  claimLegacy: (owner: string) => void;
+  toggle: (owner: string, id: string) => void;
+  clear: (owner: string) => void;
 }
 
-export const useSessionStore = create<SessionStoreState>()(
-  devtools(
-    persist(
-      (set) => ({
-        activeConditions: new Set<string>(),
-
-        toggleCondition: (id) =>
-          set((state) => {
-            const next = new Set(state.activeConditions);
-            if (next.has(id)) {
-              next.delete(id);
-            } else {
-              next.add(id);
-            }
-            return { activeConditions: next };
-          }),
-
-        clearConditions: () =>
-          set({ activeConditions: new Set() }),
+export const useConditionSessions = create<SessionState>()(
+  persist(
+    (set) => ({
+      byCharacter: {},
+      // Older sessions have no owner. Assign them once, after the first sheet loads.
+      claimLegacy: (owner) => set(state => state.legacy ? {
+        byCharacter: { ...state.byCharacter, [owner]: state.byCharacter[owner] ?? state.legacy },
+        legacy: undefined,
+      } : state),
+      toggle: (owner, id) => set(state => {
+        const current = state.byCharacter[owner] ?? [];
+        const next = current.includes(id) ? current.filter(item => item !== id) : [...current, id];
+        return { byCharacter: { ...state.byCharacter, [owner]: next } };
       }),
-      {
-        name: 'mm3e-active-conditions',
-        storage: {
-          getItem: (name) => {
-            const str = sessionStorage.getItem(name);
-            if (!str) return null;
-            const parsed = JSON.parse(str);
-            // Reconstruct Set from array
-            if (parsed.state?.activeConditions) {
-              parsed.state.activeConditions = new Set(parsed.state.activeConditions);
-            }
-            return parsed;
-          },
-          setItem: (name, value) => {
-            // Convert Set to array for serialization
-            const toStore = {
-              ...value,
-              state: {
-                ...value.state,
-                activeConditions: [...value.state.activeConditions],
-              },
-            };
-            sessionStorage.setItem(name, JSON.stringify(toStore));
-          },
-          removeItem: (name) => sessionStorage.removeItem(name),
-        },
-      }
-    ),
-    { name: 'SessionStore' }
-  )
+      clear: (owner) => set(state => ({ byCharacter: { ...state.byCharacter, [owner]: [] } })),
+    }),
+    {
+      name: 'mm3e-active-conditions',
+      storage: createJSONStorage(() => sessionStorage),
+      version: 1,
+      migrate: (stored) => {
+        const ids = (stored as { activeConditions?: unknown })?.activeConditions;
+        return { byCharacter: {}, legacy: Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [] };
+      },
+    },
+  ),
 );
+
+export function useSessionStore() {
+  const owner = useCharactersStore(state => state.activeCharacterId);
+  const { byCharacter, legacy, claimLegacy, toggle, clear } = useConditionSessions();
+  useEffect(() => {
+    if (owner && legacy) claimLegacy(owner);
+  }, [owner, legacy, claimLegacy]);
+  return {
+    activeConditions: new Set(owner ? byCharacter[owner] ?? legacy : []),
+    toggleCondition: (id: string) => { if (owner) toggle(owner, id); },
+    clearConditions: () => { if (owner) clear(owner); },
+  };
+}

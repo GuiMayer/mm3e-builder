@@ -1151,6 +1151,7 @@
   "conditions.hindered": "Hindered",
   "conditions.immobile": "Immobile",
   "conditions.impaired": "Impaired",
+  "conditions.superseded": "Superseded by {{name}}",
   "conditions.normal": "Normal",
   "conditions.stunned": "Stunned",
   "conditions.transformed": "Transformed",

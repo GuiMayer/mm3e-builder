@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.20] - 2026-12-31
+
+### Fixed
+
+- Conditions stay with their character during the session. Superseded conditions identify the stronger condition and regain their summary when it ends.
+- Accurate Attack and All-out Attack now specify when their effects end.
+
 ## [1.35.19] - 2026-12-31
 
 ### Fixed
