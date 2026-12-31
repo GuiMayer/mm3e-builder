@@ -15,7 +15,7 @@ describe('Sheet check sources', () => {
     const definition = SKILL_DEFS.find(def => def.id === skill.skillId)!;
     expect(calculateSkillCheck(character, skill, definition).total).toBe(8);
     character.absentAbilities = ['agl'];
-    expect(calculateSkillCheck(character, skill, definition)).toEqual({ ability: 0, ranks: 4, other: -2, total: 2 });
+    expect(calculateSkillCheck(character, skill, definition)).toEqual({ unavailable: true, ability: 0, ranks: 4, other: -2, total: 2 });
   });
 
   it('resolves legacy skill references after switching the catalog language', () => {

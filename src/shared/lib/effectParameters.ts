@@ -56,8 +56,20 @@ export function resolveEffectiveRange(
   let startingRange: RangeType = (baseRange === 'personal' && targetsOthers) || teleportAttack
     ? 'close'
     : baseRange;
+  const increasedRanks = modifiers
+    .filter(({ modifierId }) => modifierId === 'increased_range')
+    .reduce((sum, modifier) => sum + Math.max(1, modifier.ranks), 0);
+  const reducedRanks = modifiers
+    .filter(({ modifierId }) => modifierId === 'reduced_range')
+    .reduce((sum, modifier) => sum + Math.max(1, modifier.ranks), 0);
+
   const remaining = resolvedModifiers.flatMap(({ applied, source }) => {
     const change = SPECIFIC_RANGE_CHANGES[applied.modifierId];
+    // Close is the second reduction. Preserve the range of legacy Close-only purchases.
+    if (component.effectId === 'mind-reading' && source === 'power-specific' && applied.modifierId === 'close_mind_reading'
+      && resolvedModifiers.some(m => m.applied.modifierId === 'ranged_mind_reading' && m.source === 'power-specific')) {
+      return [{ ...change, from: 'ranged' as const, id: applied.modifierId }];
+    }
     return change && change.effect === component.effectId && source === 'power-specific' ? [{ ...change, id: applied.modifierId }] : [];
   });
   const visited = new Set<RangeType>([startingRange]);
@@ -74,13 +86,6 @@ export function resolveEffectiveRange(
   }
   for (const change of remaining) if (!diagnostics.some(item => item.modifierId === change.id)) diagnostics.push(ambiguous(change.id));
   const startingIndex = RANGE_STEPS.indexOf(startingRange);
-  const increasedRanks = modifiers
-    .filter(({ modifierId }) => modifierId === 'increased_range')
-    .reduce((sum, modifier) => sum + Math.max(1, modifier.ranks), 0);
-  const reducedRanks = modifiers
-    .filter(({ modifierId }) => modifierId === 'reduced_range')
-    .reduce((sum, modifier) => sum + Math.max(1, modifier.ranks), 0);
-
   if (startingIndex === -1) {
     if (increasedRanks > 0 || reducedRanks > 0) {
       const modifierId = increasedRanks > 0 ? 'increased_range' : 'reduced_range';
@@ -215,6 +220,7 @@ export function resolveEffectiveAction(baseAction: ActionType, component: IChara
   let increased = 0;
   for (const { applied, definition, source } of modifiers) {
     if (source === 'generic' && applied.modifierId === 'reaction') {
+      if (component.effectId === 'deflect') continue;
       if (baseAction === 'standard' || baseAction === 'move' || baseAction === 'free') replacements.push({ action: 'reaction', applied });
       else diagnostics.push(ambiguous(applied.modifierId));
     }

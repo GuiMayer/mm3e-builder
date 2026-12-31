@@ -80,6 +80,19 @@ describe('Combat specialization in Power Builder', () => {
     expect(editor(restored)).toContain('No specialization');
   });
 
+  it('offers an active Enhanced Skill even when no natural Touch ranks exist', () => {
+    const character = hero();
+    character.skills = [];
+    character.powers.push({ id: 'skill', name: 'Training', notes: '', alternateEffects: [], components: [{
+      id: 'grant', effectId: 'enhanced-trait', ranks: 4, modifiers: [], variableCostOption: 'Enhanced Skill',
+      enhancedTarget: { kind: 'skill', skillId: 'close_combat', subtype: 'Touch' },
+    }] });
+    expect(editor(character)).toContain('skill:touch');
+    character.powers[0].components[0].fieldValues!.attackSkill = 'Touch';
+    expect(rows(character)[0].bonusValue).toBe(11);
+    expect(character.skills).toEqual([]);
+  });
+
   it('keeps an alternate ranged attack independent after a save and range change', async () => {
     const character = hero('Touch');
     character.powers[0].alternateEffects = [{ id: 'alt', name: 'Bolt', notes: '', dynamic: false, components: [{

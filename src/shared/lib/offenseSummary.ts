@@ -49,6 +49,7 @@ export interface IOffenseEntry {
   requiresAttackCheck: boolean;
   causesResistance: boolean;
   heldObjectOnly?: boolean;
+  combatSkills?: ICharacter['skills'];
   tags: Array<'attack' | 'resistance' | 'area' | 'perception' | 'affects-others' | 'dynamic'>;
   sourceType: 'power' | 'equipment' | 'resource' | 'manual' | 'unarmed';
   sourceName?: string;
@@ -410,6 +411,7 @@ function createComponentProfile(
     bonus: bonus.value === null ? '—' : `${bonus.value >= 0 ? '+' : ''}${bonus.value}`,
     bonusValue: bonus.value,
     bonusBreakdown: bonus.breakdown,
+    ...(interaction.requiresAttackCheck ? { combatSkills: character.skills.filter(s => s.skillId === 'close_combat' || s.skillId === 'ranged_combat') } : {}),
     range: effectiveRange,
     effect: `${def.name} ${effectRank}`,
     notes: extractNotes(comp, critical, effectRank),
@@ -444,7 +446,7 @@ function createComponentProfiles(
   alternateName?: string,
 ): IOffenseEntry[] {
   const strengthBased = isStrengthBasedDamage(component);
-  if (strengthBased && character.absentAbilities.includes('str')) return [];
+  if (strengthBased && (character.absentAbilities.includes('str') || character.absentAbilities.includes('dex'))) return [];
   const baseRanks = getFixedPackageRanks(def, component.variableCostOption) ?? component.ranks;
   const ranks = getComponentEffectRanks({ ...component, ranks: baseRanks }, getCharacterStrength(character));
   const profiles = new Map<string, IOffenseEntry>();
@@ -499,7 +501,7 @@ export function buildTargetedEffectProfiles(
   const { abilities, absentAbilities, skills } = character;
 
   // Regular unarmed attacks require the ability to fight and exert force.
-  if (!absentAbilities.includes('fgt') && !absentAbilities.includes('str')) {
+  if (!absentAbilities.includes('dex') && !absentAbilities.includes('fgt') && !absentAbilities.includes('str')) {
     const base = getEffectiveAbilityRank(abilities, absentAbilities, 'fgt');
     const strength = getEffectiveAbilityRank(abilities, absentAbilities, 'str');
     const closeAttackAdv = character.advantages.find((a) => a.advantageId === 'close_attack');

@@ -21,7 +21,7 @@ export function AttackSkillEditor({ component, character, profiles, onChange }: 
 
   const ranges = new Set(attacks.map(row => row.range));
   const options = new Map<string, string>();
-  for (const skill of character.skills) {
+  for (const skill of attacks[0].combatSkills ?? character.skills) {
     const compatible = (skill.skillId === 'close_combat' && ranges.has('close'))
       || (skill.skillId === 'ranged_combat' && ranges.has('ranged'));
     const name = skill.subtype?.trim();

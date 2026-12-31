@@ -19,5 +19,5 @@ export function calculateSkillCheck(
   const advantageId = definition.id === 'close_combat' ? 'close_attack' : definition.id === 'ranged_combat' ? 'ranged_attack' : undefined;
   const advantage = advantageId ? effective.advantages?.filter(entry => entry.advantageId === advantageId).reduce((sum, entry) => sum + entry.ranks, 0) ?? 0 : 0;
   const circumstance = options.includeCircumstances === false ? 0 : circumstanceBonus(character, { kind: 'skill', skillId: skill.skillId, subtype: skill.subtype });
-  return { ability, ranks, other, ...(advantage ? { advantage } : {}), ...(circumstance ? { circumstance } : {}), total: ability + ranks + other + advantage + circumstance };
+  return { ...(effective.absentAbilities?.includes(definition.baseAbility) ? { unavailable: true } : {}), ability, ranks, other, ...(advantage ? { advantage } : {}), ...(circumstance ? { circumstance } : {}), total: ability + ranks + other + advantage + circumstance };
 }

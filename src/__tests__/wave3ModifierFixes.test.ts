@@ -181,7 +181,9 @@ describe('Wave 3 validation, parameters, offense, catalog i18n, and UI polish', 
     });
     const profiles = buildTargetedEffectProfiles(character, POWER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS, MODIFIER_DEFS);
     expect(profiles.find((p) => p.sourceName === 'Laser')).toBeUndefined();
-    expect(profiles.find((p) => p.sourceName === 'Weak Punch')).toMatchObject({
+    expect(profiles.find((p) => p.sourceName === 'Weak Punch')).toBeUndefined();
+    const restored = buildTargetedEffectProfiles({ ...character, absentAbilities: [] }, POWER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS, MODIFIER_DEFS);
+    expect(restored.find((p) => p.sourceName === 'Weak Punch')).toMatchObject({
       effectRank: -2, resistance: 'Toughness DC 13', requiresAttackCheck: true,
     });
 

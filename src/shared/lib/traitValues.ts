@@ -40,6 +40,13 @@ function calculateTraitState(character: ICharacter, resources: readonly IResourc
           shrinkingPenalty = penalty;
         }
       }
+      if (component.effectId === 'luck-control') {
+        for (const extra of component.modifiers) {
+          if (extra.modifierId === 'luck_advantage') {
+            advantages.push({ advantageId: 'luck', subtype: null, ranks: extra.ranks, equipment: source.equipment, sourceKey: source.key });
+          }
+        }
+      }
       if (component.effectId !== 'enhanced-trait') continue;
       const advantage = enhancedAdvantage(component);
       if (advantage) { advantages.push({ ...advantage, ranks, equipment: source.equipment, sourceKey: source.key }); continue; }

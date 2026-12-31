@@ -2,7 +2,7 @@ import { useSheetResources } from '../../store/sheetScope';
 import { useMemo } from 'react';
 import { useActiveCharacter } from './useActiveCharacter';
 import { useValidationRules } from './useValidationRules';
-import { POWER_DEFS, SKILL_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
+import { ADVANTAGE_DEFS, POWER_DEFS, SKILL_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { deriveCharacterDefenses } from '../lib/derivedDefenses';
 import { buildTargetedEffectProfiles } from '../lib/offenseSummary';
 import {
@@ -184,10 +184,11 @@ export function collectSheetAudit(
   // Official M&M 3e rule (Hero's Handbook p.24):
   // "Your hero's total modifier with any skill cannot exceed the series power level +10."
   // Note: The book does NOT distinguish between combat and non-combat skills.
+  const jack = character.advantages.some(a => a.advantageId === 'jack_of_all_trades' && a.ranks > 0);
   const skillEntries = [
     ...character.skills,
     ...skillDefs
-      .filter((def) => !def.trainedOnly && !character.skills.some((entry) => entry.skillId === def.id))
+      .filter((def) => (!def.trainedOnly || jack) && !character.skills.some((entry) => entry.skillId === def.id))
       .map((def) => ({ skillId: def.id, ranks: 0, subtype: null })),
   ];
   for (const skillEntry of skillEntries) {
@@ -195,6 +196,7 @@ export function collectSheetAudit(
     if (!def) continue;
 
     const check = calculateSkillCheck(character, skillEntry, def, resources, { includeCircumstances: false });
+    if (check.unavailable) continue;
     const totalBonusRanks = check.ranks + check.other + (check.advantage ?? 0);
     const v = validateSkillCap(check.ability, totalBonusRanks, pl);
 
@@ -217,16 +219,38 @@ export function collectSheetAudit(
     });
   }
 
+  // The same cap applies when active powers grant extra ranks. Improved Critical
+  // has a separate ceiling for each attack, unlike Daze or Precise Attack.
+  for (const def of ADVANTAGE_DEFS) {
+    const limit = def.maxRank;
+    if (!limit) continue;
+    const totals = new Map<string, number>();
+    for (const entry of character.advantages.filter(a => a.advantageId === def.id)) {
+      const key = def.id === 'improved_critical' ? entry.subtype?.trim().toLowerCase() ?? '' : '';
+      totals.set(key, (totals.get(key) ?? 0) + entry.ranks);
+    }
+    for (const [subtype, actual] of totals) {
+      if (actual <= limit) continue;
+      const label = subtype ? def.name + ' · ' + subtype : def.name;
+      const rule = 'diagnostic.advLimit';
+      checks.push({
+        group: 'advantages', target: 'adv-' + def.id, warningId: def.id + ':' + subtype,
+        label, rule, terms: [actual], limit,
+        violation: { rule, actual, limit, formula: label + ' ' + actual + ' > ' + limit },
+      });
+    }
+  }
+
   // ── Luck advantage validation ─────────────────────────────────
-  const luckAdvantage = character.advantages.find((a) => a.advantageId === 'luck');
-  if (luckAdvantage) {
+  const luckRanks = character.advantages.reduce((sum, a) => sum + (a.advantageId === 'luck' ? a.ranks : 0), 0);
+  if (luckRanks) {
     checks.push({
       group: 'advantages',
       target: 'adv-luck',
       rule: 'validation.luckAdvantage',
-      terms: [luckAdvantage.ranks],
+      terms: [luckRanks],
       limit: Math.floor(pl / 2),
-      violation: validateLuckAdvantage(luckAdvantage.ranks, pl),
+      violation: validateLuckAdvantage(luckRanks, pl),
     });
   }
   for (const { violation } of checks) if (violation) notices.push({ ...violation, severity: 'warning' });

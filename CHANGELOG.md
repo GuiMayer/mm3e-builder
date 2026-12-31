@@ -10,6 +10,15 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.16] - 2026-12-31
+
+### Fixed
+
+- Close Mind Reading follows Ranged Mind Reading. Legacy Close-only purchases keep their cost and receive a review warning.
+- Deflect retains its standard action. Limited to Extended Teleport warns when Extended is missing.
+- The sheet checks Luck Control, enhanced advantage limits and untrained skills available through Jack-of-all-trades.
+- Absent abilities no longer produce ordinary skill rolls or physical unarmed attacks. The Power Builder offers combat specializations granted by active effects.
+
 ## [1.35.15] - 2026-12-31
 
 ### Changed

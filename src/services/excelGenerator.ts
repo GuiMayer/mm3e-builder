@@ -500,7 +500,7 @@ function buildSkillsSheet(
     row.getCell(2).value = def ? def.baseAbility.toUpperCase() : '';
     row.getCell(3).value = sk.ranks;
     row.getCell(4).value = other !== 0 ? other : null;
-    row.getCell(5).value = abilityVal + sk.ranks + other;
+    row.getCell(5).value = check?.unavailable ? '—' : abilityVal + sk.ranks + other;
     row.getCell(5).font = { bold: true };
     if (i % 2 === 1) {
       for (let c = 1; c <= 5; c++) {

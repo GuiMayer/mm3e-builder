@@ -199,14 +199,14 @@ export function SheetAudit({
                               {row.terms.length > 1 ? row.terms.join(' + ') + ' = ' : ''}
                               {value} {margin < 0 ? '>' : '≤'} {row.limit}
                             </strong>{' '}
-                            · {t('header.powerLevel')}
+                            {row.rule !== 'diagnostic.advLimit' && <>· {t('header.powerLevel')}
                             {group === 'skills'
                               ? ' + 10'
                               : group === 'advantages'
                                 ? ' ÷ 2 ↓'
                                 : row.terms.length === 2
                                   ? ' × 2'
-                                  : ''}
+                                  : ''}</>}
                             <button className="audit-link" onClick={() => jump(row.target, row.group)}>
                               {t('audit.jump')} <ArrowUpRight size={14} />
                             </button>

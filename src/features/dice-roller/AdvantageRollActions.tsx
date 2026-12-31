@@ -21,7 +21,7 @@ export function AdvantageRollActions({ advantage, name, character, skillDefs }: 
   const { t, i18n } = useTranslation();
   const trainingWarnings = useValidationRules().enforceTrainedOnlySkills;
   const checks = advantageSkillChecks(advantage, character.skills, skillDefs);
-  const choices = checks.map(({ skill, definition, routine }) => {
+  const choices = checks.filter(({ definition }) => !character.absentAbilities.includes(definition.baseAbility)).map(({ skill, definition, routine }) => {
     const check = calculateSkillCheck(character, skill, definition);
     const issue = getSkillTrainingWarning(skill, definition, character.advantages, trainingWarnings);
     return { warning: issue ? formatDiagnostic(issue, t, i18n.language) : undefined, bonus: check.total, label: `${name} · ${skillDisplayName(skill, definition)}`, section: t('advantages.title'), routine, breakdown: [`${t(`abilities.${definition.baseAbility}`)} ${check.ability}`, `${t('common.ranks')} ${check.ranks}`, ...(check.other ? [`${t('skills.otherBonus')} ${check.other}`] : []), ...(check.circumstance ? [`${t('traits.circumstance')} ${check.circumstance}`] : [])] };

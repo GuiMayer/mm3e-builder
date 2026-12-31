@@ -45,7 +45,7 @@ export function fillSkills(form: PDFForm, character: ICharacter, skillDefs: ISki
     setField(form, prefix + 'Ab' + suffix, String(check.ability));
     setField(form, prefix + 'Ra' + suffix, check.ranks !== 0 || suffix !== '' ? String(check.ranks) : '');
     setField(form, prefix + 'Oth' + suffix, other ? String(other) : '');
-    setField(form, prefix + 'Total' + suffix, String(check.total));
+    setField(form, prefix + 'Total' + suffix, check.unavailable ? '-' : String(check.total));
   }
 
   for (const [skillId, prefix] of Object.entries(FIXED_SKILL_PREFIX)) {

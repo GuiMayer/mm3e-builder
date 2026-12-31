@@ -99,7 +99,7 @@ function renderSkillEntry(
       <span class="skill-name">${escapeHtml(displayName)}${worksheet && skillDef?.subtyped && !skill.subtype ? '<span class="pdf-inline-blank"></span>' : ''}</span>
       <span class="skill-ranks">${blank ? '<span class="pdf-inline-blank short"></span>' : ranks}${worksheet ? '' : ` ${labels('ranks')}${otherBonus !== 0 ? `, ${otherBonus > 0 ? '+' : ''}${otherBonus} ${labels('other')}` : ''}`}</span>
       ${worksheet ? `<span class="skill-other">${blank ? '<span class="pdf-inline-blank short"></span>' : formatBonus(otherBonus)}</span>` : ''}
-      <span class="skill-total">${blank ? '<span class="pdf-inline-blank short"></span>' : formatBonus(total)}</span>
+      <span class="skill-total">${blank ? '<span class="pdf-inline-blank short"></span>' : check?.unavailable ? '—' : formatBonus(total)}</span>
     </div>
   `;
 }

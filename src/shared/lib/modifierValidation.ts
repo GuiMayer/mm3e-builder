@@ -313,16 +313,30 @@ export function validateComponentModifiers(
     const ids = new Set(component.modifiers.map(mod => mod.modifierId));
     const warn = (modifierId: string, messageKey: string, message: string) =>
       violations.push({ type: 'incompatible', severity: 'warning', modifierId, isPowerSpecific: true, messageKey, message });
+    const requires = (id: string, required: string[], key: string, message: string) => {
+      const dependent = component.modifiers.find(m => m.modifierId === id);
+      if (!dependent) return;
+      if (!required.some(m => ids.has(m))) warn(id, key, message);
+    };
+    switch (effectDef.id) {
+      case 'mind-reading':
+        requires('close_mind_reading', ['ranged_mind_reading', 'reduced_range'], 'diagnostic.mindClose', 'Close Mind Reading requires Ranged Mind Reading.');
+        break;
+      case 'teleport':
+        requires('limited_to_extended', ['extended'], 'diagnostic.teleportExtended', 'Limited to Extended requires Extended.');
+        break;
+      case 'deflect':
+        if (ids.has('reaction')) warn('reaction', 'diagnostic.deflectAction', 'Deflect requires at least a standard action.');
+        break;
+    }
     if (effectDef.id === 'summon') {
       if (ids.has('active') && ids.has('heroic')) {
         warn('active', 'diagnostic.heroicActive', 'Heroic already includes Active. Remove Active to avoid paying twice.');
       }
-      if (ids.has('horde') && !ids.has('multiple_minions') && !ids.has('multiple_minions_ranked')) {
-        warn('horde', 'diagnostic.hordeMinions', 'Horde requires Multiple Minions.');
-      }
+      requires('horde', ['multiple_minions', 'multiple_minions_ranked'], 'diagnostic.hordeMinions', 'Horde requires Multiple Minions.');
     }
-    if (effectDef.id === 'weaken' && ids.has('simultaneous') && !ids.has('broad')) {
-      warn('simultaneous', 'diagnostic.weakenBroad', 'Simultaneous Weaken requires Broad.');
+    if (effectDef.id === 'weaken') {
+      requires('simultaneous', ['broad'], 'diagnostic.weakenBroad', 'Simultaneous Weaken requires Broad.');
     }
   }
 
