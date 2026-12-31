@@ -57,7 +57,7 @@ export function powerBranches(power: ICharacterPower) {
   return [{ id: 'base', name: power.name, dynamic: !!power.baseDynamic, components: power.components },
     ...power.alternateEffects.map(alternate => ({ ...alternate }))];
 }
-function resolveBasePowerUsage(source: PowerSource, usage: IPowerUsage = {}) {
+export function resolveBasePowerUsage(source: PowerSource, usage: IPowerUsage = {}) {
   const branches = powerBranches(source.power);
   const branch = branches.find(item => item.id === (usage.branchId ?? 'base'));
   const warnings: { key: string; params?: Record<string, string | number> }[] = [];

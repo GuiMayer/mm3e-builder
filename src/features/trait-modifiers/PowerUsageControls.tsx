@@ -8,7 +8,7 @@ import { NumberInput } from '../../shared/ui/NumberInput';
 import { POWER_DEFS } from '../../entities/gameDataLoaders';
 import './traitModifiers.css';
 
-export function PowerUsageControls({ source, enabledLabel }: { source: PowerSource; enabledLabel?: string }) {
+export function PowerUsageControls({ source, enabledLabel, showAllocation }: { source: PowerSource; enabledLabel?: string; showAllocation?: boolean }) {
   const scope = useSheetStores();
   const { t, i18n } = useTranslation();
   const { original, characterId } = useTraitValues();
@@ -30,8 +30,8 @@ export function PowerUsageControls({ source, enabledLabel }: { source: PowerSour
   return <div className="trait-usage__row"><label><input className="app-checkbox" type="checkbox" aria-label={`${enabled} · ${source.name}`} checked={permanent || usage.enabled !== false} disabled={permanent} onChange={event => update({ enabled: event.target.checked })} /> {permanent ? t('traits.permanent') : enabled}</label>
     {source.resource && !source.personal && <label><input className="app-checkbox" type="checkbox" aria-label={`${t('traits.recipient')} · ${source.name}`} checked={usage.recipient === 'character'} onChange={event => update({ recipient: event.target.checked ? 'character' : 'resource' })} /> {t('traits.recipient')}</label>}
     {branches.length > 1 && <select aria-label={`${t('traits.branch')} · ${source.name}`}  value={usage.branchId ?? 'base'} onChange={event => update({ branchId: event.target.value, allocations: undefined })}>{usage.branchId && !branches.some(item => item.id === usage.branchId) && <option value={usage.branchId} disabled>{t('traits.status.invalid')}</option>}{branches.map(item => <option key={item.id} value={item.id}>{item.id === 'base' ? t('builder.baseEffect') : item.name || t('builder.alternateEffects')} {item.dynamic ? `· ${t('builder.dynamic')}` : ''}</option>)}</select>}
-    {branch.dynamic && <button type="button" className="trait-control__add" onClick={() => setExpanded(value => !value)}>{t('traits.allocate')}</button>}
+    {branch.dynamic && !showAllocation && <button type="button" className="trait-control__add" onClick={() => setExpanded(value => !value)}>{t('traits.allocate')}</button>}
     {pool && <small className={pool.cost > pool.budget ? 'trait-warning' : ''}>{t('traits.allocationPool', pool)}</small>}
-    {branch.dynamic && (expanded || usage.allocations) && <div className="trait-usage__allocation">{branches.filter(item => item.dynamic).flatMap(item => item.components.map(component => { const effect = POWER_DEFS.find(def => def.id === component.effectId); return <label key={component.id}>{item.name} · {effect?.i18n?.[i18n.language]?.name ?? effect?.name ?? component.effectId}<NumberInput variant="small" value={(usage.allocations ?? defaultAllocations)[component.id] ?? 0} min={0} max={component.ranks} onChange={ranks => update({ allocations: { ...(usage.allocations ?? defaultAllocations), [component.id]: ranks } })} /></label>; }))}</div>}
+    {branch.dynamic && (showAllocation || expanded || usage.allocations) && <div className="trait-usage__allocation">{branches.filter(item => item.dynamic).flatMap(item => item.components.map(component => { const effect = POWER_DEFS.find(def => def.id === component.effectId); return <label key={component.id}>{item.name} · {effect?.i18n?.[i18n.language]?.name ?? effect?.name ?? component.effectId}<NumberInput variant="small" value={(usage.allocations ?? defaultAllocations)[component.id] ?? 0} min={0} max={component.ranks} onChange={ranks => update({ allocations: { ...(usage.allocations ?? defaultAllocations), [component.id]: ranks } })} /></label>; }))}</div>}
   </div>;
 }

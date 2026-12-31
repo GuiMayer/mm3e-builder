@@ -4,6 +4,7 @@ import { getPricingStrengthContext } from '../../../shared/lib/pricingStrength';
 import type {
   ICharacterPower,
   ICharacter,
+  IResource,
   IPowerEffect,
   IModifierDef,
   IValidationRules,
@@ -78,8 +79,8 @@ export function usePowerCostCalculation({
 
   // PL validation uses the same component classification as Targeted Effects.
   const plViolation = useMemo(() => {
-    return getPowerPLViolation({ validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride });
-  }, [validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride]);
+    return getPowerPLViolation({ resources, validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride });
+  }, [resources, validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride]);
 
   return {
     pricing,
@@ -99,7 +100,7 @@ export function usePowerCostCalculation({
   };
 }
 
-export function getPowerPLViolation({ validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride }: UsePowerCostCalculationProps) {
+export function getPowerPLViolation({ resources, validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride }: UsePowerCostCalculationProps & { resources?: IResource[] }) {
   const activeRules = getActiveValidationRules(validationRules);
   if (!activeRules.enforcePLLimits) return null;
 
@@ -108,7 +109,7 @@ export function getPowerPLViolation({ validationRules, character, power, powerDe
     powerDefs,
     SKILL_DEFS,
     [],
-    modifierDefs.length > 0 ? modifierDefs : MODIFIER_DEFS, undefined, [], false, true
+    modifierDefs.length > 0 ? modifierDefs : MODIFIER_DEFS, undefined, resources, false, true
   ).filter((profile) => profile.sourceType === 'power' && [...power.components, ...power.alternateEffects.flatMap(item => item.components)].some(component => component.id === profile.componentId) && profile.causesResistance && profile.effectRank !== null);
 
   for (const profile of profiles) {

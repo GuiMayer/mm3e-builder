@@ -1,5 +1,7 @@
 import { afflictionSummary, afflictionFallbackLabel, isAfflictionField } from '../../../shared/lib/afflictionConfiguration';
-import { getAffectedRanks } from '../../../shared/lib/componentRanks';
+import { ADVANTAGE_DEFS } from '../../../entities/gameDataLoaders';
+import { enhancedAdvantage } from '../../../shared/lib/enhancedTraits';
+import { displayRanks, getAffectedRanks } from '../../../shared/lib/componentRanks';
 import { formatModifierOptionDetails } from '../../../shared/lib/modifierPresentation';
 import { englishPDFLabels, type PDFLabels } from '../pdfMessages';
 import { SENSE_TRAITS } from '../../../data/senseTraits';
@@ -11,7 +13,11 @@ import { escapeHtml, nl2br } from './utils';
 export function formatComponentDetails(component: ICharacterPowerComponent, powerDefs: IPowerEffect[], modifierDefs: IModifierDef[], labels: PDFLabels = englishPDFLabels, language?: string): string {
   const resolvedLanguage = language ?? (labels('other') === 'outros' ? 'pt-BR' : 'en');
   const effect = powerDefs.find(definition => definition.id === component.effectId);
+  const association = enhancedAdvantage(component);
+  const advantage = association && ADVANTAGE_DEFS.find(item => item.id === association.advantageId);
   const fields = Object.entries(component.fieldValues ?? {}).filter(([key]) => !isAfflictionField(key)).map(([key, value]) => {
+    if (advantage && key === 'enhancedAdvantageId') return advantage.i18n?.[resolvedLanguage]?.name ?? advantage.name;
+    if (advantage && key === 'enhancedAdvantageSubtype') return String(value);
     const field = effect?.configurableFields?.find(item => item.id === key);
     const values = (Array.isArray(value) ? value : [value]).map(item => field?.options?.find(option => option.value === item)?.label ?? item);
     return `${field?.label ?? key}: ${values.join(', ')}`;
@@ -24,7 +30,7 @@ export function formatComponentDetails(component: ICharacterPowerComponent, powe
     const affectedRanks = getAffectedRanks(modifier);
     return [definition?.name ?? modifier.modifierId, modifier.ranks !== 1 ? modifier.ranks : '', modifier.option ? `(${labels(modifier.option)})` : '', options.length ? `(${options.join(', ')})` : '', affectedRanks !== undefined ? `[${affectedRanks} ${labels('ranks')}]` : ''].filter(value => value !== '').join(' ');
   });
-  return [`${effect?.name ?? component.effectId} ${component.ranks}`, component.variableCostOption, fields.length ? `(${fields.join('; ')})` : '', senses.length ? `[${senses.join('; ')}]` : '', modifiers.length ? `— ${modifiers.join(', ')}` : ''].filter(Boolean).join(' ');
+  return [`${effect?.name ?? component.effectId} ${displayRanks(component, effect)}`, component.variableCostOption, fields.length ? `(${fields.join('; ')})` : '', senses.length ? `[${senses.join('; ')}]` : '', modifiers.length ? `— ${modifiers.join(', ')}` : ''].filter(Boolean).join(' ');
 }
 
 export function renderPowerDetails(power: ICharacterPower, powerDefs: IPowerEffect[], modifierDefs: IModifierDef[], labels: PDFLabels = englishPDFLabels, language?: string): string {

@@ -21,6 +21,10 @@ export function getFixedPackageRanks(effect: IPowerEffect | undefined, optionNam
   return option ? option.cost / (effect.baseCost > 0 ? effect.baseCost : 1) : undefined;
 }
 
+export function displayRanks(component: ICharacterPowerComponent, effect?: IPowerEffect): number {
+  return getFixedPackageRanks(effect, component.variableCostOption) ?? component.ranks;
+}
+
 /** Boundaries of prefix modifiers, shared by prices and mechanical profiles. */
 export function getRankBoundaries(modifiers: readonly IAppliedModifier[], ranks: number): number[] {
   if (ranks <= 0) return [];

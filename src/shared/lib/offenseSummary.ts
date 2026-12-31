@@ -21,7 +21,7 @@ import { getResourceCharacter, getResourceAttackBonus } from './resourceContext'
 import { isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
 import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets } from './resourceCalculations';
 import { equipmentPowerUsageKey, resourcePowerUsageKey } from './powerUsageKeys';
-import { getActiveVariableAllocations, getPowerSources, resolvePowerUsage } from './powerUsage';
+import { getActiveVariableAllocations, getPowerSources, powerBranches, resolveBasePowerUsage } from './powerUsage';
 
 /**
  * A single row in the Offense panel table.
@@ -479,7 +479,7 @@ export function buildTargetedEffectProfiles(
   translations?: { unarmed: string; damage: string },
   resources: IResource[] = [],
   includeCircumstances = true,
-  includeAllocatedProfiles = false,
+  includePurchasedProfiles = false,
 ): IOffenseEntry[] {
   const original = character;
   const withCircumstances = (context: ICharacter) => includeCircumstances ? context : { ...context, traitModifiers: undefined };
@@ -562,13 +562,21 @@ export function buildTargetedEffectProfiles(
           : character;
         return resource ? getResourceCharacter(context, resource) : context;
       };
+      // Rolls use the active mix. PL checks additionally inspect the purchased branches.
+      const usage = original.powerUsage?.[sourceKey];
+      const allocation = (usage?.allocations || usage?.enabled === false) && !alternateItem
+        && powerBranches(sourcePower).some(branch => branch.id === (usage.branchId ?? 'base') && branch.dynamic)
+        ? sources.get(sourceKey) : undefined;
+      const activeOnly = allocation && !includePurchasedProfiles;
       const baseContext = branchContext('base');
-      for (const comp of sourcePower.components) {
+      const baseComponents = activeOnly && sourcePower.baseDynamic ? [] : sourcePower.components;
+      for (const comp of baseComponents) {
         const def = powerDefs.find((effect) => effect.id === comp.effectId);
         if (!def) continue;
         entries.push(...createComponentProfiles(baseContext, def, covered(comp, sourcePower.components), skillDefs, modifierDefs, source, 'base'));
       }
       for (const ae of sourcePower.alternateEffects ?? []) {
+        if (activeOnly && ae.dynamic) continue;
         const relationship = ae.dynamic ? 'dynamic-alternate' : 'alternate';
         const context = branchContext(ae.id);
         for (const comp of ae.components) {
@@ -578,10 +586,9 @@ export function buildTargetedEffectProfiles(
           entries.push(...createComponentProfiles(context, def, covered(comp, ae.components), skillDefs, modifierDefs, alternateSource, relationship, ae.name));
         }
       }
-      const allocation = includeAllocatedProfiles && sources.get(sourceKey);
-      const usage = original.powerUsage?.[sourceKey];
-      if (allocation && usage?.allocations && usage.enabled !== false && !alternateItem) {
-        const active = resolvePowerUsage(allocation, usage);
+      if (allocation) {
+        // Variable grants are emitted once below, under their own reserve identity.
+        const active = resolveBasePowerUsage(allocation, usage);
         const context = resource ? getResourceCharacter(character, resource) : character;
         for (const component of active.components) {
           const def = powerDefs.find(effect => effect.id === component.effectId);

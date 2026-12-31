@@ -1,3 +1,4 @@
+import { displayRanks } from '../shared/lib/componentRanks';
 import type { PricingStrength } from '../shared/lib/strengthContributions';
 import { circumstanceBonus, effectiveTraitCharacter, resolveTraitState } from '../shared/lib/traitValues';
 import { formatComponentDetails } from './pdf/components/powerDetails';
@@ -403,7 +404,7 @@ function buildAbilitiesSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: Exp
   autoWidth(ws);
 }
 
-function buildDefensesSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, gameData: GameDataRefs, resources: IResource[]) {
+export function buildDefensesSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, gameData: GameDataRefs, resources: IResource[]) {
   const effective = effectiveTraitCharacter(char, resources);
   const values = deriveCharacterDefenses(char, gameData.powerDefs, resources);
   const ws = wb.addWorksheet(labels.sheetDefenses);
@@ -458,13 +459,14 @@ function buildDefensesSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: Expo
   toughnessRow.getCell(4).value = toughness;
   toughnessRow.getCell(4).font = { bold: true };
   
-  // Initiative = AGL
+  // Show the effective base and any additional initiative bonus separately.
   const initiativeRow = ws.getRow(10);
   const aglAbsent = char.absentAbilities.includes('agl');
   const initiative = derived.initiativeTotal;
   initiativeRow.getCell(1).value = 'Initiative';
   initiativeRow.getCell(1).font = { bold: true };
-  initiativeRow.getCell(2).value = aglAbsent ? '–' : `AGL ${char.abilities.agl}`;
+  initiativeRow.getCell(2).value = aglAbsent ? '–' : `AGL ${effective.abilities.agl}`;
+  if (!aglAbsent) initiativeRow.getCell(3).value = initiative - effective.abilities.agl;
   initiativeRow.getCell(4).value = initiative > 0 ? `+${initiative}` : String(initiative);
   initiativeRow.getCell(4).font = { bold: true };
 
@@ -556,7 +558,7 @@ function buildAdvantagesSheet(
   autoWidth(ws);
 }
 
-function buildPowersSheet(
+export function buildPowersSheet(
   wb: ExcelJS.Workbook,
   char: ICharacter,
   labels: ExportLabels,
@@ -590,19 +592,8 @@ function buildPowersSheet(
         const def = gameData.powerDefs.find((d) => d.id === c.effectId);
         if (!def) return null;
         
-        let name = `${locName(def, lang)} ${c.ranks}`;
-        
-        // Handle variable cost options (e.g., flat costs per rank)
-        if (c.variableCostOption && (def as unknown as Record<string, unknown>).variableCostOptions) {
-          const optionsArray = (def as unknown as Record<string, unknown>).variableCostOptions as Array<Record<string, unknown>>;
-          const option = optionsArray.find(o => o.id === c.variableCostOption);
-          if (option && option.name) {
-            const nameObj = option.name as Record<string, string>;
-            name += ` [${nameObj[lang as keyof typeof nameObj] || nameObj.en}]`;
-          }
-        }
-        
-        return name;
+        const option = c.variableCostOption ? ` [${c.variableCostOption}]` : '';
+        return `${locName(def, lang)} ${displayRanks(c, def)}${option}`;
       })
       .filter(Boolean)
       .join(' + ');
@@ -650,7 +641,10 @@ function buildPowersSheet(
     row.getCell(1).value = powerName;
     row.getCell(1).font = { bold: true };
     row.getCell(2).value = effectNames || '—';
-    row.getCell(3).value = power.components.length > 1 ? `${power.components.length} effects` : (power.components[0]?.ranks ?? 0);
+    const first = power.components[0];
+    row.getCell(3).value = power.components.length > 1
+      ? `${power.components.length} effects`
+      : first ? displayRanks(first, gameData.powerDefs.find(def => def.id === first.effectId)) : 0;
     row.getCell(4).value = formatPowerModifiers(power, gameData, lang);
     row.getCell(4).alignment = { wrapText: true };
     row.getCell(5).value = formatAlternates(power, gameData, lang, labels, getPricingStrengthContext(char, resources));

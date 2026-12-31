@@ -10,6 +10,16 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.13] - 2026-12-31
+
+### Fixed
+
+- Targeted Effects, attack rolls and exports use allocated dynamic ranks. Power Level checks still cover purchased branches and count each active Variable attack once.
+- Power Builder includes linked resource bonuses in Power Level warnings.
+- Dynamic arrays without trait enhancements now offer rank allocation directly from the power card.
+- Fixed packages such as Immunity show their actual ranks on the sheet and in PDF and Excel exports, including older saves.
+- Excel now shows effective Agility and the additional initiative bonus separately.
+
 ## [1.35.12] - 2026-12-31
 
 ### Fixed

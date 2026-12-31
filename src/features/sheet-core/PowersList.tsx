@@ -1,3 +1,4 @@
+import { getFixedPackageRanks } from '../../shared/lib/componentRanks';
 import { useSheetStores } from '../../store/sheetScope';
 import { priceExpression } from './auditCosts';
 import { PowerPrice } from './PowerPrice';
@@ -104,7 +105,11 @@ export function PowersList() {
           const totalCost = powerPricing[i]?.total ?? 0;
 
           const references = buildPowerReferences(power.components, powerDefs, modifierDefs, i18n.language);
-          const effectNames = references.map(reference => `${reference.definition?.name ?? reference.component.effectId} ${reference.component.ranks}`);
+          const effectNames = references.map(({ component, definition }) => {
+            const packageRanks = getFixedPackageRanks(definition, component.variableCostOption);
+            const label = `${definition?.name ?? component.effectId} ${packageRanks ?? component.ranks}`;
+            return packageRanks === undefined ? label : `${label} · ${component.variableCostOption}`;
+          });
           const powerSummary = references.map(reference => `${reference.definition?.name ?? reference.component.effectId}: ${reference.definition?.description || t('rulesInfo.missing')}`).join('\n\n');
           const appliedModifiers = references.flatMap(reference => reference.modifiers.map(modifier => ({ modifier, effectName: reference.definition?.name ?? reference.component.effectId, componentId: reference.component.id })));
           const powerModifierIds = [power.activation ? 'activation' : '', power.removable && power.removable !== 'none' ? 'removable' : ''].filter(Boolean);

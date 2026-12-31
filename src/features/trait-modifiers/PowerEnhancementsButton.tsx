@@ -1,4 +1,6 @@
-import { useSheetResources } from '../../store/sheetScope';
+import { getPowerSources, powerBranches } from '../../shared/lib/powerUsage';
+import { PowerUsageControls } from './PowerUsageControls';
+import { useSheetStores, useSheetResources } from '../../store/sheetScope';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
@@ -16,7 +18,22 @@ export function PowerEnhancementsButton({ sourceKey, onEdit }: { sourceKey: stri
   const [reference, setReference] = useState<PowerReferenceTarget | null>(null);
   const [open, setOpen] = useState(false);
   const entries = getTraitSourceEntries(original, resources).filter(item => item.source.key === sourceKey);
-  if (!entries.length) return null;
+  const scope = useSheetStores();
+  if (!entries.length) {
+    if (scope.draft) return null;
+    const source = getPowerSources(original, resources).find(item => item.key === sourceKey);
+    if (!source || !powerBranches(source.power).some(branch => branch.dynamic)) return null;
+    const title = `${t('traits.allocate')} · ${source.name}`;
+    return <>
+      <button type="button" className="power-enhancements-button" onClick={() => setOpen(true)}
+        aria-haspopup="dialog" aria-label={title}>{t('traits.allocate')}</button>
+      <Modal isOpen={open} onClose={() => setOpen(false)} title={title} compact>
+        <div className="trait-adjustments">
+          <PowerUsageControls source={source} enabledLabel={t('variableReserve.sourceEnabled')} showAllocation />
+        </div>
+      </Modal>
+    </>;
+  }
   const needsReview = entries.some(item => ['unbound', 'invalid', 'absent'].includes(item.status)) || warnings.some(warning => warning.params?.name === entries[0].source.name && (warning.key !== 'traits.missingTarget' || entries.some(item => item.status === 'unbound')));
   return <><button type="button" className="power-enhancements-button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`${t('traits.enhancements')} · ${entries[0].source.name}`} title={needsReview ? t('traits.reviewSource') : undefined}>{t('traits.enhancements')}{needsReview && <AlertTriangle size={14} aria-hidden="true" />}</button>
     <Modal isOpen={open && !reference} onClose={() => setOpen(false)} title={`${t('traits.enhancements')} · ${entries[0].source.name}`} compact>
