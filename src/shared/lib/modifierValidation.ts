@@ -1,3 +1,4 @@
+import { getAffectedRanks } from './componentRanks';
 import type { RuleDiagnostic } from './diagnostics';
 /* ================================================
    Modifier Validation — M&M 3e Rules Enforcement
@@ -316,9 +317,22 @@ export function validateComponentModifiers(
     const requires = (id: string, required: string[], key: string, message: string) => {
       const dependent = component.modifiers.find(m => m.modifierId === id);
       if (!dependent) return;
-      if (!required.some(m => ids.has(m))) warn(id, key, message);
+      const coverage = Math.max(0, ...component.modifiers.filter(m => required.includes(m.modifierId))
+        .map(m => getAffectedRanks(m) ?? effectRank));
+      if (!coverage) warn(id, key, message);
+      else if (coverage < (getAffectedRanks(dependent) ?? effectRank)) {
+        warn(id, 'diagnostic.prereqRanks', 'The prerequisite must cover all affected ranks.');
+      }
     };
     switch (effectDef.id) {
+      case 'variable':
+      case 'healing': {
+        const suffix = effectDef.id;
+        if (ids.has('increased_range') || ids.has('ranged_' + suffix)) {
+          requires('perception_' + suffix, ['increased_range', 'ranged_' + suffix], 'diagnostic.prereqRanks', 'Perception requires Ranged.');
+        }
+        break;
+      }
       case 'mind-reading':
         requires('close_mind_reading', ['ranged_mind_reading', 'reduced_range'], 'diagnostic.mindClose', 'Close Mind Reading requires Ranged Mind Reading.');
         break;

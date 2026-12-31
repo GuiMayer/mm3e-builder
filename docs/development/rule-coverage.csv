@@ -1,0 +1,162 @@
+ID,Source lines,Rule,Scenario,Expected,Observed,Status,Priority,Evidence
+W8-RANK-accurate_attack,A:36,Accurate Attack has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-all_out_attack,A:48,All-out Attack has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-chokehold,A:238,Chokehold has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-close_attack,A:243,Close Attack has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-defensive_attack,A:282,Defensive Attack has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-defensive_roll,A:291,Defensive Roll has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-evasion,A:324,Evasion has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-fast_grab,A:387,Fast Grab has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-favored_environment,A:393,Favored Environment has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-grabbing_finesse,A:417,Grabbing Finesse has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-improved_aim,A:438,Improved Aim has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-improved_critical,A:445,Improved Critical has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-improved_defense,A:454,Improved Defense has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-improved_disarm,A:459,Improved Disarm has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-improved_grab,A:468,Improved Grab has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-improved_hold,A:474,Improved Hold has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-improved_initiative,A:478,Improved Initiative has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-improved_smash,A:481,Improved Smash has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-improved_trip,A:485,Improved Trip has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-improvised_weapon,A:499,Improvised Weapon has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-move_by_action,A:589,Move-by Action has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-power_attack,A:594,Power Attack has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-precise_attack,A:599,Precise Attack has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-prone_fighting,A:607,Prone Fighting has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-quick_draw,A:611,Quick Draw has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-ranged_attack,A:614,Ranged Attack has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-redirect,A:618,Redirect has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-set_up,A:665,Set-up has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-takedown,A:703,Takedown has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-throwing_mastery,A:730,Throwing Mastery has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-uncanny_dodge,A:787,Uncanny Dodge has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-weapon_bind,A:791,Weapon Bind has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-weapon_break,A:798,Weapon Break has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-beginners_luck,A:185,Beginner's Luck has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-inspire,A:508,Inspire has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-leadership,A:534,Leadership has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-luck,A:565,Luck has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-seize_initiative,A:643,Seize Initiative has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-ultimate_effort,A:758,Ultimate Effort has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-assessment,A:105,Assessment has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-benefit,A:191,Benefit has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-diehard,A:302,Diehard has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-eidetic_memory,A:308,Eidetic Memory has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-equipment,A:318,Equipment has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-extraordinary_effort,A:329,Extraordinary Effort has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-fearless,A:413,Fearless has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-great_endurance,A:423,Great Endurance has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-instant_up,A:539,Instant Up has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-interpose,A:542,Interpose has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-minion,A:575,Minion has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-second_chance,A:632,Second Chance has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-sidekick,A:674,Sidekick has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-teamwork,A:724,Teamwork has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-trance,A:742,Trance has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-agile_feint,A:41,Agile Feint has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-animal_empathy,A:53,Animal Empathy has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-artificer,A:62,Artificer has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-attractive,A:117,Attractive has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-connected,A:250,Connected has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-contacts,A:263,Contacts has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-daze,A:271,Daze has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-fascinate,A:366,Fascinate has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-favored_foe,A:403,Favored Foe has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-hide_in_plain_sight,A:430,Hide in Plain Sight has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-improvised_tools,A:494,Improvised Tools has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-inventor,A:551,Inventor has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-jack_of_all_trades,A:519,Jack-of-all-trades has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-languages,A:523,Languages has a ranked purchase flag consistent with its heading,Compare heading with ranked field,True,True,Verified,,advantages.json
+W8-RANK-ritualist,A:626,Ritualist has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-skill_mastery,A:692,Skill Mastery has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-startle,A:699,Startle has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-taunt,A:718,Taunt has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-tracking,A:739,Tracking has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W8-RANK-well_informed,A:806,Well-informed has a ranked purchase flag consistent with its heading,Compare heading with ranked field,False,False,Verified,,advantages.json
+W9-DATA-acrobatics,S:180,Acrobatics ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['agl', True, False, False, False]","['agl', True, False, False, False]",Verified,,skills.json
+W9-ROLL-acrobatics,S:46-48; S:180,Acrobatics basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, True]","[9, True]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-athletics,S:312,Athletics ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['str', False, False, False, False]","['str', False, False, False, False]",Verified,,skills.json
+W9-ROLL-athletics,S:46-48; S:312,Athletics basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, False]","[9, False]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-close_combat,S:362,Close Combat ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['fgt', False, False, False, False]","['fgt', False, False, False, False]",Verified,,skills.json
+W9-ROLL-close_combat,S:46-48; S:362,Close Combat basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, False]","[9, False]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-deception,S:420,Deception ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['pre', False, True, False, False]","['pre', False, True, False, False]",Verified,,skills.json
+W9-ROLL-deception,S:46-48; S:420,Deception basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, False]","[9, False]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-expertise,S:533,Expertise ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['int', True, False, False, False]","['int', True, False, False, False]",Verified,,skills.json
+W9-ROLL-expertise,S:46-48; S:533,Expertise basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, True]","[9, True]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-insight,S:596,Insight ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['awe', False, False, False, False]","['awe', False, False, False, False]",Verified,,skills.json
+W9-ROLL-insight,S:46-48; S:596,Insight basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, False]","[9, False]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-intimidation,S:667,Intimidation ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['pre', False, True, False, False]","['pre', False, True, False, False]",Verified,,skills.json
+W9-ROLL-intimidation,S:46-48; S:667,Intimidation basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, False]","[9, False]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-investigation,S:733,Investigation ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['int', True, False, False, False]","['int', True, False, False, False]",Verified,,skills.json
+W9-ROLL-investigation,S:46-48; S:733,Investigation basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, True]","[9, True]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-perception,S:837,Perception ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['awe', False, False, False, False]","['awe', False, False, False, False]",Verified,,skills.json
+W9-ROLL-perception,S:46-48; S:837,Perception basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, False]","[9, False]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-persuasion,S:882,Persuasion ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['pre', False, True, False, False]","['pre', False, True, False, False]",Verified,,skills.json
+W9-ROLL-persuasion,S:46-48; S:882,Persuasion basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, False]","[9, False]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-ranged_combat,S:962,Ranged Combat ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['dex', False, False, False, False]","['dex', False, False, False, False]",Verified,,skills.json
+W9-ROLL-ranged_combat,S:46-48; S:962,Ranged Combat basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, False]","[9, False]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-sleight_of_hand,S:983,Sleight of Hand ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['dex', True, False, True, False]","['dex', True, False, True, False]",Verified,,skills.json
+W9-ROLL-sleight_of_hand,S:46-48; S:983,Sleight of Hand basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, True]","[9, True]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-stealth,S:1028,Stealth ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['agl', False, False, False, False]","['agl', False, False, False, False]",Verified,,skills.json
+W9-ROLL-stealth,S:46-48; S:1028,Stealth basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, False]","[9, False]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-technology,S:1095,Technology ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['int', True, False, True, True]","['int', True, False, True, True]",Verified,,skills.json
+W9-ROLL-technology,S:46-48; S:1095,Technology basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, True]","[9, True]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-treatment,S:1204,Treatment ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['int', True, False, True, True]","['int', True, False, True, True]",Verified,,skills.json
+W9-ROLL-treatment,S:46-48; S:1204,Treatment basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, True]","[9, True]",Verified,,skillCheck.ts / skillEligibility.ts
+W9-DATA-vehicles,S:1257,Vehicles ability / trained only / interaction / manipulation / tools,Compare skill header to metadata,"['dex', True, False, True, False]","['dex', True, False, True, False]",Verified,,skills.json
+W9-ROLL-vehicles,S:46-48; S:1257,Vehicles basic check and default warning,Ability 3 + ranks 5 + other 1; separate zero-rank warning with no advantages,"[9, True]","[9, True]",Verified,,skillCheck.ts / skillEligibility.ts
+W7-BASE-comprehend,P:334,"comprehend base cost, range, duration and action",Ranks 1/2/4/10; parameters at rank 4,"[2, 4, 8, 20] personal permanent none","[2, 4, 8, 20] personal permanent none",Verified,,mathEngine.ts / effectParameters.ts
+W7-BASE-deflect,P:807,"deflect base cost, range, duration and action",Ranks 1/2/4/10; parameters at rank 4,"[1, 2, 4, 10] ranged instant standard","[1, 2, 4, 10] ranged instant standard",Verified,,mathEngine.ts / effectParameters.ts
+W7-BASE-elongation,P:863,"elongation base cost, range, duration and action",Ranks 1/2/4/10; parameters at rank 4,"[1, 2, 4, 10] personal sustained free","[1, 2, 4, 10] personal sustained free",Verified,,mathEngine.ts / effectParameters.ts
+W7-BASE-immortality,P:1462,"immortality base cost, range, duration and action",Ranks 1/2/4/10; parameters at rank 4,"[2, 4, 8, 20] personal permanent none","[2, 4, 8, 20] personal permanent none",Verified,,mathEngine.ts / effectParameters.ts
+W7-BASE-quickness,P:2406,"quickness base cost, range, duration and action",Ranks 1/2/4/10; parameters at rank 4,"[1, 2, 4, 10] personal sustained free","[1, 2, 4, 10] personal sustained free",Verified,,mathEngine.ts / effectParameters.ts
+W7-BASE-swimming,P:3147,"swimming base cost, range, duration and action",Ranks 1/2/4/10; parameters at rank 4,"[1, 2, 4, 10] personal sustained free","[1, 2, 4, 10] personal sustained free",Verified,,mathEngine.ts / effectParameters.ts
+W8-COST,A:9-10,Advantage costs,"1 rank each or 2 if ranked, PP only",74 matching,74 matching,Verified,,Audit probe on 253fe0f
+W8-LUCK,A:565-571,Luck cap,PL 10 Enhanced Advantage Luck 6,Warning at 6,Warning at 6,Verified,,Audit probe on 253fe0f
+W8-INIT,A:478,Enhanced Improved Initiative,AGL 0 and two ranks,+8,+8,Verified,,Audit probe on 253fe0f
+W9-SKILL-PP,S:29-39,Whole PP for purchased ranks,0/1/2/3/4 ranks,0/1/1/2/2,0/1/1/2/2,Verified,,Audit probe on 253fe0f
+W9-ABILITY-PP,H:2316; H:11988,Ability pricing and absent value,"STR 0 through 4, then absent",0/2/4/6/8 then -10,0/2/4/6/8 then -10,Verified,,Audit probe on 253fe0f
+W9-DEFENSE-PP,H:2317,Purchased defenses,"Dodge 0..4 plus Parry 1, Fortitude 2, Will 3",6..10,6..10,Verified,,Audit probe on 253fe0f
+W9-DEFENSE-PL,H:2340-2398,All three defense pairs,"PL 10, pair totals 19/20/21","0/0/3 warnings, disabled 0","0/0/3 warnings, disabled 0",Verified,,Audit probe on 253fe0f
+W9-SKILL-PL,H:2329-2335,Skill cap,PL 10 Acrobatics totals 19/20/21,0/0/1 warnings,0/0/1 warnings,Verified,,Audit probe on 253fe0f
+W7-HEAL,P:1333-1340,Healing 6,Ranged + Perception,24 PP Perception,24 PP Perception,Verified,,Audit probe on 253fe0f
+W7-NULL,P:2330; P:2385,Nullify 6,Concentration + Sustained,18 PP Sustained,18 PP Sustained,Verified,,Audit probe on 253fe0f
+W7-TELE,P:3188; P:3205,Teleport 6,Extended + Limited to Extended,12 PP,12 PP,Verified,,Audit probe on 253fe0f
+W7-SUMMON,P:3042; P:3065,Summon 6,Horde + Multiple Minions 1 (current),30 PP,30 PP,Verified,,Audit probe on 253fe0f
+W7-WEAKEN,P:3550,Weaken 6,Broad + Simultaneous,18 PP,18 PP,Verified,,Audit probe on 253fe0f
+W7-VAR,P:3397-3407,Variable 6,Affects Others + Ranged + Perception,60 PP Perception,60 PP Perception,Verified,,Audit probe on 253fe0f
+W7-SENSES,P:2834; P:2854,Senses 6,Affects Others + Ranged,18 PP Ranged,18 PP Ranged,Verified,,Audit probe on 253fe0f
+W7-IMM,P:1581-1591,Immunity 6,Affects Others + Ranged,18 PP Ranged,18 PP Ranged,Verified,,Audit probe on 253fe0f
+W7.1,P:2006-2009; P:2028,Mind Reading close conversion,"Rank 6, Ranged and Close flaws","3 PP, close attack vs unwilling target",Close attack and 3 PP in both orders. Close alone retains 6 PP with warning.,Verified,,rulesWaves7to10.test.ts
+W7.2,P:1873-1876; A:565-571,Luck Control shares the Luck cap,"PL 10, Luck 5 plus Luck extra 1 or extra 6 alone",Warn above 5 under default PL rules,Both combinations trigger the same warning. Disabling PL suppresses it.,Verified,,rulesWaves7to10.test.ts
+W7.3,P:3205-3207,Teleport requires Extended for its discount,"Teleport 6, Limited to Extended alone",Warn about missing prerequisite. Valid pair costs 12 PP,Missing Extended warning. Legacy prices preserved.,Verified,,rulesWaves7to10.test.ts
+W7.4,P:826-829,Deflect minimum action,Deflect 6 with Reaction and trigger,"Standard minimum, flag incompatible Reaction",Standard action and advisory warning. Legacy cost preserved.,Verified,,rulesWaves7to10.test.ts
+W7.5,P:836-838; P:1596-1599,Redirect needs Reflect,"Deflect or Immunity 6, Redirect alone",Missing prerequisite warning for both,Missing Reflect warning for both powers.,Verified,,rulesWaves7to10.test.ts
+W7.6,P:1631; P:1764-1767,Insubstantial form and flaw constraints,"Rank 3 with Absent Strength, then rank 5 alone",Flaw only on rank 1. Four forms,Warnings for ranks above four and the rank-one flaw on other forms.,Verified,,rulesWaves7to10.test.ts
+W7.7,P:1709-1711,Insubstantial Attack default defense,Rank 3 with Attack and no override,Dodge DC 13 by default,Dodge DC 13 by default. Explicit Will kept.,Verified,,rulesWaves7to10.test.ts
+W7.8,P:1877-1879,Selective Luck Control requires Area,Rank 1 with specific Selective only,Warn without Area,Warns unless Area is present.,Verified,,rulesWaves7to10.test.ts
+W8.1,A:117; A:324; A:508; A:599; A:703,Effective advantage ceilings,"Add one Enhanced Advantage rank to capped Attractive, Evasion, Inspire, Precise Attack or Takedown","Warn on 3, 3, 6, 5, 3 respectively",All five over-cap combinations flagged. Disabled PL suppresses them.,Verified,,rulesWaves7to10.test.ts
+W8.2,A:403-411; A:692-698; S:532,Subtype validation by advantage,Favored Foe (Undead) and Skill Mastery (Expertise: Magic) with trained skill,Valid categories and specializations,Both valid subtypes accepted.,Verified,,rulesWaves7to10.test.ts
+W8.3,A:271-280,Daze purchases,Athletics or Deception twice,Deception and Intimidation once each,Invalid or repeated skill flagged. New choices constrained in the editor.,Verified,,rulesWaves7to10.test.ts
+W8.4,A:445-453; A:599-604,Attack-specific choices,Improved Critical with no attack and Precise Attack 2,Identify attack and two distinct combinations,New purchases prompt for choices. Legacy purchases warn and retain their ranks.,Verified,,rulesWaves7to10.test.ts / Firefox 1366 and 390
+W8.5,A:291-299,Defensive Roll during play,"STA 4 plus Defensive Roll 3, toggle Vulnerable or Defenseless",Live resistance +4. Keep purchased +7 for PL,Derived bonus stays +7. Conditions currently track state only,Gap,P2,derivedDefenses.ts / AdvantageRollActions.tsx
+W9.1,H:12033-12034,Physical attack without Dexterity,"DEX absent, STR and FGT present",No ordinary physical unarmed attack,Unarmed and Strength-based attacks unavailable. Restoring DEX restores the attacks.,Verified,,rulesWaves7to10.test.ts
+W9.2,H:11953-11956; S:311,Required ability absent,"No STR, Athletics 7, physical exertion",Automatic failure for normal strength-based use,Unavailable skill retains ranks and has no ordinary roll button.,Verified,,rulesWaves7to10.test.ts / SkillsPanel.tsx
+W9.3,H:2329-2335; A:519-522,Untrained skill cap,"PL 10 INT 21 with Jack-of-all-trades, no skill rows",Warn above +20 even with no purchased skill,"Warns at +21 with Jack-of-all-trades and no purchases, clears at +20.",Verified,,rulesWaves7to10.test.ts
+W9.4,P:881; S:361-368,Enhanced combat specialization visibility,"Enhanced Close Combat Touch 4, no purchased Touch, Death Touch",Offer Touch as a selectable specialization,Effective Touch appears in the rendered selector and grants +4.,Verified,,combatSpecialization.test.ts
+W9.5,A:519-522,Enhanced training exemption,"Enhanced Jack-of-all-trades, Technology 0, training warnings on",No training warning,Effective advantage prevents the incorrect warning.,Verified,,rulesWaves7to10.test.ts
+W7-DEF-PL,P:817,Deflect PL limit,Deflect 21 at PL 10,Establish exact trade-off treatment before implementing,No check in audit,Review,,usePLValidation.ts
+W7-GRAB,P:878-880,Elongation grab bonus,Grab checks while elongated,Check bonus and PL handling,No end-to-end roll test yet,Review,,Offense
+W8-RECALL,A:308-317,Eidetic Memory knowledge checks,Expertise without training for information only,"Contextual exemption, not all uses",No activity context on generic skill check,Review,,skillEligibility.ts
+W10-RANGE-MIND,M:1188; P:2006,Mind Reading generic range reduction,Reduced Range and Close at rank 6 in both orders,"Close attack, 3 PP","Close attack, 3 PP",Verified,,rulesWaves7to10.test.ts
+W10-RANGE-HEAL,M:584; P:1333,Healing generic range increase,Increased Range and Perception at rank 6 in both orders,"Perception, 24 PP","Perception, 24 PP",Verified,,rulesWaves7to10.test.ts
+W10-RANGE-VAR,M:584; P:3403,Variable generic range increase,"Affects Others, Increased Range and Perception at rank 6 in both orders","Perception, 60 PP","Perception, 60 PP",Verified,,rulesWaves7to10.test.ts
+W10-DYNAMIC,M:181; P:3332,Dynamic Variable budget,"6 PP configuration, switch allocation from 1 to 2 Variable ranks","Zero then one active attack, no price or selection loss","Zero then one active attack, no price or selection loss",Verified,,rulesWaves7to10.test.ts
+W10-DEVICE,M:181; M:657; M:926; M:1217,Linked Enhanced Trait device with Activation and alternate,Disable the device or switch to Speed,"Both grants removed, price remains 4 PP","Both grants removed, price remains 4 PP",Verified,,rulesWaves7to10.test.ts
+W10-LEGACY,A:271; A:445; A:599,Specialized and older advantage records,Export and reopen mixed ranked and specialized instances,Ranks and subtypes preserved in order,Ranks and subtypes preserved in order,Verified,,rulesWaves7to10.test.ts
+W10-PARTIAL-SUMMON,P:3042,Multiple Minions / Horde,Prerequisite on first 3 of 6 ranks; dependent on 6 then 3,Warn only at 6 when enabled,Warning only at 6 when enabled,Verified,,rulesWaves7to10.test.ts
+W10-PARTIAL-WEAKEN,P:3550,Broad / Simultaneous,Prerequisite on first 3 of 6 ranks; dependent on 6 then 3,Warn only at 6 when enabled,Warning only at 6 when enabled,Verified,,rulesWaves7to10.test.ts
+W10-PARTIAL-DEFLECT,P:836,Reflect / Redirect,Prerequisite on first 3 of 6 ranks; dependent on 6 then 3,Warn only at 6 when enabled,Warning only at 6 when enabled,Verified,,rulesWaves7to10.test.ts
+W10-PARTIAL-TELEPORT,P:3205,Extended / Limited to Extended,Prerequisite on first 3 of 6 ranks; dependent on 6 then 3,Warn only at 6 when enabled,Warning only at 6 when enabled,Verified,,rulesWaves7to10.test.ts
+W10-PARTIAL-MIND,P:2006,Ranged / Close,Prerequisite on first 3 of 6 ranks; dependent on 6 then 3,Warn only at 6 when enabled,Warning only at 6 when enabled,Verified,,rulesWaves7to10.test.ts
+W10-PARTIAL-HEAL,P:1333,Increased Range / Perception,Prerequisite on first 3 of 6 ranks; dependent on 6 then 3,Warn only at 6 when enabled,Warning only at 6 when enabled,Verified,,rulesWaves7to10.test.ts

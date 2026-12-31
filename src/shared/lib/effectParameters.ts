@@ -56,10 +56,10 @@ export function resolveEffectiveRange(
   let startingRange: RangeType = (baseRange === 'personal' && targetsOthers) || teleportAttack
     ? 'close'
     : baseRange;
-  const increasedRanks = modifiers
+  let increasedRanks = modifiers
     .filter(({ modifierId }) => modifierId === 'increased_range')
     .reduce((sum, modifier) => sum + Math.max(1, modifier.ranks), 0);
-  const reducedRanks = modifiers
+  let reducedRanks = modifiers
     .filter(({ modifierId }) => modifierId === 'reduced_range')
     .reduce((sum, modifier) => sum + Math.max(1, modifier.ranks), 0);
 
@@ -67,7 +67,7 @@ export function resolveEffectiveRange(
     const change = SPECIFIC_RANGE_CHANGES[applied.modifierId];
     // Close is the second reduction. Preserve the range of legacy Close-only purchases.
     if (component.effectId === 'mind-reading' && source === 'power-specific' && applied.modifierId === 'close_mind_reading'
-      && resolvedModifiers.some(m => m.applied.modifierId === 'ranged_mind_reading' && m.source === 'power-specific')) {
+      && (reducedRanks || resolvedModifiers.some(m => m.applied.modifierId === 'ranged_mind_reading' && m.source === 'power-specific'))) {
       return [{ ...change, from: 'ranged' as const, id: applied.modifierId }];
     }
     return change && change.effect === component.effectId && source === 'power-specific' ? [{ ...change, id: applied.modifierId }] : [];
@@ -75,7 +75,17 @@ export function resolveEffectiveRange(
   const visited = new Set<RangeType>([startingRange]);
   while (remaining.length) {
     const applicable = remaining.filter(change => change.from === startingRange);
-    if (!applicable.length) break;
+    if (!applicable.length) {
+      // A generic range step can supply the prerequisite for a specific one.
+      // Consume it once, regardless of the order of the purchased modifiers.
+      if (!remaining.every(change => change.from === 'ranged') || visited.has('ranged')) break;
+      if (startingRange === 'close' && increasedRanks > 0) increasedRanks--;
+      else if (startingRange === 'perception' && reducedRanks > 0) reducedRanks--;
+      else break;
+      startingRange = 'ranged';
+      visited.add(startingRange);
+      continue;
+    }
     if (new Set(applicable.map(change => change.to)).size > 1 || visited.has(applicable[0].to)) {
       diagnostics.push(ambiguous(applicable[0].id));
       break;

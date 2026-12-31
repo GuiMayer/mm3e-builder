@@ -1815,6 +1815,7 @@
   "diagnostic.fluidStrength": "Força Ausente só se aplica à graduação 1 de Intangibilidade.",
   "diagnostic.formCap": "Intangibilidade tem quatro formas. Confira graduações acima de 4.",
   "diagnostic.luckArea": "Controle de Sorte Seletivo requer Área.",
+  "diagnostic.prereqRanks": "O pré-requisito deve cobrir todas as graduações afetadas.",
   "diagnostic.advLimit": "Limite de graduações da vantagem",
   "diagnostic.dazeChoice": "Escolha Enganação ou Intimidação uma vez cada para Pasmar.",
   "diagnostic.attackChoice": "Especifique o ataque ou a categoria de ataque desta vantagem.",

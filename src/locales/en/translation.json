@@ -1815,6 +1815,7 @@
   "diagnostic.fluidStrength": "Absent Strength only applies to rank 1 of Insubstantial.",
   "diagnostic.formCap": "Insubstantial has four forms. Check ranks above 4.",
   "diagnostic.luckArea": "Selective Luck Control requires Area.",
+  "diagnostic.prereqRanks": "The prerequisite must cover all affected ranks.",
   "diagnostic.advLimit": "Advantage rank limit",
   "diagnostic.dazeChoice": "Choose Deception or Intimidation once each for Daze.",
   "diagnostic.attackChoice": "Specify the attack or attack category for this advantage.",

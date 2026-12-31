@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.18] - 2026-12-31
+
+### Fixed
+
+- Generic range changes now combine with effect-specific steps in either order for Healing, Variable and Mind Reading.
+- Modifier prerequisites are checked across partially modified ranks, including older saves that store coverage in modifier options.
+
 ## [1.35.17] - 2026-12-31
 
 ### Fixed

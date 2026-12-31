@@ -3,8 +3,8 @@ import { createDefaultCharacter } from '../entities/characterDefaults';
 import { ADVANTAGE_DEFS, MODIFIER_DEFS, POWER_DEFS, SKILL_DEFS } from '../entities/gameDataLoaders';
 import type { ICharacter, ICharacterPowerComponent } from '../entities/types';
 import { collectSheetAudit } from '../shared/hooks/usePLValidation';
-import { calcComponentCost } from '../shared/lib/mathEngine';
-import { resolveEffectiveAction } from '../shared/lib/effectParameters';
+import { calcComponentCost, calculatePowerPricing } from '../shared/lib/mathEngine';
+import { resolveEffectiveRange, resolveEffectiveAction } from '../shared/lib/effectParameters';
 import { buildTargetedEffectProfiles } from '../shared/lib/offenseSummary';
 import { validateCharacterSemantics, validatePowerForSave } from '../shared/lib/semanticValidation';
 import { DEFAULT_VALIDATION_RULES as defaults, SANDBOX_VALIDATION_RULES as sandbox } from '../shared/lib/validationRules';
@@ -147,5 +147,72 @@ describe('Effective advantages and skill checks', () => {
     h.absentAbilities = [];
     expect(calculateSkillCheck(h,s,skill).unavailable).toBeFalsy();
     expect(attacks(h)).toHaveLength(2);
+  });
+});
+
+describe('Wave 10 composition', () => {
+  it('keeps the dynamic allocation and the Variable reserve separate', () => {
+    const h = sheet({ ...component('variable'), ranks: 2 });
+    const power = h.powers[0];
+    power.baseDynamic = true;
+    power.alternateEffects.push({ id: 'other', name: 'Speed', notes: '', dynamic: true,
+      components: [{ ...component('speed'), id: 'speed', ranks: 14 }] });
+    const config = { ...sheet(component('damage')).powers[0], id: 'blast', name: 'Blast' };
+    config.components[0].id = 'hit';
+    const variable = { test: { activeId: 'blast', configurations: [config] } };
+    const price = () => calculatePowerPricing(power, POWER_DEFS, MODIFIER_DEFS).total;
+    const costBefore = price();
+    h.powerUsage = { 'power:p': { allocations: { test: 1, speed: 7 }, variable } };
+    expect(attacks(h).some(row => row.componentId === 'hit')).toBe(false);
+    h.powerUsage = { 'power:p': { allocations: { test: 2, speed: 0 }, variable } };
+    expect(attacks(h).filter(row => row.componentId === 'hit')).toHaveLength(1);
+    expect(price()).toBe(costBefore);
+    expect(variable.test.activeId).toBe('blast');
+  });
+
+  it('keeps device discounts independent of Linked, alternate and activated benefits', () => {
+    const h = enhanced('improved_initiative');
+    const p = h.powers[0];
+    p.activation = 'move';
+    p.removable = 'removable';
+    p.components.push({ ...component('enhanced-trait'), id: 'def', ranks: 5,
+      enhancedTarget: { kind: 'defense', key: 'dodge' } });
+    p.alternateEffects.push({ id: 'ae', name: 'Speed', notes: '', dynamic: false, components: [{...component('speed'),id:'speed'}] });
+    const price = () => calculatePowerPricing(p, POWER_DEFS, MODIFIER_DEFS).total;
+    expect(price()).toBe(4); // (1 + 5 + 1 - 1) minus two points of Removable
+    expect(effectiveTraitCharacter(h).defenses.dodge).toBe(5);
+    for (const usage of [{enabled:false}, {branchId:'ae'}]) {
+      h.powerUsage = { 'power:p': usage };
+      expect(effectiveTraitCharacter(h).defenses.dodge).toBe(0);
+      expect(effectiveTraitCharacter(h).advantages).toEqual([]);
+      expect(price()).toBe(4);
+    }
+  });
+
+  it.each([
+    ['mind-reading','ranged_mind_reading','close_mind_reading','close',3],
+    ['mind-reading','reduced_range','close_mind_reading','close',3],
+    ['healing','increased_range','perception_healing','perception',24],
+    ['variable','increased_range','perception_variable','perception',60],
+  ] as const)('%s composes %s in either order', (id, first, second, target, pp) => {
+    const c = component(id,first,second,...(id === 'variable' ? ['affects_others_variable'] : []));
+    for (const modifiers of [c.modifiers,[...c.modifiers].reverse()]) {
+      const test = {...c,modifiers};
+      expect(resolveEffectiveRange(def(test).range,test,{effect:def(test),modifierDefs:MODIFIER_DEFS})).toEqual({value:target,diagnostics:[]});
+      expect(cost(test)).toBe(pp);
+      if (id === 'mind-reading') expect(attacks(sheet(test)).find(a=>a.componentId === c.id)).toMatchObject({range:'close',requiresAttackCheck:true});
+    }
+  });
+  it.each([
+    ['summon','multiple_minions_ranked','horde'],['weaken','broad','simultaneous'],
+    ['deflect','reflect','redirect'],['teleport','extended','limited_to_extended'],
+    ['mind-reading','ranged_mind_reading','close_mind_reading'],['healing','increased_range','perception_healing'],
+  ])('%s checks prerequisite coverage, including legacy affected ranks', (id, base, dependent) => {
+    const c = component(id,base,dependent);
+    c.modifiers[0].options = {affectedRanks:3};
+    expect(warnings(c)).toContain('diagnostic.prereqRanks');
+    expect(warnings(c,sandbox)).not.toContain('diagnostic.prereqRanks');
+    c.modifiers[1].affectedRanks = 3;
+    expect(warnings(c)).not.toContain('diagnostic.prereqRanks');
   });
 });
