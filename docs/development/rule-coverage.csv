@@ -160,3 +160,41 @@ W10-PARTIAL-DEFLECT,P:836,Reflect / Redirect,Prerequisite on first 3 of 6 ranks;
 W10-PARTIAL-TELEPORT,P:3205,Extended / Limited to Extended,Prerequisite on first 3 of 6 ranks; dependent on 6 then 3,Warn only at 6 when enabled,Warning only at 6 when enabled,Verified,,rulesWaves7to10.test.ts
 W10-PARTIAL-MIND,P:2006,Ranged / Close,Prerequisite on first 3 of 6 ranks; dependent on 6 then 3,Warn only at 6 when enabled,Warning only at 6 when enabled,Verified,,rulesWaves7to10.test.ts
 W10-PARTIAL-HEAL,P:1333,Increased Range / Perception,Prerequisite on first 3 of 6 ranks; dependent on 6 then 3,Warn only at 6 when enabled,Warning only at 6 when enabled,Verified,,rulesWaves7to10.test.ts
+W11.1,"H:24395-24401,24500-24505,24579-24586",HQ power level,HQ PL 10 with +10 Damage 10 on PL 5 owner,No cap warning,No violation at 20/20,Verified,,usePLValidation.ts:149-169 / resourceWarnings.ts / resourceRules11.test.ts
+W11.2,H:24579-24586,HQ power level,HQ PL 5 with +5 Damage 6 on PL 10 owner,Flag 11 over 10,Sheet flags 11 over 10,Verified,,usePLValidation.ts:149-169 / resourceRules11.test.ts
+W11.3,"A:318-321, P:881-891",Enhanced Equipment,Add one personal Equipment rank via Enhanced Trait to base 0 / 1 / 2,5 / 10 / 15 EP while active,5 / 10 / 15 EP. Inactive and EP-funded grants excluded,Verified,,pointSummary.ts:118 / resourceRules11.test.ts
+W11.4,M:926-936,Inactive device,Turn off a move-activated Removable Damage 10 device,Retain cost and distinguish unavailable attack,Inactive label replaces roll availability. Purchase retained,Verified,,offenseSummary.ts:578-644 / OffensePanel.tsx / resourceRules11.test.ts
+W11.5,H:24154-24163,Alternate vehicles,Select the second vehicle,Only selected vehicle currently in use,"Unselected vehicle marked inactive, selected vehicle ready",Verified,,offenseSummary.ts:578-644 / resourceRules11.test.ts
+W11.6,H:24579-24586,HQ personal effects,Variable and Insubstantial with respective Affects Others modifiers,Recognize effect-specific extra,Both effect-specific extras recognized,Verified,,resourceWarnings.ts / resourceRules11.test.ts
+W11.7,H:24579-24586,HQ personal effects,Protection 2 with only others or one rank of coverage,Warn about incomplete coverage for both recipients,Both cases warned,Verified,,resourceWarnings.ts / resourceRules11.test.ts
+W11.8,H:24009-24016,Vehicle defense,Huge base -2 plus five ranks,Check whether buying past zero is allowed,Defense +3 and 7 EP with size,Review,P2,Vehicle cost probe
+W11.9,H:24146-24163,Shared vehicles,Two contributions of 2 EP in one alternate set,Clarify shared and alternate stacking,Charged 2 + 1 EP,Review,P2,Contribution probe
+W11.10,H:24092-24109,Vehicle size,Medium through Awesome,STR 0/4/8/12/16/20 and TGH 5/7/9/11/13/15 and DEF 0/-1/-2/-4/-8/-12,Matched all six with size costs 0 through 5 EP,Verified,,Vehicle probe
+W11.11,H:24092-24109,Vehicle upgrades,"Speed 3 and one each of STR, TGH and feature",Add 6 EP,Added 6 for every size,Verified,,Vehicle probe
+W11.12,H:24430-24447,HQ size costs,Eleven sizes with five 1 EP features,Totals 1 through 11 EP,Matched,Verified,,HQ probe
+W11.13,H:24154-24163,Alternate vehicle prices,Vehicles at 12 and 8 EP,13 EP,12 + 1 EP,Verified,,Vehicle probe
+W11.14,H:24092-24109,Vehicle Strength,"Driver STR 1, vehicle STR 8, Strength-based Damage 3",Damage 11 and Toughness DC 26,Matched,Verified,,Offense probe
+W11.15,"M:926-936, H:23092-23106",Device vs equipment,Damage 10 Removable vs ordinary gear,8 PP vs 10 EP,Matched,Verified,,Cost probe
+W11.16,H:24768-24799,Shared HQ,HQ 10 split 3 and 7 plus independent personal HQ,Shared contributions total 10 and personal cost 2,Matched,Verified,,Contribution probe
+W11.17,M:926-936,Purchase independent of activation,Move activation on Removable Damage 10,7 PP in both states,Matched,Verified,,Cost probe
+W12.1,H:1713-1835,Condition ownership,Apply a condition to Apollo then switch to fresh Boreal,Boreal remains clear,"Boreal clear, Apollo restored after return at both widths",Verified,,sessionStore.ts / Firefox production 1366 and 390 px / conditionSessions.test.ts
+W12.2,"H:1713,1722,1761,1809,1826-1835",Condition precedence,"Dazed + Stunned, Compelled + Controlled, Hindered + Immobile, Vulnerable + Defenseless",Distinguish superseded effects while retaining underlying state,Superseded cards identify the stronger condition. Removing it restores the original summary,Verified,,sessionStore.ts / Conditions UI / conditionsPanel.test.ts
+W12.3,H:26204-26214,Live active defenses,Dodge 7 and Parry 5 under Vulnerable then Defenseless,4/3 then 0/0 during play,7/5 in both states,Gap,P2,derivedDefenses.ts
+W12.4,"H:1749,1767",General check penalties,Athletics and attack +5 under general Impaired then Disabled,+3 then +0 during play,Both stay +5,Gap,P2,Skill and offense probes
+W12.5,H:1777,Stunned,Inspect action availability,Indicate inability to act,Roll still offered. Manual adjudication required,Gap,P2,Offense controls
+W12.6,H:26542-26576,Maneuver duration,Read English Accurate Attack and All-out Attack,Ends at start of next turn,Start of next turn in English and Portuguese,Verified,,referenceCatalog.ts:44-45 / conditionSessions.test.ts
+W12.7,H:1935,Staggered,Inspect combined condition,Dazed and Hindered,Matched,Verified,,Condition catalog
+W12.8,H:26577-26593,Demoralize,Read four-degree outcome,Disabled,Matched,Verified,,referenceCatalog.ts
+W12.9,H:26642-26674,Slam,Read half damage rounding,Round down,Matched,Verified,,referenceCatalog.ts
+W12.10,H:26713-26735,Team Attack,Read eligibility,Same effect and resistance within five ranks,Matched,Verified,,referenceCatalog.ts
+W13.1,PP:8708-8710,Hypnotic Strobe,Rank 5 initial check,Will DC 15,Will DC 15,Verified,,light-hypnotic-strobe / powerProfiles13.test.ts
+W13.2,"PP:8662,8670,8678,8697,19908","Blinding Beam, Burst, Aura, Dazzling Burst and Thunderclap",Rank 5 initial check,Dodge DC 15 initially and Fortitude for recovery,"Dodge DC 15 initially, Fortitude retained for recovery",Verified,,Targeted Effects / power-profile-probes.csv / powerProfiles13.test.ts
+W13.3,PP:1665,Animal Senses,Inspect Variable variant and copied notes,Limited Variable 1,Correct variant in original configuration and new copies,Verified,,animal-animal-senses-variable / powerProfiles13.test.ts
+W13.4,PP:1099,Surface Shock,Inspect Damage variant and copied notes,Reaction Damage,Correct variant in original configuration and new copies,Verified,,armor-surface-shock-damage / powerProfiles13.test.ts
+W13.5,PP:16127,Vibrational Phasing,Inspect Permeate variant and copied notes,Movement 3,Correct variant in original configuration and new copies,Verified,,speed-vibrational-phasing-permeate / powerProfiles13.test.ts
+W13.6,PP:19938,Fog,Inspect Concealment variant and copied notes,Visual Concealment Attack 2 and Cloud Area 4,Correct variant in original configuration and new copies,Verified,,weather-fog-concealment / powerProfiles13.test.ts
+W13.7,PP:19953,Immunity to Weather,Inspect rank 10 variant and copied notes,Immunity 10,Correct variant in original configuration and new copies,Verified,,weather-immunity-to-weather-10 / powerProfiles13.test.ts
+W13.8,"PP:15689, P:2677-2684",Enhanced Hearing,Vary Extended ranks in library,Repeatable option,"Extended and price scale with input, 1 through 20 sampled",Verified,,sonic-enhanced-hearing / PowerLibraryDialog.tsx:218 / powerProfiles13.test.ts
+W13.9,"PP:11297,11334,16470",Strength modifiers,"STR 0 with Breaking Blow, Ghost Fighting variants and Finger Flick",Check treatment as unarmed modifiers,No separate attack at zero ranks,Review,P2,offenseSummary.ts:463
+W13.10,"PP:1063,4826,11991,12455,18746,10045",Published exceptions,Validate at input rank 5,Distinguish legitimate exceptions from mapping defects,"Five linkedRange, one affectsOthers and one heroicActive advisory",Review,P2,power-profile-probes.csv
+W13.11,PP:multiple,Variant identification,Normalize full audit formula and search extract,Manual inspection when unmatched,978 of 982 match text. Four require inspection,Review,,power-profile-probes.csv

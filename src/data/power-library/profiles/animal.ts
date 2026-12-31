@@ -791,11 +791,11 @@ export default [
       "Animal"
     ],
     "audit": {
-      "formula": "Senses • 1 point per rank",
+      "formula": "Variable 1 (physical traits), Limited to Animal",
       "fixed": 5,
       "perRank": 0
     },
-    "sourceFormula": "Senses"
+    "sourceFormula": "Variable 1 (physical traits), Limited to Animal"
   },
   {
     "id": "animal-animal-summoning",

@@ -571,11 +571,11 @@ export default [
       "Speed"
     ],
     "audit": {
-      "formula": "Insubstantial 4 (Incorporeal) • 20 points",
+      "formula": "Movement 3 (Permeate 3) • 6 points",
       "fixed": 6,
       "perRank": 0
     },
-    "sourceFormula": "Insubstantial 4 (Incorporeal)"
+    "sourceFormula": "Movement 3 (Permeate 3)"
   },
   {
     "id": "speed-air-brakes",

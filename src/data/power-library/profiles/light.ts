@@ -23,6 +23,14 @@ export default [
         "ranks": 1,
         "modifiers": [
           {
+            "modifierId": "alternate_resistance",
+            "ranks": 1,
+            "options": {
+              "subtypeId": "dodge"
+            },
+            "isPowerSpecific": false
+          },
+          {
             "modifierId": "increased_range",
             "ranks": 1,
             "isPowerSpecific": false
@@ -75,6 +83,14 @@ export default [
         "effectId": "affliction",
         "ranks": 1,
         "modifiers": [
+          {
+            "modifierId": "alternate_resistance",
+            "ranks": 1,
+            "options": {
+              "subtypeId": "dodge"
+            },
+            "isPowerSpecific": false
+          },
           {
             "modifierId": "area",
             "ranks": 1,
@@ -129,6 +145,14 @@ export default [
         "effectId": "affliction",
         "ranks": 1,
         "modifiers": [
+          {
+            "modifierId": "alternate_resistance",
+            "ranks": 1,
+            "options": {
+              "subtypeId": "dodge"
+            },
+            "isPowerSpecific": false
+          },
           {
             "modifierId": "area",
             "ranks": 1,
@@ -201,7 +225,7 @@ export default [
         ],
         "scalable": true,
         "fieldValues": {
-          "resistance": "fortitude"
+          "resistance": "will"
         }
       }
     ],
@@ -236,6 +260,14 @@ export default [
         "effectId": "affliction",
         "ranks": 1,
         "modifiers": [
+          {
+            "modifierId": "alternate_resistance",
+            "ranks": 1,
+            "options": {
+              "subtypeId": "dodge"
+            },
+            "isPowerSpecific": false
+          },
           {
             "modifierId": "area",
             "ranks": 1,

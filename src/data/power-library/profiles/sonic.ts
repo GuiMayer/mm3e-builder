@@ -631,6 +631,8 @@ export default [
         "effectId": "senses",
         "ranks": 1,
         "modifiers": [],
+        "scalable": true,
+        "scaledSenseTraits": true,
         "senseTraits": [
           {
             "id": "extended",
@@ -645,8 +647,8 @@ export default [
     ],
     "audit": {
       "formula": "Senses (Extended Hearing) • 1 point per rank",
-      "fixed": 1,
-      "perRank": 0
+      "fixed": 0,
+      "perRank": 1
     },
     "sourceFormula": "Senses (Extended Hearing)"
   },

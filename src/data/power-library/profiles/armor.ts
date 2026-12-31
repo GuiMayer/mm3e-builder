@@ -323,11 +323,11 @@ export default [
       "Armor"
     ],
     "audit": {
-      "formula": "Affliction (Resisted and Overcome by Fortitude; Dazed, Stunned, Incapacitated), Reaction (when touched) • 4 points per rank",
+      "formula": "Damage, Reaction (when touched) • 4 points",
       "fixed": 0,
       "perRank": 4
     },
-    "sourceFormula": "Affliction (Resisted and Overcome by Fortitude; Dazed, Stunned, Incapacitated), Reaction (when touched)"
+    "sourceFormula": "Damage, Reaction (when touched)"
   },
   {
     "id": "armor-strength-enhancement",

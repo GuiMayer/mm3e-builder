@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.21] - 2026-12-31
+
+### Fixed
+
+- Corrected initial resistance for Hypnotic Strobe, Blinding Beam, Blinding Burst, Blinding Aura, Dazzling Burst and Thunderclap. The five Dodge effects still use Fortitude for recovery.
+- Fixed the original configuration and copied notes for five Power Profiles variants. Extended Hearing now scales with purchased ranks. Existing sheets keep their saved powers and notes.
+
 ## [1.35.20] - 2026-12-31
 
 ### Fixed

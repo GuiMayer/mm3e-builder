@@ -361,6 +361,14 @@ export default [
         "ranks": 1,
         "modifiers": [
           {
+            "modifierId": "alternate_resistance",
+            "ranks": 1,
+            "options": {
+              "subtypeId": "dodge"
+            },
+            "isPowerSpecific": false
+          },
+          {
             "modifierId": "increased_range",
             "ranks": 1,
             "isPowerSpecific": false
@@ -557,11 +565,11 @@ export default [
       "Weather"
     ],
     "audit": {
-      "formula": "Environment (Visibility) • 1 point per rank (impairment) or",
+      "formula": "Visual Concealment Attack 2, Cloud Area 4 (120-foot",
       "fixed": 12,
       "perRank": 0
     },
-    "sourceFormula": "Environment (Visibility)"
+    "sourceFormula": "Visual Concealment Attack 2, Cloud Area 4 (120-foot"
   },
   {
     "id": "weather-immunity-to-weather-2",
@@ -623,11 +631,11 @@ export default [
       "Weather"
     ],
     "audit": {
-      "formula": "Immunity 2 (Earthly Weather) • 2 points",
+      "formula": "Immunity 10 (Weather Effects) • 10 points",
       "fixed": 10,
       "perRank": 0
     },
-    "sourceFormula": "Immunity 2 (Earthly Weather)"
+    "sourceFormula": "Immunity 10 (Weather Effects)"
   },
   {
     "id": "weather-whirlwind",
