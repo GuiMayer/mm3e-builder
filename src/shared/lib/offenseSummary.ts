@@ -421,6 +421,19 @@ function createComponentProfile(
   };
 }
 
+// Growth and Variable can raise the attack above the ranks purchased for Multiattack.
+// Use the same branch price as the PP calculation and keep the full direct attack.
+function limitMultiattack(component: ICharacterPowerComponent, paidStrength: () => number): ICharacterPowerComponent {
+  if (!isStrengthBasedDamage(component) || !component.modifiers.some(mod => mod.modifierId === 'multiattack')) return component;
+  const paid = component.ranks + Math.max(0, paidStrength());
+  return {
+    ...component,
+    modifiers: component.modifiers.map(mod => mod.modifierId === 'multiattack'
+      ? { ...mod, affectedRanks: Math.min(paid, getAffectedRanks(mod) ?? paid) }
+      : mod),
+  };
+}
+
 function createComponentProfiles(
   character: ICharacter,
   def: IPowerEffect,
@@ -527,9 +540,7 @@ export function buildTargetedEffectProfiles(
   }
 
   // A purchased branch and the actual mix of dynamic effects can have different PL limits.
-  const allocatedSources = includeAllocatedProfiles && Object.values(original.powerUsage ?? {}).some(use => use?.allocations)
-    ? new Map(getPowerSources(original, resources).map(source => [source.key, source]))
-    : undefined;
+  const sources = new Map(getPowerSources(original, resources).map(source => [source.key, source]));
   const appendSourceProfiles = (
     sourcePowers: ICharacter['powers'],
     sourceType: SourceType,
@@ -541,6 +552,9 @@ export function buildTargetedEffectProfiles(
       const source = { id: resource ? `${resource.id}:${sourcePower.id}` : sourcePower.id, name: sourcePower.name, type: sourceType };
       const sourceKey = resource ? resourcePowerUsageKey(resource.id, sourcePower.id)
         : sourceType === 'equipment' ? equipmentPowerUsageKey(sourcePower.id) : `power:${sourcePower.id}`;
+      const paidStrength = sources.get(sourceKey)?.pricingStrength;
+      const covered = (component: ICharacterPowerComponent, branch: ICharacterPowerComponent[]) =>
+        limitMultiattack(component, () => typeof paidStrength === 'function' ? paidStrength(sourcePower, branch) : paidStrength ?? 0);
       const alternateItem = link && alternateEquipment.get(link.id);
       const branchContext = (branchId: string) => {
         const context = sourcePower.alternateEffects?.length || alternateItem
@@ -552,7 +566,7 @@ export function buildTargetedEffectProfiles(
       for (const comp of sourcePower.components) {
         const def = powerDefs.find((effect) => effect.id === comp.effectId);
         if (!def) continue;
-        entries.push(...createComponentProfiles(baseContext, def, comp, skillDefs, modifierDefs, source, 'base'));
+        entries.push(...createComponentProfiles(baseContext, def, covered(comp, sourcePower.components), skillDefs, modifierDefs, source, 'base'));
       }
       for (const ae of sourcePower.alternateEffects ?? []) {
         const relationship = ae.dynamic ? 'dynamic-alternate' : 'alternate';
@@ -561,10 +575,10 @@ export function buildTargetedEffectProfiles(
           const def = powerDefs.find((effect) => effect.id === comp.effectId);
           if (!def) continue;
           const alternateSource = { ...source, id: `${source.id}:${ae.id}`, parentId: source.id };
-          entries.push(...createComponentProfiles(context, def, comp, skillDefs, modifierDefs, alternateSource, relationship, ae.name));
+          entries.push(...createComponentProfiles(context, def, covered(comp, ae.components), skillDefs, modifierDefs, alternateSource, relationship, ae.name));
         }
       }
-      const allocation = allocatedSources?.get(sourceKey);
+      const allocation = includeAllocatedProfiles && sources.get(sourceKey);
       const usage = original.powerUsage?.[sourceKey];
       if (allocation && usage?.allocations && usage.enabled !== false && !alternateItem) {
         const active = resolvePowerUsage(allocation, usage);
@@ -573,7 +587,7 @@ export function buildTargetedEffectProfiles(
           const def = powerDefs.find(effect => effect.id === component.effectId);
           if (!def) continue;
           const ae = sourcePower.alternateEffects.find(item => item.components.some(c => c.id === component.id));
-          const profiles = createComponentProfiles(context, def, component, skillDefs, modifierDefs,
+          const profiles = createComponentProfiles(context, def, covered(component, ae?.components ?? sourcePower.components), skillDefs, modifierDefs,
             { ...source, id: source.id + ':allocated', parentId: source.id },
             ae ? 'dynamic-alternate' : 'base', ae?.name);
           for (const profile of profiles) {
@@ -613,7 +627,11 @@ export function buildTargetedEffectProfiles(
       type: source.resource ? 'resource' as const : source.equipment ? 'equipment' as const : 'power' as const };
     for (const component of reserve.components) {
       const definition = powerDefs.find(effect => effect.id === component.effectId);
-      if (definition) entries.push(...createComponentProfiles(character, definition, component, skillDefs, modifierDefs, grant, 'base'));
+      if (!definition) continue;
+      const paid = source.pricingStrength;
+      const covered = limitMultiattack(component, () => typeof paid === 'function'
+        ? paid(reserve.active, reserve.components) : paid ?? 0);
+      entries.push(...createComponentProfiles(character, definition, covered, skillDefs, modifierDefs, grant, 'base'));
     }
   }
 

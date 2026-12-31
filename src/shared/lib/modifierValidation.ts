@@ -310,6 +310,20 @@ export function validateComponentModifiers(
   // Check incompatible modifiers
   if (validationRules.enforceIncompatibleModifiers) {
     violations.push(...validatePairedIncompatibleModifiers(pairedModifiers));
+    const ids = new Set(component.modifiers.map(mod => mod.modifierId));
+    const warn = (modifierId: string, messageKey: string, message: string) =>
+      violations.push({ type: 'incompatible', severity: 'warning', modifierId, isPowerSpecific: true, messageKey, message });
+    if (effectDef.id === 'summon') {
+      if (ids.has('active') && ids.has('heroic')) {
+        warn('active', 'diagnostic.heroicActive', 'Heroic already includes Active. Remove Active to avoid paying twice.');
+      }
+      if (ids.has('horde') && !ids.has('multiple_minions') && !ids.has('multiple_minions_ranked')) {
+        warn('horde', 'diagnostic.hordeMinions', 'Horde requires Multiple Minions.');
+      }
+    }
+    if (effectDef.id === 'weaken' && ids.has('simultaneous') && !ids.has('broad')) {
+      warn('simultaneous', 'diagnostic.weakenBroad', 'Simultaneous Weaken requires Broad.');
+    }
   }
 
   // Check duplicate modifier entries

@@ -10,6 +10,14 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.11] - 2026-12-31
+
+### Fixed
+
+- Senses derives ranks from selected traits in main and alternate effects. Rapid keeps its speed when switching scope. Accurate and Counters Concealment use discrete costs. Older purchases can be reviewed without silently changing their price.
+- Strength-based Damage now shows a separate direct attack when Growth or Variable raises Damage above the ranks covered by Multiattack.
+- The builder warns when Summon combines Heroic with Active, Horde lacks Multiple Minions, or Simultaneous Weaken lacks Broad. Existing builds remain editable.
+
 ## [1.35.10] - 2026-12-30
 
 ### Fixed

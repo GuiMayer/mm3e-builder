@@ -212,7 +212,7 @@ export function AltEffectCard({
                             }}
                             onClick={(e) => e.stopPropagation()}
                             min={1}
-                            disabled={effectDef?.variableCost?.costType === 'flat'}
+                            disabled={effectDef?.variableCost?.costType === 'flat' || (comp.effectId === 'senses' && !!comp.senseTraits?.length)}
                           />
                         </div>
                       </div>
@@ -249,8 +249,7 @@ export function AltEffectCard({
                       {comp.fieldValues?.attackSkill && <AttackSkillEditor component={comp} character={character} onChange={fieldValues=>onUpdateComponent(comp.id,{fieldValues})}/>}
                       {comp.effectId === 'affliction' && <AfflictionConditionsEditor component={comp} onChange={fieldValues => onUpdateComponent(comp.id, { fieldValues })} />}
                         {comp.effectId === 'senses' && comp.senseTraits !== undefined && (
-                        <SenseTraitsEditor traits={comp.senseTraits} onChange={(senseTraits) => {
-                          const nextRanks = senseTraits.reduce((sum, trait) => sum + trait.ranks, 0);
+                        <SenseTraitsEditor traits={comp.senseTraits} storedRanks={comp.ranks} onChange={(senseTraits, nextRanks) => {
                           onUpdateComponent(comp.id, {
                             senseTraits,
                             ranks: nextRanks,

@@ -172,7 +172,7 @@ export function MainEffectCard({
                 }}
                 onClick={(e) => e.stopPropagation()}
                 min={1}
-                disabled={effectDef?.variableCost?.costType === 'flat'}
+                disabled={effectDef?.variableCost?.costType === 'flat' || (comp.effectId === 'senses' && !!comp.senseTraits?.length)}
               />
             </div>
           </div>
@@ -232,9 +232,8 @@ export function MainEffectCard({
           )}
           {comp.effectId === 'senses' && comp.senseTraits !== undefined && (
             <SenseTraitsEditor
-              traits={comp.senseTraits}
-              onChange={(senseTraits) => {
-                const nextRanks = senseTraits.reduce((sum, trait) => sum + trait.ranks, 0);
+              traits={comp.senseTraits} storedRanks={comp.ranks}
+              onChange={(senseTraits, nextRanks) => {
                 onUpdate({
                   senseTraits,
                   ranks: nextRanks,

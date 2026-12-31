@@ -150,7 +150,7 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
       })
       || (original.chooseSenses && (!component.senseTraits?.length || component.senseTraits.some(trait => {
         const definition = SENSE_TRAITS.find(item => item.id === trait.id);
-        return !definition || (definition.requiresSense && !trait.senseType) || (definition.requiresDetail && !trait.detail?.trim());
+        return !definition || (definition.requiresSense && !trait.senseType) || (definition.requiresDetail && !(trait.id === 'counters_concealment' && trait.ranks === 5) && !trait.detail?.trim());
       })));
   });
   const applied = compatible && draft && power && target ? applyPowerTemplate(power, draft, target, useName) : null;
@@ -230,7 +230,7 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
                 {definition.configurableFields?.some(field => field.required && !originalComponent.fieldValues?.[field.id]) && <ConfigurableFieldSelector fields={definition.configurableFields} values={component.fieldValues ?? {}} onChange={(id, value) => update(component.id, { fieldValues: { ...component.fieldValues, [id]: value } })} t={t}/>}
                 {originalComponent.choices?.map(choice => <label className="power-library-choice compact-field" key={choice.id}><span>{libraryText(choice.label, language)}</span>{choice.options ? <select className="app-select" value={component.fieldValues?.[choice.id] as string ?? ''} onChange={event => update(component.id, { fieldValues: { ...component.fieldValues, [choice.id]: event.target.value } })}><option value="">{t('builder.selectOption')}</option>{choice.options.map(option => <option key={option.value} value={option.value}>{libraryText(option.label, language)}</option>)}</select> : <input className="app-input" value={component.fieldValues?.[choice.id] as string ?? ''} onChange={event => update(component.id, { fieldValues: { ...component.fieldValues, [choice.id]: event.target.value } })}/>}</label>)}
                 {originalComponent.chooseEnhancedTrait && <LibraryEnhancedTraitEditor component={component} onChange={values => update(component.id, values)}/>}
-                {originalComponent.chooseSenses && <SenseTraitsEditor traits={component.senseTraits ?? []} onChange={senseTraits => update(component.id, { senseTraits, ranks: senseTraits.reduce((sum, trait) => sum + trait.ranks, 0) })}/>}
+                {originalComponent.chooseSenses && <SenseTraitsEditor storedRanks={component.ranks} traits={component.senseTraits ?? []} onChange={(senseTraits, ranks) => update(component.id, { senseTraits, ranks: senseTraits.length ? ranks : 0 })}/>}
                 <AnimatedDetails summary={t('powerLibrary.effectInfo')}><EffectReference effect={definition} component={component} t={t}/></AnimatedDetails>
               </article>;
             })}

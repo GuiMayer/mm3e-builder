@@ -1,3 +1,5 @@
+import type { ISenseTraitPurchase } from '../entities/types';
+
 export interface SenseTraitDefinition {
   id: string; label: string; minRanks: number; maxRanks: number;
   requiresSense?: boolean; requiresDetail?: boolean; supportsScope?: boolean;
@@ -21,3 +23,38 @@ const SENSE_TRAIT_ROWS: Array<[string, string, number, number, boolean?, boolean
 export const SENSE_TRAITS: SenseTraitDefinition[] = SENSE_TRAIT_ROWS.map(([id,label,minRanks,maxRanks,requiresSense,requiresDetail,supportsScope]) => ({ id, label, minRanks, maxRanks, requiresSense, requiresDetail, supportsScope }));
 
 export const SENSE_TYPES = ['Visual', 'Auditory', 'Olfactory', 'Tactile', 'Mental', 'Radio'];
+
+// Persist the paid ranks. A type-wide Rapid purchase costs twice its speed rank.
+export function senseScope(trait: ISenseTraitPurchase) {
+  if (trait.scope) return trait.scope;
+  const def = SENSE_TRAITS.find(item => item.id === trait.id);
+  return def?.supportsScope && trait.id !== 'rapid' && trait.ranks === def.maxRanks ? 'type' : 'sense';
+}
+
+export function rapidSpeed(trait: ISenseTraitPurchase) {
+  return Math.ceil(trait.ranks / (senseScope(trait) === 'type' ? 2 : 1));
+}
+
+export function changeSenseScope(trait: ISenseTraitPurchase, scope: 'sense' | 'type') {
+  const def = SENSE_TRAITS.find(item => item.id === trait.id);
+  if (!def?.supportsScope) return trait;
+  const ranks = trait.id === 'rapid' ? rapidSpeed(trait) * (scope === 'type' ? 2 : 1)
+    : scope === 'type' ? def.maxRanks : def.minRanks;
+  return { ...trait, scope, ranks };
+}
+
+export function validSenseCost(trait: ISenseTraitPurchase) {
+  if (trait.id === 'counters_concealment') return trait.ranks === 2 || trait.ranks === 5;
+  return changeSenseScope(trait, senseScope(trait)).ranks === trait.ranks;
+}
+
+export function senseTotal(traits: readonly ISenseTraitPurchase[]) {
+  return traits.reduce((sum, trait) => sum + trait.ranks, 0);
+}
+
+// Editing a description alone is not consent to reprice a legacy purchase.
+export function updatedSenseRanks(previous: readonly ISenseTraitPurchase[], stored: number, next: readonly ISenseTraitPurchase[]) {
+  const total = senseTotal(next);
+  if (!next.length) return 1;
+  return total === senseTotal(previous) ? stored : total;
+}

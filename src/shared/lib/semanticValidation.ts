@@ -11,6 +11,7 @@ import type {
   ISkillDef,
   IValidationRules,
 } from '../../entities/types';
+import { senseTotal, validSenseCost } from '../../data/senseTraits';
 import { validateComponentModifiers } from './modifierValidation';
 import { validateRequiredPowerFields } from './validation';
 import { resolveEffectiveAction, resolveEffectiveDuration, resolveEffectiveRange } from './effectParameters';
@@ -89,6 +90,17 @@ function validatePowerComponentForSave(
     }
   }
 
+  if (component.effectId === 'senses' && component.senseTraits?.length) {
+    const total = senseTotal(component.senseTraits);
+    if (rules.enforceRequiredPowerFields && total !== component.ranks) {
+      issues.push(issue(path + '.ranks', 'Sense purchases differ from the saved rank.', 'warning',
+        'diagnostic.senseTotal', { saved: component.ranks, total }));
+    }
+    if (rules.enforceModifierMaxRanks && component.senseTraits.some(trait => !validSenseCost(trait))) {
+      issues.push(issue(path + '.senseTraits', 'Review costs for the selected sense scope.', 'warning', 'diagnostic.senseCost'));
+    }
+  }
+
   const modifierViolations = validateComponentModifiers(
     component,
     effectDef,
@@ -131,7 +143,7 @@ function validatePowerComponentForSave(
             : name,
         ])
       ),
-      severity: violation.messageKey === 'diagnostic.effectRankCap' ? violation.severity : 'error',
+      severity: violation.type === 'incompatible' || violation.messageKey === 'diagnostic.effectRankCap' ? violation.severity : 'error',
     });
   }
 
