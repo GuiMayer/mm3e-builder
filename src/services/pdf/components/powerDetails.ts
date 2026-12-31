@@ -16,6 +16,7 @@ export function formatComponentDetails(component: ICharacterPowerComponent, powe
   const association = enhancedAdvantage(component);
   const advantage = association && ADVANTAGE_DEFS.find(item => item.id === association.advantageId);
   const fields = Object.entries(component.fieldValues ?? {}).filter(([key]) => !isAfflictionField(key)).map(([key, value]) => {
+    if (key === 'attackSkill') return `${labels('Combat skill specialization')}: ${value || labels('No specialization')}`;
     if (advantage && key === 'enhancedAdvantageId') return advantage.i18n?.[resolvedLanguage]?.name ?? advantage.name;
     if (advantage && key === 'enhancedAdvantageSubtype') return String(value);
     const field = effect?.configurableFields?.find(item => item.id === key);

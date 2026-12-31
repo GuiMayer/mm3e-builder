@@ -740,6 +740,7 @@ function buildOffenseSheet(wb: ExcelJS.Workbook, profiles: IOffenseEntry[], labe
       const notes = [
         profile.tags.join(', '),
         profile.resistance ? formatResistanceDescription(profile.resistance, createPDFLabels(lang)) : undefined,
+        profile.heldObjectOnly ? createPDFLabels(lang)('Roll only for an object held or worn by another character.') : '',
         profile.notes,
       ].filter(Boolean).join(' · ');
       row.values = [

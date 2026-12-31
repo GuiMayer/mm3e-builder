@@ -77,10 +77,16 @@ export function usePowerCostCalculation({
     return aeCosts.map((cost) => validateAECost(cost, mainCost));
   }, [aeCosts, mainCost, validationRules]);
 
-  // PL validation uses the same component classification as Targeted Effects.
-  const plViolation = useMemo(() => {
-    return getPowerPLViolation({ resources, validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride });
-  }, [resources, validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride]);
+  const draft = useMemo(() => ({
+    character, power, powerDefs, modifierDefs, resources, attackBonusOverride, powerLevel, validationRules,
+  }), [character, power, powerDefs, modifierDefs, resources, attackBonusOverride, powerLevel, validationRules]);
+  const profiles = useMemo(() => draftProfiles(draft), [draft]);
+  // Circumstance bonuses affect the roll but must not trigger a PL warning.
+  const attackProfiles = useMemo(() =>
+    (character.traitModifiers?.length ? draftProfiles(draft, true) : profiles)
+      .filter(profile => profile.requiresAttackCheck && profile.bonusValue !== null),
+    [character.traitModifiers, draft, profiles]);
+  const plViolation = useMemo(() => checkPowerPL(draft, profiles), [draft, profiles]);
 
   return {
     pricing,
@@ -95,24 +101,35 @@ export function usePowerCostCalculation({
     aeCosts,
     aeValidations,
     plViolation,
+    attackProfiles,
     pricingDiagnostics: pricing.diagnostics,
     strengthForBranch: (components: ICharacterPower['components']) => typeof strength === 'number' ? strength : strength(power, components),
   };
 }
 
-export function getPowerPLViolation({ resources, validationRules, character, power, powerDefs, modifierDefs, powerLevel, attackBonusOverride }: UsePowerCostCalculationProps & { resources?: IResource[] }) {
-  const activeRules = getActiveValidationRules(validationRules);
-  if (!activeRules.enforcePLLimits) return null;
+type DraftContext = UsePowerCostCalculationProps & { resources?: IResource[] };
 
-  const profiles = buildTargetedEffectProfiles(
+function draftProfiles({ resources, character, power, powerDefs, modifierDefs, attackBonusOverride }: DraftContext, circumstances = false) {
+  const ids = new Set([...power.components, ...power.alternateEffects.flatMap(item => item.components)].map(c => c.id));
+  return buildTargetedEffectProfiles(
     { ...character, powers: [...character.powers.filter(item => item.id !== power.id), power] },
-    powerDefs,
-    SKILL_DEFS,
-    [],
-    modifierDefs.length > 0 ? modifierDefs : MODIFIER_DEFS, undefined, resources, false, true
-  ).filter((profile) => profile.sourceType === 'power' && [...power.components, ...power.alternateEffects.flatMap(item => item.components)].some(component => component.id === profile.componentId) && profile.causesResistance && profile.effectRank !== null);
+    powerDefs, SKILL_DEFS, [], modifierDefs.length ? modifierDefs : MODIFIER_DEFS,
+    undefined, resources, circumstances, true,
+  ).filter(profile => profile.sourceType === 'power' && profile.componentId && ids.has(profile.componentId))
+    .map(profile => attackBonusOverride === undefined || !profile.requiresAttackCheck ? profile : {
+      ...profile, bonusValue: attackBonusOverride, bonus: `${attackBonusOverride >= 0 ? '+' : ''}${attackBonusOverride}`,
+      bonusBreakdown: `PL ${attackBonusOverride}`, fixedAttack: true,
+    });
+}
 
+export function getPowerPLViolation(draft: DraftContext) {
+  return checkPowerPL(draft, draftProfiles(draft));
+}
+
+function checkPowerPL({ validationRules, powerLevel }: DraftContext, profiles: ReturnType<typeof draftProfiles>) {
+  if (!getActiveValidationRules(validationRules).enforcePLLimits) return null;
   for (const profile of profiles) {
+    if (!profile.causesResistance) continue;
     const rank = profile.effectRank;
     if (rank === null) continue;
     const label = profile.name || profile.componentName || 'Power';
@@ -126,7 +143,7 @@ export function getPowerPLViolation({ resources, validationRules, character, pow
       };
     }
 
-    const attackBonus = attackBonusOverride ?? profile.bonusValue ?? 0;
+    const attackBonus = profile.bonusValue ?? 0;
     const violation = validateAttackEffect(attackBonus, rank, powerLevel);
     if (violation) {
       return {

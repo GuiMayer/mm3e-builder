@@ -295,6 +295,7 @@ function EffectProfile({ profile, t }: { profile: IOffenseEntry; t: (key: string
       </div>
       <div className="targeted-profile-tags">
         {profile.tags.map((tag) => <span key={tag} className={`targeted-tag targeted-tag--${tag}`}>{t(`targeted.tag.${tag}`)}</span>)}
+        {profile.heldObjectOnly && <span className="targeted-tag">{t('targeted.heldObjectOnly')}</span>}
         {profile.notes && <span className="targeted-tag">{profile.notes}</span>}
       </div>
       <div className="targeted-profile-actions sheet-item-actions"><span className="sheet-roll-slot">{profile.requiresAttackCheck && profile.bonusValue !== null && <RollButton bonus={profile.bonusValue} label={profile.name} section={t('targeted.title')} detail={[t(`targeted.source.${profile.sourceType}`), profile.sourceName, profile.componentName, profile.relationship === 'alternate' || profile.relationship === 'dynamic-alternate' ? profile.name : undefined].filter(Boolean).join(' · ')} breakdown={[profile.bonusBreakdown]} />}</span></div>

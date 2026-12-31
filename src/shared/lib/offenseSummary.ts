@@ -48,6 +48,7 @@ export interface IOffenseEntry {
   interaction: 'attack' | 'resistance' | 'targeted';
   requiresAttackCheck: boolean;
   causesResistance: boolean;
+  heldObjectOnly?: boolean;
   tags: Array<'attack' | 'resistance' | 'area' | 'perception' | 'affects-others' | 'dynamic'>;
   sourceType: 'power' | 'equipment' | 'resource' | 'manual' | 'unarmed';
   sourceName?: string;
@@ -79,7 +80,7 @@ function hasModifier(comp: ICharacterPowerComponent, modifierId: string): boolea
   return comp.modifiers.some((modifier) => modifier.modifierId === modifierId);
 }
 
-function attackNameKey(name: string | null | undefined): string {
+export function attackNameKey(name: string | null | undefined): string {
   const normalized = (name ?? '').trim().toLowerCase();
   return ['unarmed attack', 'desarmado', 'ataque desarmado'].includes(normalized) ? 'unarmed' : normalized;
 }
@@ -163,6 +164,8 @@ export function calcAttackBonus(
   const { abilities, absentAbilities, skills, advantages } = character;
   const attackSkill = typeof component.fieldValues?.attackSkill === 'string' ? component.fieldValues.attackSkill : powerName;
 
+  const specialization = attackNameKey(attackSkill);
+
   // Calculate effective range (accounting for Increased Range modifier)
   const effectiveRange = resolveEffectiveRange(
     effectRange as IPowerEffect['range'],
@@ -196,10 +199,10 @@ export function calcAttackBonus(
     if (closeAdvRanks > 0) parts.push(`Close Atk ${closeAdvRanks}`);
 
     // Close Combat skill with matching subtype
-    const skillEntry = skills.find((s) => {
+    const skillEntry = specialization ? skills.find((s) => {
       const def = skillDefs.find((d) => d.id === s.skillId);
-      return def?.id === 'close_combat' && attackNameKey(s.subtype) === attackNameKey(attackSkill);
-    });
+      return def?.id === 'close_combat' && attackNameKey(s.subtype) === specialization;
+    }) : undefined;
     const skillRanks = (skillEntry?.ranks ?? 0) + (skillEntry?.otherBonus ?? 0) + (skillEntry ? circumstanceBonus(character, { kind: 'skill', skillId: skillEntry.skillId, subtype: skillEntry.subtype }) : 0);
     if (skillRanks !== 0) parts.push(`Close Combat: ${attackSkill} ${skillRanks}`);
 
@@ -223,10 +226,10 @@ export function calcAttackBonus(
   const rangedAdvRanks = rangedAttackAdv?.ranks ?? 0;
   if (rangedAdvRanks > 0) parts.push(`Ranged Atk ${rangedAdvRanks}`);
 
-  const skillEntry = skills.find((s) => {
+  const skillEntry = specialization ? skills.find((s) => {
     const def = skillDefs.find((d) => d.id === s.skillId);
-    return def?.id === 'ranged_combat' && attackNameKey(s.subtype) === attackNameKey(attackSkill);
-  });
+    return def?.id === 'ranged_combat' && attackNameKey(s.subtype) === specialization;
+  }) : undefined;
   const skillRanks = (skillEntry?.ranks ?? 0) + (skillEntry?.otherBonus ?? 0) + (skillEntry ? circumstanceBonus(character, { kind: 'skill', skillId: skillEntry.skillId, subtype: skillEntry.subtype }) : 0);
   if (skillRanks !== 0) parts.push(`Ranged Combat: ${attackSkill} ${skillRanks}`);
 
@@ -310,7 +313,7 @@ function getInteraction(
   def: IPowerEffect,
   comp: ICharacterPowerComponent,
   modifierDefs: IModifierDef[]
-): { interaction: IOffenseEntry['interaction']; requiresAttackCheck: boolean; causesResistance: boolean; isNoRoll: boolean } | null {
+): { interaction: IOffenseEntry['interaction']; requiresAttackCheck: boolean; causesResistance: boolean; isNoRoll: boolean; heldObjectOnly?: boolean } | null {
   const hasArea = hasAreaExtra(comp, modifierDefs, def);
   const effectiveRange = resolveEffectiveRange(def.range, comp, { effect: def, modifierDefs }).value;
   const mindReadingNeedsContact = def.id === 'mind-reading' && (effectiveRange === 'close' || effectiveRange === 'ranged');
@@ -325,6 +328,11 @@ function getInteraction(
       causesResistance: true,
       isNoRoll,
     };
+  }
+
+  // Transform requires contact only when another character holds or wears the object.
+  if (def.id === 'transform' && !hasArea && (effectiveRange === 'close' || effectiveRange === 'ranged')) {
+    return { interaction: 'attack', requiresAttackCheck: true, causesResistance, isNoRoll: false, heldObjectOnly: true };
   }
 
   if (causesResistance) {
@@ -412,6 +420,7 @@ function createComponentProfile(
     interaction: interaction.interaction,
     requiresAttackCheck: interaction.requiresAttackCheck,
     causesResistance: interaction.causesResistance,
+    ...(interaction.heldObjectOnly ? { heldObjectOnly: true } : {}),
     tags: getTags(interaction.interaction, comp, effectiveRange, modifierDefs, relationship === 'dynamic-alternate', def),
     sourceType: source.type,
     sourceName: source.name || def.name,

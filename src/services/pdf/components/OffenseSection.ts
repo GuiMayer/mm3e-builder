@@ -49,6 +49,7 @@ function renderOffenseRow(entry: IOffenseEntry, labels: PDFLabels): string {
     entry.relationship === 'alternate' ? labels('Alternate Effect') : entry.relationship === 'dynamic-alternate' ? labels('Dynamic Alternate Effect') : '',
     entry.sourceType === 'resource' ? labels('Resource') : entry.sourceType === 'equipment' ? labels('Equipment') : '',
     entry.tags.map(labels).join(', '),
+    entry.heldObjectOnly ? labels('Roll only for an object held or worn by another character.') : '',
     entry.notes,
   ].filter(Boolean).join(' · ');
   return `

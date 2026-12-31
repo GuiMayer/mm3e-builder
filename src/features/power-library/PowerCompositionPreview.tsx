@@ -61,7 +61,7 @@ export function PowerCompositionPreview({ power, strength = 0, costUnit = 'PP', 
           return option?.i18n?.[i18n.language]?.label ?? option?.label ?? selection;
         });
         const label = ({enhancedAdvantageId:t('traits.advantageTarget'),enhancedAdvantageSubtype:t('traits.advantageSpecialization'),enhancedScope:t('traits.strengthScope'),enhancedExtraId:t('traits.extraTarget'),attackSkill:t('builder.attackSkill')} as Record<string,string>)[id];
-        const display = id==='enhancedAdvantageId'?advantages.find(def=>def.id===value)?.name??value:id==='enhancedScope'?t(value==='lifting'?'traits.strengthLifting':'traits.strengthAll'):id==='enhancedExtraId'&&value==='impervious'?t('traits.imperviousToughness'):values.join(', ');
+        const display = id==='attackSkill' && value === '' ? t('builder.attackSkillNone') : id==='enhancedAdvantageId'?advantages.find(def=>def.id===value)?.name??value:id==='enhancedScope'?t(value==='lifting'?'traits.strengthLifting':'traits.strengthAll'):id==='enhancedExtraId'&&value==='impervious'?t('traits.imperviousToughness'):values.join(', ');
         return <p className="power-library-field-value" key={id}>{label ?? field?.i18n?.[i18n.language]?.label ?? field?.label ?? id}: {display}</p>;
       })}
       {item.component.enhancedTarget && <p className="power-library-field-value">{t('personalLibrary.traitTarget')}: {traitLabel(item.component.enhancedTarget)}</p>}

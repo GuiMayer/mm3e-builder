@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.15] - 2026-12-31
+
+### Changed
+
+- Power Builder now shows the attack bonus breakdown and lets each eligible effect choose a matching close or ranged combat specialization, use automatic name matching or skip specialization. Alternate effects keep independent choices.
+- Transform now offers a conditional attack roll for objects held or worn by another character. The sheet and exports explain when to roll.
+
 ## [1.35.14] - 2026-12-31
 
 ### Fixed

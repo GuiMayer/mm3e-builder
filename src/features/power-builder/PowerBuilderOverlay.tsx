@@ -524,7 +524,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
                 const isActive = comp.id === activeComponentId;
                 if (structured && !isActive) return null;
                 return <MainEffectCard key={comp.id} comp={comp} idx={idx}
-                  costInfo={componentCosts[idx]} costUnit={costUnit} character={character}
+                  attackProfiles={costs.attackProfiles} costInfo={componentCosts[idx]} costUnit={costUnit} character={character}
                   powerDefs={powerDefs} modifierEditor={modifierEditor} isActive={isActive}
                   isMobile={isMobile} activeId={activeId} reviewAssociation={associationReviewIds.has(comp.id)}
                   hasAlternates={power.alternateEffects.length > 0} canRemove={power.components.length > 1}
@@ -566,6 +566,7 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
               {!structured && dynamicControl}
               {power.alternateEffects.map((ae, aeIdx) => (!structured || ae.id === expandedAEId) && (
                 <AltEffectCard
+                  attackProfiles={costs.attackProfiles}
                   associationReviewIds={associationReviewIds}
                   character={character}
                   strength={strengthForBranch(ae.components)}

@@ -62,3 +62,16 @@
 
 .compact-field { display: grid; gap: var(--s-xs); min-width: 0; }
 .compact-field-group > [data-field]:has(.field-multiselect) { flex-basis: 100%; }
+
+.attack-skill-editor > .configurable-field { flex-basis: min(100%, 14rem); }
+.attack-skill-editor .attack-skill-breakdown {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+  min-height: 2rem;
+  color: var(--c-text-secondary);
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
+.attack-skill-breakdown strong { color: var(--c-primary); font-size: 1rem; white-space: nowrap; }
+.attack-skill-editor > small { flex-basis: 100%; color: var(--c-text-secondary); }

@@ -2,6 +2,9 @@ import type { IPowerEffect, IModifierDef } from '../../entities/types';
 export type PDFLabels = (label: string) => string;
 export const englishPDFLabels: PDFLabels = label => label;
 const portuguese: Record<string, string> = {
+  'Roll only for an object held or worn by another character.': 'Role apenas se outro personagem estiver segurando ou usando o objeto.',
+  'Combat skill specialization': 'Especialização da perícia de combate',
+  'No specialization': 'Nenhuma especialização',
   'Variable allocations': 'Alocações de Variável',
   'Variable': 'Variável',
   'Nullify': 'Nulificar',

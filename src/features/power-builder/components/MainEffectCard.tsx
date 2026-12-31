@@ -25,6 +25,7 @@ import { EffectReference } from './EffectReference';
 interface Props {
   comp: ICharacterPowerComponent;
   idx: number;
+  attackProfiles: ReturnType<typeof usePowerCostCalculation>['attackProfiles'];
   costInfo: ReturnType<typeof usePowerCostCalculation>['componentCosts'][number];
   costUnit: 'PP' | 'EP';
   character: ICharacter;
@@ -73,6 +74,7 @@ export function MainEffectCard({
   comp,
   idx,
   costInfo,
+  attackProfiles,
   costUnit,
   character,
   powerDefs,
@@ -221,13 +223,12 @@ export function MainEffectCard({
               />
             </div>
           )}
-          {comp.fieldValues?.attackSkill && (
-            <AttackSkillEditor
-              component={comp}
-              character={character}
-              onChange={(fieldValues) => onUpdate({ fieldValues })}
-            />
-          )}
+          <AttackSkillEditor
+            component={comp}
+            character={character}
+            profiles={attackProfiles}
+            onChange={(fieldValues) => onUpdate({ fieldValues })}
+          />
           {comp.effectId === 'affliction' && (
             <AfflictionConditionsEditor
               component={comp}
