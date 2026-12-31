@@ -1064,6 +1064,7 @@
   "offense.custom.edit": "Editar esta linha",
   "offense.custom.remove": "Remover",
   "offense.custom.badge": "Ataque personalizado",
+  "targeted.inactive": "Inativo",
   "targeted.title": "Efeitos Direcionados",
   "targeted.description": "Perfis derivados por origem e regras mecânicas. As etiquetas indicam rolagem, resistência e modificadores aplicados.",
   "targeted.filter.label": "Filtrar efeitos direcionados",

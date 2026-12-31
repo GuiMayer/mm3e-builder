@@ -57,6 +57,8 @@ export interface IOffenseEntry {
   componentId?: string;
   relationship: 'base' | 'alternate' | 'dynamic-alternate' | 'manual' | 'unarmed';
   resistance?: string;
+  resourcePL?: number;
+  inactive?: boolean;
   effectRank: number | null;
 }
 
@@ -620,9 +622,14 @@ export function buildTargetedEffectProfiles(
       }
       if (resource) {
         const fixedBonus = getResourceAttackBonus(resource, sourcePower);
+        const disabled = usage?.enabled === false && sources.get(sourceKey);
+        const remaining = disabled && resolveBasePowerUsage(disabled, usage).components;
         for (let index = start; index < entries.length; index++) {
           const entry = entries[index];
-          entries[index] = { ...entry, name: [resource.name, entry.name].filter(Boolean).join(' — '), sourceName: resource.name || entry.sourceName,
+          entries[index] = { ...entry,
+            ...(resource.type === 'headquarters' ? { resourcePL: resource.powerLevel ?? 10 } : {}),
+            ...(alternateItem || (remaining && !remaining.some(c => c.id === entry.componentId)) ? { inactive: true } : {}),
+            name: [resource.name, entry.name].filter(Boolean).join(' — '), sourceName: resource.name || entry.sourceName,
             ...(fixedBonus !== undefined && entry.requiresAttackCheck ? { bonusValue: fixedBonus, bonus: `${fixedBonus >= 0 ? '+' : ''}${fixedBonus}`, bonusBreakdown: `PL ${fixedBonus}` } : {}) };
         }
       }

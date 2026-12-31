@@ -15,6 +15,7 @@ import {
   type PricingDiagnostic,
 } from './mathEngine';
 import { getPricingStrengthContext } from './pricingStrength';
+import { effectiveTraitCharacter } from './traitValues';
 import { getCharacterResourceEPUsed, getCharacterResourcePPUsed, isDeviceResource } from './resourceCalculations';
 import { campaignInitialPP } from './campaign';
 
@@ -58,7 +59,7 @@ export function createCharacterPointSummarySelector(powerDefs: IPowerEffect[], m
   return (character: ICharacter, resources: IResource[]): CharacterPointSummary => {
     const inputs = [character.abilities, character.absentAbilities, character.defenses,
       character.skills, character.advantages, character.powers, character.equipment,
-      character.resourceLinks, character.header.powerLevel, character.campaignMode,
+      character.resourceLinks, character.powerUsage, character.header.powerLevel, character.campaignMode,
       character.ppLog, character.campaign, resources];
     if (!summary || inputs.some((value, index) => value !== previous[index])) {
       summary = calculateCharacterPointSummary(character, resources, powerDefs, modifierDefs);
@@ -115,7 +116,9 @@ export function calculateCharacterPointSummary(
     powerDefs,
     modifierDefs
   );
-  const equipmentRanks = character.advantages.find(
+  // EP purchases cannot increase their own budget. Include personal powers and PP devices.
+  const budgetOwner = effectiveTraitCharacter({ ...character, equipment: [] }, resources.filter(isDeviceResource));
+  const equipmentRanks = budgetOwner.advantages.find(
     (advantage) => advantage.advantageId === 'equipment'
   )?.ranks ?? 0;
 

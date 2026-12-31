@@ -151,19 +151,20 @@ export function collectSheetAudit(
     const displayName =
       profile.sourceName && label === profile.sourceName + ' — ' + profile.sourceName ? profile.sourceName : label;
 
+    const profilePL = profile.resourcePL ?? pl;
     const rank = profile.effectRank;
     const bonus = profile.bonusValue ?? 0;
     const attack = profile.requiresAttackCheck;
-    const v = attack ? validateAttackEffect(bonus, rank, pl) : null;
+    const v = attack ? validateAttackEffect(bonus, rank, profilePL) : null;
     const violation = v
       ? { ...v, formula: label + ': ' + v.formula }
-      : !attack && rank > pl
+      : !attack && rank > profilePL
         ? {
             rule: 'validation.resistedEffect',
             formula: 'validation.resistedEffectFormula',
-            params: { effect: label, rank, powerLevel: pl },
+            params: { effect: label, rank, powerLevel: profilePL },
             actual: rank,
-            limit: pl,
+            limit: profilePL,
           }
         : null;
     checks.push({
@@ -174,7 +175,7 @@ export function collectSheetAudit(
       label: displayName,
       rule: attack ? 'validation.attackDamage' : 'validation.resistedEffect',
       terms: attack ? [bonus, rank] : [rank],
-      limit: attack ? pl * 2 : pl,
+      limit: attack ? profilePL * 2 : profilePL,
       violation,
       origin: [profile.sourceName, profile.bonusBreakdown].filter(Boolean).join(' · '),
     });

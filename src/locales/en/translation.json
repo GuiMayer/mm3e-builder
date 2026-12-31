@@ -1064,6 +1064,7 @@
   "offense.custom.edit": "Edit this row",
   "offense.custom.remove": "Remove",
   "offense.custom.badge": "Custom attack row",
+  "targeted.inactive": "Inactive",
   "targeted.title": "Targeted Effects",
   "targeted.description": "Profiles derived from their source and mechanical rules. Tags identify rolls, resistance checks and applied modifiers.",
   "targeted.filter.label": "Filter targeted effects",

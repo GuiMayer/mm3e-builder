@@ -1,5 +1,7 @@
 import type { ICharacter, ICharacterPower, IResource, IPowerEffect, IModifierDef, IValidationRules } from '../../entities/types';
 import { POWER_DEFS, MODIFIER_DEFS, SKILL_DEFS } from '../../entities/gameDataLoaders';
+import { getAffectedRanks } from './componentRanks';
+import { isAffectsOthersModifier } from './rulesCatalog';
 import { calculatePowerPricing } from './mathEngine';
 import { buildTargetedEffectProfiles } from './offenseSummary';
 import { getResourceCharacter, getResourceAttackBonus } from './resourceContext';
@@ -25,6 +27,11 @@ export function getResourcePowerWarnings(resource: IResource, power: ICharacterP
     }
   }
   const setting = resource.effectSettings?.[power.id];
-  if (setting?.target === 'both' && power.components.some((component) => !component.modifiers.some((modifier) => modifier.modifierId === 'affects_others'))) warnings.push({ key: 'resources.hq.targetWarning' });
+  if (setting?.target === 'both' && [power, ...(power.alternateEffects ?? [])].some(branch =>
+    branch.components.some(component => !component.modifiers.some(modifier =>
+      isAffectsOthersModifier(modifier.modifierId) && !modifier.options?.affectsOnlyOthers
+      && (getAffectedRanks(modifier) ?? component.ranks) >= component.ranks)))) {
+    warnings.push({ key: 'resources.hq.targetWarning' });
+  }
   return warnings;
 }

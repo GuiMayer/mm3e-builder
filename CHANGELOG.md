@@ -10,6 +10,14 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.19] - 2026-12-31
+
+### Fixed
+
+- Headquarters attacks use the headquarters power level in sheet checks. Warnings recognize effect-specific Affects Others modifiers and check full coverage for both recipients.
+- Active personal Equipment grants now contribute to the EP budget. Equipment bought with EP cannot fund itself.
+- Inactive device and alternate vehicle attacks remain listed for review without a roll shortcut.
+
 ## [1.35.18] - 2026-12-31
 
 ### Fixed
