@@ -156,7 +156,7 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
           const check = calculateSkillCheck(effective, skill, def);
           const natural = character.skills.find(entry => entry.skillId === skill.skillId && entry.subtype === skill.subtype);
           const bonusKey = `${characterId}:${traitTargetKey({ kind: 'skill', skillId: skill.skillId, subtype: skill.subtype })}`;
-          const trainingIssue = getSkillTrainingWarning({ ...skill, ranks: check.ranks }, def, character.advantages, trainingWarnings);
+          const trainingIssue = getSkillTrainingWarning({ ...skill, ranks: check.ranks }, def, effective.advantages, trainingWarnings);
           const warning = trainingIssue ? formatDiagnostic(trainingIssue, t, i18n.language) : undefined;
           const abilityVal = check.ability;
           const displayName = def.subtyped && skill.subtype

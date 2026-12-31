@@ -1,3 +1,4 @@
+import { choiceSkill, preciseChoices } from '../../shared/lib/advantageChoices';
 import { useSectionCost } from './SectionCost';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
 import { memo, useState, useMemo, useRef, useEffect } from 'react';
@@ -84,12 +85,25 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [character.skills, skillDefs, advantages]);
 
+  const discreteChoices = (id: string) => id === 'daze' || id === 'precise_attack';
+  function choicesFor(id: string) {
+    const selected = advantages.filter(a => a.advantageId === id);
+    if (id === 'precise_attack') return preciseChoices
+      .filter(([value]) => !selected.some(a => a.subtype === value))
+      .map(([value, key]) => ({ value, label: t(key) }));
+    if (id === 'daze') return skillDefs
+      .filter(skill => ['deception', 'intimidation'].includes(skill.id) &&
+        !selected.some(a => choiceSkill(a.subtype ?? '', SKILL_DEFS)?.id === skill.id))
+      .map(skill => ({ value: SKILL_DEFS.find(d => d.id === skill.id)!.name, label: skill.name }));
+    return availableSkills;
+  }
+
   function addAdvantage(defId: string, subtype?: string | null) {
     const def = advantageDefs.find((d) => d.id === defId);
     if (!def) return;
 
     // Multi-instance support: check if advantage allows multiple instances
-    if (def.allowMultiple) {
+    if (def.allowMultiple || discreteChoices(defId)) {
       const existingInstances = advantages.filter((a) => a.advantageId === defId);
       
       // Hybrid mode: advantage can either stack ranks OR create new instances
@@ -100,7 +114,7 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
       }
 
       // If subtype is required but not provided, show modal
-      if (def.subtypeRequired && !subtype) {
+      if ((def.subtypeRequired || discreteChoices(defId) || defId === 'improved_critical') && !subtype) {
         setSubtypeModal({ defId, existingInstances });
         return;
       }
@@ -141,7 +155,7 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
     if (!def) return;
 
     // Validate required subtype
-    if (def.subtypeRequired && !subtypeInput.trim()) {
+    if ((def.subtypeRequired || discreteChoices(def.id) || def.id === 'improved_critical') && !subtypeInput.trim()) {
       await dialog.alert({ title: t('advantages.alertTitle'), message: t('advantages.subtypeRequired') });
       return;
     }
@@ -198,6 +212,7 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
     if (existingInstances.length === 0) return 'available';
 
     // Multi-instance advantages: always show as available if allowMultiple is true
+    if (discreteChoices(defId)) return existingInstances.reduce((n, a) => n + a.ranks, 0) >= (def.maxRank ?? Infinity) ? 'maxed' : 'multiple-available';
     if (def.allowMultiple) return 'multiple-available';
 
     // Simple advantages
@@ -235,6 +250,7 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
           const def = advantageDefs.find((d) => d.id === adv.advantageId);
           if (!def) return null;
           const purchased = advantages[i];
+          const precise = def.id === 'precise_attack' && preciseChoices.find(([value]) => value === adv.subtype);
           const granted = adv.ranks - (purchased?.ranks ?? 0);
           return (
             <div key={`${adv.advantageId}-${i}`} data-audit={'adv-'+adv.advantageId} className={`adv-chip${def.ranked ? ' adv-chip--ranked' : ''}`}>
@@ -242,10 +258,10 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
               <Tooltip content={def.description!}>
                 <button type="button" className="adv-name adv-name--info" aria-haspopup="dialog" onClick={() => setDescTarget(def)}>
                   {def.name}
-                  {adv.subtype && <span className="adv-subtype"> ({adv.subtype})</span>}
+                  {adv.subtype && <span className="adv-subtype"> ({precise ? t(precise[1]) : adv.subtype})</span>}
                 </button>
               </Tooltip>
-              {def.ranked && purchased && (
+              {def.ranked && purchased && (!discreteChoices(def.id) || purchased.ranks > 1) && (
                 <div className="adv-ranks">
                   <NumberInput
                     variant="small"
@@ -386,6 +402,7 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
       {subtypeModal && (() => {
         const def = advantageDefs.find((d) => d.id === subtypeModal.defId);
         if (!def) return null;
+        const options = choicesFor(def.id);
         const isHybridWithExisting = def.hybridMode && subtypeModal.existingInstances.length > 0;
         return (
           <Modal
@@ -485,20 +502,20 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
                     </p>
                   )}
                   
-                  {def.id === 'skill_mastery' ? (
+                  {def.id === 'skill_mastery' || discreteChoices(def.id) ? (
                     <select
                       ref={subtypeSelectRef}
                       className="subtype-dropdown"
                       value={subtypeInput}
                       onChange={(e) => setSubtypeInput(e.target.value)}
-                      disabled={availableSkills.length === 0}
+                      disabled={options.length === 0}
                     >
                       <option value="">
-                        {availableSkills.length === 0 
+                        {options.length === 0
                           ? t('advantages.noSkillsAvailable')
-                          : t('advantages.selectSkill')}
+                          : def.id === 'precise_attack' ? t('builder.selectOption') : t('advantages.selectSkill')}
                       </option>
-                      {availableSkills.map((skill) => (
+                      {options.map((skill) => (
                         <option key={skill.value} value={skill.value}>
                           {skill.label}
                         </option>
@@ -524,7 +541,7 @@ function AdvantagesPanelComponent({ cost }: { cost: number }) {
                       variant="primary" 
                       size="sm" 
                       onClick={confirmSubtype}
-                      disabled={def.id === 'skill_mastery' && (!subtypeInput || availableSkills.length === 0)}
+                      disabled={(def.id === 'skill_mastery' || discreteChoices(def.id)) && (!subtypeInput || options.length === 0)}
                     >
                       {t('advantages.confirm')}
                     </Button>

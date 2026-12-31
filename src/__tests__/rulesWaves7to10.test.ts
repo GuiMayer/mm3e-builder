@@ -6,7 +6,7 @@ import { collectSheetAudit } from '../shared/hooks/usePLValidation';
 import { calcComponentCost } from '../shared/lib/mathEngine';
 import { resolveEffectiveAction } from '../shared/lib/effectParameters';
 import { buildTargetedEffectProfiles } from '../shared/lib/offenseSummary';
-import { validatePowerForSave } from '../shared/lib/semanticValidation';
+import { validateCharacterSemantics, validatePowerForSave } from '../shared/lib/semanticValidation';
 import { DEFAULT_VALIDATION_RULES as defaults, SANDBOX_VALIDATION_RULES as sandbox } from '../shared/lib/validationRules';
 import { effectiveTraitCharacter } from '../shared/lib/traitValues';
 import { getSkillTrainingWarning } from '../shared/lib/skillEligibility';
@@ -35,9 +35,13 @@ const def = (c: ICharacterPowerComponent) => POWER_DEFS.find(p => p.id === c.eff
 const cost = (c: ICharacterPowerComponent) => calcComponentCost(c, def(c), MODIFIER_DEFS);
 const attacks = (h: ICharacter) => buildTargetedEffectProfiles(h, POWER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS, MODIFIER_DEFS);
 const violations = (h: ICharacter, rules = defaults) => collectSheetAudit(h, [], SKILL_DEFS, rules).checks.filter(row => row.violation);
+const semantics = (advantages: ICharacter['advantages']) => validateCharacterSemantics(createDefaultCharacter({ advantages }), context).map(x => x.messageKey);
 
 describe('Power prerequisites and legacy purchases', () => {
   it.each([
+    ['deflect','redirect','reflect','redirectReflect'],
+    ['immunity','redirect_immunity','reflect_immunity','redirectReflect'],
+    ['luck-control','selective_luck','area_luck','luckArea'],
     ['teleport','limited_to_extended','extended','teleportExtended'],
     ['mind-reading','close_mind_reading','ranged_mind_reading','mindClose'],
   ])('%s warns without the prerequisite and preserves the purchase', (id, dependent, base, key) => {
@@ -67,6 +71,15 @@ describe('Power prerequisites and legacy purchases', () => {
     expect(cost(c)).toBe(24);
     expect(warnings(c)).toContain('diagnostic.deflectAction');
   });
+  it('limits forms and defaults Insubstantial Attack to Dodge', () => {
+    const form = component('insubstantial','absent_strength');
+    expect(warnings(form)).toEqual(expect.arrayContaining(['diagnostic.fluidStrength','diagnostic.formCap']));
+    expect(warnings({...form,ranks:1})).toEqual([]);
+    const attack = {...component('insubstantial','attack_insubstantial'),ranks:3};
+    expect(attacks(sheet(attack)).find(a => a.componentId === attack.id)?.resistance).toBe('Dodge DC 13');
+    attack.fieldValues = {resistance:'will'};
+    expect(attacks(sheet(attack)).find(a => a.componentId === attack.id)?.resistance).toBe('Will DC 13');
+  });
 });
 
 describe('Effective advantages and skill checks', () => {
@@ -87,6 +100,31 @@ describe('Effective advantages and skill checks', () => {
     expect(violations(h)[0]?.violation).toMatchObject({actual:max+1,limit:max});
     expect(violations(h,sandbox)).toEqual([]);
   });
+  it('distinguishes foe categories, qualified skills and attack choices', () => {
+    expect(semantics([{advantageId:'favored_foe',subtype:'Undead',ranks:1},{advantageId:'skill_mastery',subtype:'Expertise: Magic',ranks:1}])).toEqual([]);
+    for (const advantageId of ['improved_critical','precise_attack']) {
+      expect(semantics([{advantageId,ranks:1}])).toContain('diagnostic.attackChoice');
+    }
+    const daze = {advantageId:'daze',ranks:1,subtype:'Deception'};
+    expect(semantics([daze,{...daze,subtype:'Intimidation'}])).toEqual([]);
+    for (const other of [daze,{...daze,subtype:'Athletics'},{...daze,ranks:2}]) {
+      expect(semantics([daze,other])).toContain('diagnostic.dazeChoice');
+    }
+  });
+  it('round-trips old and specialized advantage purchases without merging or splitting ranks', async () => {
+    const h = createDefaultCharacter({ advantages: [
+      { advantageId: 'precise_attack', ranks: 2 },
+      { advantageId: 'precise_attack', ranks: 1, subtype: 'Ranged: Cover' },
+      { advantageId: 'precise_attack', ranks: 1, subtype: 'Ranged: Concealment' },
+      { advantageId: 'daze', ranks: 1, subtype: 'Deception' },
+      { advantageId: 'daze', ranks: 1, subtype: 'Intimidation' },
+      { advantageId: 'improved_critical', ranks: 2 },
+    ] });
+    const restored = await importCharacterJSON(new File([serializeCharacterJSON(h, 'en', [])], 'legacy.json', { type: 'application/json' }));
+    expect(restored.advantages.map(a => [a.advantageId, a.ranks, a.subtype ?? null]))
+      .toEqual(h.advantages.map(a => [a.advantageId, a.ranks, a.subtype ?? null]));
+  });
+
   it('checks unpurchased INT skills with active Jack-of-all-trades', () => {
     const h = enhanced('jack_of_all_trades');
     h.abilities.int = 21;

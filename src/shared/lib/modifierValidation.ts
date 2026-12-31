@@ -327,6 +327,16 @@ export function validateComponentModifiers(
         break;
       case 'deflect':
         if (ids.has('reaction')) warn('reaction', 'diagnostic.deflectAction', 'Deflect requires at least a standard action.');
+        requires('redirect', ['reflect'], 'diagnostic.redirectReflect', 'Redirect requires Reflect.');
+        break;
+      case 'immunity':
+        requires('redirect_immunity', ['reflect_immunity'], 'diagnostic.redirectReflect', 'Redirect requires Reflect.');
+        break;
+      case 'insubstantial':
+        if (ids.has('absent_strength') && effectRank !== 1) warn('absent_strength', 'diagnostic.fluidStrength', 'Absent Strength only applies to rank 1 of Insubstantial.');
+        break;
+      case 'luck-control':
+        requires('selective_luck', ['area_luck', 'area'], 'diagnostic.luckArea', 'Selective Luck Control requires Area.');
         break;
     }
     if (effectDef.id === 'summon') {
@@ -347,6 +357,9 @@ export function validateComponentModifiers(
 
   // Check max ranks
   if (validationRules.enforceModifierMaxRanks) {
+    if (effectDef.id === 'insubstantial' && effectRank > 4) {
+      violations.push({ type: 'incompatible', severity: 'warning', modifierId: '', messageKey: 'diagnostic.formCap', message: 'Insubstantial has four forms.' });
+    }
     violations.push(...validatePairedModifierMaxRanks(pairedModifiers, effectRank));
   }
 

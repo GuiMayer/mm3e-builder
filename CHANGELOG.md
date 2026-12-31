@@ -10,6 +10,14 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.17] - 2026-12-31
+
+### Fixed
+
+- Added warnings for missing Reflect, Selective Luck Control without Area, and invalid Insubstantial forms. Insubstantial Attack defaults to Dodge.
+- Daze and Precise Attack use distinct choices. Improved Critical prompts for an attack. Existing purchases retain their ranks and text.
+- Favored Foe accepts opponent categories, Skill Mastery recognizes specialized skills and training checks include active Enhanced Advantages.
+
 ## [1.35.16] - 2026-12-31
 
 ### Fixed

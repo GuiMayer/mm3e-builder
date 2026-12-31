@@ -6,20 +6,8 @@ const SKILL_ACTIONS: Record<string, string[]> = {
   ritualist: ['expertise'], well_informed: ['investigation', 'persuasion'],
 };
 
-export function skillDisplayName(skill: ICharacterSkill, definition: ISkillDef): string {
-  return skill.subtype ? `${definition.name}: ${skill.subtype}` : definition.name;
-}
-
-function normalize(value: string): string {
-  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-}
-
-function matchesReference(reference: string, skill: ICharacterSkill, definition: ISkillDef): boolean {
-  // Subtypes were historically saved as displayed strings in either language.
-  const translated = definition as ISkillDef & { i18n?: Record<string, { name?: string }> };
-  const names = [definition.id, definition.name, ...Object.values(translated.i18n ?? {}).map(value => value.name).filter((name): name is string => !!name)];
-  return names.some(name => normalize(skillDisplayName(skill, { ...definition, name })) === normalize(reference));
-}
+import { matchesReference, skillDisplayName } from '../../shared/lib/advantageChoices';
+export { skillDisplayName };
 
 /** Explicit check mappings; advantage ranks themselves are never treated as a check bonus. */
 export function advantageSkillChecks(advantage: ICharacterAdvantage, skills: ICharacterSkill[], definitions: ISkillDef[]) {

@@ -1,3 +1,4 @@
+import { choiceSkill } from './advantageChoices';
 import { validateAfflictionComponent } from './afflictionConfiguration';
 import type { RuleDiagnostic } from './diagnostics';
 import type {
@@ -461,22 +462,24 @@ export function validateCharacterSemantics(
         ));
       }
 
-      // For skill-based advantages with subtypes, validate against known skills
-      // Skill-based advantages are those with advantageType === 'skill' and have a subtypePrompt
-      if (
-        advantageDef.advantageType === 'skill' &&
-        advantageDef.subtypePrompt &&
-        advantage.subtype &&
-        advantage.subtype.trim() !== ''
-      ) {
-        const skillExists = context.skillDefs?.some(
-          (skill) => skill.name.toLowerCase() === advantage.subtype!.toLowerCase()
-        );
+      const id = advantage.advantageId;
+      const subtype = advantage.subtype?.trim();
+      if ((id === 'precise_attack' || id === 'improved_critical') && !subtype) {
+        issues.push(issue(`advantages.${index}.subtype`, 'Specify the attack or attack category.', 'warning', 'diagnostic.attackChoice'));
+      }
+      if (subtype && ['skill_mastery', 'daze', 'fascinate'].includes(id)) {
+        const skill = choiceSkill(subtype, context.skillDefs ?? []);
+        if (id === 'daze' && (advantage.ranks > 1 || (skill && !['deception', 'intimidation'].includes(skill.id))
+          || (skill && character.advantages.slice(0, index).some(other => other.advantageId === id &&
+            choiceSkill(other.subtype ?? '', context.skillDefs ?? [])?.id === skill.id)))) {
+          issues.push(issue(`advantages.${index}.subtype`, 'Daze requires distinct Deception or Intimidation choices.', 'warning', 'diagnostic.dazeChoice'));
+        }
+        const skillExists = !!skill;
         if (!skillExists && context.skillDefs && context.skillDefs.length > 0) {
           issues.push(issue(
             `advantages.${index}.subtype`,
             `Subtype "${advantage.subtype}" for advantage "${advantageDef.name}" must be a valid skill name.`,
-            'warning', 'diagnostic.skillSubtype', { subtype: advantage.subtype }, { advantage: { kind: 'advantage', id: advantageDef.id } },
+            'warning', 'diagnostic.skillSubtype', { subtype }, { advantage: { kind: 'advantage', id: advantageDef.id } },
           ));
         }
       }

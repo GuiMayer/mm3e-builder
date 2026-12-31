@@ -304,6 +304,7 @@ function getResistanceLabel(
   if (resistance) return `${capitalize(resistance)} DC ${(damage ? 15 : 10) + effectRank}${resistibleSuffix}`;
 
   if (damage) return `Toughness DC ${15 + effectRank}${hasResistibleModifier(comp) ? ' (+ Resistible)' : ''}`;
+  if (def.id === 'insubstantial' && hasAttackExtra(comp)) return `Dodge DC ${10 + effectRank}`;
   if (def.id === 'mind-reading') return `Will DC ${10 + effectRank}${hasResistibleModifier(comp) ? ' (+ Resistible)' : ''}`;
   if (def.id === 'illusion') return `Insight DC ${10 + effectRank}${hasResistibleModifier(comp) ? ' (+ Resistible)' : ''}`;
   if (hasResistibleModifier(comp) || def.type === 'attack' || hasAttackExtra(comp)) return `Resistance DC ${10 + effectRank}`;
