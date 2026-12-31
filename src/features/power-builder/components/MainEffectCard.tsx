@@ -102,10 +102,10 @@ export function MainEffectCard({
             ? hasAlternates
               ? t('builder.baseEffect')
               : t('builder.mainEffect')
-            : t('builder.linkedComponent', { n: idx + 1 })}
+            : t(comp.independentEffect ? 'builder.independentEffect' : 'builder.linkedComponent', { n: idx + 1 })}
         </span>
         <PowerLibraryButton
-          targetLabel={idx === 0 ? t('builder.baseEffect') : t('builder.linkedComponent', { n: idx + 1 })}
+          targetLabel={idx === 0 ? t('builder.baseEffect') : t(comp.independentEffect ? 'builder.independentEffect' : 'builder.linkedComponent', { n: idx + 1 })}
           label={
             variable && idx === 0
               ? t('variableReserve.library')
@@ -144,6 +144,8 @@ export function MainEffectCard({
                 onChange={(effectId) =>
                   onUpdate({
                     effectId,
+                    immunityByRank: undefined,
+                    independentEffect: undefined,
                     ranks: 1,
                     variableCostOption: undefined,
                     enhancedTarget: undefined,
@@ -172,7 +174,7 @@ export function MainEffectCard({
                 }}
                 onClick={(e) => e.stopPropagation()}
                 min={1}
-                disabled={effectDef?.variableCost?.costType === 'flat' || (comp.effectId === 'senses' && !!comp.senseTraits?.length)}
+                disabled={(effectDef?.variableCost?.costType === 'flat' && !(comp.effectId === 'immunity' && comp.immunityByRank && !comp.variableCostOption)) || (comp.effectId === 'senses' && !!comp.senseTraits?.length)}
               />
             </div>
           </div>
@@ -191,10 +193,12 @@ export function MainEffectCard({
                 options={effectDef.variableCost.options}
                 costType={effectDef.variableCost.costType}
                 selected={comp.variableCostOption}
+                byRank={comp.immunityByRank && !comp.variableCostOption}
+                onBuyRanks={comp.effectId === 'immunity' ? () => onUpdate({ immunityByRank: true, variableCostOption: undefined, ranks: packageRanks ?? Math.max(1, comp.ranks) }) : undefined}
                 onChange={(optionName) =>
                   onUpdate({
                     variableCostOption: optionName,
-                    ...(effectDef.variableCost?.costType === 'flat' ? { ranks: 1 } : {}),
+                    ...(effectDef.variableCost?.costType === 'flat' ? { ranks: 1, immunityByRank: undefined } : {}),
                   })
                 }
                 t={t}

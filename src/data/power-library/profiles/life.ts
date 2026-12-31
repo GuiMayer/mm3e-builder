@@ -442,6 +442,10 @@ export default [
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
           "trait": "Strength"
+        },
+        "enhancedTarget": {
+          "kind": "ability",
+          "key": "str"
         }
       }
     ],
@@ -918,7 +922,11 @@ export default [
             "isPowerSpecific": false
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When hurt",
+          "pt": "Ao sofrer dano"
+        }
       }
     ],
     "descriptors": [

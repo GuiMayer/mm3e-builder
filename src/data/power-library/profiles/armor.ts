@@ -143,7 +143,11 @@ export default [
       "fixed": 3,
       "perRank": 2
     },
-    "sourceFormula": "Ranged Damage, Homing 2 Linked to Senses 1 (Infravision)"
+    "sourceFormula": "Ranged Damage, Homing 2 Linked to Senses 1 (Infravision)",
+    "ruleNote": {
+      "en": "The book links a personal sense to a ranged attack. Check this range exception with the GM.",
+      "pt": "O livro vincula um sentido pessoal a um ataque à distância. Confirme a exceção de alcance com o mestre."
+    }
   },
   {
     "id": "armor-machine-gun",
@@ -350,6 +354,10 @@ export default [
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
           "trait": "Strength"
+        },
+        "enhancedTarget": {
+          "kind": "ability",
+          "key": "str"
         }
       }
     ],
@@ -499,7 +507,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Defense",
         "fieldValues": {
-          "trait": "Will"
+          "trait": "Will",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -511,7 +520,11 @@ export default [
       "fixed": 0,
       "perRank": 1
     },
-    "sourceFormula": "Enhanced Impervious Will, Limited to Mental Effects"
+    "sourceFormula": "Enhanced Impervious Will, Limited to Mental Effects",
+    "ruleNote": {
+      "en": "Track Impervious Will against mental effects manually. This purchase does not raise Will.",
+      "pt": "Controle Vontade Impenetrável contra efeitos mentais manualmente. Esta compra não aumenta Vontade."
+    }
   },
   {
     "id": "armor-mind-shield-one-power",
@@ -540,11 +553,11 @@ export default [
       "Armor"
     ],
     "audit": {
-      "formula": "Enhanced Impervious Will, Limited to Mental Effects • 1 point per rank",
+      "formula": "Immunity 5 (one mental power) • 5 points",
       "fixed": 5,
       "perRank": 0
     },
-    "sourceFormula": "Enhanced Impervious Will, Limited to Mental Effects"
+    "sourceFormula": "Immunity 5 (one mental power)"
   },
   {
     "id": "armor-mind-shield-mental-effects",
@@ -573,11 +586,11 @@ export default [
       "Armor"
     ],
     "audit": {
-      "formula": "Enhanced Impervious Will, Limited to Mental Effects • 1 point per rank",
+      "formula": "Immunity 10 (psychic or psionic mental powers) • 10 points",
       "fixed": 10,
       "perRank": 0
     },
-    "sourceFormula": "Enhanced Impervious Will, Limited to Mental Effects"
+    "sourceFormula": "Immunity 10 (psychic or psionic mental powers)"
   },
   {
     "id": "armor-sensory-shield",
@@ -841,49 +854,49 @@ export default [
         "variableCostOption": "Enhanced Advantage",
         "choices": [
           {
-            "id": "trait",
+            "id": "enhancedAdvantageId",
             "label": {
               "en": "Enhanced advantage",
               "pt": "Vantagem aprimorada"
             },
             "options": [
               {
-                "value": "Assessment",
+                "value": "assessment",
                 "label": {
                   "en": "Assessment",
                   "pt": "Avaliação"
                 }
               },
               {
-                "value": "Close Attack",
+                "value": "close_attack",
                 "label": {
                   "en": "Close Attack",
                   "pt": "Ataque Corpo a Corpo"
                 }
               },
               {
-                "value": "Favored Opponent",
+                "value": "favored_foe",
                 "label": {
                   "en": "Favored Opponent",
                   "pt": "Oponente Favorito"
                 }
               },
               {
-                "value": "Improved Initiative",
+                "value": "improved_initiative",
                 "label": {
                   "en": "Improved Initiative",
                   "pt": "Iniciativa Aprimorada"
                 }
               },
               {
-                "value": "Ranged Attack",
+                "value": "ranged_attack",
                 "label": {
                   "en": "Ranged Attack",
                   "pt": "Ataque à Distância"
                 }
               },
               {
-                "value": "Uncanny Dodge",
+                "value": "uncanny_dodge",
                 "label": {
                   "en": "Uncanny Dodge",
                   "pt": "Esquiva Sobrenatural"
@@ -901,6 +914,11 @@ export default [
         "variableCostOption": "Enhanced Defense",
         "fieldValues": {
           "trait": "Dodge"
+        },
+        "independentEffect": true,
+        "enhancedTarget": {
+          "kind": "defense",
+          "key": "dodge"
         }
       },
       {
@@ -911,6 +929,11 @@ export default [
         "variableCostOption": "Enhanced Defense",
         "fieldValues": {
           "trait": "Parry"
+        },
+        "independentEffect": true,
+        "enhancedTarget": {
+          "kind": "defense",
+          "key": "parry"
         }
       }
     ],

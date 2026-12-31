@@ -535,7 +535,8 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Eidetic Memory"
+          "trait": "Eidetic Memory",
+          "enhancedAdvantageId": "eidetic_memory"
         }
       },
       {
@@ -802,7 +803,11 @@ export default [
         "fieldValues": {
           "trait": "Technology"
         },
-        "rankMultiplier": 2
+        "rankMultiplier": 2,
+        "enhancedTarget": {
+          "kind": "skill",
+          "skillId": "technology"
+        }
       }
     ],
     "descriptors": [
@@ -838,7 +843,8 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Inventor"
+          "trait": "Inventor",
+          "enhancedAdvantageId": "inventor"
         }
       }
     ],

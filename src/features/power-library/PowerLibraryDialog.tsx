@@ -25,7 +25,7 @@ import { useLocalizedData } from '../../shared/hooks/useLocalizedData';
 import { resolveModifierDefinition } from '../../shared/lib/rulesCatalog';
 import type { IPowerEffect } from '../../entities/types';
 import { applyPowerTemplate, canApplyPowerTemplate } from './powerTemplateApplication';
-import { instantiatePowerTemplate } from './powerTemplateInstantiation';
+import { instantiatePowerTemplate, needsEnhancedTarget } from './powerTemplateInstantiation';
 import { libraryText, powerBookTitle, type PowerLibraryTarget, type PowerTemplate } from './types';
 import './powerLibrary.css';
 import './personalLibrary.css';
@@ -40,7 +40,7 @@ interface Props {
 const PersonalModelPicker = lazy(() => import('./PersonalModelPicker').then(module => ({ default: module.PersonalModelPicker })));
 function LibraryEnhancedTraitEditor({ component, onChange }: { component: ICharacterPowerComponent; onChange: (values: Partial<ICharacterPowerComponent>) => void }) {
   const [character] = useState(createDefaultCharacter);
-  return <EnhancedTargetEditor component={component} character={character} onChange={onChange}/>;
+  return <EnhancedTargetEditor requireTarget component={component} character={character} onChange={onChange}/>;
 }
 export function PowerLibraryDialog({ power, target, strength, costUnit, onApply, onClose, embedded, onUse, useDisabled, strengthForPower }: Props) {
   const { t, i18n } = useTranslation();
@@ -144,6 +144,7 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
   const missingFields = allComponents.some((component, index) => {
     const original = originalComponents[index];
     return validateRequiredPowerFields(component, POWER_DEFS.find(effect => effect.id === component.effectId))
+      || (original.chooseEnhancedTrait && needsEnhancedTarget(component))
       || original.choices?.some(choice => {
         const value = component.fieldValues?.[choice.id];
         return typeof value !== 'string' || !value.trim();
@@ -222,14 +223,22 @@ export function PowerLibraryDialog({ power, target, strength, costUnit, onApply,
                 })}</div>
                 {component.senseTraits?.length ? <ul className="power-library-purchases">{component.senseTraits.map((trait, traitIndex) => <li key={traitIndex}>{t(`powerLibrary.sense.${trait.id}`, { defaultValue: SENSE_TRAITS.find(item => item.id === trait.id)?.label ?? trait.id })} {trait.ranks}{trait.senseType ? ` · ${trait.senseType}` : ''}{trait.detail ? ` · ${trait.detail}` : ''}</li>)}</ul> : null}
                 {afflictionSummary(component, key => t(key), definition, MODIFIER_DEFS).map((line, index) => <p className="power-library-field-value" key={`condition-${index}`}>{line}</p>)}
-                {Object.entries(component.fieldValues ?? {}).filter(([id]) => !isAfflictionField(id) && !originalComponent.choices?.some(choice => choice.id === id) && !(id === 'resistance' && component.modifiers.some(modifier => modifier.modifierId === 'alternate_resistance' && modifier.options?.subtypeId))).map(([id, value]) => {
+                {Object.entries(component.fieldValues ?? {}).filter(([id]) => !isAfflictionField(id) && !['enhancedAdvantageId', 'enhancedAdvantageSubtype', 'enhancedScope', 'enhancedExtraId', 'enhancedExtraTarget'].includes(id) && !originalComponent.choices?.some(choice => choice.id === id) && !(id === 'resistance' && component.modifiers.some(modifier => modifier.modifierId === 'alternate_resistance' && modifier.options?.subtypeId))).map(([id, value]) => {
                   const field = definition.configurableFields?.find(field => field.id === id);
                   const values = (Array.isArray(value) ? value : [value]).map(value => field?.options?.find(option => option.value === value)?.label ?? value);
                   return <p className="power-library-field-value" key={id}><strong>{field?.label ?? id}: </strong>{values.join(', ')}</p>;
                 })}
                 {definition.configurableFields?.some(field => field.required && !originalComponent.fieldValues?.[field.id]) && <ConfigurableFieldSelector fields={definition.configurableFields} values={component.fieldValues ?? {}} onChange={(id, value) => update(component.id, { fieldValues: { ...component.fieldValues, [id]: value } })} t={t}/>}
                 {originalComponent.choices?.map(choice => <label className="power-library-choice compact-field" key={choice.id}><span>{libraryText(choice.label, language)}</span>{choice.options ? <select className="app-select" value={component.fieldValues?.[choice.id] as string ?? ''} onChange={event => update(component.id, { fieldValues: { ...component.fieldValues, [choice.id]: event.target.value } })}><option value="">{t('builder.selectOption')}</option>{choice.options.map(option => <option key={option.value} value={option.value}>{libraryText(option.label, language)}</option>)}</select> : <input className="app-input" value={component.fieldValues?.[choice.id] as string ?? ''} onChange={event => update(component.id, { fieldValues: { ...component.fieldValues, [choice.id]: event.target.value } })}/>}</label>)}
-                {originalComponent.chooseEnhancedTrait && <LibraryEnhancedTraitEditor component={component} onChange={values => update(component.id, values)}/>}
+                {originalComponent.chooseEnhancedTrait && <>
+                  <LibraryEnhancedTraitEditor component={component} onChange={values => update(component.id, values)}/>
+                  {needsEnhancedTarget(component) && <p className="power-library-field-value">{t('powerLibrary.chooseTarget')}</p>}
+                </>}
+                {component.fieldValues?.enhancedScope === 'manual' && component.variableCostOption?.startsWith('Enhanced Extra') &&
+                  <p className="power-library-field-value">{t('powerLibrary.manualExtra')}</p>}
+                {originalComponent.triggerText && <p className="power-library-field-value">
+                  {t('builder.trigger')}: {libraryText(originalComponent.triggerText, language)}
+                </p>}
                 {originalComponent.chooseSenses && <SenseTraitsEditor storedRanks={component.ranks} traits={component.senseTraits ?? []} onChange={(senseTraits, ranks) => update(component.id, { senseTraits, ranks: senseTraits.length ? ranks : 0 })}/>}
                 <AnimatedDetails summary={t('powerLibrary.effectInfo')}><EffectReference effect={definition} component={component} t={t}/></AnimatedDetails>
               </article>;

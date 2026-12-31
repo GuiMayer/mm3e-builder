@@ -214,6 +214,10 @@ export interface ISenseTraitPurchase {
 
 // ── Power Component (a single effect within a power) ──
 export interface ICharacterPowerComponent {
+  /** Explicit Immunity purchase, distinct from a fixed package. */
+  immunityByRank?: boolean;
+  /** An accompanying effect paid for in the same power, outside the Linked group. */
+  independentEffect?: boolean;
   /** Absent on legacy powers; never inferred from notes or category alone. */
   enhancedTarget?: ITraitTarget;
   id: string;                    // uuid for keying

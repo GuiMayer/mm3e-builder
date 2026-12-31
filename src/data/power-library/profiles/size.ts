@@ -333,7 +333,9 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra",
         "fieldValues": {
-          "trait": "Impervious Toughness"
+          "trait": "Impervious Toughness",
+          "enhancedExtraId": "impervious",
+          "enhancedExtraTarget": "toughness"
         }
       }
     ],
@@ -371,7 +373,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra",
         "fieldValues": {
-          "trait": "Reaction on existing Shrinking"
+          "trait": "Reaction on existing Shrinking",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -576,6 +579,10 @@ export default [
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
           "trait": "Strength"
+        },
+        "enhancedTarget": {
+          "kind": "ability",
+          "key": "str"
         }
       },
       {

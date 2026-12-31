@@ -34,6 +34,7 @@ function calculateTraitState(character: ICharacter, resources: readonly IResourc
       if (liftingOnly(component)) continue;
       if (enhancedImpervious(component)) continue;
       const target = component.enhancedTarget;
+      if (!target && component.fieldValues?.enhancedScope === 'manual') continue;
       if (!target) { warnings.push({ key: 'traits.missingTarget', params: { name: source.name } }); continue; }
       if (target.kind === 'ability' && character.absentAbilities.includes(target.key)) { warnings.push({ key: 'traits.absentTarget', params: { name: source.name } }); continue; }
       if (target.kind === 'skill') {

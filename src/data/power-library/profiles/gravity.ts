@@ -393,6 +393,10 @@ export default [
         "scalable": true,
         "fieldValues": {
           "descriptor": "Explosions"
+        },
+        "triggerText": {
+          "en": "When an explosion occurs",
+          "pt": "Quando ocorre uma explosão"
         }
       }
     ],
@@ -961,7 +965,12 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
-          "trait": "Strength"
+          "trait": "Strength",
+          "enhancedScope": "lifting"
+        },
+        "enhancedTarget": {
+          "kind": "ability",
+          "key": "str"
         }
       }
     ],

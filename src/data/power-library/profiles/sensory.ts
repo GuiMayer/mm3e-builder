@@ -246,7 +246,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Defensive Roll"
+          "trait": "Defensive Roll",
+          "enhancedAdvantageId": "defensive_roll"
         }
       }
     ],
@@ -668,7 +669,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Skill",
         "fieldValues": {
-          "trait": "Insight"
+          "trait": "Insight",
+          "enhancedScope": "manual"
         },
         "rankMultiplier": 2
       }
@@ -689,7 +691,11 @@ export default [
         "perRank": 0.6666666666666666
       }
     },
-    "sourceFormula": "With enhanced awareness of nonverbal cues and things like heartbeat and perspiration, you can more easily sense when someone is lying. Lie Detector: Enhanced Insight, Limited to Detecting Deception"
+    "sourceFormula": "With enhanced awareness of nonverbal cues and things like heartbeat and perspiration, you can more easily sense when someone is lying. Lie Detector: Enhanced Insight, Limited to Detecting Deception",
+    "ruleNote": {
+      "en": "Apply the Insight bonus manually only when detecting lies.",
+      "pt": "Aplique o bônus de Intuição manualmente apenas para detectar mentiras."
+    }
   },
   {
     "id": "sensory-radar",
@@ -891,7 +897,11 @@ export default [
         "fieldValues": {
           "trait": "Perception"
         },
-        "rankMultiplier": 2
+        "rankMultiplier": 2,
+        "enhancedTarget": {
+          "kind": "skill",
+          "skillId": "perception"
+        }
       }
     ],
     "descriptors": [

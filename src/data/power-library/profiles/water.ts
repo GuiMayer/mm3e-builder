@@ -873,7 +873,9 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Favored Environment: Aquatic"
+          "trait": "Favored Environment: Aquatic",
+          "enhancedAdvantageId": "favored_environment",
+          "enhancedAdvantageSubtype": "Aquatic"
         }
       }
     ],

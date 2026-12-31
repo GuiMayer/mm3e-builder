@@ -651,7 +651,12 @@ export default [
           }
         ],
         "scalable": true,
-        "variableCostOption": "Enhanced Ability"
+        "variableCostOption": "Enhanced Ability",
+        "triggerText": {
+          "en": "When absorbing kinetic energy",
+          "pt": "Ao absorver energia cinética"
+        },
+        "chooseEnhancedTrait": true
       }
     ],
     "descriptors": [
@@ -1202,7 +1207,12 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
-          "trait": "Strength"
+          "trait": "Strength",
+          "enhancedScope": "lifting"
+        },
+        "enhancedTarget": {
+          "kind": "ability",
+          "key": "str"
         }
       },
       {

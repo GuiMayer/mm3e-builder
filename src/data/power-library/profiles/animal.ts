@@ -31,7 +31,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
-          "trait": "Strength"
+          "trait": "Strength",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -43,7 +44,11 @@ export default [
       "fixed": 0,
       "perRank": 1
     },
-    "sourceFormula": "Enhanced Strength, Limited to Grabs"
+    "sourceFormula": "Enhanced Strength, Limited to Grabs",
+    "ruleNote": {
+      "en": "Add the bonus only to grabs. It is not added to general Strength.",
+      "pt": "Some o bônus apenas ao agarrar. Ele não aumenta a Força geral."
+    }
   },
   {
     "id": "animal-ferocious-charge",
@@ -236,6 +241,10 @@ export default [
         "variableCostOption": "Enhanced Skill",
         "fieldValues": {
           "trait": "Intimidation"
+        },
+        "enhancedTarget": {
+          "kind": "skill",
+          "skillId": "intimidation"
         }
       }
     ],

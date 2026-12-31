@@ -670,7 +670,8 @@ export default [
             "senseType": "Mental",
             "detail": "Dreamers"
           }
-        ]
+        ],
+        "independentEffect": true
       }
     ],
     "descriptors": [

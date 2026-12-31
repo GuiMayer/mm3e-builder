@@ -10,6 +10,15 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.12] - 2026-12-31
+
+### Fixed
+
+- Published Immunity purchases can be saved and edited at their printed ranks, including custom packages. Existing fixed packages retain their prices.
+- Enhanced Trait recipes now apply supported bonuses, request missing choices and identify bonuses that require manual tracking.
+- Reaction and Triggered recipes include their circumstances. Published groups distinguish accompanying effects from Linked effects.
+- Corrected the source notes for two Mind Shield variants, Electrical Absorption and Power Theft. Documented the Heroic and Active overlap in Umbral Kraken.
+
 ## [1.35.11] - 2026-12-31
 
 ### Fixed

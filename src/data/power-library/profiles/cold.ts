@@ -1097,7 +1097,8 @@ export default [
         "ranks": 1,
         "modifiers": [],
         "scalable": true,
-        "variableCostOption": "Visibility (-2)"
+        "variableCostOption": "Visibility (-2)",
+        "independentEffect": true
       }
     ],
     "descriptors": [
@@ -1139,7 +1140,8 @@ export default [
         "ranks": 1,
         "modifiers": [],
         "scalable": true,
-        "variableCostOption": "Visibility (-5)"
+        "variableCostOption": "Visibility (-5)",
+        "independentEffect": true
       }
     ],
     "descriptors": [
@@ -1181,7 +1183,8 @@ export default [
         "ranks": 1,
         "modifiers": [],
         "scalable": true,
-        "variableCostOption": "Visibility (-2)"
+        "variableCostOption": "Visibility (-2)",
+        "independentEffect": true
       }
     ],
     "descriptors": [
@@ -1223,7 +1226,8 @@ export default [
         "ranks": 1,
         "modifiers": [],
         "scalable": true,
-        "variableCostOption": "Visibility (-5)"
+        "variableCostOption": "Visibility (-5)",
+        "independentEffect": true
       }
     ],
     "descriptors": [

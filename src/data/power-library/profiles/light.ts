@@ -644,7 +644,8 @@ export default [
           }
         ],
         "scalable": true,
-        "variableCostOption": "Enhanced Ability"
+        "variableCostOption": "Enhanced Ability",
+        "chooseEnhancedTrait": true
       }
     ],
     "descriptors": [

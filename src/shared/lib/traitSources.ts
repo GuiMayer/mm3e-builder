@@ -46,7 +46,8 @@ function calculateEntries(character: ICharacter, resources: readonly IResource[]
       const destination = component.enhancedTarget ?? (toughness ? { kind: 'defense' as const, key: 'toughness' as const } : undefined);
       const active = usage.components.find(item => item.id === component.id);
       let status: TraitSourceEntry['status'] = 'active';
-      if (!destination) status = component.variableCostOption && POWER_DEFS.find(effect => effect.id === 'enhanced-trait')?.variableCost?.options.some(option => option.name === component.variableCostOption) && !['Enhanced Ability', 'Enhanced Defense', 'Enhanced Skill'].includes(component.variableCostOption) ? 'manual' : 'unbound';
+      if (!destination && component.fieldValues?.enhancedScope === 'manual') status = 'manual';
+      else if (!destination) status = component.variableCostOption && POWER_DEFS.find(effect => effect.id === 'enhanced-trait')?.variableCost?.options.some(option => option.name === component.variableCostOption) && !['Enhanced Ability', 'Enhanced Defense', 'Enhanced Skill'].includes(component.variableCostOption) ? 'manual' : 'unbound';
       else if (!usage.personal || affectsOnlyOthers(component)) status = 'recipient';
       else if (destination.kind === 'ability' && character.absentAbilities.includes(destination.key)) status = 'absent';
       else if (destination.kind === 'skill' && (!SKILL_DEFS.some(def => def.id === destination.skillId) || (SKILL_DEFS.find(def => def.id === destination.skillId)?.subtyped && !destination.subtype?.trim()))) status = 'invalid';

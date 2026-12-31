@@ -53,7 +53,8 @@ export function PowerCompositionPreview({ power, strength = 0, costUnit = 'PP', 
       })}</div>
       {item.component.variableCostOption && <p className="power-library-field-value">{t('builder.costOption')}: {item.component.variableCostOption}</p>}
       {Object.entries(item.component.fieldValues ?? {}).map(([id, value]) => {
-        if (id === 'enhancedExtraTarget') return null;
+        if ((id === 'enhancedScope' && value === 'manual') || id === 'enhancedExtraTarget' || (id === 'trait' && (item.component.enhancedTarget
+          || item.component.fieldValues?.enhancedAdvantageId || item.component.fieldValues?.enhancedExtraId))) return null;
         const field = item.definition?.configurableFields?.find(field => field.id === id);
         const values = (Array.isArray(value) ? value : [value]).map(selection => {
           const option = field?.options?.find(option => option.value === selection);

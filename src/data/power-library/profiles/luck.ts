@@ -1,6 +1,6 @@
 import type { PowerTemplate } from '../../../features/power-library/types';
 
-export default [
+const luck: PowerTemplate[] = [
   {
     "id": "luck-catastrophe",
     "profileId": "luck",
@@ -294,7 +294,8 @@ export default [
             "ranks": 4,
             "senseType": "Visual"
           }
-        ]
+        ],
+        "independentEffect": true
       }
     ],
     "descriptors": [
@@ -344,6 +345,10 @@ export default [
         ],
         "fieldValues": {
           "movement": "Safe Fall"
+        },
+        "triggerText": {
+          "en": "When falling",
+          "pt": "Ao cair"
         }
       }
     ],
@@ -447,6 +452,10 @@ export default [
         "scalable": true,
         "fieldValues": {
           "descriptor": "Effects countered by coincidence"
+        },
+        "triggerText": {
+          "en": "When targeted by an effect that coincidence can counter",
+          "pt": "Ao ser alvo de um efeito que uma coincidência pode anular"
         }
       }
     ],
@@ -483,7 +492,8 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Uncanny Dodge"
+          "trait": "Uncanny Dodge",
+          "enhancedAdvantageId": "uncanny_dodge"
         }
       },
       {
@@ -494,6 +504,11 @@ export default [
         "variableCostOption": "Enhanced Defense",
         "fieldValues": {
           "trait": "Dodge"
+        },
+        "independentEffect": true,
+        "enhancedTarget": {
+          "kind": "defense",
+          "key": "dodge"
         }
       },
       {
@@ -504,6 +519,11 @@ export default [
         "variableCostOption": "Enhanced Defense",
         "fieldValues": {
           "trait": "Parry"
+        },
+        "independentEffect": true,
+        "enhancedTarget": {
+          "kind": "defense",
+          "key": "parry"
         }
       }
     ],
@@ -740,7 +760,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Luck"
+          "trait": "Luck",
+          "enhancedAdvantageId": "luck"
         }
       }
     ],
@@ -883,4 +904,6 @@ export default [
     },
     "sourceFormula": "Senses 4 (Precognition), Limited to Luck Trends"
   }
-] satisfies PowerTemplate[];
+];
+
+export default luck;

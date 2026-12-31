@@ -212,7 +212,12 @@ export default [
             "ranks": 1,
             "isPowerSpecific": false
           }
-        ]
+        ],
+        "independentEffect": true,
+        "triggerText": {
+          "en": "When attacked",
+          "pt": "Ao ser atacado"
+        }
       }
     ],
     "descriptors": [
@@ -589,7 +594,8 @@ export default [
             "senseType": "Auditory"
           }
         ],
-        "scaledSenseTraits": true
+        "scaledSenseTraits": true,
+        "independentEffect": true
       },
       {
         "effectId": "senses",
@@ -603,7 +609,8 @@ export default [
             "senseType": "Olfactory"
           }
         ],
-        "scaledSenseTraits": true
+        "scaledSenseTraits": true,
+        "independentEffect": true
       },
       {
         "effectId": "senses",
@@ -617,7 +624,8 @@ export default [
             "senseType": "Tactile"
           }
         ],
-        "scaledSenseTraits": true
+        "scaledSenseTraits": true,
+        "independentEffect": true
       },
       {
         "effectId": "senses",
@@ -631,7 +639,8 @@ export default [
             "senseType": "Mental"
           }
         ],
-        "scaledSenseTraits": true
+        "scaledSenseTraits": true,
+        "independentEffect": true
       }
     ],
     "descriptors": [

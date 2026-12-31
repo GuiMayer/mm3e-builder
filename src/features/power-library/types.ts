@@ -13,6 +13,8 @@ export interface PowerTemplateComponent extends Omit<ICharacterPowerComponent, '
   scaledSenseTraits?: boolean;
   chooseSenses?: boolean;
   chooseEnhancedTrait?: boolean;
+  /** Localized circumstance copied to the actual Reaction or Triggered modifier. */
+  triggerText?: LibraryText;
   /** No options means a required free-text choice, e.g. the controlled element. */
   choices?: Array<{ id: string; label: LibraryText; options?: Array<{ value: string; label: LibraryText }> }>;
 }

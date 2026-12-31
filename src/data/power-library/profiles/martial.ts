@@ -100,6 +100,10 @@ export default [
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
           "trait": "Strength"
+        },
+        "enhancedTarget": {
+          "kind": "ability",
+          "key": "str"
         }
       }
     ],
@@ -464,7 +468,8 @@ export default [
         "ranks": 1,
         "modifiers": [],
         "scalable": true,
-        "variableCostOption": "Enhanced Advantage"
+        "variableCostOption": "Enhanced Advantage",
+        "chooseEnhancedTrait": true
       }
     ],
     "descriptors": [
@@ -500,7 +505,8 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Instant Up"
+          "trait": "Instant Up",
+          "enhancedAdvantageId": "instant_up"
         }
       },
       {
@@ -560,7 +566,11 @@ export default [
             "isPowerSpecific": true
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When attacked in close combat",
+          "pt": "Ao sofrer um ataque corpo a corpo"
+        }
       }
     ],
     "descriptors": [
@@ -844,7 +854,8 @@ export default [
         "ranks": 1,
         "modifiers": [],
         "scalable": true,
-        "variableCostOption": "Enhanced Defense"
+        "variableCostOption": "Enhanced Defense",
+        "chooseEnhancedTrait": true
       }
     ],
     "descriptors": [
@@ -940,7 +951,11 @@ export default [
             "isPowerSpecific": false
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When suffering two or more degrees of damage",
+          "pt": "Ao sofrer dois ou mais graus de dano"
+        }
       }
     ],
     "descriptors": [

@@ -242,7 +242,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra (3 PP)",
         "fieldValues": {
-          "trait": "Ranged, Shapeable Area, Selective on existing Strength Damage"
+          "trait": "Ranged, Shapeable Area, Selective on existing Strength Damage",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -283,7 +284,11 @@ export default [
             "isPowerSpecific": false
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When an attack is imminent",
+          "pt": "Quando um ataque é iminente"
+        }
       }
     ],
     "descriptors": [

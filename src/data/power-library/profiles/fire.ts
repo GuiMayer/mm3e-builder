@@ -266,7 +266,11 @@ export default [
             "isPowerSpecific": false
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When touched",
+          "pt": "Ao ser tocado"
+        }
       }
     ],
     "descriptors": [
@@ -503,7 +507,8 @@ export default [
       {
         "effectId": "feature",
         "ranks": 1,
-        "modifiers": []
+        "modifiers": [],
+        "independentEffect": true
       }
     ],
     "descriptors": [
@@ -735,7 +740,12 @@ export default [
           }
         ],
         "scalable": true,
-        "variableCostOption": "Enhanced Defense"
+        "variableCostOption": "Enhanced Defense",
+        "triggerText": {
+          "en": "When absorbing heat",
+          "pt": "Ao absorver calor"
+        },
+        "chooseEnhancedTrait": true
       },
       {
         "effectId": "immunity",

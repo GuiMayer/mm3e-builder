@@ -156,7 +156,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
-          "trait": "Strength"
+          "trait": "Strength",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -168,7 +169,11 @@ export default [
       "fixed": 0,
       "perRank": 1
     },
-    "sourceFormula": "Enhanced Strength, Limited to Throwing"
+    "sourceFormula": "Enhanced Strength, Limited to Throwing",
+    "ruleNote": {
+      "en": "Add the bonus only to throws. It is not added to general Strength.",
+      "pt": "Some o bônus apenas a arremessos. Ele não aumenta a Força geral."
+    }
   },
   {
     "id": "morphing-bounceback-attack",

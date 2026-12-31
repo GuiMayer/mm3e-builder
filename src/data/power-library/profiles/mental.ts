@@ -567,7 +567,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Defense",
         "fieldValues": {
-          "trait": "Will"
+          "trait": "Will",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -579,7 +580,11 @@ export default [
       "fixed": 0,
       "perRank": 1
     },
-    "sourceFormula": "Enhanced Defense (Will), Impervious, Limited to Mental Powers, Sustained"
+    "sourceFormula": "Enhanced Defense (Will), Impervious, Limited to Mental Powers, Sustained",
+    "ruleNote": {
+      "en": "Apply the Will bonus manually against mental powers only.",
+      "pt": "Aplique o bônus de Vontade manualmente apenas contra poderes mentais."
+    }
   },
   {
     "id": "mental-mind-trap",
@@ -632,7 +637,11 @@ export default [
             "isPowerSpecific": false
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When making a Will check against a mental power",
+          "pt": "Ao testar Vontade contra um poder mental"
+        }
       }
     ],
     "descriptors": [
@@ -675,6 +684,10 @@ export default [
         "variableCostOption": "Enhanced Defense",
         "fieldValues": {
           "trait": "Dodge"
+        },
+        "enhancedTarget": {
+          "kind": "defense",
+          "key": "dodge"
         }
       },
       {
@@ -690,6 +703,11 @@ export default [
         "variableCostOption": "Enhanced Defense",
         "fieldValues": {
           "trait": "Parry"
+        },
+        "independentEffect": true,
+        "enhancedTarget": {
+          "kind": "defense",
+          "key": "parry"
         }
       }
     ],

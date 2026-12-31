@@ -907,17 +907,20 @@ export default [
       {
         "effectId": "flight",
         "ranks": 1,
-        "modifiers": []
+        "modifiers": [],
+        "independentEffect": true
       },
       {
         "effectId": "immunity",
         "ranks": 10,
-        "modifiers": []
+        "modifiers": [],
+        "independentEffect": true
       },
       {
         "effectId": "insubstantial",
         "ranks": 4,
-        "modifiers": []
+        "modifiers": [],
+        "independentEffect": true
       },
       {
         "effectId": "move-object",
@@ -928,7 +931,8 @@ export default [
             "ranks": 1,
             "isPowerSpecific": false
           }
-        ]
+        ],
+        "independentEffect": true
       }
     ],
     "descriptors": [

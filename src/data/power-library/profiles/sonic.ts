@@ -376,7 +376,8 @@ export default [
           }
         ],
         "scalable": true,
-        "variableCostOption": "Enhanced Defense"
+        "variableCostOption": "Enhanced Defense",
+        "chooseEnhancedTrait": true
       }
     ],
     "descriptors": [
@@ -852,17 +853,20 @@ export default [
       {
         "effectId": "flight",
         "ranks": 8,
-        "modifiers": []
+        "modifiers": [],
+        "independentEffect": true
       },
       {
         "effectId": "immunity",
         "ranks": 10,
-        "modifiers": []
+        "modifiers": [],
+        "independentEffect": true
       },
       {
         "effectId": "insubstantial",
         "ranks": 3,
-        "modifiers": []
+        "modifiers": [],
+        "independentEffect": true
       }
     ],
     "descriptors": [

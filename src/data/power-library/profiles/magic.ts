@@ -388,7 +388,8 @@ export default [
       {
         "effectId": "feature",
         "ranks": 1,
-        "modifiers": []
+        "modifiers": [],
+        "independentEffect": true
       }
     ],
     "descriptors": [
@@ -506,8 +507,18 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Second Chance"
-        }
+          "trait": "Second Chance",
+          "enhancedAdvantageId": "second_chance"
+        },
+        "choices": [
+          {
+            "id": "enhancedAdvantageSubtype",
+            "label": {
+              "en": "Circumstance",
+              "pt": "Circunstância"
+            }
+          }
+        ]
       },
       {
         "effectId": "senses",
@@ -1023,7 +1034,8 @@ export default [
         "ranks": 1,
         "modifiers": [],
         "scalable": true,
-        "variableCostOption": "Visibility (-5)"
+        "variableCostOption": "Visibility (-5)",
+        "independentEffect": true
       }
     ],
     "descriptors": [
@@ -2107,8 +2119,18 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Fascinate"
-        }
+          "trait": "Fascinate",
+          "enhancedAdvantageId": "fascinate"
+        },
+        "choices": [
+          {
+            "id": "enhancedAdvantageSubtype",
+            "label": {
+              "en": "Interaction skill",
+              "pt": "Perícia de interação"
+            }
+          }
+        ]
       }
     ],
     "descriptors": [
@@ -2144,7 +2166,8 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Uncanny Dodge"
+          "trait": "Uncanny Dodge",
+          "enhancedAdvantageId": "uncanny_dodge"
         }
       },
       {
@@ -2374,7 +2397,11 @@ export default [
       "fixed": 30,
       "perRank": 0
     },
-    "sourceFormula": "Summon Umbral Kraken (75- point minion), Active, Controlled, Heroic"
+    "sourceFormula": "Summon Umbral Kraken (75- point minion), Active, Controlled, Heroic",
+    "ruleNote": {
+      "en": "The published 30 PP version includes Active. Heroic already grants it under the core rules. Remove Active for 25 PP.",
+      "pt": "A versão publicada de 30 PP inclui Ativo. Pelas regras básicas, Heroico já concede esse benefício. Remova Ativo para pagar 25 PP."
+    }
   },
   {
     "id": "magic-lamal-s-labyrinth",

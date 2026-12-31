@@ -237,7 +237,8 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Evasion"
+          "trait": "Evasion",
+          "enhancedAdvantageId": "evasion"
         }
       },
       {

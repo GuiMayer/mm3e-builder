@@ -452,7 +452,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Equipment"
+          "trait": "Equipment",
+          "enhancedAdvantageId": "equipment"
         }
       }
     ],
@@ -713,7 +714,8 @@ export default [
           "senses": [
             "auditory"
           ]
-        }
+        },
+        "independentEffect": true
       }
     ],
     "descriptors": [
@@ -773,7 +775,8 @@ export default [
           "senses": [
             "auditory"
           ]
-        }
+        },
+        "independentEffect": true
       }
     ],
     "descriptors": [
@@ -833,7 +836,8 @@ export default [
           "senses": [
             "auditory"
           ]
-        }
+        },
+        "independentEffect": true
       }
     ],
     "descriptors": [
@@ -949,12 +953,14 @@ export default [
             "ranks": 4,
             "senseType": "Auditory"
           }
-        ]
+        ],
+        "independentEffect": true
       },
       {
         "effectId": "teleport",
         "ranks": 1,
-        "modifiers": []
+        "modifiers": [],
+        "independentEffect": true
       }
     ],
     "descriptors": [

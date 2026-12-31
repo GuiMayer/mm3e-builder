@@ -338,6 +338,10 @@ export default [
         "scalable": true,
         "fieldValues": {
           "resistance": "fortitude"
+        },
+        "triggerText": {
+          "en": "When touched",
+          "pt": "Ao ser tocado"
         }
       }
     ],
@@ -386,6 +390,10 @@ export default [
         "scalable": true,
         "fieldValues": {
           "resistance": "fortitude"
+        },
+        "triggerText": {
+          "en": "When touched",
+          "pt": "Ao ser tocado"
         }
       }
     ],
@@ -484,7 +492,11 @@ export default [
             "isPowerSpecific": true
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When absorbing electricity",
+          "pt": "Ao absorver eletricidade"
+        }
       }
     ],
     "descriptors": [
@@ -530,18 +542,23 @@ export default [
           }
         ],
         "scalable": true,
-        "variableCostOption": "Enhanced Defense"
+        "variableCostOption": "Enhanced Defense",
+        "triggerText": {
+          "en": "When absorbing electricity",
+          "pt": "Ao absorver eletricidade"
+        },
+        "chooseEnhancedTrait": true
       }
     ],
     "descriptors": [
       "Electrical"
     ],
     "audit": {
-      "formula": "Reaction Healing, Bonus Effect (Can Counter Extra Effort Fatigue), Limited to Self, Limited to Absorbed Electricity Rank, Source (Electricity) • 3 points per rank",
+      "formula": "Enhanced Trait, Fades, Reaction (absorbing electricity) • 1 point per rank",
       "fixed": 0,
       "perRank": 1
     },
-    "sourceFormula": "Reaction Healing, Bonus Effect (Can Counter Extra Effort Fatigue), Limited to Self, Limited to Absorbed Electricity Rank, Source (Electricity)"
+    "sourceFormula": "Enhanced Trait, Fades, Reaction (absorbing electricity)"
   },
   {
     "id": "electrical-electrical-immunity",

@@ -93,7 +93,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra",
         "fieldValues": {
-          "trait": "Multiattack on existing attack"
+          "trait": "Multiattack on existing attack",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -137,7 +138,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra",
         "fieldValues": {
-          "trait": "Penetrating on existing Damage"
+          "trait": "Penetrating on existing Damage",
+          "enhancedScope": "manual"
         }
       }
     ],

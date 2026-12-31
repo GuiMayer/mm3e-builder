@@ -364,7 +364,11 @@ export default [
             "isPowerSpecific": false
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When touched or struck",
+          "pt": "Ao ser tocado ou atingido"
+        }
       }
     ],
     "descriptors": [

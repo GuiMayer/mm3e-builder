@@ -31,6 +31,8 @@ const SenseTraitPurchaseSchema = z.object({
 const FieldValueSchema = z.union([z.string(), z.array(z.string())]);
 
 const CharacterPowerComponentSchema = z.object({
+  immunityByRank: z.boolean().optional(),
+  independentEffect: z.boolean().optional(),
   enhancedTarget: TraitTargetSchema.optional(),
   id: z.string(),
   effectId: z.string(),

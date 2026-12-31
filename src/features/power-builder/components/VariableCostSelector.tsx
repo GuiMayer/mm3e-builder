@@ -14,6 +14,8 @@ interface VariableCostSelectorProps {
   onChange: (optionName: string) => void;
   t: TFunction;
   name?: string;
+  byRank?: boolean;
+  onBuyRanks?: () => void;
 }
 
 export function VariableCostSelector({
@@ -22,7 +24,7 @@ export function VariableCostSelector({
   selected,
   onChange,
   t,
-  name,
+  name, byRank, onBuyRanks,
 }: VariableCostSelectorProps) {
   return (
     <div className="variable-cost-selector">
@@ -30,6 +32,12 @@ export function VariableCostSelector({
         {t('builder.costOption')}
       </label>
       <div className="cost-options">
+        {onBuyRanks && (
+          <label className="cost-option-radio">
+            <input className="app-radio" type="radio" name={name} checked={!!byRank} onChange={onBuyRanks} />
+            <span className="cost-option-label">{t('builder.immunityByRank')}</span>
+          </label>
+        )}
         {options.map((opt) => (
           <label key={opt.name} className="cost-option-radio">
             <input

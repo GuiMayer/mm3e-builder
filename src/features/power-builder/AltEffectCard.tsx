@@ -186,6 +186,8 @@ export function AltEffectCard({
                             value={comp.effectId}
                             onChange={(effectId) => onUpdateComponent(comp.id, {
                               effectId,
+                              immunityByRank: undefined,
+                              independentEffect: undefined,
                               ranks: 1,
                               variableCostOption: undefined,
                               enhancedTarget: undefined,
@@ -212,7 +214,7 @@ export function AltEffectCard({
                             }}
                             onClick={(e) => e.stopPropagation()}
                             min={1}
-                            disabled={effectDef?.variableCost?.costType === 'flat' || (comp.effectId === 'senses' && !!comp.senseTraits?.length)}
+                            disabled={(effectDef?.variableCost?.costType === 'flat' && !(comp.effectId === 'immunity' && comp.immunityByRank && !comp.variableCostOption)) || (comp.effectId === 'senses' && !!comp.senseTraits?.length)}
                           />
                         </div>
                       </div>
@@ -224,9 +226,11 @@ export function AltEffectCard({
                             options={effectDef.variableCost.options}
                             costType={effectDef.variableCost.costType}
                             selected={comp.variableCostOption}
+                            byRank={comp.immunityByRank && !comp.variableCostOption}
+                            onBuyRanks={comp.effectId === 'immunity' ? () => onUpdateComponent(comp.id, { immunityByRank: true, variableCostOption: undefined, ranks: packageRanks ?? Math.max(1, comp.ranks) }) : undefined}
                             onChange={(optionName) => onUpdateComponent(comp.id, {
                               variableCostOption: optionName,
-                              ...(effectDef.variableCost?.costType === 'flat' ? { ranks: 1 } : {}),
+                              ...(effectDef.variableCost?.costType === 'flat' ? { ranks: 1, immunityByRank: undefined } : {}),
                             })}
                             t={t}
                             name={`variable-cost-${ae.id}-${comp.id}`}

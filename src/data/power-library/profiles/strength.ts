@@ -204,7 +204,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra",
         "fieldValues": {
-          "trait": "Penetrating on existing Strength Damage"
+          "trait": "Penetrating on existing Strength Damage",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -483,7 +484,11 @@ export default [
             "isPowerSpecific": false
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When hit",
+          "pt": "Ao ser atingido"
+        }
       }
     ],
     "descriptors": [
@@ -593,7 +598,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra (3 PP)",
         "fieldValues": {
-          "trait": "Reaction on existing Strength Damage"
+          "trait": "Reaction on existing Strength Damage",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -756,7 +762,12 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
-          "trait": "Strength"
+          "trait": "Strength",
+          "enhancedScope": "lifting"
+        },
+        "enhancedTarget": {
+          "kind": "ability",
+          "key": "str"
         }
       }
     ],
@@ -801,6 +812,10 @@ export default [
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
           "trait": "Strength"
+        },
+        "enhancedTarget": {
+          "kind": "ability",
+          "key": "str"
         }
       }
     ],
@@ -850,6 +865,10 @@ export default [
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
           "trait": "Strength"
+        },
+        "enhancedTarget": {
+          "kind": "ability",
+          "key": "str"
         }
       }
     ],
@@ -894,6 +913,10 @@ export default [
         "variableCostOption": "Enhanced Ability",
         "fieldValues": {
           "trait": "Strength"
+        },
+        "enhancedTarget": {
+          "kind": "ability",
+          "key": "str"
         }
       }
     ],

@@ -37,7 +37,7 @@ export function PowerStructure({ power, effects, pricing, unit, variable, valida
 
   function branch(components: ICharacterPowerComponent[], costs: {total: number}[], parent: string | null) {
     return components.map((comp, index) => {
-      const Icon = index && (!variable || parent) ? Link2 : Zap;
+      const Icon = index && !comp.independentEffect && (!variable || parent) ? Link2 : Zap;
       const current = alternateId === parent && selected === comp.id;
       return <button type="button" key={comp.id} className="ps-row ps-component"
         aria-current={current || undefined} title={describe(comp)}
@@ -54,7 +54,7 @@ export function PowerStructure({ power, effects, pricing, unit, variable, valida
     <section className="ps-group">
       <h4><Link2 size={16} />{t(variable ? 'builder.component' : 'builder.baseEffects')}
         <span className="ps-price">{pricing.mainCost} {unit}</span></h4>
-      {!variable && <p>{t('builder.structureLinked')}</p>}
+      {!variable && <p>{t(power.components.some(c => c.independentEffect) ? 'builder.structureMixed' : 'builder.structureLinked')}</p>}
       <div className={'ps-list' + (variable ? '' : ' ps-branch')}>
         {branch(power.components, pricing.components, null)}
       </div>

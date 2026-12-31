@@ -79,7 +79,8 @@ function validatePowerComponentForSave(
     }
   }
 
-  if (effectDef.variableCost?.options?.length && !component.variableCostOption) {
+  const explicitImmunity = effectDef.id === 'immunity' && component.immunityByRank && component.ranks > 0;
+  if (effectDef.variableCost?.options?.length && !component.variableCostOption && !explicitImmunity) {
     issues.push(issue(`${path}.variableCostOption`, `${effectDef.name} requires a variable cost option.`, 'error', 'diagnostic.variableCost', {}, { effect: { kind: 'effect', id: effectDef.id } }));
   }
 
@@ -283,7 +284,7 @@ function validateLinkedEffects(power: ICharacterPower, context: GameDataContext,
   }))];
   const warnings: SemanticValidationIssue[] = [];
   for (const { components, path } of branches) {
-    const selected = components.filter(c => c.effectId);
+    const selected = components.filter(c => c.effectId && !c.independentEffect);
     if (selected.length < 2) continue;
     const ranges = selected.flatMap(component => {
       const effect = context.powerDefs.find(def => def.id === component.effectId);

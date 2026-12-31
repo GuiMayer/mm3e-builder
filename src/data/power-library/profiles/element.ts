@@ -245,7 +245,11 @@ export default [
             "isPowerSpecific": false
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When touching or being touched",
+          "pt": "Ao tocar ou ser tocado"
+        }
       }
     ],
     "descriptors": [
@@ -736,7 +740,12 @@ export default [
             "ranks": 1,
             "isPowerSpecific": false
           }
-        ]
+        ],
+        "independentEffect": true,
+        "triggerText": {
+          "en": "When teleporting",
+          "pt": "Ao se teleportar"
+        }
       }
     ],
     "descriptors": [

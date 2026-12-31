@@ -315,7 +315,11 @@ export default [
             "isPowerSpecific": false
           }
         ],
-        "scalable": true
+        "scalable": true,
+        "triggerText": {
+          "en": "When touched",
+          "pt": "Ao ser tocado"
+        }
       }
     ],
     "descriptors": [
@@ -446,7 +450,8 @@ export default [
           }
         ],
         "scalable": true,
-        "variableCostOption": "Enhanced Defense"
+        "variableCostOption": "Enhanced Defense",
+        "chooseEnhancedTrait": true
       }
     ],
     "descriptors": [

@@ -52,6 +52,10 @@ export default [
         "scalable": true,
         "fieldValues": {
           "resistance": "dodge"
+        },
+        "triggerText": {
+          "en": "While moving at high speed",
+          "pt": "Ao se mover em alta velocidade"
         }
       }
     ],
@@ -89,7 +93,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra (2 PP)",
         "fieldValues": {
-          "trait": "Area and Selective on Strength Disarm"
+          "trait": "Area and Selective on Strength Disarm",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -127,7 +132,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra",
         "fieldValues": {
-          "trait": "Multiattack on Strength Damage"
+          "trait": "Multiattack on Strength Damage",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -293,7 +299,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra (2 PP)",
         "fieldValues": {
-          "trait": "Area and Selective on Strength Damage"
+          "trait": "Area and Selective on Strength Damage",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -332,6 +339,10 @@ export default [
         "variableCostOption": "Enhanced Defense",
         "fieldValues": {
           "trait": "Dodge"
+        },
+        "enhancedTarget": {
+          "kind": "defense",
+          "key": "dodge"
         }
       },
       {
@@ -342,6 +353,11 @@ export default [
         "variableCostOption": "Enhanced Defense",
         "fieldValues": {
           "trait": "Parry"
+        },
+        "independentEffect": true,
+        "enhancedTarget": {
+          "kind": "defense",
+          "key": "parry"
         }
       }
     ],
@@ -472,7 +488,8 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Extra (3 PP)",
         "fieldValues": {
-          "trait": "Reaction on existing Speed"
+          "trait": "Reaction on existing Speed",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -898,7 +915,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra",
         "fieldValues": {
-          "trait": "Affects Others on existing Speed"
+          "trait": "Affects Others on existing Speed",
+          "enhancedScope": "manual"
         }
       }
     ],
@@ -1125,7 +1143,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Improved Initiative"
+          "trait": "Improved Initiative",
+          "enhancedAdvantageId": "improved_initiative"
         }
       }
     ],
@@ -1206,7 +1225,8 @@ export default [
         "modifiers": [],
         "variableCostOption": "Enhanced Advantage",
         "fieldValues": {
-          "trait": "Beginner’s Luck"
+          "trait": "Beginner’s Luck",
+          "enhancedAdvantageId": "beginners_luck"
         }
       }
     ],

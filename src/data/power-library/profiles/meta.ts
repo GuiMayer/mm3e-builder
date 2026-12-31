@@ -356,11 +356,11 @@ export default [
       "Meta"
     ],
     "audit": {
-      "formula": "Cumulative Affliction (Resisted and Overcome by Will; Powers Impaired, Powers Disabled, Transformed— Powerless); Variable (Powers Lost to Affliction), Free Action, Fades (as target recovers), Limited to Affliction Targets • 9 points per rank",
+      "formula": "Close Broad Simultaneous Nullify Powers, Linked to Free Action Variable (powers lost by the target), Fades as the target recovers, Limited to lost points • 9 points per rank",
       "fixed": 0,
       "perRank": 9
     },
-    "sourceFormula": "Cumulative Affliction (Resisted and Overcome by Will; Powers Impaired, Powers Disabled, Transformed— Powerless); Variable (Powers Lost to Affliction), Free Action, Fades (as target recovers), Limited to Affliction Targets"
+    "sourceFormula": "Close Broad Simultaneous Nullify Powers, Linked to Free Action Variable (powers lost by the target), Fades as the target recovers, Limited to lost points"
   },
   {
     "id": "meta-adaptation",
@@ -494,6 +494,10 @@ export default [
         "scalable": true,
         "fieldValues": {
           "descriptor": "Powers"
+        },
+        "triggerText": {
+          "en": "When targeted by a power of the chosen descriptor",
+          "pt": "Ao ser alvo de um poder do descritor escolhido"
         }
       }
     ],

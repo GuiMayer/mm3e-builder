@@ -307,7 +307,8 @@ export default [
         "scalable": true,
         "variableCostOption": "Enhanced Extra",
         "fieldValues": {
-          "trait": "Sacrifice on existing Summon"
+          "trait": "Sacrifice on existing Summon",
+          "enhancedScope": "manual"
         }
       }
     ],
