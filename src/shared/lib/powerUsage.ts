@@ -5,7 +5,7 @@ import { getResourcePowers } from './resourcePowers';
 import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets, isDeviceResource } from './resourceCalculations';
 import { resolveEffectiveAction, resolveEffectiveDuration } from './effectParameters';
 import { getCharacterStrength } from './componentRanks';
-import { affectsOnlyOthers, pricingStrengthForSources, type PricingStrength } from './strengthContributions';
+import { personalRanks, pricingStrengthForSources, type PricingStrength } from './strengthContributions';
 import { equipmentPowerUsageKey, resourcePowerUsageKey } from './powerUsageKeys';
 
 export type UsageCharacter = Pick<ICharacter, 'powers' | 'equipment' | 'resourceLinks' | 'powerUsage' | 'abilities' | 'absentAbilities'>;
@@ -115,11 +115,11 @@ export function resolveVariableReserves(source: PowerSource, usage: IPowerUsage 
     const selection = usage.variable?.[component.id];
     const configurations = selection?.configurations ?? [];
     const allocated = base.components.find(entry => entry.id === component.id);
-    const budget = (allocated?.ranks ?? component.ranks) * 5;
+    const budget = personalRanks(allocated ?? component) * 5;
     const duration = resolveEffectiveDuration(variableEffect.duration, component, variableParameters).value;
     const action = resolveEffectiveAction(variableEffect.action, component, variableParameters).value;
     const available = !!allocated && allocated.ranks > 0 && base.personal && duration !== 'permanent'
-      && !affectsOnlyOthers(component);
+      && budget > 0;
     const saved = available ? configurations.find(configuration => configuration.id === selection?.activeId) : undefined;
     const snapshot = saved && selection?.appliedConfiguration?.id === saved.id ? selection.appliedConfiguration : saved;
     const applied = snapshot && resolveVariableConfiguration(source, snapshot, budget, selection?.branchId);

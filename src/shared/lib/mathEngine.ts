@@ -18,7 +18,7 @@ import { componentBaseAction, isAffectsOthersModifier, resolveModifierDefinition
 import { isStrengthBasedDamage } from './abilityRanks';
 import { getAffectedRanks, getFixedPackageRanks, getRankBoundaries } from './componentRanks';
 import { enhancedCostOption } from './traitTargets';
-import { affectsOnlyOthers, type PricingStrength } from './strengthContributions';
+import { personalRanks, type PricingStrength } from './strengthContributions';
 
 export type PricingDiagnosticCode =
   | 'unknown-effect'
@@ -725,11 +725,12 @@ export function calcToughnessBonus(
   // Protection (and any future effect with enhancesDefense === 'toughness')
   for (const power of powers) {
     for (const comp of power.components) {
-      if (affectsOnlyOthers(comp)) continue;
+      const ranks = personalRanks(comp);
+      if (!ranks) continue;
       const def = powerDefs.find((d) => d.id === comp.effectId);
       if (def?.enhancesDefense === 'toughness' || (comp.effectId === 'enhanced-trait' && comp.enhancedTarget?.kind === 'defense' && comp.enhancedTarget.key === 'toughness')) {
-        bonus += comp.ranks;
-        breakdown.push(`${power.name || def?.name || 'Toughness'} ${comp.ranks}`);
+        bonus += ranks;
+        breakdown.push(`${power.name || def?.name || 'Toughness'} ${ranks}`);
       }
     }
   }
@@ -773,11 +774,12 @@ export function calcInitiativeBonus(
   // Enhanced Initiative power effect (effectId === 'enhanced_initiative')
   for (const power of powers) {
     for (const comp of power.components) {
-      if (affectsOnlyOthers(comp)) continue;
+      const ranks = personalRanks(comp);
+      if (!ranks) continue;
       const def = powerDefs.find((d) => d.id === comp.effectId);
       if (def?.id === 'enhanced_initiative') {
-        total += comp.ranks;
-        breakdown.push(`${power.name || 'Enhanced Initiative'} +${comp.ranks}`);
+        total += ranks;
+        breakdown.push(`${power.name || 'Enhanced Initiative'} +${ranks}`);
       }
     }
   }

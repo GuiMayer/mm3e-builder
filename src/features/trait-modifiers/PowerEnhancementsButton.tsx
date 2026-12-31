@@ -1,4 +1,5 @@
 import { getPowerSources, powerBranches } from '../../shared/lib/powerUsage';
+import { personalRanks } from '../../shared/lib/strengthContributions';
 import { PowerUsageControls } from './PowerUsageControls';
 import { useSheetStores, useSheetResources } from '../../store/sheetScope';
 import { useState } from 'react';
@@ -22,11 +23,20 @@ export function PowerEnhancementsButton({ sourceKey, onEdit }: { sourceKey: stri
   if (!entries.length) {
     if (scope.draft) return null;
     const source = getPowerSources(original, resources).find(item => item.key === sourceKey);
-    if (!source || !powerBranches(source.power).some(branch => branch.dynamic)) return null;
-    const title = `${t('traits.allocate')} · ${source.name}`;
+    if (!source) return null;
+    const branches = powerBranches(source.power);
+    const dynamic = branches.some(branch => branch.dynamic);
+    const sizeForm = branches.some(branch => branch.components.some(component =>
+      (component.effectId === 'growth' || component.effectId === 'shrinking') && personalRanks(component) > 0));
+    if (!dynamic && !sizeForm) return null;
+    if (!dynamic && branches.length === 1 && source.personal) {
+      return <PowerUsageControls source={source} toggleOnly />;
+    }
+    const label = t(dynamic ? 'traits.allocate' : 'traits.sizeForm');
+    const title = `${label} · ${source.name}`;
     return <>
       <button type="button" className="power-enhancements-button" onClick={() => setOpen(true)}
-        aria-haspopup="dialog" aria-label={title}>{t('traits.allocate')}</button>
+        aria-haspopup="dialog" aria-label={title}>{label}</button>
       <Modal isOpen={open} onClose={() => setOpen(false)} title={title} compact>
         <div className="trait-adjustments">
           <PowerUsageControls source={source} enabledLabel={t('variableReserve.sourceEnabled')} showAllocation />

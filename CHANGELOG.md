@@ -10,6 +10,16 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.35.14] - 2026-12-31
+
+### Fixed
+
+- Strength-based Damage now limits per-rank extras to their purchased coverage when Growth or Variable adds Strength. The full close attack remains available.
+- Shrinking respects Normal Strength. Sustained Growth and Shrinking can be toggled from the sheet without editing the power.
+- Partial Attack and Affects Only Others modifiers preserve the remaining personal ranks.
+- Untouchable, both Perfect Defense variants and Temporal Sidestep now use Concentration with standard-action maintenance.
+- Attacks that require absent Strength are unavailable until Strength returns. Zero and negative Damage still produce rolls and resistance DCs.
+
 ## [1.35.13] - 2026-12-31
 
 ### Fixed

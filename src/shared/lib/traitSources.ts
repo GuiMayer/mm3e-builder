@@ -4,7 +4,7 @@ import { getPowerSources, powerBranches, resolvePowerUsage, type PowerSource } f
 import { resolveTraitState } from './traitValues';
 import { traitTargetKey } from './traitTargets';
 import { calcToughnessBonus } from './mathEngine';
-import { affectsOnlyOthers } from './strengthContributions';
+import { affectsOnlyOthers, personalRanks } from './strengthContributions';
 
 export interface TraitSourceEntry {
   source: PowerSource;
@@ -48,7 +48,7 @@ function calculateEntries(character: ICharacter, resources: readonly IResource[]
       let status: TraitSourceEntry['status'] = 'active';
       if (!destination && component.fieldValues?.enhancedScope === 'manual') status = 'manual';
       else if (!destination) status = component.variableCostOption && POWER_DEFS.find(effect => effect.id === 'enhanced-trait')?.variableCost?.options.some(option => option.name === component.variableCostOption) && !['Enhanced Ability', 'Enhanced Defense', 'Enhanced Skill'].includes(component.variableCostOption) ? 'manual' : 'unbound';
-      else if (!usage.personal || affectsOnlyOthers(component)) status = 'recipient';
+      else if (!usage.personal || affectsOnlyOthers(active ?? component)) status = 'recipient';
       else if (destination.kind === 'ability' && character.absentAbilities.includes(destination.key)) status = 'absent';
       else if (destination.kind === 'skill' && (!SKILL_DEFS.some(def => def.id === destination.skillId) || (SKILL_DEFS.find(def => def.id === destination.skillId)?.subtyped && !destination.subtype?.trim()))) status = 'invalid';
       else if (!active) {
@@ -68,7 +68,7 @@ function calculateEntries(character: ICharacter, resources: readonly IResource[]
         const strongest = Math.max(own, 0, ...gear.values());
         if ((source.equipment ? gear.get(source.key) ?? 0 : own) < strongest) status = 'superseded';
       }
-      entries.push({ source, component, branchId: branch.id, branchName: branch.name, ranks: active?.ranks ?? 0, status });
+      entries.push({ source, component, branchId: branch.id, branchName: branch.name, ranks: active ? personalRanks(active) : 0, status });
     }
   }
   return entries;

@@ -108,7 +108,7 @@ describe('targeted effect profiles', () => {
     expect(calcComponentCost(strengthBasedComponent, effects[0], modifiers)).toBe(6);
   });
 
-  it('treats absent Strength as zero for Strength-based Damage', () => {
+  it('keeps Strength-based Damage purchased but unavailable with absent Strength', () => {
     const character = createDefaultCharacter({
       abilities: { ...createDefaultCharacter().abilities, str: 8 },
       absentAbilities: ['str'],
@@ -126,6 +126,7 @@ describe('targeted effect profiles', () => {
     const profile = buildTargetedEffectProfiles(character, effects, [], [], modifiers)
       .find((entry) => entry.sourceType === 'power' && entry.componentName === 'Damage');
 
-    expect(profile).toMatchObject({ effectRank: 6, resistance: 'Toughness DC 21' });
+    expect(profile).toBeUndefined();
+    expect(character.powers[0].components[0].ranks).toBe(6);
   });
 });

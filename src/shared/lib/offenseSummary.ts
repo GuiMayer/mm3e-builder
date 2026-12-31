@@ -18,7 +18,9 @@ import { effectiveTraitCharacter, effectiveTraitsForPowerBranch, circumstanceBon
 import { resolveEffectiveRange } from './effectParameters';
 import { getAffectedRanks, getCharacterStrength, getComponentEffectRanks, getFixedPackageRanks, getRankBoundaries } from './componentRanks';
 import { getResourceCharacter, getResourceAttackBonus } from './resourceContext';
-import { isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
+import { getPerRankModifierCost } from './mathEngine';
+import { MODIFIER_DEFS } from '../../entities/gameDataLoaders';
+import { componentBaseAction, isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
 import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets } from './resourceCalculations';
 import { equipmentPowerUsageKey, resourcePowerUsageKey } from './powerUsageKeys';
 import { getActiveVariableAllocations, getPowerSources, powerBranches, resolveBasePowerUsage } from './powerUsage';
@@ -421,19 +423,6 @@ function createComponentProfile(
   };
 }
 
-// Growth and Variable can raise the attack above the ranks purchased for Multiattack.
-// Use the same branch price as the PP calculation and keep the full direct attack.
-function limitMultiattack(component: ICharacterPowerComponent, paidStrength: () => number): ICharacterPowerComponent {
-  if (!isStrengthBasedDamage(component) || !component.modifiers.some(mod => mod.modifierId === 'multiattack')) return component;
-  const paid = component.ranks + Math.max(0, paidStrength());
-  return {
-    ...component,
-    modifiers: component.modifiers.map(mod => mod.modifierId === 'multiattack'
-      ? { ...mod, affectedRanks: Math.min(paid, getAffectedRanks(mod) ?? paid) }
-      : mod),
-  };
-}
-
 function createComponentProfiles(
   character: ICharacter,
   def: IPowerEffect,
@@ -442,17 +431,30 @@ function createComponentProfiles(
   modifierDefs: IModifierDef[],
   source: { id: string; name: string; type: SourceType; parentId?: string },
   relationship: Extract<IOffenseEntry['relationship'], 'base' | 'alternate' | 'dynamic-alternate'>,
+  paidStrength: () => number,
   alternateName?: string,
 ): IOffenseEntry[] {
+  const strengthBased = isStrengthBasedDamage(component);
+  if (strengthBased && character.absentAbilities.includes('str')) return [];
   const baseRanks = getFixedPackageRanks(def, component.variableCostOption) ?? component.ranks;
   const ranks = getComponentEffectRanks({ ...component, ranks: baseRanks }, getCharacterStrength(character));
   const profiles = new Map<string, IOffenseEntry>();
-  for (const boundary of getRankBoundaries(component.modifiers, ranks)) {
+  // Growth and Variable can add unpaid Strength. Keep the full close attack
+  // and restrict positive per-rank extras to the ranks covered by the purchase.
+  const paid = strengthBased ? component.ranks + Math.max(0, paidStrength()) : ranks;
+  const modifiers = ranks <= paid ? component.modifiers : component.modifiers.map(modifier => {
+    const { definition } = resolveModifierDefinition(modifier, def, modifierDefs.length ? modifierDefs : MODIFIER_DEFS);
+    if (definition?.costType !== 'per_rank' || getPerRankModifierCost(modifier, definition, componentBaseAction(def, component)) <= 0) return modifier;
+    return { ...modifier, affectedRanks: Math.min(paid, getAffectedRanks(modifier) ?? paid) };
+  });
+  // A negative Strength modifier can reduce a purchased attack to rank zero or below.
+  const boundaries = strengthBased && component.ranks > 0 && ranks <= 0 ? [ranks] : getRankBoundaries(modifiers, ranks);
+  for (const boundary of boundaries) {
     const slice: ICharacterPowerComponent = {
       ...component,
       ranks: boundary,
       fieldValues: { ...component.fieldValues, damageBasis: 'standalone' },
-      modifiers: component.modifiers.filter((modifier) =>
+      modifiers: modifiers.filter((modifier) =>
         getAffectedRanks(modifier) === undefined || boundary <= getAffectedRanks(modifier)!),
     };
     const profile = createComponentProfile(character, def, slice, skillDefs, modifierDefs, source, relationship, alternateName, boundary);
@@ -553,8 +555,8 @@ export function buildTargetedEffectProfiles(
       const sourceKey = resource ? resourcePowerUsageKey(resource.id, sourcePower.id)
         : sourceType === 'equipment' ? equipmentPowerUsageKey(sourcePower.id) : `power:${sourcePower.id}`;
       const paidStrength = sources.get(sourceKey)?.pricingStrength;
-      const covered = (component: ICharacterPowerComponent, branch: ICharacterPowerComponent[]) =>
-        limitMultiattack(component, () => typeof paidStrength === 'function' ? paidStrength(sourcePower, branch) : paidStrength ?? 0);
+      const paidFor = (branch: ICharacterPowerComponent[]) => () =>
+        typeof paidStrength === 'function' ? paidStrength(sourcePower, branch) : paidStrength ?? 0;
       const alternateItem = link && alternateEquipment.get(link.id);
       const branchContext = (branchId: string) => {
         const context = sourcePower.alternateEffects?.length || alternateItem
@@ -573,7 +575,7 @@ export function buildTargetedEffectProfiles(
       for (const comp of baseComponents) {
         const def = powerDefs.find((effect) => effect.id === comp.effectId);
         if (!def) continue;
-        entries.push(...createComponentProfiles(baseContext, def, covered(comp, sourcePower.components), skillDefs, modifierDefs, source, 'base'));
+        entries.push(...createComponentProfiles(baseContext, def, comp, skillDefs, modifierDefs, source, 'base', paidFor(sourcePower.components)));
       }
       for (const ae of sourcePower.alternateEffects ?? []) {
         if (activeOnly && ae.dynamic) continue;
@@ -583,7 +585,7 @@ export function buildTargetedEffectProfiles(
           const def = powerDefs.find((effect) => effect.id === comp.effectId);
           if (!def) continue;
           const alternateSource = { ...source, id: `${source.id}:${ae.id}`, parentId: source.id };
-          entries.push(...createComponentProfiles(context, def, covered(comp, ae.components), skillDefs, modifierDefs, alternateSource, relationship, ae.name));
+          entries.push(...createComponentProfiles(context, def, comp, skillDefs, modifierDefs, alternateSource, relationship, paidFor(ae.components), ae.name));
         }
       }
       if (allocation) {
@@ -594,9 +596,9 @@ export function buildTargetedEffectProfiles(
           const def = powerDefs.find(effect => effect.id === component.effectId);
           if (!def) continue;
           const ae = sourcePower.alternateEffects.find(item => item.components.some(c => c.id === component.id));
-          const profiles = createComponentProfiles(context, def, covered(component, ae?.components ?? sourcePower.components), skillDefs, modifierDefs,
+          const profiles = createComponentProfiles(context, def, component, skillDefs, modifierDefs,
             { ...source, id: source.id + ':allocated', parentId: source.id },
-            ae ? 'dynamic-alternate' : 'base', ae?.name);
+            ae ? 'dynamic-alternate' : 'base', paidFor(ae?.components ?? sourcePower.components), ae?.name);
           for (const profile of profiles) {
             if (!entries.slice(start).some(other => other.componentId === profile.componentId
               && other.effectRank === profile.effectRank && other.bonusValue === profile.bonusValue
@@ -636,9 +638,8 @@ export function buildTargetedEffectProfiles(
       const definition = powerDefs.find(effect => effect.id === component.effectId);
       if (!definition) continue;
       const paid = source.pricingStrength;
-      const covered = limitMultiattack(component, () => typeof paid === 'function'
-        ? paid(reserve.active, reserve.components) : paid ?? 0);
-      entries.push(...createComponentProfiles(character, definition, covered, skillDefs, modifierDefs, grant, 'base'));
+      entries.push(...createComponentProfiles(character, definition, component, skillDefs, modifierDefs, grant, 'base',
+        () => typeof paid === 'function' ? paid(reserve.active, reserve.components) : paid ?? 0));
     }
   }
 

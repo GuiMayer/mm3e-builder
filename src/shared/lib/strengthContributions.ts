@@ -1,3 +1,4 @@
+import { getAffectedRanks } from './componentRanks';
 import type { ICharacterPower, ICharacterPowerComponent } from '../../entities/types';
 import { liftingOnly } from './enhancedTraits';
 import { isAffectsOthersModifier, isAttackModifier } from './rulesCatalog';
@@ -11,17 +12,29 @@ export interface StrengthSource {
   equipment: boolean;
 }
 
+// Partial modifiers cover a prefix. Overlapping recipient-only prefixes do not stack.
+export function personalRanks(component: ICharacterPowerComponent): number {
+  let excluded = 0;
+  for (const modifier of component.modifiers) {
+    const { modifierId, options } = modifier;
+    const attack = isAttackModifier(modifierId)
+      && !(modifierId === 'attack_insubstantial' && options?.attackIncludesSelf === true);
+    if (attack || (isAffectsOthersModifier(modifierId) && options?.affectsOnlyOthers === true)) {
+      excluded = Math.max(excluded, getAffectedRanks(modifier) ?? component.ranks);
+    }
+  }
+  return Math.max(0, component.ranks - excluded);
+}
+
 export function affectsOnlyOthers(component: ICharacterPowerComponent): boolean {
-  return component.modifiers.some(({ modifierId, options }) =>
-    (isAttackModifier(modifierId) && !(modifierId === 'attack_insubstantial' && options?.attackIncludesSelf === true))
-    || (isAffectsOthersModifier(modifierId) && options?.affectsOnlyOthers === true));
+  return personalRanks(component) === 0;
 }
 
 export function enhancedStrength(components: readonly ICharacterPowerComponent[]): number {
   return components.reduce((sum, component) => sum + (
-    !affectsOnlyOthers(component) && !liftingOnly(component) && component.effectId === 'enhanced-trait'
+    !liftingOnly(component) && component.effectId === 'enhanced-trait'
       && component.enhancedTarget?.kind === 'ability' && component.enhancedTarget.key === 'str'
-      ? component.ranks : 0
+      ? personalRanks(component) : 0
   ), 0);
 }
 

@@ -181,7 +181,9 @@ describe('Wave 3 validation, parameters, offense, catalog i18n, and UI polish', 
     });
     const profiles = buildTargetedEffectProfiles(character, POWER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS, MODIFIER_DEFS);
     expect(profiles.find((p) => p.sourceName === 'Laser')).toBeUndefined();
-    expect(profiles.find((p) => p.sourceName === 'Weak Punch')).toBeUndefined();
+    expect(profiles.find((p) => p.sourceName === 'Weak Punch')).toMatchObject({
+      effectRank: -2, resistance: 'Toughness DC 13', requiresAttackCheck: true,
+    });
 
     const mega = profiles.find((p) => p.sourceName === 'Mega Blast')!;
     expect(mega.notes).toContain('Area (Burst, Dodge DC 18 half)');

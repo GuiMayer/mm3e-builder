@@ -48,6 +48,7 @@
 .enhanced-target-editor__preview { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px; background: var(--c-primary-muted); border-radius: var(--r-sm); font-size: .8rem; }
 .enhanced-target-editor__preview strong { color: var(--c-primary); white-space: nowrap; }
 .power-enhancements-button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; min-height: 32px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--c-text-secondary); font: 600 .75rem var(--f-body); cursor: pointer; }
+.power-enhancements-button[aria-pressed="true"],
 .power-enhancements-button:hover { background: var(--c-primary-muted); color: var(--c-primary); }
 .power-enhancements-button>svg { color: var(--c-warning); }
 @media(max-width:768px) { .power-enhancements-button { min-height: 40px; } }

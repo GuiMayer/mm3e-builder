@@ -288,6 +288,11 @@ export default [
         "ranks": 40,
         "modifiers": [
           {
+            "modifierId": "sustained",
+            "ranks": 1,
+            "isPowerSpecific": false
+          },
+          {
             "modifierId": "concentration",
             "ranks": 1,
             "isPowerSpecific": false
@@ -326,6 +331,11 @@ export default [
         "effectId": "immunity",
         "ranks": 80,
         "modifiers": [
+          {
+            "modifierId": "sustained",
+            "ranks": 1,
+            "isPowerSpecific": false
+          },
           {
             "modifierId": "concentration",
             "ranks": 1,

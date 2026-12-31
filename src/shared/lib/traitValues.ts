@@ -3,7 +3,8 @@ import { SKILL_DEFS } from '../../entities/gameDataLoaders';
 import { getPowerSources, resolvePowerUsage } from './powerUsage';
 import { traitTargetKey } from './traitTargets';
 import { enhancedAdvantage, enhancedImpervious, liftingOnly } from './enhancedTraits';
-import { affectsOnlyOthers } from './strengthContributions';
+import { getAffectedRanks } from './componentRanks';
+import { personalRanks } from './strengthContributions';
 
 export interface TraitContribution {
   target: ITraitTarget; key: string; sourceKey: string; name: string;
@@ -20,17 +21,28 @@ function calculateTraitState(character: ICharacter, resources: readonly IResourc
   const warnings: { key: string; params?: Record<string, string | number> }[] = [];
   let growth = 0;
   let shrinking = 0;
+  let shrinkingPenalty = 0;
   for (const source of getPowerSources(character, resources)) {
     const usage = resolvePowerUsage(source, character.powerUsage?.[source.key]);
     warnings.push(...usage.warnings);
     if (!usage.personal) continue;
     for (const component of usage.components) {
-      if (affectsOnlyOthers(component)) continue;
-      if (component.effectId === 'growth') growth = Math.max(growth, component.ranks);
-      if (component.effectId === 'shrinking') shrinking = Math.max(shrinking, component.ranks);
+      const ranks = personalRanks(component);
+      if (!ranks) continue;
+      if (component.effectId === 'growth') growth = Math.max(growth, ranks);
+      if (component.effectId === 'shrinking') {
+        const normal = component.modifiers.find(mod => mod.modifierId === 'normal_strength');
+        const covered = normal ? getAffectedRanks(normal) ?? component.ranks : 0;
+        // Personal ranks are the suffix left after a partial Attack or Affects Only Others.
+        const penalty = Math.min(ranks, Math.max(0, component.ranks - covered));
+        if (ranks > shrinking || (ranks === shrinking && penalty < shrinkingPenalty)) {
+          shrinking = ranks;
+          shrinkingPenalty = penalty;
+        }
+      }
       if (component.effectId !== 'enhanced-trait') continue;
       const advantage = enhancedAdvantage(component);
-      if (advantage) { advantages.push({ ...advantage, ranks: component.ranks, equipment: source.equipment, sourceKey: source.key }); continue; }
+      if (advantage) { advantages.push({ ...advantage, ranks, equipment: source.equipment, sourceKey: source.key }); continue; }
       if (liftingOnly(component)) continue;
       if (enhancedImpervious(component)) continue;
       const target = component.enhancedTarget;
@@ -41,7 +53,7 @@ function calculateTraitState(character: ICharacter, resources: readonly IResourc
         const definition = SKILL_DEFS.find(def => def.id === target.skillId);
         if (!definition || (definition.subtyped && !target.subtype?.trim())) { warnings.push({ key: 'traits.invalidTarget', params: { name: source.name } }); continue; }
       }
-      contributions.push({ target, key: traitTargetKey(target), sourceKey: source.key, name: source.name, componentId: component.id, powerId: source.power.id, ranks: component.ranks, equipment: source.equipment });
+      contributions.push({ target, key: traitTargetKey(target), sourceKey: source.key, name: source.name, componentId: component.id, powerId: source.power.id, ranks, equipment: source.equipment });
     }
   }
   const values = new Map<string, number>();
@@ -75,14 +87,14 @@ function calculateTraitState(character: ICharacter, resources: readonly IResourc
     }
   }
   if (growth || shrinking) {
-    if (!result.absentAbilities.includes('str')) result.abilities.str += growth - Math.floor(shrinking / 4);
+    if (!result.absentAbilities.includes('str')) result.abilities.str += growth - Math.floor(shrinkingPenalty / 4);
     if (!result.absentAbilities.includes('sta')) result.abilities.sta += growth;
     const activeDefenseAdjustment = Math.floor(shrinking / 2) - Math.ceil(growth / 2);
     result.defenses.dodge += activeDefenseAdjustment;
     result.defenses.parry += activeDefenseAdjustment;
     for (const [skillId, adjustment] of [
       ['stealth', shrinking - growth],
-      ['intimidation', Math.floor(growth / 2) - Math.floor(shrinking / 2)],
+      ['intimidation', Math.floor(growth / 2) - Math.floor(shrinkingPenalty / 2)],
     ] as const) {
       if (!adjustment) continue;
       const skill = result.skills.find(entry => entry.skillId === skillId && !entry.subtype);

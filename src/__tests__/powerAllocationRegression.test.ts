@@ -14,6 +14,10 @@ import { PowerEnhancementsButton } from '../features/trait-modifiers/PowerEnhanc
 import { useActiveCharacter } from '../shared/hooks/useActiveCharacter';
 import { collectSheetAudit } from '../shared/hooks/usePLValidation';
 import { DEFAULT_VALIDATION_RULES as rules } from '../shared/lib/validationRules';
+import { serializeCharacterJSON } from '../services/character-file/exportCharacter';
+import { importCharacterJSON } from '../services/character-file/importCharacter';
+import { deriveCharacterDefenses } from '../shared/lib/derivedDefenses';
+import { effectiveTraitCharacter } from '../shared/lib/traitValues';
 import { buildOffenseSummary } from '../shared/lib/offenseSummary';
 import { calculateCharacterPointSummary } from '../shared/lib/pointSummary';
 import { buildDefensesSheet, buildPowersSheet } from '../services/excelGenerator';
@@ -137,5 +141,102 @@ describe('Power use, validation and exports', () => {
     buildDefensesSheet(wb, hero, buildExcelLabels((await english()).t), buildExcelGameDataRefs(), []);
     const row = wb.worksheets[0].getRow(10);
     expect([2, 3, 4].map(column => row.getCell(column).value)).toEqual(['AGL 2', 12, '+14']);
+  });
+});
+
+describe('Size effects and personal rank coverage', () => {
+  const strike = (modifierId: string, affectedRanks?: number) => power('strike', {
+    ...component('damage', 2), fieldValues: { damageBasis: 'strength-based' },
+    modifiers: [{ modifierId, ranks: 1, affectedRanks }],
+  });
+  const profiles = (hero: ReturnType<typeof createDefaultCharacter>) =>
+    buildOffenseSummary(hero, POWER_DEFS, SKILL_DEFS, [], MODIFIER_DEFS).filter(x => x.sourceType === 'power');
+  const spent = (hero: ReturnType<typeof createDefaultCharacter>) =>
+    calculateCharacterPointSummary(hero, [], POWER_DEFS, MODIFIER_DEFS).totalSpent;
+
+  it.each(['area', 'increased_range', 'multiattack'])('limits %s to paid ranks without repricing Growth', async modifier => {
+    const hero = createDefaultCharacter({ powers: [power('size', component('growth', 8)), strike(modifier)] });
+    hero.abilities.str = 4;
+    const before = JSON.stringify(hero);
+    const attacks = profiles(hero);
+    expect(attacks.map(row => row.effectRank)).toEqual([6, 14]);
+    expect(attacks[1]).toMatchObject({ range: 'close', requiresAttackCheck: true, resistance: 'Toughness DC 29' });
+    expect(attacks[1].tags).not.toContain('area');
+    if (modifier === 'increased_range') expect(attacks[0].range).toBe('ranged');
+    if (modifier === 'area') expect(attacks[0].tags).toContain('area');
+    expect(spent(hero)).toBe(32);
+    expect(JSON.stringify(hero)).toBe(before);
+    hero.powerUsage = { 'power:size': { enabled: false } };
+    const file = new File([serializeCharacterJSON(hero, 'en', [])], 'growth.json', { type: 'application/json' });
+    const restored = await importCharacterJSON(file);
+    expect(profiles(restored).map(row => row.effectRank)).toEqual([6]);
+    expect(spent(restored)).toBe(32);
+  });
+
+  it('keeps explicit coverage and full purchased Enhanced Strength separate', () => {
+    const hero = createDefaultCharacter({ powers: [power('boost', ability('str', 8)), strike('area')] });
+    hero.abilities.str = 4;
+    expect(profiles(hero).map(x => x.effectRank)).toEqual([14]);
+    hero.powers[1] = strike('area', 1);
+    expect(profiles(hero).map(x => x.effectRank)).toEqual([1, 14]);
+  });
+
+  it.each([[0, 1, -6], [4, 2, -4], [12, 4, 0]])('applies Normal Strength to %i ranks', (covered, str, intimidate) => {
+    const form = component('shrinking', 12);
+    if (covered) form.modifiers = [{ modifierId: 'normal_strength', ranks: 1, isPowerSpecific: true,
+      options: covered === 12 ? {} : { affectedRanks: covered } }];
+    const hero = createDefaultCharacter({ powers: [power('size', form), strike('multiattack')] });
+    hero.header.powerLevel = 10;
+    hero.abilities.str = 4;
+    hero.abilities.fgt = 15;
+    const active = effectiveTraitCharacter(hero);
+    expect(active.abilities.str).toBe(str);
+    expect(active.defenses.dodge).toBe(6);
+    expect(active.skills.find(s => s.skillId === 'stealth')?.otherBonus).toBe(12);
+    expect(active.skills.find(s => s.skillId === 'intimidation')?.otherBonus ?? 0).toBe(intimidate);
+    const checks = collectSheetAudit(hero, [], SKILL_DEFS, rules).checks;
+    expect(checks.some(x => x.group === 'targeted' && x.violation)).toBe(covered === 12);
+  });
+
+  it.each([1, 3, 8])('excludes only %i recipient ranks from personal bonuses', count => {
+    const mods = [{ modifierId: 'affects_others', ranks: 1, options: { affectsOnlyOthers: true, affectedRanks: count } }];
+    const hero = createDefaultCharacter({ powers: [
+      power('armor', { ...component('protection', 8), modifiers: mods }),
+      power('boost', { ...ability('str', 8), modifiers: mods }),
+    ] });
+    expect(deriveCharacterDefenses(hero, POWER_DEFS).toughnessTotal).toBe(8 - count);
+    expect(effectiveTraitCharacter(hero).abilities.str).toBe(8 - count);
+    expect(profiles(hero).map(row => row.effectRank)).toEqual([count, count]);
+    hero.powers = [power('size', { ...component('growth', 8),
+      modifiers: [{ modifierId: 'attack', ranks: 1, affectedRanks: count }] })];
+    expect(effectiveTraitCharacter(hero).abilities.str).toBe(8 - count);
+    expect(profiles(hero)[0].effectRank).toBe(count);
+  });
+
+  it.each([-4, -2, 0])('rolls purchased attacks at STR %i but hides them with absent STR', str => {
+    const hero = createDefaultCharacter({ powers: [strike('multiattack'), power('laser', component('damage', 4))] });
+    hero.abilities.str = str;
+    expect(profiles(hero)[0]).toMatchObject({ effectRank: str + 2, resistance: 'Toughness DC ' + (17 + str) });
+    hero.absentAbilities = ['str'];
+    expect(profiles(hero).map(row => row.name)).toEqual(['laser']);
+    expect(hero.powers).toHaveLength(2);
+  });
+
+  it.each(['growth', 'shrinking'])('exposes a toggle for sustained %s and respects saved state', async id => {
+    const form = component(id, 8);
+    const character = createDefaultCharacter({ powers: [power('size', form)] });
+    vi.mocked(useActiveCharacter).mockReturnValue({ character, characterId: 'test', exists: true, isDirty: false });
+    const i18n = await english();
+    const render = () => renderToStaticMarkup(createElement(I18nextProvider, { i18n },
+      createElement(PowerEnhancementsButton, { sourceKey: 'power:size', onEdit: vi.fn() })));
+    expect(render()).toContain('aria-pressed="true"');
+    character.powerUsage = { 'power:size': { enabled: false } };
+    expect(render()).toContain('aria-pressed="false"');
+    expect(effectiveTraitCharacter(character).defenses.dodge).toBe(0);
+    if (id === 'growth') {
+      form.modifiers = [{ modifierId: 'permanent_growth', ranks: 1, isPowerSpecific: true }];
+      expect(render()).not.toContain('aria-pressed');
+      expect(effectiveTraitCharacter(character).abilities.str).toBe(8);
+    }
   });
 });

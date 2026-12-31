@@ -97,7 +97,9 @@ describe('rules audit regressions', () => {
     character.abilities.str = 5;
     character.absentAbilities = ['str'];
     expect(calculateCharacterPointSummary(character, [], POWER_DEFS, MODIFIER_DEFS).powersCost).toBe(10);
-    expect(profiles(character)[0].effectRank).toBe(5);
+    expect(profiles(character)).toHaveLength(0);
+    character.absentAbilities = [];
+    expect(profiles(character)[0].effectRank).toBe(10);
   });
 
   it('does not refund natural Strength for a flaw on a weapon', () => {

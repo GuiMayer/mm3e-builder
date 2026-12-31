@@ -192,6 +192,11 @@ export default [
         "ranks": 80,
         "modifiers": [
           {
+            "modifierId": "sustained",
+            "ranks": 1,
+            "isPowerSpecific": false
+          },
+          {
             "modifierId": "concentration",
             "ranks": 1,
             "isPowerSpecific": false

@@ -8,6 +8,7 @@ import { instantiatePowerTemplate, needsEnhancedTarget } from '../features/power
 import type { PowerTemplate } from '../features/power-library/types';
 import { deriveCharacterDefenses } from '../shared/lib/derivedDefenses';
 import { calculatePowerPricing } from '../shared/lib/mathEngine';
+import { resolveEffectiveDuration, resolveEffectiveAction } from '../shared/lib/effectParameters';
 import { migratePower } from '../shared/lib/powerMigration';
 import { validatePowerForSave } from '../shared/lib/semanticValidation';
 import { resolveTraitState } from '../shared/lib/traitValues';
@@ -22,6 +23,22 @@ const price = (power: ICharacterPower) => calculatePowerPricing(power, POWER_DEF
 const warnings = (power: ICharacterPower) => validatePowerForSave(power, rules, context).map(i => i.messageKey);
 
 describe('published purchases in the builder', () => {
+  it.each([
+    ['speed-untouchable', 30],
+    ['talent-perfect-defense-40', 20],
+    ['talent-perfect-defense-80', 40],
+    ['time-temporal-sidestep', 32],
+  ] as const)('maintains %s with a standard action at the published cost', (id, total) => {
+    const power = reopen(draft(id));
+    const component = power.components.find(item => item.effectId === 'immunity')!;
+    const effect = POWER_DEFS.find(item => item.id === 'immunity')!;
+    const params = { effect, modifierDefs: MODIFIER_DEFS };
+    expect(resolveEffectiveDuration(effect.duration, component, params).value).toBe('concentration');
+    expect(resolveEffectiveAction(effect.action, component, params).maintenanceAction).toBe('standard');
+    expect(warnings(power)).not.toContain('builder.validation.duration.concentration');
+    expect(price(power)).toBe(total);
+  });
+
   it('can save every published Immunity without inventing a package or changing its rank', () => {
     const recipes = templates.filter(t => t.components.some(c => c.effectId === 'immunity'));
     expect(recipes.length).toBeGreaterThanOrEqual(93);

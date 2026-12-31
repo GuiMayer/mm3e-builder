@@ -4,7 +4,7 @@ import { calcInitiativeBonus, calcToughnessBonus } from './mathEngine';
 import { getPowerSources, resolvePowerUsage } from './powerUsage';
 import { circumstanceBonus, resolveTraitState } from './traitValues';
 import { enhancedImpervious } from './enhancedTraits';
-import { affectsOnlyOthers } from './strengthContributions';
+import { personalRanks } from './strengthContributions';
 
 type DefensiveCharacter = Pick<ICharacter, 'abilities' | 'absentAbilities' | 'powers' | 'advantages' | 'equipment' | 'resourceLinks'> & Partial<ICharacter>;
 const defenseBases: Record<keyof IDefenses, AbilityKey> = { dodge: 'agl', parry: 'fgt', fortitude: 'sta', will: 'awe' };
@@ -20,7 +20,7 @@ export function deriveCharacterDefenses(character: DefensiveCharacter, powerDefs
   const effective = state?.character ?? character;
   const sources = getPowerSources(character, resources).flatMap(source => {
     const usage = resolvePowerUsage(source, character.powerUsage?.[source.key]);
-    return usage.personal ? [{ ...source, power: { ...source.power, components: usage.components.filter(component => !affectsOnlyOthers(component)) } }] : [];
+    return usage.personal ? [{ ...source, power: { ...source.power, components: usage.components } }] : [];
   });
   const equipment = sources.filter(source => source.equipment).map(source => source.power);
   const personalPowers = sources.filter(source => !source.equipment).map(source => source.power);
@@ -36,7 +36,7 @@ export function deriveCharacterDefenses(character: DefensiveCharacter, powerDefs
   const toughnessBonus = toughness.bonus + growthToughness;
   const toughnessBreakdown = [...toughness.breakdown];
   if (growthToughness) toughnessBreakdown.push(`Growth ${growthToughness}`);
-  const impervious = Math.max(0,...sources.flatMap(source=>source.power.components.filter(enhancedImpervious).map(component=>component.ranks)));
+  const impervious = Math.max(0,...sources.flatMap(source=>source.power.components.filter(enhancedImpervious).map(personalRanks)));
   const agility = getEffectiveAbilityRank(effective.abilities, effective.absentAbilities, 'agl');
   let initiative = calcInitiativeBonus(agility, effective.advantages, personalPowers, powerDefs);
   for (const item of equipment) {
