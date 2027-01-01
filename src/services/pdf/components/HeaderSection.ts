@@ -19,6 +19,8 @@ export interface HeaderSectionData {
     skillsCost: number;
     advantagesCost: number;
     powersCost: number;
+    deviceCost?: number;
+    unlimited?: boolean;
     totalAvailable: number;
     totalSpent: number;
     remaining: number;
@@ -69,7 +71,9 @@ function renderPowerPointsSummaryCompact(ppData: HeaderSectionData['powerPointsD
     ppEarned,
   } = ppData;
 
-  return `<div class="pp-summary-compact"><strong>${totalSpent} / ${totalAvailable} PP · ${labels('Points Remaining')} ${remaining}${remaining < 0 ? ` · ${labels('Over Budget!')}` : ''}</strong><span>${labels('Abilities')} ${abilitiesCost} · ${labels('Defenses')} ${defensesCost} · ${labels('Skills')} ${skillsCost} · ${labels('Advantages')} ${advantagesCost} · ${labels('Powers')} ${powersCost}${ppEarned !== 0 ? ` · ${labels('Campaign Adjustment')} ${ppEarned}` : ''}</span></div>`;
+  const balance = ppData.unlimited ? `${totalSpent} PP · ${labels('Unlimited PP')}` :
+    `${totalSpent} / ${totalAvailable} PP · ${labels('Points Remaining')} ${remaining}${remaining < 0 ? ` · ${labels('Over Budget!')}` : ''}`;
+  return `<div class="pp-summary-compact"><strong>${balance}</strong><span>${labels('Abilities')} ${abilitiesCost} · ${labels('Defenses')} ${defensesCost} · ${labels('Skills')} ${skillsCost} · ${labels('Advantages')} ${advantagesCost} · ${labels('Powers')} ${powersCost}${ppData.deviceCost ? ` · ${labels('Devices')} ${ppData.deviceCost}` : ''}${ppEarned !== 0 ? ` · ${labels('Campaign Adjustment')} ${ppEarned}` : ''}</span></div>`;
 }
 
 /**

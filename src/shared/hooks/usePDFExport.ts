@@ -44,6 +44,8 @@ export function usePDFExport() {
   async function exportPDF() {
     if (!exists || !characterId || useTabSessionStore.getState().hiddenTabIds.includes(characterId)) return;
     const snapshot = createNeutralPDFSnapshot(character, resources);
+    // Older sheets inherit the application rules until they have their own.
+    snapshot.character.validationRules ??= { ...useAppStore.getState().validationRules };
     snapshotRef.current = snapshot;
     const useLegacy = useAppStore.getState().useLegacyPdfExporter;
     // Legacy mode: check overflow and export directly

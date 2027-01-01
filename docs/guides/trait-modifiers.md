@@ -37,6 +37,12 @@ Both PDF formats use the base power at purchased ranks, its default recipient an
 
 The preview and legacy overflow check capture the sheet when you start the export. Close and reopen the export to include later changes. Exporting leaves the live sheet and its active effects untouched.
 
+### Modern PDF
+
+The header separates personal powers from devices paid for with PP. Hiding equipment removes the detailed list while keeping its PP in the summary. Equipment bought with EP stays separate. With the PP budget disabled, the PDF shows the amount spent and the unlimited status.
+
+The exporter embeds the local Noto fonts and a subset of DejaVu Sans for arrows and mathematical symbols. Characters outside the embedded fonts use printable Unicode codes in the PDF. The HTML download retains the original text.
+
 ### Legacy form limits
 
 The legacy exporter keeps the first two pages editable. Personal notes start on page two. Extra attacks, powers, equipment, advantages, complications and skill specializations use available note fields. If more space is needed, the exporter inserts editable supplement pages before the actions reference. The confirmation dialog shows where the extra entries will appear.

@@ -5,9 +5,7 @@ import { englishPDFLabels, type PDFLabels } from '../pdfMessages';
    ================================================ */
 
 import type { ICharacter, IPowerEffect, IModifierDef } from '../../../entities/types';
-import { getCharacterStrength } from '../../../shared/lib/componentRanks';
 import { escapeHtml } from './utils';
-import { calcPowerTotalCost } from '../../../shared/lib/mathEngine';
 import { renderPowerDetails } from './powerDetails';
 import { blankPower } from './worksheet';
 
@@ -18,6 +16,7 @@ export interface PowersSectionData {
   powerDefs: IPowerEffect[];
   modifierDefs: IModifierDef[];
   powersCost: number;
+  powerCosts: number[];
 }
 
 /**
@@ -28,9 +27,8 @@ export function renderPowersSection(data: PowersSectionData): string {
   const { character, powerDefs, modifierDefs, powersCost } = data;
   
   // Filter out equipment (removable powers)
-  const powers = character.powers.filter(p => 
-    !p.removable || p.removable === 'none'
-  );
+  const powers = character.powers.flatMap((power, index) =>
+    !power.removable || power.removable === 'none' ? [{ power, cost: data.powerCosts[index] }] : []);
 
   if (powers.length === 0 && !data.worksheet) {
     return `
@@ -42,7 +40,7 @@ export function renderPowersSection(data: PowersSectionData): string {
   }
 
   const powersHtml = powers
-    .map(power => renderPowerEntry(power, powerDefs, modifierDefs, getCharacterStrength(character), labels))
+    .map(({ power, cost }) => renderPowerEntry(power, powerDefs, modifierDefs, cost, labels))
     .join('') + (data.worksheet ? Array.from({ length: powers.length ? 1 : 2 }, () => blankPower(labels)).join('') : '');
 
   return `
@@ -65,10 +63,8 @@ function renderPowerEntry(
   power: ICharacter['powers'][0],
   powerDefs: IPowerEffect[],
   modifierDefs: IModifierDef[],
-  strength: number,
+  totalCost: number,
   labels: PDFLabels
 ): string {
-  const totalCost = calcPowerTotalCost(power, powerDefs, modifierDefs, strength);
-  
   return `<div class="power-entry"><div class="power-header"><div class="power-name">${escapeHtml(power.name || labels('Unnamed Power'))}</div><div class="power-cost">${totalCost} PP</div></div>${renderPowerDetails(power, powerDefs, modifierDefs, labels)}</div>`;
 }

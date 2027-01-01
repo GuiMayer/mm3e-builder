@@ -8,7 +8,7 @@ export function getPDFStyles(options: PDFCustomizationOptions): string {
   const size = { small: 9, medium: 10, large: 11 }[options.fontSize];
   const gap = options.contentMode !== 'worksheet' && options.layoutMode === 'compact' ? 4 : 7;
   return `${getPDFFontCSS(options.fontFamily)}
-.pdf-container,.pdf-page{font-family:'${resolvePDFFont(options.fontFamily)}',sans-serif;font-size:${size}pt;line-height:1.35;color:#202b3a;box-sizing:border-box;width:${PDF_CONTENT_WIDTH_PX}px;display:flow-root;overflow-wrap:anywhere;}
+.pdf-container,.pdf-page{font-family:'${resolvePDFFont(options.fontFamily)}','Sheet Symbols',sans-serif;font-size:${size}pt;line-height:1.35;color:#202b3a;box-sizing:border-box;width:${PDF_CONTENT_WIDTH_PX}px;display:flow-root;overflow-wrap:anywhere;}
 .pdf-container *,.pdf-page *{box-sizing:border-box;}
 .pdf-container{margin:0 auto;padding:0;}
 .pdf-page{margin:0;background:white;padding:0;}

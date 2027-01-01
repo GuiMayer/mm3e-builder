@@ -20,8 +20,17 @@ export function formatComponentDetails(component: ICharacterPowerComponent, powe
     if (advantage && key === 'enhancedAdvantageId') return advantage.i18n?.[resolvedLanguage]?.name ?? advantage.name;
     if (advantage && key === 'enhancedAdvantageSubtype') return String(value);
     const field = effect?.configurableFields?.find(item => item.id === key);
-    const values = (Array.isArray(value) ? value : [value]).map(item => field?.options?.find(option => option.value === item)?.label ?? item);
-    return `${field?.label ?? key}: ${values.join(', ')}`;
+    const values = (Array.isArray(value) ? value : [value]).map(item => {
+      const option = field?.options?.find(option => option.value === item)?.label;
+      if (key === 'resistance' || key === 'targetTrait') {
+        const name = item.charAt(0).toUpperCase() + item.slice(1);
+        return labels(option ?? name);
+      }
+      return option ?? item;
+    });
+    const title = key === 'targetTrait' ? labels('Target trait') :
+      field?.label ?? key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
+    return `${title}: ${values.join(', ')}`;
   });
   fields.push(...afflictionSummary(component, key => labels(afflictionFallbackLabel(key)), effect, modifierDefs));
   const senses = component.senseTraits?.map(trait => [labels(SENSE_TRAITS.find(def => def.id === trait.id)?.label ?? trait.id), trait.ranks > 1 ? trait.ranks : '', trait.senseType ? labels(trait.senseType) : '', trait.scope ? labels(trait.scope) : '', trait.detail].filter(Boolean).join(' ')) ?? [];

@@ -5,10 +5,9 @@ import { englishPDFLabels, type PDFLabels } from '../pdfMessages';
    ================================================ */
 
 import type { ICharacter, IPowerEffect, IModifierDef, IResource } from '../../../entities/types';
-import { getCharacterStrength } from '../../../shared/lib/componentRanks';
+import { calculateCharacterPointSummary, type CharacterPointSummary } from '../../../shared/lib/pointSummary';
 import { escapeHtml } from './utils';
 import { renderPowerDetails } from './powerDetails';
-import { calcEquipmentEPCost, calcPowerTotalCost } from '../../../shared/lib/mathEngine';
 import { getLinkedResourceCharges, type LinkedResourceCharge } from '../../../shared/lib/resourceCalculations';
 import { describeResource, describeResourcePower } from '../../resourceDescription';
 import { blankPower } from './worksheet';
@@ -20,6 +19,7 @@ export interface EquipmentSectionData {
   powerDefs: IPowerEffect[];
   modifierDefs: IModifierDef[];
   resources?: IResource[];
+  summary?: CharacterPointSummary;
 }
 
 /**
@@ -28,12 +28,9 @@ export interface EquipmentSectionData {
 export function renderEquipmentSection(data: EquipmentSectionData): string {
   const labels = data.labels ?? englishPDFLabels;
   const { character, powerDefs, modifierDefs, resources = [] } = data;
-  const strength = getCharacterStrength(character);
-  
-  // Filter equipment (powers with removable flag)
-  const equipment = character.powers.filter(p => 
-    p.removable === 'removable' || p.removable === 'easily_removable'
-  );
+  const summary = data.summary ?? calculateCharacterPointSummary(character, resources, powerDefs, modifierDefs);
+  const equipment = character.powers.flatMap((item, index) =>
+    item.removable && item.removable !== 'none' ? [{ item, cost: summary.powerPricing[index].total }] : []);
 
   const linkedResources = getLinkedResourceCharges(character, resources, powerDefs, modifierDefs);
   const legacyEquipment = character.equipment ?? [];
@@ -43,14 +40,11 @@ export function renderEquipmentSection(data: EquipmentSectionData): string {
   }
 
   const equipmentHtml = equipment
-    .map(item => renderEquipmentEntry(item, powerDefs, modifierDefs, strength, labels))
+    .map(({ item, cost }) => renderEquipmentEntry(item, powerDefs, modifierDefs, cost, labels))
     .join('');
 
-  const deviceCost = linkedResources.reduce((sum, charge) => sum + (charge.unit === 'PP' ? charge.charged : 0), 0) + equipment.reduce((sum, item) =>
-    sum + calcPowerTotalCost(item, powerDefs, modifierDefs, strength), 0
-  );
-  const resourceCost = legacyEquipment.reduce((sum, item) => sum + calcEquipmentEPCost(item, powerDefs, modifierDefs, strength), 0)
-    + linkedResources.reduce((sum, charge) => sum + (charge.unit === 'EP' ? charge.charged : 0), 0);
+  const deviceCost = summary.resourcePPUsed + equipment.reduce((sum, entry) => sum + entry.cost, 0);
+  const resourceCost = summary.totalEPUsed;
   const costLabel = [deviceCost > 0 ? `${deviceCost} PP` : '', resourceCost > 0 ? `${resourceCost} EP` : ''].filter(Boolean).join(' · ') || '0 EP';
 
   return `
@@ -61,7 +55,7 @@ export function renderEquipmentSection(data: EquipmentSectionData): string {
       </div>
       <div class="equipment-list">
         ${equipmentHtml}
-        ${legacyEquipment.map((item) => renderLegacyEquipmentEntry(item, powerDefs, modifierDefs, strength, labels)).join('')}
+        ${legacyEquipment.map((item, i) => renderLegacyEquipmentEntry(item, powerDefs, modifierDefs, summary.equipmentPricing[i].equipmentTotal, labels)).join('')}
         ${linkedResources.map((entry) => renderResourceEntry(entry, powerDefs, modifierDefs, labels)).join('')}
         ${character.equipmentNotes?.trim() ? `<div class="power-description">${escapeHtml(character.equipmentNotes)}</div>` : ''}
         ${data.worksheet ? blankPower(labels, 'equipment-entry') : ''}
@@ -78,8 +72,8 @@ function renderResourceEntry(charge: LinkedResourceCharge, powerDefs: IPowerEffe
   return `<div class="equipment-entry"><div class="power-header"><div class="power-name">${escapeHtml(resource.name || labels('Unnamed Resource'))} <span class="text-muted">(${escapeHtml(labels(type))})</span></div><div class="power-cost">${charged} ${unit}${ownership ? ` (${ownership})` : ''}</div></div><div class="power-effects">${escapeHtml(traits.join(' · '))}</div>${resource.notes ? `<div class="power-description text-small">${escapeHtml(resource.notes)}</div>` : ''}</div>`;
 }
 
-function renderLegacyEquipmentEntry(item: ICharacter['powers'][0], powerDefs: IPowerEffect[], modifierDefs: IModifierDef[], strength: number, labels: PDFLabels): string {
-  return `<div class="equipment-entry"><div class="power-header"><div class="power-name">${escapeHtml(item.name || labels('Unnamed Equipment'))} <span class="text-muted">(${labels('Equipment')})</span></div><div class="power-cost">${calcEquipmentEPCost(item, powerDefs, modifierDefs, strength)} EP</div></div><div class="power-effects">${escapeHtml(describeResourcePower(item, powerDefs, modifierDefs, labels))}</div></div>`;
+function renderLegacyEquipmentEntry(item: ICharacter['powers'][0], powerDefs: IPowerEffect[], modifierDefs: IModifierDef[], totalCost: number, labels: PDFLabels): string {
+  return `<div class="equipment-entry"><div class="power-header"><div class="power-name">${escapeHtml(item.name || labels('Unnamed Equipment'))} <span class="text-muted">(${labels('Equipment')})</span></div><div class="power-cost">${totalCost} EP</div></div><div class="power-effects">${escapeHtml(describeResourcePower(item, powerDefs, modifierDefs, labels))}</div></div>`;
 }
 
 /**
@@ -89,10 +83,8 @@ function renderEquipmentEntry(
   item: ICharacter['powers'][0],
   powerDefs: IPowerEffect[],
   modifierDefs: IModifierDef[],
-  strength: number,
+  totalCost: number,
   labels: PDFLabels
 ): string {
-  const totalCost = calcPowerTotalCost(item, powerDefs, modifierDefs, strength);
-  
   return `<div class="equipment-entry"><div class="power-header"><div class="power-name">${escapeHtml(item.name || labels('Unnamed Equipment'))}</div><div class="power-cost">${totalCost} PP</div></div>${renderPowerDetails(item, powerDefs, modifierDefs, labels)}</div>`;
 }

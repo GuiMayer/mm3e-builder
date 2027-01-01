@@ -28,7 +28,7 @@ export function createPaginatedHTML(html: string): Promise<string> {
 }
 
 async function renderPdf(html: string, options: HtmlToPdfOptions): Promise<Blob> {
-  const root = await paginateHtmlForPdf(html, PDF_CONTENT_WIDTH_PX, PDF_CONTENT_HEIGHT_PX);
+  const root = await paginateHtmlForPdf(html, PDF_CONTENT_WIDTH_PX, PDF_CONTENT_HEIGHT_PX, true);
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', putOnlyUsedFonts: true });
   pdf.setProperties({ title: options.filename.replace(/\.pdf$/i, '') });
   const pages = Array.from(root.querySelectorAll<HTMLElement>('.pdf-page'));

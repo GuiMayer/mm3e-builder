@@ -1,3 +1,4 @@
+import symbols from '../../assets/pdf-fonts/SheetSymbols.ttf?url';
 import sansRegular from '../../assets/pdf-fonts/NotoSans-Regular.ttf?url';
 import sansBold from '../../assets/pdf-fonts/NotoSans-Bold.ttf?url';
 import sansItalic from '../../assets/pdf-fonts/NotoSans-Italic.ttf?url';
@@ -12,8 +13,8 @@ export function resolvePDFFont(font: string): 'Noto Sans' | 'Noto Serif' {
 export function getPDFFontFaces(font: string) {
   const family = resolvePDFFont(font);
   const sources = family === 'Noto Sans' ? [sansRegular, sansBold, sansItalic] : [serifRegular, serifBold, serifItalic];
-  return sources.map((url, index) => ({
-    family, style: index === 2 ? 'italic' as const : 'normal' as const, weight: index === 1 ? 700 as const : 400 as const,
+  return [...sources, symbols].map((url, index) => ({
+    family: index === 3 ? 'Sheet Symbols' : family, style: index === 2 ? 'italic' as const : 'normal' as const, weight: index === 1 ? 700 as const : 400 as const,
     src: [{ url: typeof window === 'undefined' ? url : new URL(url, window.location.href).href, format: 'truetype' as const }],
   }));
 }
@@ -25,6 +26,7 @@ export function getPDFFontCSS(font: string): string {
 export async function waitForPDFFonts(font: string): Promise<void> {
   const family = resolvePDFFont(font);
   await Promise.all([document.fonts.load(`10pt "${family}"`), document.fonts.load(`bold 10pt "${family}"`), document.fonts.load(`italic 10pt "${family}"`)]);
+  await document.fonts.load('10pt "Sheet Symbols"');
   await document.fonts.ready;
 }
 

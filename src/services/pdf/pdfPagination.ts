@@ -1,8 +1,9 @@
+import { preparePDFText, printablePDFText } from './pdfGlyphs';
 import { waitForPDFFonts } from './pdfFonts';
 
 const EPSILON = 0.5;
 interface Fragment { frame: HTMLElement; targets: HTMLElement[] }
-interface Group { create: (continued: boolean) => Fragment; units: HTMLElement[][] }
+interface Group { create: (continued: boolean, index: number) => Fragment; units: HTMLElement[][] }
 
 /** Kept for consumers that need to decide whether an atomic row fits. */
 export function fitsOnPdfPage(contentHeight: number, pageHeight: number): boolean {
@@ -15,9 +16,10 @@ function sectionGroup(section: HTMLElement, continuation: string): Group {
   const title = section.querySelector<HTMLElement>(':scope > .pdf-section-title');
   const list = section.querySelector<HTMLElement>(':scope > .powers-list,:scope > .equipment-list,:scope > .complications-list,:scope > .notes-section,:scope > .skills-grid,:scope > .advantages-list,:scope > .offense-table');
   const table = list?.tagName === 'TABLE';
+  const columnHeading = list?.querySelector(':scope > .pdf-list-heading');
   const items = list ? Array.from((table ? list.querySelector('tbody')! : list).children) as HTMLElement[] : Array.from(section.children).filter(item => item !== title) as HTMLElement[];
   return {
-    units: items.map(item => [item]),
+    units: items.filter(item => item !== columnHeading).map(item => [item]),
     create: continued => {
       const frame = section.cloneNode(false) as HTMLElement;
       if (title) {
@@ -33,6 +35,7 @@ function sectionGroup(section: HTMLElement, continuation: string): Group {
       }
       const container = list.cloneNode(false) as HTMLElement;
       frame.append(container);
+      if (columnHeading) container.append(columnHeading.cloneNode(true));
       if (!table) return { frame, targets: [container] };
       const header = list.querySelector('thead');
       if (header) container.append(header.cloneNode(true));
@@ -48,10 +51,13 @@ function getGroup(element: HTMLElement, continuation: string): Group {
     const count = Math.max(0, ...columns.map(column => column.units.length));
     return {
       units: Array.from({ length: count }, (_, index) => columns.map(column => column.units[index]?.[0] ?? document.createElement('div'))),
-      create: continued => {
+      create: (continued, index) => {
         const frame = element.cloneNode(false) as HTMLElement;
-        const fragments = columns.map(column => column.create(continued));
-        fragments.forEach(fragment => frame.append(fragment.frame));
+        const fragments = columns.map(column => column.create(continued, index));
+        // Keep target indices stable even when only the right column continues.
+        fragments.forEach((fragment, i) => {
+          if (columns[i].units.length > index) frame.append(fragment.frame);
+        });
         return { frame, targets: fragments.map(fragment => fragment.targets[0]) };
       },
     };
@@ -70,10 +76,14 @@ function textWithBreaks(node: Node): string {
 /** Measures physical pages, repeats section/table headings and splits oversized content.
  * No spacers and no second automatic pagination pass are involved in PDF conversion.
  */
-export async function paginateHtmlForPdf(html: string, width: number, height: number): Promise<HTMLElement> {
+export async function paginateHtmlForPdf(html: string, width: number, height: number, forPDF = false): Promise<HTMLElement> {
   const parsed = new DOMParser().parseFromString(html, 'text/html');
   const source = parsed.querySelector<HTMLElement>('.pdf-container');
   if (!source) throw new Error('Missing PDF content');
+  if (forPDF) {
+    preparePDFText(source);
+    source.dataset.characterName = printablePDFText(source.dataset.characterName ?? '');
+  }
   const root = document.createElement('div');
   parsed.querySelectorAll('style').forEach(style => root.append(document.importNode(style, true)));
   const pages = document.createElement('div'); pages.className = 'pdf-pages'; root.append(pages);
@@ -94,13 +104,39 @@ export async function paginateHtmlForPdf(html: string, width: number, height: nu
     await Promise.all(Array.from(source.querySelectorAll('img')).map(image => image.decode().catch(() => undefined)));
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     newPage();
-    for (const element of Array.from(source.children) as HTMLElement[]) {
-      const group = getGroup(element, source.dataset.continuationLabel ?? 'continued');
+    const elements = Array.from(source.children) as HTMLElement[];
+    const continuation = source.dataset.continuationLabel ?? 'continued';
+    for (const element of elements) {
+      let unitIndex = 0;
+      const group = getGroup(element, continuation);
       let continued = false;
       let fragmentHasContent = false;
-      const newFragment = () => { fragment = group.create(continued); page.append(fragment.frame); fragmentHasContent = false; };
+      const newFragment = () => { fragment = group.create(continued, unitIndex); page.append(fragment.frame); fragmentHasContent = false; };
       newFragment();
-      const appendNodes = (nodes: HTMLElement[]) => nodes.forEach((node, index) => (fragment.targets[index] ?? fragment.frame).append(node));
+      // Keep one header per purchase per page, even when one description spans pages.
+      let powerStarted = false;
+      const appendNodes = (nodes: HTMLElement[]) => nodes.forEach((node, index) => {
+        const target = fragment.targets[index] ?? fragment.frame;
+        if (node.dataset.pdfPart !== undefined) {
+          const samePage = target.lastElementChild?.getAttribute('data-pdf-part') === node.dataset.pdfPart;
+          const header = node.querySelector<HTMLElement>(':scope > .power-header');
+          if (header) {
+            header.hidden = samePage;
+            header.style.display = samePage ? 'none' : '';
+            if (powerStarted && !samePage) {
+              header.querySelector('.power-cost')?.remove();
+              if (!header.querySelector('.pdf-continuation')) {
+                const marker = document.createElement('span');
+                marker.className = 'pdf-continuation';
+                marker.textContent = ' (' + continuation + ')';
+                header.querySelector('.power-name')?.append(marker);
+              }
+            }
+          }
+          node.style.paddingTop = samePage ? '0' : '';
+        }
+        target.append(node);
+      });
       const hasEarlierContent = () => page.children.length > (pages.children.length > 1 ? 2 : 1);
       const advance = () => {
         continued ||= fragmentHasContent;
@@ -111,9 +147,13 @@ export async function paginateHtmlForPdf(html: string, width: number, height: nu
         const nodes = originals.map(clone); appendNodes(nodes);
         if (fits()) { fragmentHasContent = true; return; }
         nodes.forEach(node => node.remove());
+        // Do not spend a new page solely on the last optional writing lines.
+        if (element === elements.at(-1) && originals[0].matches('.notes-section > .pdf-writing-line')
+          && (fragmentHasContent || hasEarlierContent()) && group.units.slice(unitIndex).every(([line]) =>
+            line.matches('.pdf-writing-line') && !line.textContent?.trim())) return;
         // Keep a heading with its first row. Reclaim the empty frame before deciding.
         const probe = document.createElement('div'); probe.className = 'pdf-page'; probe.style.width = `${width}px`;
-        const candidate = group.create(true);
+        const candidate = group.create(true, unitIndex);
         if (source.dataset.characterName) {
           const runningHeading = document.createElement('div');
           runningHeading.className = 'pdf-page-heading';
@@ -134,12 +174,16 @@ export async function paginateHtmlForPdf(html: string, width: number, height: nu
         if (splittable && originals.length === 1 && originals[0].matches('.power-entry,.equipment-entry')) {
           const original = originals[0];
           const header = original.querySelector<HTMLElement>(':scope > .power-header');
-          const children = Array.from(original.children).filter(child => child !== header).flatMap(child => child.classList.contains('power-alternate') ? Array.from(child.children).map((line, index) => {
-            const wrapper = child.cloneNode(false) as HTMLElement;
-            if (index > 0 && child.firstElementChild) wrapper.append(child.firstElementChild.cloneNode(true));
-            wrapper.append(line.cloneNode(true)); return wrapper;
-          }) : [child as HTMLElement]);
-          children.forEach((child, index) => { const part = original.cloneNode(false) as HTMLElement; if (header) part.append(clone(header)); part.append(clone(child)); part.dataset.pdfPart = String(index); addUnit([part], false); });
+          // Keep an entire alternate together whenever it fits a page.
+          const children = Array.from(original.children).filter(child => child !== header);
+          for (const child of children) {
+            const part = original.cloneNode(false) as HTMLElement;
+            part.dataset.pdfPart = String(unitIndex);
+            if (header) part.append(clone(header));
+            part.append(child.cloneNode(true));
+            addUnit([part], false);
+            powerStarted = true;
+          }
           return;
         }
         // Split the text of an oversized paragraph, cell or component at word boundaries.
@@ -187,18 +231,26 @@ export async function paginateHtmlForPdf(html: string, width: number, height: nu
             continue;
           }
           fragmentHasContent = true;
+          if (powerHeader) powerStarted = true;
           if (tokens.some((items, index) => positions[index] < items.length)) advance();
         }
       };
-      group.units.forEach(unit => addUnit(unit));
+      group.units.forEach((unit, index) => {
+        unitIndex = index;
+        powerStarted = false;
+        addUnit(unit);
+      });
       if (!fragmentHasContent) fragment.frame.remove();
     }
+    // Discard repeated headers after measuring, including from the downloadable HTML.
+    pages.querySelectorAll('.power-header[hidden]').forEach(header => header.remove());
     root.dataset.characterName = source.dataset.characterName ?? '';
     root.dataset.pdfFont = source.dataset.pdfFont ?? 'Noto Sans';
     root.dataset.pageLabel = source.dataset.pageLabel ?? 'Page';
     Array.from(pages.children).forEach(page => {
       (page as HTMLElement).dataset.contentHeight = String(page.getBoundingClientRect().height);
     });
+    if (forPDF) preparePDFText(pages, true);
     return root;
   } finally { root.remove(); measurement.remove(); }
 }

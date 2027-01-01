@@ -10,6 +10,15 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.36.3] - 2027-01-01
+
+### Fixed
+
+- The modern PDF uses the sheet's pricing for Strength-based powers, removable devices and older equipment. Power and device subtotals are separate, including when the device list is hidden.
+- Unlimited budgets stay unlimited in the header and campaign history. Effects without an attack check show a dash in the bonus column.
+- Long powers show their cost once. Continued lists drop empty columns, repeat worksheet headings and avoid extra pages just for spare note lines.
+- The PDF uses a local symbol font and printable codes for unsupported characters. Complications without a title use their type. Updated translated effect labels and the display of absent abilities.
+
 ## [1.36.2] - 2027-01-01
 
 ### Fixed

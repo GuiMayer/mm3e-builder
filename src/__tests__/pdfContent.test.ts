@@ -41,7 +41,7 @@ describe('PDF content preservation', () => {
         expect(strength).toContain(`<span>${language === 'en' ? 'Bonus' : 'Bônus'}: 5</span>`);
         const absent = abilities.split('<div class="ability-box absent">')[1].split('<div class="ability-box">')[0];
         expect(absent).toContain('<div class="ability-value">—</div>');
-        expect(absent).toContain('<span>Base: —</span>');
+        expect(absent).not.toContain('Base: —');
       }
     }
     expect(JSON.stringify(character)).toBe(before);

@@ -32,7 +32,7 @@ export function renderComplicationsSection(data: ComplicationsSectionData): stri
   }
 
   const complicationsHtml = complications
-    .map(comp => data.worksheet ? `<div class="complication-item">${writingLine(labels('Name'), comp.title)}${writingLine(labels('Description'), comp.description)}</div>` : renderComplicationItem(comp))
+    .map(comp => data.worksheet ? `<div class="complication-item">${writingLine(labels('Name'), complicationName(comp, labels))}${writingLine(labels('Description'), comp.description)}</div>` : renderComplicationItem(comp, labels))
     .join('') + (data.worksheet ? Array.from({ length: complications.length ? 1 : 2 }, () => `<div class="complication-item">${writingLine(labels('Name'))}${writingLine(labels('Description'))}</div>`).join('') : '');
 
   return `
@@ -45,14 +45,15 @@ export function renderComplicationsSection(data: ComplicationsSectionData): stri
   `.trim();
 }
 
-/**
- * Render a single complication item
- */
-function renderComplicationItem(complication: IComplication): string {
-  const displayText = complication.description 
-    ? `${complication.title}: ${complication.description}` 
-    : complication.title;
-    
+function complicationName(comp: IComplication, labels: PDFLabels) {
+  if (comp.title?.trim()) return comp.title.trim();
+  if (!comp.type) return '';
+  const type = comp.type.replace('_', ' ');
+  return labels(type[0].toUpperCase() + type.slice(1));
+}
+
+function renderComplicationItem(complication: IComplication, labels: PDFLabels): string {
+  const displayText = [complicationName(complication, labels), complication.description?.trim()].filter(Boolean).join(': ');
   return `
     <div class="complication-item">
       <span class="complication-name">${escapeHtml(displayText)}</span>

@@ -1,7 +1,7 @@
 {
   "name": "mm3e-builder",
   "private": true,
-  "version": "1.36.2",
+  "version": "1.36.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,6 +15,7 @@
     "test:packs": "node scripts/check-packs.mjs",
     "test:conditions": "node scripts/check-conditions.mjs",
     "test:archetypes": "node scripts/check-archetypes.mjs",
+    "test:pdf": "node scripts/check-modern-pdf.mjs",
     "test:layout": "node scripts/check-page-layout.mjs",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",

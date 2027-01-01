@@ -54,7 +54,7 @@ function renderOffenseRow(entry: IOffenseEntry, labels: PDFLabels): string {
   ].filter(Boolean).join(' · ');
   return `
     <tr><td>${escapeHtml(entry.name)}</td>
-      <td>${escapeHtml(entry.bonus)}</td>
+      <td>${entry.requiresAttackCheck ? escapeHtml(entry.bonus) : '—'}</td>
       <td>${escapeHtml(labels(entry.range))}</td>
       <td>${escapeHtml(entry.effect)}</td>
       <td>${escapeHtml(notes)}</td></tr>

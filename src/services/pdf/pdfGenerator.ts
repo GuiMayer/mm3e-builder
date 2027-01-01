@@ -70,6 +70,7 @@ export async function generateCharacterPDF(options: PDFGeneratorOptions): Promis
     } = options;
     const character = neutralPDFCharacter(original);
 
+    const summary = calculateCharacterPointSummary(character, resources, powerDefs, modifierDefs);
     const {
       abilitiesCost,
       defensesCost,
@@ -80,12 +81,11 @@ export async function generateCharacterPDF(options: PDFGeneratorOptions): Promis
       ppEarned,
       totalAvailable,
       remaining,
-    } = calculateCharacterPointSummary(
-      character,
-      resources,
-      powerDefs,
-      modifierDefs
-    );
+    } = summary;
+    const powerCosts = summary.powerPricing.map(price => price.total);
+    const deviceCost = character.powers.reduce((cost, power, index) =>
+      cost + (power.removable && power.removable !== 'none' ? powerCosts[index] : 0), summary.resourcePPUsed);
+    const personalCost = powersCost - deviceCost;
 
     // Calculate additional values needed for rendering
     const { toughnessTotal, initiativeTotal } = deriveCharacterDefenses(character, powerDefs, resources);
@@ -129,7 +129,9 @@ export async function generateCharacterPDF(options: PDFGeneratorOptions): Promis
         defensesCost,
         skillsCost,
         advantagesCost,
-        powersCost,
+        powersCost: personalCost,
+        deviceCost,
+        unlimited: character.validationRules?.enforcePPBudget === false,
         totalAvailable,
         totalSpent,
         remaining,
@@ -175,7 +177,7 @@ export async function generateCharacterPDF(options: PDFGeneratorOptions): Promis
       character, labels, worksheet,
       powerDefs: displayPowerDefs,
       modifierDefs: displayModifierDefs,
-      powersCost,
+      powerCosts, powersCost: personalCost,
     }));
     const reserves = describePDFReserves(character, resources, labels);
     if (reserves.length) sections.push(`<div class="pdf-section">
@@ -189,7 +191,7 @@ export async function generateCharacterPDF(options: PDFGeneratorOptions): Promis
         character, labels, worksheet,
         powerDefs: displayPowerDefs,
         modifierDefs: displayModifierDefs,
-        resources,
+        resources, summary,
       });
       if (equipmentSection) {
         sections.push(equipmentSection);

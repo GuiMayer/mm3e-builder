@@ -68,7 +68,7 @@ function renderAbilityBox(name: string, value: number, base: number, isAbsent: b
       <div class="ability-name">${escapeHtml(name)}</div>
       <div class="ability-value">${displayValue}</div>
       <div class="ability-breakdown">
-        <span>${labels('Base')}: ${isAbsent ? '—' : base}</span> + <span>${labels('Bonus')}: ${isAbsent ? '—' : value - base}</span>
+        ${isAbsent ? '' : `<span>${labels('Base')}: ${base}</span> + <span>${labels('Bonus')}: ${value - base}</span>`}
       </div>
     </div>
   `;
