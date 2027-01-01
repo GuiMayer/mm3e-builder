@@ -1,5 +1,8 @@
 import { useViewState } from '../../shared/hooks/viewSession';
-import { useId, useRef, useState } from 'react';
+import { ConditionImpact } from './ConditionImpact';
+import { PlayContext } from './playContext';
+import { resolveConditions } from '../../shared/lib/playConditions';
+import { useContext, useId, useRef, useState } from 'react';
 import { useSessionStore } from '../../store/sessionStore';
 import { useTranslation } from 'react-i18next';
 import { CONDITIONS, type ICondition } from '../../data/conditions';
@@ -123,7 +126,8 @@ function RuleButton({ condition, show }: { condition: ICondition; show: (c: ICon
 
 export function ConditionsPanel() {
   const { t } = useTranslation();
-  const { activeConditions, toggleCondition, clearConditions } = useSessionStore();
+  const { activeConditions, toggleCondition, clearConditions, automatic, setAuto, setScope, scopes = {}, owner, notes, setNote, debilitatedAbilities, setDebilitatedAbilities } = useSessionStore();
+  const { effects } = useContext(PlayContext);
   const [open, setOpen] = useViewState('conditions', true);
   const [expanded, setExpanded] = useState(false);
   const [rule, show] = useState<ICondition>();
@@ -133,7 +137,7 @@ export function ConditionsPanel() {
     statusId = bodyId + '-status',
     pickerId = bodyId + '-picker';
   const active = [...activeConditions].flatMap((id) => catalog.filter((c) => c.id === id));
-  const present = new Set(active.flatMap(c => [c.id, ...(c.components ?? [])]));
+  const status = automatic ? effects : resolveConditions(activeConditions, scopes, [], debilitatedAbilities);
   const realActive = active.length;
   return (
     <section data-landmark="conditions" className="panel conditions-panel">
@@ -163,6 +167,8 @@ export function ConditionsPanel() {
             <ChevronRight size={16} aria-hidden="true" />
           </button>
         </h2>
+        <button type="button" className="condition-auto" role="switch" aria-checked={!!automatic}
+          onClick={() => setAuto(!automatic)}>{t('play.auto')}<span /></button>
       </div>
 
       <div id={bodyId} className="sheet-disclosure-body" inert={!open}>
@@ -170,11 +176,14 @@ export function ConditionsPanel() {
           {realActive > 0 && (
             <div className="condition-cards">
               {active.map((c) => {
-                const superseding = c.supersededBy?.find(id => present.has(id));
+                const superseding = status.superseded(c.id);
+                const summary = automatic && c.id === 'surprised' && !effects.origins.get('vulnerable')?.has(c.id)
+                  ? 'play.uncanny' : automatic && c.id === 'prone' && !effects.prone ? 'play.proneFighting'
+                  : `conditions.summary.${c.id}`;
                 const name = t(`conditions.${c.id}`),
                   type = t(c.combined ? 'conditions.combinedLabel' : 'conditions.basicLabel');
                 return (
-                  <article key={c.id} className="condition-card">
+                  <article key={owner + ':' + c.id} className="condition-card">
                     <div>
                       <strong>{name}</strong>
                       <small>{type}</small>
@@ -197,7 +206,22 @@ export function ConditionsPanel() {
                     </div>
                     <p>{superseding
                       ? t('conditions.superseded', { name: t(`conditions.${superseding}`) })
-                      : t(`conditions.summary.${c.id}`)}</p>
+                      : t(summary)}</p>
+                    {['transformed', 'debilitated', 'weakened', 'unaware'].includes(c.id) && (
+                      <input className="condition-note" aria-label={name + ' · ' + t('play.note')}
+                        placeholder={t('play.note')} value={notes?.[c.id] ?? ''} maxLength={240}
+                        onChange={event => setNote(c.id, event.target.value)} />
+                    )}
+                    {setScope && (
+                      <ConditionImpact
+                        id={c.id}
+                        automatic={automatic && !superseding}
+                        scopes={scopes}
+                        update={setScope}
+                        debilitatedAbilities={debilitatedAbilities}
+                        setDebilitatedAbilities={setDebilitatedAbilities}
+                      />
+                    )}
                   </article>
                 );
               })}

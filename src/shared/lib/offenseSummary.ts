@@ -49,6 +49,7 @@ export interface IOffenseEntry {
   requiresAttackCheck: boolean;
   causesResistance: boolean;
   heldObjectOnly?: boolean;
+  attackSkillEntry?: ICharacter['skills'][number];
   combatSkills?: ICharacter['skills'];
   tags: Array<'attack' | 'resistance' | 'area' | 'perception' | 'affects-others' | 'dynamic'>;
   sourceType: 'power' | 'equipment' | 'resource' | 'manual' | 'unarmed';
@@ -163,7 +164,7 @@ export function calcAttackBonus(
   skillDefs: ISkillDef[],
   modifierDefs: IModifierDef[],
   effectDef?: IPowerEffect,
-): { value: number | null; breakdown: string; isNoRoll: boolean } {
+): { value: number | null; breakdown: string; isNoRoll: boolean; skillEntry?: ICharacter['skills'][number] } {
   const { abilities, absentAbilities, skills, advantages } = character;
   const attackSkill = typeof component.fieldValues?.attackSkill === 'string' ? component.fieldValues.attackSkill : powerName;
 
@@ -217,7 +218,7 @@ export function calcAttackBonus(
   const breakdown = inaccuratePenalty > 0
     ? (baseBreakdown ? `${baseBreakdown} · Inaccurate -${inaccuratePenalty}` : `Inaccurate -${inaccuratePenalty}`)
     : baseBreakdown;
-  return { value: total, breakdown, isNoRoll: false };
+  return { value: total, breakdown, isNoRoll: false, ...(skillEntry ? { skillEntry } : {}) };
   }
 
   // ── Ranged ──────────────────────────────────────────────────────
@@ -244,7 +245,7 @@ export function calcAttackBonus(
   const breakdown = inaccuratePenalty > 0
     ? (baseBreakdown ? `${baseBreakdown} · Inaccurate -${inaccuratePenalty}` : `Inaccurate -${inaccuratePenalty}`)
     : baseBreakdown;
-  return { value: total, breakdown, isNoRoll: false };
+  return { value: total, breakdown, isNoRoll: false, ...(skillEntry ? { skillEntry } : {}) };
 }
 
 /** Extract notable modifier notes from a component (Crit, Multiattack, etc.). */
@@ -414,6 +415,7 @@ function createComponentProfile(
     bonus: bonus.value === null ? '—' : `${bonus.value >= 0 ? '+' : ''}${bonus.value}`,
     bonusValue: bonus.value,
     bonusBreakdown: bonus.breakdown,
+    ...(bonus.skillEntry ? { attackSkillEntry: bonus.skillEntry } : {}),
     ...(interaction.requiresAttackCheck ? { combatSkills: character.skills.filter(s => s.skillId === 'close_combat' || s.skillId === 'ranged_combat') } : {}),
     range: effectiveRange,
     effect: `${def.name} ${effectRank}`,
@@ -527,6 +529,7 @@ export function buildTargetedEffectProfiles(
       bonus: `${total >= 0 ? '+' : ''}${total}`,
       bonusValue: total,
       bonusBreakdown: parts.join(' + '),
+      ...(unarmedSkill ? { attackSkillEntry: unarmedSkill } : {}),
       range: 'close',
       effect: `${translations?.damage ?? 'Damage'} ${strength}`,
       notes: criticalNote(character, 'unarmed'),
@@ -630,7 +633,7 @@ export function buildTargetedEffectProfiles(
             ...(resource.type === 'headquarters' ? { resourcePL: resource.powerLevel ?? 10 } : {}),
             ...(alternateItem || (remaining && !remaining.some(c => c.id === entry.componentId)) ? { inactive: true } : {}),
             name: [resource.name, entry.name].filter(Boolean).join(' — '), sourceName: resource.name || entry.sourceName,
-            ...(fixedBonus !== undefined && entry.requiresAttackCheck ? { bonusValue: fixedBonus, bonus: `${fixedBonus >= 0 ? '+' : ''}${fixedBonus}`, bonusBreakdown: `PL ${fixedBonus}` } : {}) };
+            ...(fixedBonus !== undefined && entry.requiresAttackCheck ? { attackSkillEntry: undefined, bonusValue: fixedBonus, bonus: `${fixedBonus >= 0 ? '+' : ''}${fixedBonus}`, bonusBreakdown: `PL ${fixedBonus}` } : {}) };
         }
       }
     }

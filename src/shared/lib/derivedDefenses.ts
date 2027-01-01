@@ -32,6 +32,10 @@ export function deriveCharacterDefenses(character: DefensiveCharacter, powerDefs
   }
   // Equipment bonuses do not stack with one another or power/advantage bonuses.
   const toughness = armor.bonus > natural.bonus ? armor : natural;
+  // Re-evaluate the best remaining source instead of subtracting the advantage from armor.
+  const withoutRoll = effective.advantages.some(a => a.advantageId === 'defensive_roll' && a.ranks > 0)
+    ? Math.max(armor.bonus, calcToughnessBonus(personalPowers, effective.advantages.filter(a => a.advantageId !== 'defensive_roll'), powerDefs).bonus)
+    : toughness.bonus;
   const growthToughness = effective.absentAbilities.includes('sta') ? state?.growth ?? 0 : 0;
   const toughnessBonus = toughness.bonus + growthToughness;
   const toughnessBreakdown = [...toughness.breakdown];
@@ -44,6 +48,7 @@ export function deriveCharacterDefenses(character: DefensiveCharacter, powerDefs
     if (candidate.total > initiative.total) initiative = candidate;
   }
   return {
+    defensiveRollLoss: toughness.bonus - withoutRoll,
     toughnessBonus,
     toughnessTotal: getEffectiveAbilityRank(effective.abilities, effective.absentAbilities, 'sta') + toughnessBonus,
     toughnessBreakdown: impervious ? [...toughnessBreakdown, `Impervious Toughness ${impervious}`] : toughnessBreakdown,

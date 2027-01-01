@@ -1,3 +1,5 @@
+import { attackCheck } from '../../shared/lib/playConditions';
+import { PlayValue } from './PlayValue';
 import { useViewState } from '../../shared/hooks/viewSession';
 import { useMemo, useState } from 'react';
 import { Plus, Trash2, Pencil, Check, X } from 'lucide-react';
@@ -277,7 +279,7 @@ function EffectProfile({ profile, t }: { profile: IOffenseEntry; t: (key: string
       </div>
       <div className="targeted-profile-fact targeted-profile-fact--roll">
         <span className="targeted-profile-fact-label">{t('targeted.fact.roll')}</span>
-        <strong>{profile.requiresAttackCheck ? profile.bonus : t('targeted.noAttackRoll')}</strong>
+        <strong>{profile.requiresAttackCheck ? profile.bonusValue === null || profile.inactive ? profile.bonus : <PlayValue signed base={profile.bonusValue} check={attackCheck(profile)}>{profile.bonus}</PlayValue> : t('targeted.noAttackRoll')}</strong>
       </div>
       <div className="targeted-profile-details">
         <div className="targeted-profile-fact">
@@ -299,7 +301,7 @@ function EffectProfile({ profile, t }: { profile: IOffenseEntry; t: (key: string
         {profile.heldObjectOnly && <span className="targeted-tag">{t('targeted.heldObjectOnly')}</span>}
         {profile.notes && <span className="targeted-tag">{profile.notes}</span>}
       </div>
-      <div className="targeted-profile-actions sheet-item-actions"><span className="sheet-roll-slot">{!profile.inactive && profile.requiresAttackCheck && profile.bonusValue !== null && <RollButton bonus={profile.bonusValue} label={profile.name} section={t('targeted.title')} detail={[t(`targeted.source.${profile.sourceType}`), profile.sourceName, profile.componentName, profile.relationship === 'alternate' || profile.relationship === 'dynamic-alternate' ? profile.name : undefined].filter(Boolean).join(' · ')} breakdown={[profile.bonusBreakdown]} />}</span></div>
+      <div className="targeted-profile-actions sheet-item-actions"><span className="sheet-roll-slot">{!profile.inactive && profile.requiresAttackCheck && profile.bonusValue !== null && <RollButton check={attackCheck(profile)} bonus={profile.bonusValue} label={profile.name} section={t('targeted.title')} detail={[t(`targeted.source.${profile.sourceType}`), profile.sourceName, profile.componentName, profile.relationship === 'alternate' || profile.relationship === 'dynamic-alternate' ? profile.name : undefined].filter(Boolean).join(' · ')} breakdown={[profile.bonusBreakdown]} />}</span></div>
     </article>
   );
 }
@@ -320,7 +322,7 @@ function ManualProfile({ profile, row, editing, draft, onDraftChange, onEdit, on
   return (
     <article data-audit={'offense-'+profile.id} className={`targeted-profile targeted-profile--manual ${!profile.requiresAttackCheck ? 'targeted-profile--no-roll' : ''}`}>
       <div className="targeted-profile-main"><div className="targeted-profile-name">{profile.name}</div><div className="targeted-profile-component">{t('targeted.source.manual')}</div></div>
-      <div className="targeted-profile-fact targeted-profile-fact--roll"><span className="targeted-profile-fact-label">{t('targeted.fact.roll')}</span><strong>{profile.requiresAttackCheck ? profile.bonus : t('targeted.noAttackRoll')}</strong></div>
+      <div className="targeted-profile-fact targeted-profile-fact--roll"><span className="targeted-profile-fact-label">{t('targeted.fact.roll')}</span><strong>{profile.requiresAttackCheck ? profile.bonusValue === null || profile.inactive ? profile.bonus : <PlayValue signed base={profile.bonusValue} check={attackCheck(profile)}>{profile.bonus}</PlayValue> : t('targeted.noAttackRoll')}</strong></div>
       <div className="targeted-profile-details">
         <div className="targeted-profile-fact"><span className="targeted-profile-fact-label">{t('offense.range')}</span>{t(`offense.range_${profile.range}`)}</div>
         <div className="targeted-profile-fact"><span className="targeted-profile-fact-label">{t('offense.effect')}</span>{profile.effect}</div>
@@ -331,7 +333,7 @@ function ManualProfile({ profile, row, editing, draft, onDraftChange, onEdit, on
           <button className="targeted-icon-btn" onClick={onEdit} title={t('offense.custom.edit')}><Pencil size={13} /></button>
           <button className="targeted-icon-btn targeted-icon-btn--remove" onClick={onRemove} title={t('offense.custom.remove')}><Trash2 size={13} /></button>
         </div>
-        <span className="sheet-roll-slot">{!profile.inactive && profile.requiresAttackCheck && profile.bonusValue !== null && <RollButton bonus={profile.bonusValue} label={profile.name} section={t('targeted.title')} detail={t('targeted.source.manual')} />}</span>
+        <span className="sheet-roll-slot">{!profile.inactive && profile.requiresAttackCheck && profile.bonusValue !== null && <RollButton check={attackCheck(profile)} bonus={profile.bonusValue} label={profile.name} section={t('targeted.title')} detail={t('targeted.source.manual')} />}</span>
       </div>
     </article>
   );

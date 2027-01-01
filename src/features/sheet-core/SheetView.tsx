@@ -24,6 +24,7 @@ import { HeaderPanel } from './HeaderPanel';
 import { OffensePanel } from './OffensePanel';
 import { ResourcesPanel } from './ResourcesPanel';
 import { PPLogPanel } from './PPLogPanel';
+import { PlayProvider } from './PlayProvider';
 import { ConditionsPanel } from './ConditionsPanel';
 import { NotesPanel } from './NotesPanel';
 import { useTranslation } from 'react-i18next';
@@ -78,6 +79,7 @@ export function SheetView({
     return editor.included.includes(id) ? <div tabIndex={-1} data-arch-section={id}>{children}</div> : null;
   }
   return (
+    <PlayProvider editor={!!editor}>
     <div className="sheet">
       {editor ? editor.header(()=>setTab('overview'),alerts.length) : <HeaderPanel review={setTab} count={alerts.length} />}
       {tab && createPortal(
@@ -200,5 +202,6 @@ export function SheetView({
         }
       `}</style>
     </div>
+    </PlayProvider>
   );
 }

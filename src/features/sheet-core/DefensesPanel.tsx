@@ -1,3 +1,4 @@
+import { PlayValue } from './PlayValue';
 import { useSectionCost } from './SectionCost';
 import { InfoDialog } from '../../shared/ui/InfoDialog';
 import { Tooltip } from '../../shared/ui/Tooltip';
@@ -25,6 +26,8 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
   const { toughnessBonus, toughnessTotal, toughnessBreakdown, initiativeTotal, initiativeBreakdown, dodgeTotal, parryTotal, fortitudeTotal, willTotal } =
     useDerivedDefenses();
 
+  const toughnessCheck = { kind: 'resistance' as const, key: 'toughness' };
+  const toughnessManual = circumstanceBonus(character, { kind: 'defense', key: 'toughness' });
   const [detail, setDetail] = useState<null | 'toughness' | 'initiative'>(null);
 
   const agility = getEffectiveAbilityRank(abilities, absentAbilities, 'agl');
@@ -64,8 +67,9 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
           <span className="defense-input defense-derived">{initiativeTotal - agility}</span>
           </div>
           <span className="sheet-check-result">
-            <span className="defense-total">{initiativeTotal >= 0 ? `+${initiativeTotal}` : `${initiativeTotal}`}</span>
-            <span className="sheet-roll-slot"><RollButton bonus={initiativeTotal} label={t('defenses.initiative')} section={t('defenses.title')} breakdown={initiativeBreakdown} /></span>
+            <span className="defense-total"><PlayValue signed base={initiativeTotal} check={{ kind: 'initiative' }}>{initiativeTotal >= 0 ? `+${initiativeTotal}` : `${initiativeTotal}`}</PlayValue></span>
+            <span className="sheet-roll-slot"><RollButton check={{ kind: 'initiative' }} bonus={initiativeTotal} label={t('defenses.initiative')} section={t('defenses.title')} breakdown={initiativeBreakdown} /></span>
+            {costs.item('')}
           </span>
         </div>
 
@@ -73,6 +77,7 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
 
         {/* Purchased defense rows */}
         {purchasedRows.map((r) => {
+          const play = { kind: 'resistance' as const, key: r.key };
           const activeAdjustment = circumstanceBonus(character, { kind: 'defense', key: r.key }, 'active-defense');
           const checkAdjustment = circumstanceBonus(character, { kind: 'defense', key: r.key });
           return (
@@ -93,8 +98,8 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
             />
             </div>
             <span className="sheet-check-result">
-              <span className="defense-total">{r.total === null ? '—' : r.total + activeAdjustment}</span>
-              {r.total !== null && <span className="sheet-roll-slot"><RollButton bonus={r.total + checkAdjustment} label={t(`defenses.${r.key}`)} section={t('defenses.title')} breakdown={[`${r.baseLabel} ${r.base}`, `${t('common.ranks')} ${effective.defenses[r.key]}`, ...(checkAdjustment ? [`${t('traits.circumstance')} ${checkAdjustment}`] : [])]} /></span>}
+              <span className="defense-total">{r.total === null ? '—' : <PlayValue base={r.total} check={play} active={activeAdjustment} manual={checkAdjustment}>{r.total + activeAdjustment}</PlayValue>}</span>
+              <span className="sheet-roll-slot">{r.total !== null && <RollButton bonus={r.total} manual={checkAdjustment} check={play} label={t(`defenses.${r.key}`)} section={t('defenses.title')} breakdown={[`${r.baseLabel} ${r.base}`, `${t('common.ranks')} ${effective.defenses[r.key]}`, ...(checkAdjustment ? [`${t('traits.circumstance')} ${checkAdjustment}`] : [])]} />}</span>
               {costs.item(defenses[r.key])}
             </span>
           </div>
@@ -119,8 +124,9 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
           <span className="defense-input defense-derived">{toughnessBonus}</span>
           </div>
           <span className="sheet-check-result">
-            <span className="defense-total">{toughnessTotal}</span>
-            <span className="sheet-roll-slot"><RollButton bonus={toughnessTotal + circumstanceBonus(character, { kind: 'defense', key: 'toughness' })} label={t('defenses.toughness')} section={t('defenses.title')} breakdown={[`STA ${stamina}`, ...toughnessBreakdown]} /></span>
+            <span className="defense-total"><PlayValue base={toughnessTotal} check={toughnessCheck} manual={toughnessManual}>{toughnessTotal}</PlayValue></span>
+            <span className="sheet-roll-slot"><RollButton bonus={toughnessTotal} check={toughnessCheck} manual={toughnessManual} label={t('defenses.toughness')} section={t('defenses.title')} breakdown={[`STA ${stamina}`, ...toughnessBreakdown]} /></span>
+            {costs.item('')}
           </span>
         </div>
 
@@ -136,16 +142,24 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
 
         .defense-row {
           position: relative;
-          display: grid; grid-template-columns: minmax(120px,1fr) auto auto; align-items: center; gap: var(--s-sm);
+          display: grid; grid-template-columns: minmax(120px,1fr) auto auto; align-items: center; gap: var(--s-md);
           background: var(--c-surface-elevated); border: 1px solid var(--c-border);
           border-radius: var(--r-sm); padding: var(--s-sm) var(--s-md);
         }
-        .defense-label,.defense-calculation { display: flex; align-items: center; gap: var(--s-xs); }
+        .defense-label { display: flex; align-items: center; gap: var(--s-xs); min-width: 0; }
+        .defense-calculation {
+          display: grid;
+          grid-template-columns: 60px 14px 116px;
+          align-items: center;
+          gap: var(--s-sm);
+          min-width: 0;
+        }
+        .defense-row > .sheet-check-result { gap: var(--s-md); }
+        .defense-row > .sheet-check-result > .cost-slot[aria-hidden='true'] { margin-left: calc(var(--s-md) * -1); }
         .defense-heading { display: flex; align-items: center; gap: var(--s-sm); min-width: 0; }
-        .defense-label { min-width: 0; }
         .defense-detail-btn { flex-shrink: 0; }
-        .defense-calculation { flex-wrap: wrap; min-width: 0; }
-        .defense-calculation>.number-input-wrapper { flex-shrink: 0; }
+        .defense-calculation > .number-input-wrapper { flex-shrink: 0; width: 100%; min-width: 0; }
+        .defense-calculation > .number-input-wrapper .defense-input { flex: 1; min-width: 0; width: 0; }
         .defense-row--readonly { cursor: default; }
         .defense-row--toughness:hover { border-color: var(--c-border-active); opacity: 1; }
         .defense-row--initiative {
@@ -163,8 +177,12 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
         }
 
         .defense-name { font-weight: 600; font-size: 0.85rem; min-width: 0; overflow-wrap: anywhere; }
-        .defense-base { font-size: 0.78rem; color: var(--c-text-secondary); min-width: 60px; }
-        .defense-plus { color: var(--c-text-muted); }
+        .defense-base {
+          font-size: 0.78rem; color: var(--c-text-secondary);
+          width: 100%; min-width: 0; text-align: right;
+          white-space: nowrap; font-variant-numeric: tabular-nums;
+        }
+        .defense-plus { color: var(--c-text-muted); text-align: center; }
 
         .defense-input {
           width: 50px; text-align: center;
@@ -181,12 +199,18 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
           font-style: italic;
           font-size: 0.85rem;
           pointer-events: none;
+          width: 100%;
+          text-align: center;
+          font-variant-numeric: tabular-nums;
         }
 
         .defense-total {
+          display: inline-flex;
+          justify-content: flex-end;
           font-weight: 700; font-size: 0.95rem;
-          color: var(--c-primary); min-width: 40px;
+          color: var(--c-primary); min-width: 78px;
           text-align: right;
+          font-variant-numeric: tabular-nums;
         }
 
         /* Mobile responsive layout */
@@ -196,12 +220,20 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
             grid-template-columns: minmax(0,1fr) auto;
             gap: var(--s-xs);
           }
+          .defense-calculation { display: flex; flex-wrap: nowrap; gap: var(--s-xs); }
+          .defense-row > .sheet-check-result { gap: var(--s-sm); }
+          .defense-row > .sheet-check-result > .cost-slot[aria-hidden='true'] { margin-left: calc(var(--s-sm) * -1); }
+          .defense-total { min-width: 40px; }
           .defense-heading { grid-column: 1 / -1; justify-content: space-between; }
           .defense-name {
             min-width: 80px;
           }
           .defense-base {
-            min-width: 50px;
+            width: auto;
+            min-width: 48px;
+          }
+          .defense-derived {
+            width: 110px;
           }
           .defense-input {
             width: 60px;

@@ -141,6 +141,12 @@ async function check(theme) {
     };
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: width === 1440 ? 970 : 844 });
+      const stacked = await page.evaluate(() => {
+        const defenses = document.querySelector('section:has([data-audit="defense-dodge"])')?.getBoundingClientRect();
+        const skills = document.querySelector('section:has([data-audit^="skill-"])')?.getBoundingClientRect();
+        return Boolean(defenses && skills && defenses.bottom <= skills.top + 1);
+      });
+      assert.equal(stacked, true, theme + ' ' + width + ' defenses and skills must stay stacked');
       await shot(width + '-summary');
       await trigger.click();
       await shot(width + '-picker');
@@ -177,6 +183,21 @@ async function check(theme) {
     if (theme === 'light-glass') {
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 844 });
+        await section.locator('.scope-choice button').first().click();
+        const editor = page.locator('.scope-editor');
+        await editor.getByText('Uma perícia', { exact: true }).click();
+        await editor.locator('select').selectOption({ label: 'Percepção' });
+        const apply = editor.locator('.btn--primary');
+        await apply.click({ timeout: 4000 });
+        await editor.waitFor({ state: 'hidden' });
+        const perception = page.locator('[data-audit^="skill-perception"] .play-value');
+        assert.match(await perception.textContent(), /11.*9/);
+        assert.equal(await page.locator('[data-audit^="skill-treatment"] .play-value').count(), 0);
+        assert.match(await page.locator('[data-audit="defense-dodge"] .play-value').textContent(), /10.*5/);
+        await section.locator('.condition-auto').click();
+        assert.equal(await perception.count(), 0);
+        await section.locator('.condition-auto').click();
+        assert.equal(await perception.count(), 1);
         await checkDisclosure(page, section);
         const notes = page.locator('.notes-panel');
         await checkDisclosure(page, notes);

@@ -1,3 +1,4 @@
+import { PlayValue } from './PlayValue';
 import { useSectionCost } from './SectionCost';
 import { memo, useId } from 'react';
 import { useTraitValues } from '../../shared/hooks/useTraitValues';
@@ -91,9 +92,9 @@ function AbilitiesPanelComponent({ cost }: { cost: number }) {
                   <div className="ability-check-actions">
                     <div role="group" className="ability-check-expression" title={breakdown.join(' · ')} aria-label={`${breakdown.join(' · ')} = ${signed(checkBonus)}`}>
                       {adjustments.length > 0 && <span className="ability-check-adjustments" aria-hidden="true">{adjustments.map(signed).join(' ')} =</span>}
-                      <strong className="ability-check-value" aria-hidden="true">{signed(checkBonus)}</strong>
+                      <strong className="ability-check-value"><PlayValue signed check={{ kind: 'ability', key }} base={checkBonus}>{signed(checkBonus)}</PlayValue></strong>
                     </div>
-                    <RollButton bonus={checkBonus} label={t(`abilities.${key}`)} section={t('abilities.title')} breakdown={breakdown} />
+                    <RollButton check={{ kind: 'ability', key }} bonus={checkBonus} label={t(`abilities.${key}`)} section={t('abilities.title')} breakdown={breakdown} />
                   </div>
                 </div>}
                 {costs.item(isAbsent ? -10 : abilities[key]*2)}

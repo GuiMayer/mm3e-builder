@@ -1,3 +1,5 @@
+import { skillKey } from '../../shared/lib/playConditions';
+import { PlayValue } from './PlayValue';
 import { useSectionCost } from './SectionCost';
 import { getSkillTrainingWarning } from '../../shared/lib/skillEligibility';
 import { formatDiagnostic } from '../../shared/lib/formatDiagnostic';
@@ -154,6 +156,7 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
           const def = skillDefs.find((d) => d.id === skill.skillId);
           if (!def) return null;
           const check = calculateSkillCheck(effective, skill, def);
+          const play = { kind: 'skill' as const, key: skillKey(skill) };
           const natural = character.skills.find(entry => entry.skillId === skill.skillId && entry.subtype === skill.subtype);
           const bonusKey = `${characterId}:${traitTargetKey({ kind: 'skill', skillId: skill.skillId, subtype: skill.subtype })}`;
           const trainingIssue = getSkillTrainingWarning({ ...skill, ranks: check.ranks }, def, effective.advantages, trainingWarnings);
@@ -201,8 +204,8 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
               </div>
               <div className="skill-row-actions sheet-item-actions">
               <span className="sheet-check-result">
-                <span className="skill-total">= {check.unavailable ? '—' : check.total}</span>
-                <span className="sheet-roll-slot">{!check.unavailable && <RollButton warning={warning} bonus={check.total} label={displayName} section={t('skills.title')} breakdown={[`${t(`abilities.${def.baseAbility}`)} ${check.ability}`, `${t('common.ranks')} ${check.ranks}`, ...(check.advantage ? [`${t('advantages.title')} ${check.advantage}`] : []), ...(check.other ? [`${t('skills.otherBonus')} ${check.other}`] : []), ...(check.circumstance ? [`${t('traits.circumstance')} ${check.circumstance}`] : [])]} />}</span>
+                <span className="skill-total">{check.unavailable ? '= —' : <PlayValue base={check.total} check={play}>= {check.total}</PlayValue>}</span>
+                <span className="sheet-roll-slot">{!check.unavailable && <RollButton check={play} warning={warning} bonus={check.total} label={displayName} section={t('skills.title')} breakdown={[`${t(`abilities.${def.baseAbility}`)} ${check.ability}`, `${t('common.ranks')} ${check.ranks}`, ...(check.advantage ? [`${t('advantages.title')} ${check.advantage}`] : []), ...(check.other ? [`${t('skills.otherBonus')} ${check.other}`] : []), ...(check.circumstance ? [`${t('traits.circumstance')} ${check.circumstance}`] : [])]} />}</span>
               </span>
               <TraitModifiersControl key={bonusKey} target={{ kind: 'skill', skillId: skill.skillId, subtype: skill.subtype }} onAddLegacy={() => setAddedBonuses(keys => new Set([...keys, bonusKey]))} />
               <button className="skill-remove" disabled={!natural} onClick={() => removeSkill(i)} title={t('common.remove')}>
@@ -386,14 +389,15 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
         .skill-empty { color: var(--c-text-muted); font-size: 0.85rem; font-style: italic; }
         .skills-list { display: flex; flex-direction: column; gap: var(--s-xs); }
         .skill-row {
-          display: grid; grid-template-columns: minmax(120px, 1fr) auto auto; align-items: center; gap: var(--s-sm);
+          display: grid; grid-template-columns: minmax(120px, 1fr) auto auto; align-items: center; gap: var(--s-md);
           background: var(--c-surface-elevated); border: 1px solid var(--c-border);
           border-radius: var(--r-sm); padding: var(--s-xs) var(--s-md);
           transition: border-color var(--t-fast);
         }
         .skill-training-warning { grid-column: 1 / -1; color: var(--c-warning); font-size: .75rem; line-height: 1.35; }
         .skill-row:hover { border-color: var(--c-border-active); }
-        .skill-check-inputs,.skill-ranks-group,.skill-other-group { display: flex; align-items: center; gap: var(--s-xs); }
+        .skill-check-inputs,.skill-ranks-group,.skill-other-group { display: flex; align-items: center; gap: var(--s-sm); }
+        .skill-row-actions,.skill-row-actions > .sheet-check-result { gap: var(--s-md); }
         .skill-check-inputs { flex-wrap: wrap; }
         .skill-ranks-group { flex-wrap: wrap; min-width: 0; max-width: 100%; }
 
@@ -432,7 +436,7 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
         }
         .skill-input--other:focus { border-color: var(--c-border); background: var(--c-bg); color: var(--c-text); }
         .skill-other-label { color: var(--c-text-muted); font-size: 0.8rem; opacity: 0.5; }
-        .skill-total { font-weight: 700; font-size: 0.9rem; color: var(--c-primary); min-width: 35px; text-align: right; }
+        .skill-total { font-weight: 700; font-size: 0.9rem; color: var(--c-primary); min-width: 54px; text-align: right; }
         .skill-remove {
           background: transparent; border: none; color: var(--c-text-muted);
           cursor: pointer; opacity: 0; transition: opacity var(--t-fast), color var(--t-fast);
@@ -600,7 +604,8 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
           .skill-row-actions>.trait-control { grid-column: 2; grid-row: 1; justify-self: end; }
           .skill-row-actions>.skill-remove { grid-column: 3; grid-row: 1; justify-self: end; margin-left: 0; }
           .skill-check-inputs { grid-column: 1 / 3; grid-row: 2; min-width: 0; }
-          .skill-row-actions>.sheet-check-result { grid-column: 3; grid-row: 2; justify-self: end; }
+          .skill-row-actions>.sheet-check-result { grid-column: 3; grid-row: 2; justify-self: end; gap: var(--s-sm); }
+          .skill-total { min-width: 35px; }
           .skill-ranks-group { flex-wrap: nowrap; }
           .skill-ranks-group,.skill-other-group { gap: 4px; }
           .skill-base { min-width: 0; padding-inline: 5px; white-space: nowrap; flex-shrink: 0; }

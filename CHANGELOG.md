@@ -10,6 +10,18 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.36.0] - 2026-12-31
+
+### Added
+
+- Apply conditions to live checks and defenses per character. Choose which checks Impaired and Disabled affect, select affected abilities for Debilitated (applying canonical derived effects and confirming close attacks when Fighting is debilitated, following Auto apply), inspect changes on the sheet and confirm actions while Stunned.
+- Track manual effects in session notes. Existing sessions with active conditions keep automatic adjustments off until enabled. Character files, PP totals, PL checks and PDF exports remain independent of session conditions.
+
+### Changed
+
+- Standardized right-hand column alignment and spacing in Defenses and Skills rows on desktop while keeping the stacked full-width layout.
+- Complication titles can shrink on narrow phones to keep the remove control visible.
+
 ## [1.35.21] - 2026-12-31
 
 ### Fixed

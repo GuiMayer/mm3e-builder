@@ -201,7 +201,7 @@ function ComplicationsPanelComponent() {
         .comp-card:hover { border-color: var(--c-border-active); }
         .comp-header { display: flex; align-items: center; gap: var(--s-sm); margin-bottom: var(--s-sm); }
         .comp-title-input {
-          flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--c-border);
+          min-width: 0; flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--c-border);
           color: var(--c-text); font-family: var(--f-heading); font-size: 0.95rem; font-weight: 600;
           padding: var(--s-xs) 0;
         }

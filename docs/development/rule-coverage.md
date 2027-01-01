@@ -1,10 +1,10 @@
 # Rule coverage
 
-The baseline covers waves 7–9 on `v1.35.15` (`253fe0f`). The v1.35.18 update adds selected wave 10 combinations and regression checks for the fixes in 1.35.16–18. Waves 11–13 were audited on the unchanged v1.35.18 build (1e91223). After v1.35.19–21 the matrix contains 199 scenarios. Of these, 187 are verified, four are product gaps and eight need review. The 17 recorded mismatches and the Extended Hearing gap were retested.
+The baseline covers waves 7–9 on `v1.35.15` (`253fe0f`). The v1.35.18 update adds selected wave 10 combinations and regression checks for the fixes in 1.35.16–18. Waves 11–13 were audited on the unchanged v1.35.18 build (1e91223). After v1.36.0 the matrix contains 199 scenarios. Of these, 191 are verified and eight need review. The 17 recorded mismatches and the Extended Hearing gap were retested.
 
 The main regression files are [rulesWaves7to10.test.ts](../../src/__tests__/rulesWaves7to10.test.ts) and [combatSpecialization.test.ts](../../src/__tests__/combatSpecialization.test.ts). Run `npm test -- --run` for the complete suite.
 
-Open scenarios include the Deflect PL trade-off, Elongation grab rolls and contextual Eidetic Memory checks. Wave 12 confirmed W8.5 again. STA 4 and Defensive Roll 3 still yield +7 while Vulnerable or Defenseless instead of a live +4. Purchased defense totals still apply to PL checks.
+Open scenarios include the Deflect PL trade-off, Elongation grab rolls and contextual Eidetic Memory checks. With automatic conditions enabled, W8.5 gives +4 during play for STA 4 and Defensive Roll 3 under Vulnerable or Defenseless. Purchased defense totals still apply to PL checks.
 
 [Rule matrix](rule-coverage.csv) · [Individual modifier probes](modifier-probes.csv) · [Power Profiles probes](power-profile-probes.csv)
 
@@ -41,8 +41,10 @@ The comparison uses the unmodified component total divided by rank as the starti
 ## Audit notes for waves 11–13
 
 - **v1.35.19** — [Resource checks](../../src/__tests__/resourceRules11.test.ts) cover both directions of the HQ cap, recipient coverage, active Equipment grants, disabled devices and alternate vehicles. EP purchases cannot increase their own budget. Inactive attacks remain visible for PL and purchase accounting.
-- **v1.35.20** — [Session checks](../../src/__tests__/conditionSessions.test.ts) and [condition cards](../../src/__tests__/conditionsPanel.test.ts) cover legacy session ownership, rehydration, supersession and maneuver text. The previous tracker leaked conditions across characters in Firefox at 1366 and 390 px. After the change, switching from Apollo to Boreal and back preserved separate states on both production layouts. The first loaded sheet inherits any existing unscoped session once. W12.3–5 are still manual play aids.
+- **v1.35.20** — [Session checks](../../src/__tests__/conditionSessions.test.ts) and [condition cards](../../src/__tests__/conditionsPanel.test.ts) cover legacy session ownership, rehydration, supersession and maneuver text. The previous tracker leaked conditions across characters in Firefox at 1366 and 390 px. After the change, switching from Apollo to Boreal and back preserved separate states on both production layouts. The first loaded sheet inherits any existing unscoped session once.
 - **v1.35.21** — [Recipe checks](../../src/__tests__/powerProfiles13.test.ts) cover printed saves, variant text, repeatable Extended Hearing and round-tripping existing powers. New copies use corrected recipes. Existing character powers and notes remain unchanged.
+
+- **v1.36.0** — [Live condition checks](../../src/__tests__/playConditions.test.ts) and [Firefox checks](../../scripts/check-conditions.mjs) cover W8.5 and W12.3–5. Conditions apply only to the live sheet. Automatic application defaults to off when upgrading sessions with active conditions. Players still track changing traits, recovery and turns manually.
 
 The Power Profiles probe covers 982 recipes in 39 profiles, excluding Handbook recipes. For each recipe the engine instantiated inputs 1, 2, 3, 5, 7, 10, 12, 15 and 20, including fixed purchases. All 8,838 instances passed schema and price checks without unresolved pricing diagnostics. Expected totals used catalog samples where available, otherwise fixed cost plus rounded-up variable cost, including 40 documented pricing exceptions. Three recipes require manual character changes. These checks measure internal consistency only.
 
