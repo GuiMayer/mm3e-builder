@@ -62,4 +62,72 @@ describe('legacy PDF export', () => {
     expect(notes).toContain('Item 11 — 2 EP');
     expect(notes).toContain('Weapon 11');
   });
+
+  it('uses base effects, retains skill bonuses, and omits live penalties and Variable grants', async () => {
+    const config = { id: 'guard', name: 'Temporary guard', components: [
+      { id: 'shield', effectId: 'protection', ranks: 5, modifiers: [] },
+    ], alternateEffects: [], notes: '' };
+    const character = createDefaultCharacter({
+      notes: 'Keep old notes',
+      skills: [{ skillId: 'technology', ranks: 3, otherBonus: 2, subtype: null }],
+      traitModifiers: [{ id: 'imp', target: { kind: 'skill', skillId: 'technology' }, scope: 'check',
+        value: -5, active: true, source: 'Only now' }],
+      powers: [
+        { id: 'array', name: 'Suit', activation: 'move', baseDynamic: true, notes: '',
+          components: [{ id: 'strong', effectId: 'enhanced-trait', ranks: 5, modifiers: [], enhancedTarget: { kind: 'ability', key: 'str' } }],
+          alternateEffects: [{ id: 'alt', name: 'Barrier', dynamic: true, notes: '', components: config.components }] },
+        { id: 'v', name: 'Systems', components: [
+          { id: 'arms', effectId: 'variable', ranks: 2, modifiers: [], fieldValues: { variable_name: 'Arms' } },
+        ], alternateEffects: [], notes: '' },
+      ],
+      powerUsage: {
+        'power:array': { branchId: 'alt', allocations: { shield: 3, strong: 1 } },
+        'power:v': { variable: { arms: { activeId: 'guard', configurations: [config], appliedConfiguration: config } } },
+      },
+    });
+    character.abilities.str = 2;
+    character.abilities.sta = 4;
+    const before = structuredClone(character);
+    const form = await exportLegacyPdf(character);
+    expect(form.getTextField('Strength').getText()).toBe('+7');
+    expect(form.getTextField('Toughness').getText()).toBe('4');
+    expect(form.getTextField('TeTotal').getText()).toBe('5');
+    expect(form.getTextField('Powers and Devices 1').getText()).toContain('Barrier');
+    const notes = form.getTextField('Notes and Conditions').getText();
+    expect(notes).toContain('Keep old notes');
+    expect(notes).toContain('Arms · 10 PP');
+    expect(notes).not.toContain('Temporary guard');
+    expect(character).toEqual(before);
+  });
+
+  it('prints the first valid alternate equipment even when another is selected', async () => {
+    const resources: IResource[] = [3, 7].map((ranks, index) => ({
+      id: 'gear' + index, name: 'Gear ' + index, type: 'gear', createdAt: '', updatedAt: '', notes: '',
+      power: { id: 'p' + index, name: 'Armor', components: [
+        { id: 'c' + index, effectId: 'protection', ranks, modifiers: [] },
+      ], alternateEffects: [], notes: '' },
+    }));
+    const character = createDefaultCharacter({ resourceLinks: resources.map(({ id }, i) => ({
+      id, resourceId: id, isFree: false, alternateSetId: 'armor', alternateActive: i === 1,
+    })) });
+    const form = await exportLegacyPdf(character, resources);
+    expect(form.getTextField('Toughness').getText()).toBe('3');
+    expect(character.resourceLinks?.[1].alternateActive).toBe(true);
+  });
+
+  it('checks attack overflow against default purchases, never against allocated Variable powers', async () => {
+    const grant = { id: 'extra', name: 'Temporary weapon', components: [
+      { id: 'extra1', effectId: 'damage', ranks: 1, modifiers: [] },
+    ], alternateEffects: [], notes: '' };
+    const character = createDefaultCharacter({
+      powers: [1,2,3].map(i => ({ ...grant, id: 'weapon' + i, name: 'Weapon ' + i })),
+      powerUsage: { 'power:v': { variable: { reserve: { activeId: grant.id, configurations: [grant] } } } },
+    });
+    character.powers.push({ id: 'v', name: 'Kit', alternateEffects: [], notes: '',
+      components: [{ id: 'reserve', effectId: 'variable', ranks: 1, modifiers: [] }] });
+    expect(getLegacyPDFOverflow(character)).toEqual([]);
+    const form = await exportLegacyPdf(character);
+    expect(form.getTextField('Attack 4').getText()).toBe('Weapon 3');
+    expect(form.getTextField('Notes and Conditions').getText()).not.toContain('Overflow Attacks');
+  });
 });

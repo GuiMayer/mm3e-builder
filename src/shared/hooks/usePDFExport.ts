@@ -10,6 +10,7 @@ import { downloadBlob, sanitizeFileName } from '../../services/downloadHelper';
 import { useToast } from './useToast';
 import type { PDFCustomizationOptions } from '../../services/pdf/types';
 import { loadPDFCustomizationOptions, savePDFCustomizationOptions } from './usePDFCustomizationStorage';
+import { createNeutralPDFSnapshot } from '../../services/pdfSnapshot';
 import { useResourcesStore } from '../../store/resourcesStore';
 
 /**
@@ -29,6 +30,7 @@ export function usePDFExport() {
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const previewBlobRef = useRef<Blob | null>(null);
+  const snapshotRef = useRef<ReturnType<typeof createNeutralPDFSnapshot> | null>(null);
   const generationRef = useRef(0);
   useEffect(() => () => { generationRef.current++; if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current); }, []);
   const [pdfCharacterName, setPdfCharacterName] = useState<string>('');
@@ -41,11 +43,14 @@ export function usePDFExport() {
    */
   async function exportPDF() {
     if (!exists || !characterId || useTabSessionStore.getState().hiddenTabIds.includes(characterId)) return;
+    const snapshot = createNeutralPDFSnapshot(character, resources);
+    snapshotRef.current = snapshot;
     const useLegacy = useAppStore.getState().useLegacyPdfExporter;
     // Legacy mode: check overflow and export directly
     if (useLegacy) {
       const { getLegacyPDFOverflow } = await import('../../services/pdf-legacy');
-      const overflowReport = getLegacyPDFOverflow(character, resources);
+      const overflowReport = getLegacyPDFOverflow(snapshot.character, snapshot.resources);
+      if (snapshotRef.current !== snapshot) return;
       
       if (overflowReport.length > 0) {
         setPdfOverflow(overflowReport);
@@ -60,7 +65,7 @@ export function usePDFExport() {
     setIsPreviewOpen(true);
     setIsGeneratingPreview(true);
     setPdfPreviewHtml(null);
-    setPdfCharacterName(character.header.name || 'character');
+    setPdfCharacterName(snapshot.character.header.name || 'character');
     
     // Show toast notification
     const toastId = showToast(t('pdf.toast.generating'), 'loading');
@@ -74,9 +79,12 @@ export function usePDFExport() {
    * Generate HTML for preview with specific customization options
    */
   async function generatePreviewHtml(options?: PDFCustomizationOptions) {
+    if (!snapshotRef.current) return;
+    const { character, resources } = snapshotRef.current;
     const customOptions = options || customizationOptions;
     const generation = ++generationRef.current;
     setPdfPreviewUrl(null);
+    setPdfPreviewHtml(null);
     previewBlobRef.current = null;
     
     try {
@@ -136,6 +144,7 @@ export function usePDFExport() {
       }
       
       // Close modal on error
+      snapshotRef.current = null;
       setIsPreviewOpen(false);
       setPdfPreviewHtml(null);
     } finally {
@@ -147,6 +156,9 @@ export function usePDFExport() {
    * Execute legacy PDF export (called after overflow confirmation or when no overflow)
    */
   async function executeLegacyPDFExport() {
+    if (!snapshotRef.current) return;
+    const { character, resources } = snapshotRef.current;
+    clearOverflow();
     const toastId = showToast(t('pdf.generating'), 'loading');
     
     try {
@@ -171,6 +183,7 @@ export function usePDFExport() {
    * Clear overflow modal
    */
   function clearOverflow() {
+    snapshotRef.current = null;
     setPdfOverflow([]);
   }
 
@@ -225,6 +238,7 @@ export function usePDFExport() {
    * Close preview dialog
    */
   function closePreview() {
+    snapshotRef.current = null;
     generationRef.current++;
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
     previewUrlRef.current = null;

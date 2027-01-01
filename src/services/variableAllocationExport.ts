@@ -1,5 +1,5 @@
 import type { ICharacter, IPowerEffect, IResource } from '../entities/types';
-import { getActiveVariableAllocations } from '../shared/lib/powerUsage';
+import { containsVariable, getPowerSources, getActiveVariableAllocations, resolveVariableReserves } from '../shared/lib/powerUsage';
 import { englishPDFLabels, type PDFLabels } from './pdf/pdfMessages';
 
 export function describeActiveVariableAllocations(
@@ -20,4 +20,18 @@ export function describeActiveVariableAllocations(
       effects,
     };
   });
+}
+
+/** Purchased reserves are independent of saved configurations and current allocations. */
+export function describePDFReserves(character: ICharacter, resources: IResource[], labels: PDFLabels = englishPDFLabels) {
+  return getPowerSources(character, resources).filter(source => containsVariable(source.power)).flatMap(source =>
+    resolveVariableReserves(source).map(({ component, budget }) => {
+      const name = component.fieldValues?.variable_name;
+      const scope = component.fieldValues?.variable_scope;
+      const branch = source.power.alternateEffects.find(a => a.components.some(c => c.id === component.id));
+      return [source.name, branch?.name,
+        typeof name === 'string' && name.trim() ? name.trim() : labels('Variable'),
+        `${budget} PP`, typeof scope === 'string' ? scope.trim() : ''].filter(Boolean).join(' · ');
+    })
+  );
 }

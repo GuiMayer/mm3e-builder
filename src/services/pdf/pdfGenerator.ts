@@ -30,7 +30,8 @@ import { DEFAULT_CUSTOMIZATION } from './types';
 import { hasSkillContribution } from '../../shared/lib/skillVisibility';
 import { effectiveTraitCharacter } from '../../shared/lib/traitValues';
 import { renderTraitModifiersSection } from './components/TraitModifiersSection';
-import { describeActiveVariableAllocations } from '../variableAllocationExport';
+import { neutralPDFCharacter } from '../pdfSnapshot';
+import { describePDFReserves } from '../variableAllocationExport';
 
 export interface PDFGeneratorOptions {
   character: ICharacter;
@@ -57,7 +58,7 @@ export interface PDFGenerationResult {
 export async function generateCharacterPDF(options: PDFGeneratorOptions): Promise<PDFGenerationResult> {
   try {
     const {
-      character,
+      character: original,
       powerDefs,
       modifierDefs,
       skillDefs,
@@ -67,6 +68,7 @@ export async function generateCharacterPDF(options: PDFGeneratorOptions): Promis
       resources = [],
       language = 'en',
     } = options;
+    const character = neutralPDFCharacter(original);
 
     const {
       abilitiesCost,
@@ -175,10 +177,10 @@ export async function generateCharacterPDF(options: PDFGeneratorOptions): Promis
       modifierDefs: displayModifierDefs,
       powersCost,
     }));
-    const allocations = describeActiveVariableAllocations(character, resources, displayPowerDefs, labels);
-    if (allocations.length) sections.push(`<div class="pdf-section">
-      <div class="pdf-section-title">${labels('Variable allocations')}</div>
-      ${allocations.map(item => `<p class="pdf-flow-line"><strong>${escapeHtml(item.source)} · ${escapeHtml(item.configuration)}</strong> · ${item.allocation} · ${escapeHtml(item.effects)}</p>`).join('')}
+    const reserves = describePDFReserves(character, resources, labels);
+    if (reserves.length) sections.push(`<div class="pdf-section">
+      <div class="pdf-section-title">${labels('Variable reserves')}</div>
+      ${reserves.map(line => `<p class="pdf-flow-line">${escapeHtml(line)}</p>`).join('')}
     </div>`);
 
     // Equipment (optional based on customization)

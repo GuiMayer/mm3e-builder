@@ -65,20 +65,15 @@ function fillFreeTextSummaries(
     .join(', ');
   setField(form, 'Advantages', advSummary);
 
-  // Powers — one power per line: "Energy Blast (Damage 10) 10pp"
-  const powersSummary = character.powers
-    .map((p) => {
-      const effects = p.components.map((c) => `${c.effectId} ${c.ranks}`).join(' + ');
-      return `${p.name}: ${effects}`;
-    })
-    .join('\n');
-  setField(form, 'Powers', powersSummary);
-
-  // Powers and Devices 1-18 — individual power lines
-  const powerLines = character.powers.map((p) => {
-    const effects = p.components.map((c) => `${c.effectId} ${c.ranks}`).join(' + ');
-    return `${p.name}: ${effects}`;
+  // Each slot describes one purchase. Alternatives are listed, never stacked.
+  const powerLines = character.powers.map(power => {
+    const describe = (branch: Pick<typeof power, 'components'>) =>
+      branch.components.map(component => component.effectId + ' ' + component.ranks).join(' + ');
+    const alternatives = (power.alternateEffects ?? []).map(branch =>
+      `AE ${branch.name}: ${describe(branch)}`);
+    return [`${power.name}: ${describe(power)}`, ...alternatives].join(' / ');
   });
+  setField(form, 'Powers', powerLines.join('\n'));
   const { kept: keptPowers } = sliceWithOverflow(powerLines, PDF_LIMITS.powers);
   for (let i = 0; i < PDF_LIMITS.powers; i++) {
     setField(form, `Powers and Devices ${i + 1}`, keptPowers[i] ?? '');

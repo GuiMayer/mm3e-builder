@@ -6,7 +6,7 @@ import { useDialogFocus } from '../../shared/hooks/useDialogFocus';
 
 import { useRef, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Settings, FileText, FolderOpen } from 'lucide-react';
+import { Settings, FileText, FolderOpen, Info } from 'lucide-react';
 import { PDFDocumentPreview } from './PDFDocumentPreview';
 import { PDFCustomizationPanel } from './PDFCustomizationPanel';
 import type { PDFCustomizationOptions } from '../../services/pdf/types';
@@ -112,9 +112,13 @@ function OpenPDFPreviewDialog({
             <h2 id="pdf-preview-title" className="pdf-preview-title">
               {t('pdf.preview.title')}
             </h2>
-            <p className="pdf-preview-subtitle" title={characterName}>
-              {characterName}
-            </p>
+            <div className="pdf-preview-meta">
+              <p className="pdf-preview-subtitle" title={characterName}>{characterName}</p>
+              <button type="button" className="pdf-neutral-info" aria-haspopup="dialog"
+                onClick={() => void dialog.alert({ title: t('pdf.neutral'), message: t('pdf.neutralInfo') })}>
+                {t('pdf.neutral')} <Info size={14} aria-hidden />
+              </button>
+            </div>
           </div>
           <div className="pdf-preview-header-actions">
             {/* Mobile Customize Button */}
@@ -360,6 +364,14 @@ function OpenPDFPreviewDialog({
           white-space: nowrap;
         }
 
+        .pdf-preview-meta { display:flex; align-items:center; gap:8px; min-width:0; }
+        .pdf-neutral-info {
+          display:inline-flex; align-items:center; gap:5px; flex:none; cursor:pointer;
+          padding:4px 8px; min-height:28px; border-radius:var(--r-full); border:1px solid var(--c-border);
+          background:var(--c-primary-muted); color:var(--c-primary); font:600 .75rem var(--f-body);
+        }
+        .pdf-neutral-info:hover { border-color:currentColor; }
+        @media(max-width:519px) { .pdf-preview-meta { flex-wrap:wrap; gap:4px; } }
         .pdf-preview-header-actions {
           display: flex;
           align-items: center;

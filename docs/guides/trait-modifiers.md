@@ -29,7 +29,13 @@ Sources remain visible when turned off, unallocated, in another option in the ar
 
 The choices pertain to the character and the origin of the power. Vehicles and bases do not transfer improvements to the character without explicit choice. Equipment follows the existing strongest source policy; your contributions do not all accumulate. Turning on, off and selecting alternates changes in-use values without recalculating the saved purchase price. Strength-based damage extras use the purchased Enhanced Strength ability for pricing, regardless of active state, to prevent PP changes when switching powers.
 
-character sheets, rolls, PL notices, PDF and Excel use shared projections. Point summaries use original purchases. Exports present the sources of modifiers separate from the natural values.
+The sheet, rolls, PL warnings and Excel use the current state. Point summaries use original purchases.
+
+## Neutral PDF exports
+
+Both PDF formats use the base power at purchased ranks, its default recipient and the first valid equipment link in each alternate set. Variable reserves show their capacity. Temporary allocations, conditions and manual trait modifiers are excluded. Saved skill bonuses (`otherBonus`), Hero Points and campaign awards are preserved.
+
+The preview and legacy overflow check capture the sheet when you start the export. Close and reopen the export to include later changes. Exporting leaves the live sheet and its active effects untouched.
 
 ## Persistence and compatibility
 

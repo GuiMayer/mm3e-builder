@@ -16,7 +16,7 @@ const power: ICharacterPower = {
 };
 
 describe('PDF content preservation', () => {
-  it('shows natural ability ranks and active enhancements below the total, without counting circumstances as ranks', async () => {
+  it('shows natural ability ranks and default enhancements below the total, without counting circumstances as ranks', async () => {
     const character = createDefaultCharacter({
       powers: [{ id: 'strength', name: 'Enhanced Strength', notes: '', alternateEffects: [], components: [
         { id: 'strength-effect', effectId: 'enhanced-trait', ranks: 5, modifiers: [], enhancedTarget: { kind: 'ability', key: 'str' } },
@@ -33,11 +33,12 @@ describe('PDF content preservation', () => {
           powerDefs: POWER_DEFS, modifierDefs: MODIFIER_DEFS, skillDefs: {}, advantageDefs: {}, language,
         });
         expect(result.success).toBe(true);
+        expect(result.html).not.toContain("Tools");
         const abilities = result.html.split('<div class="abilities-grid">')[1].split('<div class="defenses-grid">')[0];
         const strength = abilities.split('<div class="ability-box">')[1].split('<div class="ability-box absent">')[0];
-        expect(strength).toContain(`<div class="ability-value">${enabled ? 7 : 2}</div>`);
+        expect(strength).toContain(`<div class="ability-value">7</div>`);
         expect(strength).toContain('<span>Base: 2</span>');
-        expect(strength).toContain(`<span>${language === 'en' ? 'Bonus' : 'Bônus'}: ${enabled ? 5 : 0}</span>`);
+        expect(strength).toContain(`<span>${language === 'en' ? 'Bonus' : 'Bônus'}: 5</span>`);
         const absent = abilities.split('<div class="ability-box absent">')[1].split('<div class="ability-box">')[0];
         expect(absent).toContain('<div class="ability-value">—</div>');
         expect(absent).toContain('<span>Base: —</span>');

@@ -173,8 +173,11 @@ describe('Variable reserves', () => {
       skillDefs: Object.fromEntries(SKILL_DEFS.map(def => [def.id, def])),
       advantageDefs: Object.fromEntries(ADVANTAGE_DEFS.map(def => [def.id, def])),
     });
-    expect(pdf.html).toContain('Variable allocations');
-    expect(pdf.html).toContain('5/10 PP');
+    expect(pdf.html).toContain('Variable reserves');
+    expect(pdf.html).toContain('10 PP');
+    expect(pdf.html).not.toContain('Variable allocations');
+    expect(pdf.html).not.toContain('5/10 PP');
+    expect(pdf.html).not.toContain('Guard');
   });
 
   it('remaps the reserve component identity when duplicating a character-owned power', () => {

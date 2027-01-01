@@ -1359,6 +1359,8 @@
   "pdf.overflowDestination": "→ {{dest}}",
   "pdf.overflowConfirm": "Export PDF anyway",
   "pdf.overflowCancel": "Cancel",
+  "pdf.neutral": "Neutral state",
+  "pdf.neutralInfo": "The sheet uses default powers and equipment. Session conditions, circumstance modifiers and active Variable allocations are excluded. Saved configurations are unchanged.",
   "pdf.preview.title": "Character Sheet Preview",
   "pdf.preview.description": "Review how your character sheet will appear before downloading",
   "pdf.preview.generating": "Generating preview...",

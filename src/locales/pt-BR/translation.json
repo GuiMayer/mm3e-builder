@@ -1359,6 +1359,8 @@
   "pdf.overflowDestination": "→ {{dest}}",
   "pdf.overflowConfirm": "Exportar PDF mesmo assim",
   "pdf.overflowCancel": "Cancelar",
+  "pdf.neutral": "Estado neutro",
+  "pdf.neutralInfo": "A ficha usa a configuração padrão de poderes e equipamentos. Condições da sessão, modificadores circunstanciais e alocações ativas de Variável ficam de fora. As configurações salvas permanecem intactas.",
   "pdf.preview.title": "Preview da Ficha",
   "pdf.preview.description": "Revise como sua ficha aparecerá antes de baixar",
   "pdf.preview.generating": "Gerando preview...",

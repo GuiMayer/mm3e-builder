@@ -11,7 +11,8 @@ import { POWER_DEFS, MODIFIER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS } from '../../ent
 import { deriveCharacterDefenses } from '../../shared/lib/derivedDefenses';
 import { calculateCharacterPointSummary } from '../../shared/lib/pointSummary';
 import { effectiveTraitCharacter } from '../../shared/lib/traitValues';
-import { describeActiveVariableAllocations } from '../variableAllocationExport';
+import { neutralPDFCharacter } from '../pdfSnapshot';
+import { describePDFReserves } from '../variableAllocationExport';
 
 import { loadPDFTemplate } from './pdfTemplateLoader';
 import { sliceWithOverflow } from './helpers';
@@ -37,7 +38,8 @@ function getLegacyPDFOffense(character: ICharacter, resources: IResource[]): IOf
   return buildOffenseSummary(character, POWER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS, MODIFIER_DEFS, undefined, resources);
 }
 
-export function getLegacyPDFOverflow(character: ICharacter, resources: IResource[] = []) {
+export function getLegacyPDFOverflow(original: ICharacter, resources: IResource[] = []) {
+  const character = neutralPDFCharacter(original);
   return checkPDFOverflow(effectiveTraitCharacter(character, resources), getLegacyPDFOffense(character, resources), resources);
 }
 
@@ -48,7 +50,8 @@ export function getLegacyPDFOverflow(character: ICharacter, resources: IResource
  *
  * @param character - Full character data from charStore
  */
-export async function fillAndDownloadPDF(character: ICharacter, resources: IResource[] = []): Promise<void> {
+export async function fillAndDownloadPDF(original: ICharacter, resources: IResource[] = []): Promise<void> {
+  const character = neutralPDFCharacter(original);
   const effective = effectiveTraitCharacter(character, resources);
   // ── 1. Derive offense entries (pure function, no React) ───────
   const offenseEntries = getLegacyPDFOffense(character, resources);
@@ -96,17 +99,16 @@ export async function fillAndDownloadPDF(character: ICharacter, resources: IReso
   );
 
   const equipmentOverflow = fillEquipment(form, character, resources);
-  const allocations = describeActiveVariableAllocations(character, resources, POWER_DEFS);
-  const exportCharacter = allocations.length ? { ...character, notes: [
-    character.notes, '--- Variable allocations ---',
-    ...allocations.map(item => `${item.source} · ${item.configuration} · ${item.allocation} · ${item.effects}`),
-  ].filter(Boolean).join('\n') } : character;
+  const reserves = describePDFReserves(character, resources);
+  const exportCharacter = reserves.length ? { ...effective, notes: [
+    character.notes, '--- Variable reserves ---', ...reserves,
+  ].filter(Boolean).join('\n') } : effective;
   fillOffense(form, { offenseEntries, character: exportCharacter, attackOverflow, equipmentOverflow });
 
   // ── Phase 2: Page 2 sections ──────────────────────────────
   fillSkills(form, effective, SKILL_DEFS);
 
-  const { overflowLines: advantageOverflow } = fillAdvantages(form, character, ADVANTAGE_DEFS);
+  const { overflowLines: advantageOverflow } = fillAdvantages(form, effective, ADVANTAGE_DEFS);
 
   // ── Phase 3: Complications, Notes ────────────────────────
   fillComplications(form, character);

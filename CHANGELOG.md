@@ -10,6 +10,13 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.36.1] - 2026-12-31
+
+### Fixed
+
+- Both PDF exporters now use a neutral copy of the sheet. Conditions, manual trait modifiers, temporary power settings and Variable allocations no longer affect printed totals. The preview and legacy overflow check use the same snapshot as the final export.
+- The legacy form includes granted advantages and alternate effects. Both formats show Variable reserve capacity and preserve the original sheet and purchase costs.
+
 ## [1.36.0] - 2026-12-31
 
 ### Added
