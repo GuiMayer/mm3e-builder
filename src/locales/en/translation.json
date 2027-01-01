@@ -1355,7 +1355,7 @@
   "menu.exportPdf": "PDF",
   "pdf.generating": "Generating PDF...",
   "pdf.overflowTitle": "PDF field limit exceeded",
-  "pdf.overflowBody": "Some sections have more items than the official sheet supports. Overflow items will be written to the Notes fields:",
+  "pdf.overflowBody": "Some entries need more space. They will appear in the notes or on additional pages before the actions reference.",
   "pdf.overflowDestination": "→ {{dest}}",
   "pdf.overflowConfirm": "Export PDF anyway",
   "pdf.overflowCancel": "Cancel",

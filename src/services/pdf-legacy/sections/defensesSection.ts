@@ -1,7 +1,7 @@
 /* ================================================
    Defenses Section — Page 1
    Fields: Dodge, Parry, Fortitude, Will, Toughness,
-   Defenses (PP cost), Initiative.
+   Initiative.
    ================================================ */
 
 import type { PDFForm } from 'pdf-lib';
@@ -9,18 +9,13 @@ import type { Abilities, AbilityKey, IDefenses } from '../../../entities/types';
 import { setField, fmtBonus } from '../helpers';
 import { getPurchasedDefenseTotal } from '../../../shared/lib/derivedDefenses';
 
-interface DefensesPP {
-  defensesCost: number;
-}
-
 export function fillDefenses(
   form: PDFForm,
   abilities: Abilities,
   absentAbilities: AbilityKey[],
   defenses: IDefenses,
   toughnessTotal: number,
-  initiativeTotal: number,
-  pp: DefensesPP
+  initiativeTotal: number
 ): void {
   const character = { abilities, absentAbilities, defenses };
   setField(form, 'Dodge',     String(getPurchasedDefenseTotal(character, 'dodge') ?? '—'));
@@ -30,7 +25,6 @@ export function fillDefenses(
   setField(form, 'Toughness', String(toughnessTotal));
 
   // PP cost
-  setField(form, 'Defenses', String(pp.defensesCost));
 
   // Initiative (AGL + Initiative advantage bonus)
   setField(form, 'Initiative', fmtBonus(initiativeTotal));

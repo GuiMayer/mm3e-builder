@@ -56,17 +56,19 @@ export function PDFOverflowModal({ report, onConfirm, onCancel }: PDFOverflowMod
             <li key={item.section} className="pdf-overflow-item">
               <div className="pdf-overflow-item-header">
                 <strong className="pdf-overflow-section-name">{item.section}</strong>
-                <span className="pdf-overflow-count">
-                  {item.count} / {item.limit}
-                </span>
+                {item.count > item.limit && (
+                  <span className="pdf-overflow-count">
+                    {item.count} / {item.limit}
+                  </span>
+                )}
               </div>
               <div className="pdf-overflow-destination">
                 {t('pdf.overflowDestination', { dest: item.destination })}
               </div>
               {item.overflowItems.length > 0 && (
                 <ul className="pdf-overflow-items">
-                  {item.overflowItems.map((name) => (
-                    <li key={name} className="pdf-overflow-item-name">
+                  {item.overflowItems.map((name, index) => (
+                    <li key={index} className="pdf-overflow-item-name">
                       {name}
                     </li>
                   ))}

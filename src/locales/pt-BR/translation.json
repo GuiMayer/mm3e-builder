@@ -1355,7 +1355,7 @@
   "menu.exportPdf": "PDF",
   "pdf.generating": "Gerando PDF...",
   "pdf.overflowTitle": "Limite de campos do PDF excedido",
-  "pdf.overflowBody": "Algumas seções têm mais itens do que a ficha oficial suporta. Os itens excedentes serão escritos nos campos de Notas:",
+  "pdf.overflowBody": "Algumas entradas precisam de mais espaço. Elas aparecerão nas notas ou em páginas adicionais antes da referência de ações.",
   "pdf.overflowDestination": "→ {{dest}}",
   "pdf.overflowConfirm": "Exportar PDF mesmo assim",
   "pdf.overflowCancel": "Cancelar",

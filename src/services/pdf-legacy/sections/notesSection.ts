@@ -1,57 +1,30 @@
-/* ================================================
-   Notes Section — Page 2
-   Fills "Notes 1..7" with content in this priority:
-     1. character.notes (split by newline)
-     2. overflow advantages (items beyond slot 11)
+import { type PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import type { planLegacyLayout } from '../overflowCollector';
+import { setField } from '../helpers';
 
-   If both sources are combined and exceed 7 slots,
-   remaining lines are silently dropped — the
-   overflow warning is already surfaced by
-   overflowCollector.checkPDFOverflow.
-   ================================================ */
+export async function fillLayout(doc: PDFDocument, layout: ReturnType<typeof planLegacyLayout>) {
+  const form = doc.getForm();
+  for (const [field, value] of layout.fields) setField(form, field, value);
+  const notes = form.getTextField('Notes and Conditions');
+  notes.enableMultiline();
+  notes.setFontSize(8);
+  notes.setText(layout.mechanical.join('\n'));
 
-import type { PDFForm } from 'pdf-lib';
-import type { ICharacter } from '../../../entities/types';
-import { splitLines, setField } from '../helpers';
-import { PDF_LIMITS } from '../overflowCollector';
-
-/**
- * Fill Notes 1..7 on page 2.
- *
- * @param form              - The PDFForm from pdf-lib
- * @param character         - Full character data
- * @param advantageOverflow - Lines that didn't fit in Advantages 1..11;
- *                            provided by fillAdvantages() return value.
- */
-export function fillNotes(
-  form: PDFForm,
-  character: ICharacter,
-  advantageOverflow: string[]
-): void {
-  // Build the combined notes list
-  const lines: string[] = [];
-
-  // 1. Character notes (may be multi-line)
-  if (character.notes?.trim()) {
-    const noteLines = splitLines(character.notes, PDF_LIMITS.notes);
-    lines.push(...noteLines);
-  }
-
-  // 2. Advantage overflow header + items
-  if (advantageOverflow.length > 0) {
-    if (lines.length > 0 && lines.length < PDF_LIMITS.notes) {
-      lines.push('--- Overflow Advantages ---');
-    } else if (lines.length === 0) {
-      lines.push('--- Overflow Advantages ---');
-    }
-    for (const adv of advantageOverflow) {
-      if (lines.length >= PDF_LIMITS.notes) break;
-      lines.push(adv);
-    }
-  }
-
-  // Fill Notes 1..7, padding with empty strings
-  for (let i = 1; i <= PDF_LIMITS.notes; i++) {
-    setField(form, `Notes ${i}`, lines[i - 1] ?? '');
+  if (!layout.supplement.length) return;
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  const blue = rgb(0.04, 0.32, 0.57);
+  const linesPerPage = 48;
+  const pages = Math.ceil(layout.supplement.length / linesPerPage);
+  for (let index = 0; index < pages; index++) {
+    // The original actions reference always stays last.
+    const page = doc.insertPage(2 + index, [612, 792]);
+    page.drawText('Character sheet supplement', { x: 44, y: 737, size: 18, font, color: blue });
+    page.drawLine({ start: { x: 44, y: 722 }, end: { x: 568, y: 722 }, thickness: 1, color: blue });
+    page.drawText('Supplement ' + (index + 1) + ' / ' + pages, { x: 44, y: 32, size: 9, font, color: blue });
+    const field = form.createTextField('Supplement ' + (index + 1));
+    field.enableMultiline();
+    field.addToPage(page, { x: 43, y: 58, width: 526, height: 654, borderWidth: 0 });
+    field.setFontSize(10);
+    field.setText(layout.supplement.slice(index * linesPerPage, (index + 1) * linesPerPage).join('\n'));
   }
 }

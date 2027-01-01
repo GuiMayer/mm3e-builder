@@ -13,7 +13,9 @@ import { buildExcelGameDataRefs, buildExcelLabels } from '../services/excelExpor
 import { renderEquipmentSection } from '../services/pdf/components/EquipmentSection';
 import { createPDFLabels, localizePDFPowers, localizePDFModifiers } from '../services/pdf/pdfMessages';
 import { parseDraftBundle, serializeDraftBundle } from '../services/draftTransfer';
-import { fillEquipment } from '../services/pdf-legacy/sections/equipmentSection';
+import { readFile } from 'node:fs/promises';
+import { planLegacyLayout } from '../services/pdf-legacy/overflowCollector';
+import { fillLayout } from '../services/pdf-legacy/sections/notesSection';
 
 const base = { name: 'Resource', notes: 'Keep <notes>', createdAt: 'old', updatedAt: 'old' };
 const power: ICharacterPower = { id: 'p', name: 'Ray', notes: 'Keep power', alternateEffects: [], removable: 'removable', components: [{ id: 'c', effectId: 'damage', ranks: 5, modifiers: [{ modifierId: 'increased_range', ranks: 1 }] }] };
@@ -25,9 +27,9 @@ const resources = [device, vehicle, alternate, hq];
 const character = createDefaultCharacter({ advantages: [{ advantageId: 'equipment', ranks: 5 }], resourceLinks: resources.map(resource => ({ id: resource.id, resourceId: resource.id, isFree: false, ...(resource.type === 'vehicle' ? { alternateSetId: 'garage' } : resource.type === 'headquarters' ? { contributionEP: 3, alternateSetId: 'garage' } : {}) })) });
 describe('Resource export agreement and roundtrip', () => {
   it('fills the legacy PDF equipment fields with the same allocated units and alternate/shared costs', async () => {
-    const document = await PDFDocument.create(), page = document.addPage();
-    for (let i = 1; i <= 10; i++) document.getForm().createTextField(`Equipment ${i}`).addToPage(page, { x: 10, y: 700 - i * 25, width: 400, height: 20 });
-    fillEquipment(document.getForm(), character, resources);
+    const template = new URL('../assets/pdfs/MnM3_charsheet_color_fillable.pdf', import.meta.url);
+    const document = await PDFDocument.load(await readFile(template));
+    await fillLayout(document, planLegacyLayout(character, [], resources));
     const restored = await PDFDocument.load(await document.save());
     expect(restored.getForm().getTextField('Equipment 1').getText()).toBe('Device — 8 PP');
     expect(restored.getForm().getTextField('Equipment 2').getText()).toBe('Aircraft — 18 EP');

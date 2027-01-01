@@ -1,7 +1,7 @@
 /* ================================================
    Header Section — Page 1
    Fields: Hero, Player, Identity, Base of Operations,
-   Group Affiliation, Power Level, PP Earned/Spent/Total,
+   Group Affiliation, Power Level, PP Earned/Spent,
    Age, Gender, Height, Weight, Eyes, Hair, Hero Points,
    Public/Secret checkboxes.
    ================================================ */
@@ -13,7 +13,6 @@ import { setField, setCheck } from '../helpers';
 interface HeaderPP {
   totalAvailable: number;
   totalSpent: number;
-  remaining: number;
 }
 
 export function fillHeader(form: PDFForm, header: ICharacterHeader, pp: HeaderPP): void {
@@ -34,7 +33,6 @@ export function fillHeader(form: PDFForm, header: ICharacterHeader, pp: HeaderPP
   // ── PP summary ─────────────────────────────────────────────
   setField(form, 'PP Earned', String(pp.totalAvailable));
   setField(form, 'PP Spent',  String(pp.totalSpent));
-  setField(form, 'Total',     String(pp.remaining));
 
   // ── Physical description (all optional) ────────────────────
   setField(form, 'Age',    header.age    ?? '');

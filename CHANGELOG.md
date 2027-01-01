@@ -10,6 +10,15 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.36.2] - 2027-01-01
+
+### Fixed
+
+- The legacy PDF puts attack bonuses in the narrow column and prints the sheet's range, effect and resistance in the description. Weaken, Affliction and Nullify use the same checks as the sheet.
+- Legacy equipment is included alongside linked resources. Personal notes appear once, and point totals are written once.
+- The overflow notice and the exported form use the same layout. Extra entries use available note fields, then editable supplement pages before the actions reference.
+- Symbols unsupported by the original form font use printable equivalents or Unicode code points instead of interrupting export.
+
 ## [1.36.1] - 2026-12-31
 
 ### Fixed

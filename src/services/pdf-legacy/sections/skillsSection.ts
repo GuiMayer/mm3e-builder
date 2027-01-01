@@ -3,7 +3,7 @@ import type { ICharacter, ICharacterSkill, ISkillDef } from '../../../entities/t
 import { getEffectiveAbilityRank } from '../../../shared/lib/abilityRanks';
 import { calculateSkillCheck } from '../../../shared/lib/skillCheck';
 import { setField } from '../helpers';
-import { PDF_LIMITS } from '../overflowCollector';
+import { PDF_LIMITS } from '../limits';
 
 const FIXED_SKILL_PREFIX: Record<string, string> = {
   acrobatics: 'Acro',
@@ -21,7 +21,7 @@ const FIXED_SKILL_PREFIX: Record<string, string> = {
   vehicles: 'Ve',
 };
 
-const SPECIALIZATIONS = [
+export const SPECIALIZATIONS = [
   { skillId: 'close_combat', prefix: 'CC', label: 'CC', slots: PDF_LIMITS.closeCombat },
   { skillId: 'ranged_combat', prefix: 'RC', label: 'RC', slots: PDF_LIMITS.rangedCombat },
   { skillId: 'expertise', prefix: 'Ex', label: 'EX', slots: PDF_LIMITS.expertise },

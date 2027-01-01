@@ -37,6 +37,12 @@ Both PDF formats use the base power at purchased ranks, its default recipient an
 
 The preview and legacy overflow check capture the sheet when you start the export. Close and reopen the export to include later changes. Exporting leaves the live sheet and its active effects untouched.
 
+### Legacy form limits
+
+The legacy exporter keeps the first two pages editable. Personal notes start on page two. Extra attacks, powers, equipment, advantages, complications and skill specializations use available note fields. If more space is needed, the exporter inserts editable supplement pages before the actions reference. The confirmation dialog shows where the extra entries will appear.
+
+The original form uses WinAnsi. Characters outside its font are represented by a printable equivalent (for example, `->` for an arrow) or a code such as `[U+1F6E1]`. This substitution only affects the exported form.
+
 ## Persistence and compatibility
 
 Character Schema 2.3.0 adds only optional contracts:

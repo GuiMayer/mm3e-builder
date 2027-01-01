@@ -1,22 +1,17 @@
 /* ================================================
    Abilities Section — Page 1
    Fields: Strength, Stamina, Agility, Dexterity,
-   Fighting, Intellect, Awareness, Presence, Abilities (PP).
+   Fighting, Intellect, Awareness, Presence.
    ================================================ */
 
 import type { PDFForm } from 'pdf-lib';
 import type { Abilities, AbilityKey } from '../../../entities/types';
 import { setField, fmtAbility } from '../helpers';
 
-interface AbilitiesPP {
-  abilitiesCost: number;
-}
-
 export function fillAbilities(
   form: PDFForm,
   abilities: Abilities,
-  absentAbilities: AbilityKey[],
-  pp: AbilitiesPP
+  absentAbilities: AbilityKey[]
 ): void {
   const absent = new Set(absentAbilities);
 
@@ -34,6 +29,4 @@ export function fillAbilities(
   for (const [fieldName, key] of Object.entries(map)) {
     setField(form, fieldName, fmtAbility(abilities[key], absent.has(key)));
   }
-
-  setField(form, 'Abilities', String(pp.abilitiesCost));
 }
