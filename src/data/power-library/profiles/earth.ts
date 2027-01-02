@@ -114,6 +114,7 @@ export default [
       "fixed": 0,
       "perRank": 4
     },
+    "ruleNote": {"en": "The printed Burrowing Attack is close while the other two effects are ranged. Agree on a common range with the GM before using the linked attack.", "pt": "O ataque de Escavação publicado é corpo a corpo e os demais efeitos são à distância. Combine um alcance comum com o mestre antes de usar o ataque vinculado."},
     "sourceFormula": "Line Area Ranged Affliction (Resisted by Dodge; Dazed, Prone), Instant Recovery (the Dazed and Prone conditions only last for a round), Limited Degree, Linked Line Area Burrowing Attack (Limited to downward), Linked to Line Area Ranged Damage, Limited to Targets Affected by Second Degree of Affliction"
   },
   {

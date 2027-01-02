@@ -10,6 +10,17 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.37.1] - 2027-01-01
+
+### Fixed
+
+- Vehicles with a zero contribution no longer add an alternate equipment charge.
+- Modified Strength-based strikes remain visible at Strength 0, including Ghost Fighting, Finger Flick and Breaking Blow.
+- Eidetic Memory offers separate rolls for information, recall and resistance to memory alteration. Ordinary checks keep their usual modifiers.
+- Spatial Beacon grants Enhanced Teleport to others at 1 PP per rank.
+- Breaking Blow now shows the full cost progression for Penetrating.
+- Power Theft (Affliction) no longer adds an unwritten Linked modifier. Published combinations with different ranges explain their warnings. Existing saved powers keep their original components.
+
 ## [1.37.0] - 2027-01-01
 
 ### Changed

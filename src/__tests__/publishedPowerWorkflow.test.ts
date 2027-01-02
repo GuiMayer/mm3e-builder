@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultCharacter } from '../entities/characterDefaults';
-import { ADVANTAGE_DEFS, MODIFIER_DEFS, POWER_DEFS } from '../entities/gameDataLoaders';
+import { ADVANTAGE_DEFS, MODIFIER_DEFS, POWER_DEFS, SKILL_DEFS } from '../entities/gameDataLoaders';
 import { CharacterPowerSchema } from '../entities/schemas';
 import type { ICharacterPower } from '../entities/types';
 import { getBlockingPowerSaveIssues } from '../features/power-builder/powerSavePolicy';
@@ -9,6 +9,7 @@ import type { PowerTemplate } from '../features/power-library/types';
 import { deriveCharacterDefenses } from '../shared/lib/derivedDefenses';
 import { calculatePowerPricing } from '../shared/lib/mathEngine';
 import { resolveEffectiveDuration, resolveEffectiveAction } from '../shared/lib/effectParameters';
+import { buildTargetedEffectProfiles } from '../shared/lib/offenseSummary';
 import { migratePower } from '../shared/lib/powerMigration';
 import { validatePowerForSave } from '../shared/lib/semanticValidation';
 import { resolveTraitState } from '../shared/lib/traitValues';
@@ -139,5 +140,77 @@ describe('published purchases in the builder', () => {
   ])('copies the matching formula for %s', (id, formula) => {
     expect(draft(id).notes).toContain('Original book configuration: ' + templates.find(t => t.id === id)!.sourceFormula);
     expect(templates.find(t => t.id === id)!.sourceFormula).toContain(formula);
+  });
+});
+
+describe('Power Profiles edge cases', () => {
+  it.each([
+    ['martial-breaking-blow', 'Penetrating 2'],
+    ['martial-ghost-fighting-1', 'Affects Insubstantial 1'],
+    ['martial-ghost-fighting-2', 'Affects Insubstantial 2'],
+    ['strength-finger-flick', 'Subtle 1'],
+  ])('retains the modified unarmed attack for %s at zero Strength', (id, note) => {
+    const power = reopen(draft(id));
+    const hero = createDefaultCharacter({ powers: [power] });
+    const profiles = () => buildTargetedEffectProfiles(hero, POWER_DEFS, SKILL_DEFS, ADVANTAGE_DEFS, MODIFIER_DEFS);
+    expect(profiles().find(row => row.name === power.name)).toMatchObject({ resistance: 'Toughness DC 15', notes: note });
+    hero.absentAbilities = ['str'];
+    expect(profiles().some(row => row.name === power.name)).toBe(false);
+    hero.absentAbilities = [];
+    power.components[0].modifiers = [];
+    expect(profiles().some(row => row.name === power.name)).toBe(false);
+  });
+
+  it('quotes the full Breaking Blow progression and prices additional Penetrating ranks', () => {
+    const power = reopen(draft('martial-breaking-blow'));
+    expect(power.notes).toContain('+1 point per additional rank');
+    const penetrating = power.components[0].modifiers.find(m => m.modifierId === 'penetrating')!;
+    for (const ranks of [2, 3, 5]) {
+      penetrating.ranks = ranks;
+      expect(price(power)).toBe(ranks - 1);
+    }
+  });
+
+  it('grants Enhanced Teleport to others at one point per rank without changing legacy purchases', () => {
+    const power = reopen(draft('teleport-spatial-beacon'));
+    const c = power.components[0];
+    expect(c).toMatchObject({ effectId: 'enhanced-trait', variableCostOption: 'Enhanced Teleport' });
+    expect(needsEnhancedTarget(c)).toBe(false);
+    expect(warnings(power)).toEqual([]);
+    expect(price(power)).toBe(5);
+    c.effectId = 'teleport';
+    delete c.variableCostOption;
+    delete c.fieldValues;
+    power.notes = 'My old beacon';
+    const legacy = reopen(power);
+    expect(legacy.components[0].effectId).toBe('teleport');
+    expect(legacy.notes).toBe(power.notes);
+    expect(price(legacy)).toBe(5);
+  });
+
+  it('distinguishes dependent Power Theft from an explicitly linked legacy purchase', () => {
+    const power = reopen(draft('meta-power-theft-affliction'));
+    expect(power.components[1].independentEffect).toBe(true);
+    expect(warnings(power)).toEqual([]);
+    expect(price(power)).toBe(45);
+    delete power.components[1].independentEffect;
+    power.components[0].modifiers.push({ modifierId: 'linked', ranks: 1, isPowerSpecific: false });
+    const legacy = reopen(power);
+    expect(warnings(legacy)).toContain('diagnostic.linkedRange');
+    expect(getBlockingPowerSaveIssues(legacy, rules, context)).toEqual([]);
+    expect(price(legacy)).toBe(45);
+  });
+
+  it.each([
+    ['armor-homing-missile', 13], ['earth-chasm', 20],
+    ['mental-psychic-vampirism', 27], ['meta-power-theft-nullify', 45],
+  ] as const)('explains the published exception in %s without suppressing range checks', (id, cost) => {
+    const template = templates.find(t => t.id === id)!;
+    for (const language of ['en', 'pt'] as const) {
+      const power = reopen(instantiatePowerTemplate(template, 5, language));
+      expect(power.notes).toContain(template.ruleNote![language]);
+      expect(warnings(power)).toContain('diagnostic.linkedRange');
+      expect(price(power)).toBe(cost);
+    }
   });
 });

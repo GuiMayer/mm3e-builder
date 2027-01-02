@@ -437,6 +437,7 @@ export default [
         "perRank": 5
       }
     },
+    "ruleNote": {"en": "The book links a perception attack to self-healing and lists 2 PP + 4 PP per rank. Including Energizing gives 2 PP + 5 PP per rank. Ask the GM about range and the usual restriction on healing your own fatigue.", "pt": "O livro vincula um ataque de percepção à cura pessoal e indica 2 PP + 4 PP por graduação. Com Energizante, o custo é 2 PP + 5 PP por graduação. Consulte o mestre sobre o alcance e a restrição de curar a própria fadiga."},
     "sourceFormula": "Perception Ranged Cumulative Affliction (Fatigued, Exhausted, Incapacitated), Resisted and Overcome by Will, Subtle, Linked to Healing, Subtle, Limited (Energizing Only), Limited (Self Only)"
   },
   {

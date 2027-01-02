@@ -10,7 +10,7 @@ import type { AbilityKey } from '../../entities/types';
 import { useTranslation } from 'react-i18next';
 import { getActiveValidationRules } from '../../shared/lib/validationRules';
 import { NumberInput } from '../../shared/ui/NumberInput';
-import { RollButton } from '../dice-roller/RollButton';
+import { MemoryRollButton } from '../dice-roller/RollChoices';
 import './abilities.css';
 
 const ABILITY_KEYS: AbilityKey[] = ['str', 'sta', 'agl', 'dex', 'fgt', 'int', 'awe', 'pre'];
@@ -94,7 +94,7 @@ function AbilitiesPanelComponent({ cost }: { cost: number }) {
                       {adjustments.length > 0 && <span className="ability-check-adjustments" aria-hidden="true">{adjustments.map(signed).join(' ')} =</span>}
                       <strong className="ability-check-value"><PlayValue signed check={{ kind: 'ability', key }} base={checkBonus}>{signed(checkBonus)}</PlayValue></strong>
                     </div>
-                    <RollButton check={{ kind: 'ability', key }} bonus={checkBonus} label={t(`abilities.${key}`)} section={t('abilities.title')} breakdown={breakdown} />
+                    <MemoryRollButton advantages={effective.advantages} context={key === 'int' ? 'int' : undefined} check={{ kind: 'ability', key }} bonus={checkBonus} label={t(`abilities.${key}`)} section={t('abilities.title')} breakdown={breakdown} />
                   </div>
                 </div>}
                 {costs.item(isAbsent ? -10 : abilities[key]*2)}

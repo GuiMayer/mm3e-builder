@@ -218,8 +218,8 @@ export default [
       "pt": "Poderes ofensivos"
     },
     "summary": {
-      "en": "Affliction · Cumulative · Linked · Variable · Action · Fades · Limited",
-      "pt": "Aflição · Cumulativo · Vinculado · Variável · Ação · Desgaste · Limitado"
+      "en": "Affliction · Cumulative · Variable · Action · Fades · Limited",
+      "pt": "Aflição · Cumulativo · Variável · Ação · Desgaste · Limitado"
     },
     "page": 134,
     "components": [
@@ -231,11 +231,6 @@ export default [
             "modifierId": "cumulative",
             "ranks": 1,
             "isPowerSpecific": true
-          },
-          {
-            "modifierId": "linked",
-            "ranks": 1,
-            "isPowerSpecific": false
           }
         ],
         "scalable": true,
@@ -245,6 +240,7 @@ export default [
       },
       {
         "effectId": "variable",
+        "independentEffect": true,
         "ranks": 1,
         "modifiers": [
           {
@@ -277,6 +273,7 @@ export default [
       "fixed": 0,
       "perRank": 9
     },
+    "ruleNote": {"en": "Variable grants only powers lost to this Affliction and fades as the target recovers. The book lists the effects separately.", "pt": "Variável concede apenas os poderes perdidos pela Aflição e diminui conforme o alvo se recupera. O livro lista os efeitos separadamente."},
     "sourceFormula": "Cumulative Affliction (Resisted and Overcome by Will; Powers Impaired, Powers Disabled, Transformed— Powerless); Variable (Powers Lost to Affliction), Free Action, Fades (as target recovers), Limited to Affliction Targets"
   },
   {
@@ -360,6 +357,7 @@ export default [
       "fixed": 0,
       "perRank": 9
     },
+    "ruleNote": {"en": "The book links a close Nullify to a personal Variable effect. Confirm the range exception with the GM. Only powers lost by the target are available.", "pt": "O livro vincula Nulificar corpo a corpo a Variável pessoal. Confirme a exceção de alcance com o mestre. Apenas poderes perdidos pelo alvo ficam disponíveis."},
     "sourceFormula": "Close Broad Simultaneous Nullify Powers, Linked to Free Action Variable (powers lost by the target), Fades as the target recovers, Limited to lost points"
   },
   {

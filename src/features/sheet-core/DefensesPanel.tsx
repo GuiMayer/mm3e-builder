@@ -12,6 +12,7 @@ import { useDerivedDefenses } from '../../shared/hooks/useDerivedDefenses';
 import { Info } from 'lucide-react';
 import { NumberInput } from '../../shared/ui/NumberInput';
 import { getEffectiveAbilityRank } from '../../shared/lib/abilityRanks';
+import { MemoryRollButton } from '../dice-roller/RollChoices';
 import { RollButton } from '../dice-roller/RollButton';
 
 function DefensesPanelComponent({ cost }: { cost: number }) {
@@ -99,7 +100,7 @@ function DefensesPanelComponent({ cost }: { cost: number }) {
             </div>
             <span className="sheet-check-result">
               <span className="defense-total">{r.total === null ? '—' : <PlayValue base={r.total} check={play} active={activeAdjustment} manual={checkAdjustment}>{r.total + activeAdjustment}</PlayValue>}</span>
-              <span className="sheet-roll-slot">{r.total !== null && <RollButton bonus={r.total} manual={checkAdjustment} check={play} label={t(`defenses.${r.key}`)} section={t('defenses.title')} breakdown={[`${r.baseLabel} ${r.base}`, `${t('common.ranks')} ${effective.defenses[r.key]}`, ...(checkAdjustment ? [`${t('traits.circumstance')} ${checkAdjustment}`] : [])]} />}</span>
+              <span className="sheet-roll-slot">{r.total !== null && <MemoryRollButton advantages={effective.advantages} context={r.key === 'will' || r.key === 'fortitude' ? 'resistance' : undefined} bonus={r.total} manual={checkAdjustment} check={play} label={t(`defenses.${r.key}`)} section={t('defenses.title')} breakdown={[`${r.baseLabel} ${r.base}`, `${t('common.ranks')} ${effective.defenses[r.key]}`, ...(checkAdjustment ? [`${t('traits.circumstance')} ${checkAdjustment}`] : [])]} />}</span>
               {costs.item(defenses[r.key])}
             </span>
           </div>

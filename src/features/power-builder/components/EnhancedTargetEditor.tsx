@@ -49,7 +49,8 @@ export function EnhancedTargetEditor({ component, character, onChange, reviewAss
     onChange({ enhancedTarget: proposed.enhancedTarget, variableCostOption: proposed.variableCostOption, fieldValues: clearAssociation() });
   }
   return <div className="enhanced-target-editor">
-    <label htmlFor={categoryId}>{t('traits.category')}</label><select id={categoryId} disabled={busy} value={option} onChange={event => onChange({ enhancedTarget: undefined, variableCostOption: event.target.value || undefined, fieldValues: clearAssociation() })}>
+    <label htmlFor={categoryId}>{t('traits.category')}</label><select id={categoryId} disabled={busy} value={option} onChange={event => onChange({ enhancedTarget: undefined, variableCostOption: event.target.value || undefined,
+      fieldValues: event.target.value === 'Enhanced Teleport' ? { ...clearAssociation(), enhancedScope: 'manual', trait: 'Teleport' } : clearAssociation() })}>
       <option value="">{t('traits.chooseCategory')}</option>
       {effect.variableCost?.options.filter(item => !requireTarget || !item.name.startsWith('Enhanced Extra') || item.name === 'Enhanced Extra').map(item => <option key={item.name} value={item.name}>{t(`traits.category.${item.name}`, { defaultValue: item.name })}</option>)}
       {option && !effect.variableCost?.options.some(item => item.name === option) && <option value={option}>{option}</option>}

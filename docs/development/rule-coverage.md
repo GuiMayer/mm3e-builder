@@ -1,10 +1,10 @@
 # Rule coverage
 
-The baseline covers waves 7–9 on `v1.35.15` (`253fe0f`). The v1.35.18 update adds selected wave 10 combinations and regression checks for the fixes in 1.35.16–18. Waves 11–13 were audited on the unchanged v1.35.18 build (1e91223). After v1.36.0 the matrix contains 199 scenarios. Of these, 191 are verified and eight need review. The 17 recorded mismatches and the Extended Hearing gap were retested.
+The baseline covers waves 7–9 on `v1.35.15` (`253fe0f`). The v1.35.18 update adds selected wave 10 combinations and regression checks for the fixes in 1.35.16–18. Waves 11–13 were audited on the unchanged v1.35.18 build (1e91223). As of v1.37.1 the matrix contains 200 scenarios. Of these, 196 are verified and four need review. The 17 recorded mismatches and the Extended Hearing gap were retested.
 
 The main regression files are [rulesWaves7to10.test.ts](../../src/__tests__/rulesWaves7to10.test.ts) and [combatSpecialization.test.ts](../../src/__tests__/combatSpecialization.test.ts). Run `npm test -- --run` for the complete suite.
 
-Open scenarios include the Deflect PL trade-off, Elongation grab rolls and contextual Eidetic Memory checks. With automatic conditions enabled, W8.5 gives +4 during play for STA 4 and Defensive Roll 3 under Vulnerable or Defenseless. Purchased defense totals still apply to PL checks.
+Open scenarios cover the Deflect PL trade-off, Elongation grab rolls, positive vehicle defenses and combining paid vehicle shares with alternate equipment. [Vehicle and memory tests](../../src/__tests__/rules1371.test.ts) cover zero contributions and contextual Eidetic Memory checks. With automatic conditions enabled, W8.5 gives +4 during play for STA 4 and Defensive Roll 3 under Vulnerable or Defenseless. Purchased defense totals still apply to PL checks.
 
 [Rule matrix](rule-coverage.csv) · [Individual modifier probes](modifier-probes.csv) · [Power Profiles probes](power-profile-probes.csv)
 
@@ -30,7 +30,7 @@ References are one-based lines in the local Markdown extracts in `docs/sources`.
 | 10 | Combine generic and specific range steps in both orders, compare partial prerequisite coverage, change Dynamic Array allocations with Variable and switch a linked, removable device. | Expand interaction coverage across modifiers, multiple arrays and conditional actions. |
 | 11 | Vehicle sizes, movement, shared purchases, alternates, HQ caps, device activation and Equipment grants. | Resolve vehicle Defense limits and shared alternate pricing. Check grant provenance before allowing equipment to fund itself. |
 | 12 | Character switch, overlapping conditions, effective defenses, check penalties and maneuver references. | Agree on manual versus automatic situational adjustments. Preserve purchased values for validation. |
-| 13 | Power Profiles catalog pricing and schema, normalized source lookup, selected resistance checks and copied variants. | Review unmatched formulas, diagnostics and Strength-only modifiers. Check remaining effects against source semantics. |
+| 13 | Power Profiles catalog pricing and schema, normalized source lookup, selected resistance checks and copied variants. | Check remaining effects against source semantics. |
 
 The probes used disposable characters in Node with Vitest. The attack selector was rendered to static React markup. Condition tests set the session store and checked the defense calculation with a temporary storage stub. Firefox checks on the production build at 1366 and 390 pixels also exercised Daze, Precise Attack and Improved Critical. Other scenarios were tested at the engine or component level.
 
@@ -48,7 +48,7 @@ The comparison uses the unmodified component total divided by rank as the starti
 
 The Power Profiles probe covers 982 recipes in 39 profiles, excluding Handbook recipes. For each recipe the engine instantiated inputs 1, 2, 3, 5, 7, 10, 12, 15 and 20, including fixed purchases. All 8,838 instances passed schema and price checks without unresolved pricing diagnostics. Expected totals used catalog samples where available, otherwise fixed cost plus rounded-up variable cost, including 40 documented pricing exceptions. Three recipes require manual character changes. These checks measure internal consistency only.
 
-The lookup keeps ASCII letters and digits, ignoring case, punctuation and whitespace. The first matching line identifies the name and audit formula together for 897 recipes, or the formula alone for another 81. Four had no complete match. A match anywhere in the extract cannot verify variant selection, copied notes or roll parameters. The CSV records diagnostics at input 5 separately from pricing. Five linked-range warnings, one Affects Others warning and one Heroic/Active warning require review.
+The lookup keeps ASCII letters and digits, ignoring case, punctuation and whitespace. The first matching line identifies the name and audit formula together for 897 recipes, or the formula alone for another 81. Four had no complete match. A match anywhere in the extract cannot verify variant selection, copied notes or roll parameters. The CSV records diagnostics at input 5 separately from pricing. The v1.37.1 review identified all four unmatched variants manually (W13.11). The CSV retains their original automated lookup results. Four explicit links still trigger range warnings, and Umbral Kraken retains its Heroic/Active advisory. [Published purchase tests](../../src/__tests__/publishedPowerWorkflow.test.ts) cover the corrected Spatial Beacon and Power Theft (Affliction) recipes and the four range exceptions.
 
 For the six resistance cases, inspect Targeted Effects at rank 5 with zero base traits. The initial Affliction save is distinct from both a recovery check and any Area check for reduced effect. W13.3–7 check both the displayed original configuration and generated notes.
 

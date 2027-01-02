@@ -20,7 +20,7 @@ import { Plus, Trash2, Search, Info, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NumberInput } from '../../shared/ui/NumberInput';
 import { calculateSkillCheck } from '../../shared/lib/skillCheck';
-import { RollButton } from '../dice-roller/RollButton';
+import { MemoryRollButton } from '../dice-roller/RollChoices';
 
 // Colour palette for ability badges (list + modal)
 const ABILITY_COLORS: Record<AbilityKey, { bg: string; color: string; border: string }> = {
@@ -205,7 +205,7 @@ function SkillsPanelComponent({ cost }: { cost: number }) {
               <div className="skill-row-actions sheet-item-actions">
               <span className="sheet-check-result">
                 <span className="skill-total">{check.unavailable ? '= —' : <PlayValue base={check.total} check={play}>= {check.total}</PlayValue>}</span>
-                <span className="sheet-roll-slot">{!check.unavailable && <RollButton check={play} warning={warning} bonus={check.total} label={displayName} section={t('skills.title')} breakdown={[`${t(`abilities.${def.baseAbility}`)} ${check.ability}`, `${t('common.ranks')} ${check.ranks}`, ...(check.advantage ? [`${t('advantages.title')} ${check.advantage}`] : []), ...(check.other ? [`${t('skills.otherBonus')} ${check.other}`] : []), ...(check.circumstance ? [`${t('traits.circumstance')} ${check.circumstance}`] : [])]} />}</span>
+                <span className="sheet-roll-slot">{!check.unavailable && <MemoryRollButton advantages={effective.advantages} context={skill.skillId === 'expertise' ? 'expertise' : undefined} check={play} warning={warning} bonus={check.total} label={displayName} section={t('skills.title')} breakdown={[`${t(`abilities.${def.baseAbility}`)} ${check.ability}`, `${t('common.ranks')} ${check.ranks}`, ...(check.advantage ? [`${t('advantages.title')} ${check.advantage}`] : []), ...(check.other ? [`${t('skills.otherBonus')} ${check.other}`] : []), ...(check.circumstance ? [`${t('traits.circumstance')} ${check.circumstance}`] : [])]} />}</span>
               </span>
               <TraitModifiersControl key={bonusKey} target={{ kind: 'skill', skillId: skill.skillId, subtype: skill.subtype }} onAddLegacy={() => setAddedBonuses(keys => new Set([...keys, bonusKey]))} />
               <button className="skill-remove" disabled={!natural} onClick={() => removeSkill(i)} title={t('common.remove')}>

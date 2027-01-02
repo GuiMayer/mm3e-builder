@@ -144,10 +144,7 @@ export default [
       "perRank": 2
     },
     "sourceFormula": "Ranged Damage, Homing 2 Linked to Senses 1 (Infravision)",
-    "ruleNote": {
-      "en": "The book links a personal sense to a ranged attack. Check this range exception with the GM.",
-      "pt": "O livro vincula um sentido pessoal a um ataque à distância. Confirme a exceção de alcance com o mestre."
-    }
+    "ruleNote": {"en": "The book links the missile to its own infrared guidance. The range warning compares the personal sensor with the ranged attack. Confirm this arrangement with the GM.", "pt": "O livro vincula o míssil ao próprio sensor infravermelho. O aviso compara o alcance pessoal do sensor com o ataque à distância. Confirme a combinação com o mestre."}
   },
   {
     "id": "armor-machine-gun",

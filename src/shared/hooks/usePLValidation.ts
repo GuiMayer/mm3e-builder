@@ -18,6 +18,7 @@ import type { ICharacter, IResource, ISkillDef, IValidationRules } from '../../e
 import { collectAbsentAbilityWarnings } from '../lib/abilityValidation';
 import { useLocalizedData } from './useLocalizedData';
 import { getEffectiveAbilityRank } from '../lib/abilityRanks';
+import { hasEideticMemory } from '../lib/skillEligibility';
 import { effectiveTraitCharacter } from '../lib/traitValues';
 import { calculateSkillCheck } from '../lib/skillCheck';
 
@@ -186,10 +187,11 @@ export function collectSheetAudit(
   // "Your hero's total modifier with any skill cannot exceed the series power level +10."
   // Note: The book does NOT distinguish between combat and non-combat skills.
   const jack = character.advantages.some(a => a.advantageId === 'jack_of_all_trades' && a.ranks > 0);
+  const memory = hasEideticMemory(character.advantages);
   const skillEntries = [
     ...character.skills,
     ...skillDefs
-      .filter((def) => (!def.trainedOnly || jack) && !character.skills.some((entry) => entry.skillId === def.id))
+      .filter((def) => (!def.trainedOnly || jack || (memory && def.id === 'expertise')) && !character.skills.some((entry) => entry.skillId === def.id))
       .map((def) => ({ skillId: def.id, ranks: 0, subtype: null })),
   ];
   for (const skillEntry of skillEntries) {

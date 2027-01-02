@@ -680,13 +680,15 @@ export default [
       "pt": "Poderes utilitários"
     },
     "summary": {
-      "en": "Teleport · Affects Others · Limited",
-      "pt": "Teleporte · Afeta Outros · Limitado"
+      "en": "Enhanced Teleport · Affects Others Only · Limited to Teleporters",
+      "pt": "Teleporte aprimorado · Afeta apenas outros · Limitado a teleportadores"
     },
     "page": 201,
     "components": [
       {
-        "effectId": "teleport",
+        "effectId": "enhanced-trait",
+        "variableCostOption": "Enhanced Teleport",
+        "fieldValues": { "enhancedScope": "manual", "trait": "Teleport" },
         "ranks": 1,
         "modifiers": [
           {
@@ -714,6 +716,7 @@ export default [
       "fixed": 0,
       "perRank": 1
     },
+    "ruleNote": {"en": "Other teleporters subtract this rank from the distance rank to reach you. Apply it manually. You do not gain Teleport.", "pt": "Outros teleportadores subtraem esta graduação da graduação de distância para chegar até você. Aplique o ajuste manualmente. Você não recebe Teleporte."},
     "sourceFormula": "Enhanced Teleport, Affects Others Only, Limited to Teleporters"
   },
   {

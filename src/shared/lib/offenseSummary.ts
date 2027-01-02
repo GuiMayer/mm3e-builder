@@ -261,6 +261,7 @@ function extractNotes(comp: ICharacterPowerComponent, critical: string, effectRa
   if (critical) flags.push(critical);
   for (const mod of comp.modifiers) {
     if (mod.modifierId === 'multiattack') flags.push('Multiattack');
+    else if (mod.modifierId === 'subtle') flags.push(`Subtle ${mod.ranks}`);
     else if (mod.modifierId === 'penetrating') flags.push(`Penetrating ${mod.ranks}`);
     else if (mod.modifierId === 'extended_range') flags.push(`Extended Range ${mod.ranks}`);
     else if (mod.modifierId === 'diminished_range') flags.push(`Diminished Range ${mod.ranks}`);
@@ -464,7 +465,10 @@ function createComponentProfiles(
     return { ...modifier, affectedRanks: Math.min(paid, getAffectedRanks(modifier) ?? paid) };
   });
   // A negative Strength modifier can reduce a purchased attack to rank zero or below.
-  const boundaries = strengthBased && component.ranks > 0 && ranks <= 0 ? [ranks] : getRankBoundaries(modifiers, ranks);
+  // A flat modifier can distinguish a STR 0 attack even without purchased Damage.
+  const modifiedStrike = ranks === 0 && modifiers.some(m => m.ranks > 0 && m.modifierId !== 'linked');
+  const boundaries = strengthBased && ranks <= 0 && (component.ranks > 0 || modifiedStrike)
+    ? [ranks] : getRankBoundaries(modifiers, ranks);
   for (const boundary of boundaries) {
     const slice: ICharacterPowerComponent = {
       ...component,

@@ -12598,8 +12598,8 @@ export const POWER_LIBRARY_INDEX: LibraryEntry[] = [
       "pt": "Poderes ofensivos"
     },
     "summary": {
-      "en": "Affliction · Cumulative · Linked · Variable · Action · Fades · Limited",
-      "pt": "Aflição · Cumulativo · Vinculado · Variável · Ação · Desgaste · Limitado"
+      "en": "Affliction · Cumulative · Variable · Action · Fades · Limited",
+      "pt": "Aflição · Cumulativo · Variável · Ação · Desgaste · Limitado"
     },
     "page": 134,
     "effectIds": [
@@ -18292,12 +18292,12 @@ export const POWER_LIBRARY_INDEX: LibraryEntry[] = [
       "pt": "Poderes utilitários"
     },
     "summary": {
-      "en": "Teleport · Affects Others · Limited",
-      "pt": "Teleporte · Afeta Outros · Limitado"
+      "en": "Enhanced Teleport · Affects Others Only · Limited to Teleporters",
+      "pt": "Teleporte aprimorado · Afeta apenas outros · Limitado a teleportadores"
     },
     "page": 201,
     "effectIds": [
-      "teleport"
+      "enhanced-trait"
     ]
   },
   {

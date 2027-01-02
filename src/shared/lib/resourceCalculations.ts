@@ -157,6 +157,8 @@ export function getLinkedResourceCharges(character: ICharacter, resources: IReso
   for (const charge of charges) {
     // Do not reintroduce the 1 EP alternate surcharge for a blank item.
     if (charge.total === 0 && isEmptyPowerResource(charge.resource)) continue;
+    // A zero share still participates in active selection, but owes no alternate fee.
+    if (charge.resource.type === 'vehicle' && charge.link.contributionEP === 0) continue;
     const id = getAlternateEquipmentSetId(charge.link, charge.resource);
     if (!id) continue;
     const group = groups.get(id) ?? [];

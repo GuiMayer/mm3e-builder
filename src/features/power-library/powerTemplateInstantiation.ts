@@ -4,6 +4,7 @@ import type { PowerTemplate, PowerTemplateComponent } from './types';
 import { libraryText, powerBookTitle } from './types';
 
 export function needsEnhancedTarget(component: ICharacterPowerComponent): boolean {
+  if (component.variableCostOption === 'Enhanced Teleport' && component.fieldValues?.enhancedScope === 'manual') return false;
   if (component.variableCostOption === 'Enhanced Advantage') return !component.fieldValues?.enhancedAdvantageId;
   if (component.variableCostOption?.startsWith('Enhanced Extra')) return !component.fieldValues?.enhancedExtraId;
   return !component.enhancedTarget;

@@ -4,7 +4,7 @@ import { circumstanceBonus } from '../../shared/lib/traitValues';
 import { getSkillTrainingWarning } from '../../shared/lib/skillEligibility';
 import { formatDiagnostic } from '../../shared/lib/formatDiagnostic';
 import { useValidationRules } from '../../shared/hooks/useValidationRules';
-import { useId, useRef } from 'react';
+import { RollChoices } from './RollChoices';
 import { useTranslation } from 'react-i18next';
 import type { ICharacter, ICharacterAdvantage, ISkillDef } from '../../entities/types';
 import { useDerivedDefenses } from '../../shared/hooks/useDerivedDefenses';
@@ -12,7 +12,6 @@ import { useOffenseSummary } from '../../shared/hooks/useOffenseSummary';
 import { calculateSkillCheck } from '../../shared/lib/skillCheck';
 import { advantageSkillChecks, skillDisplayName } from './advantageChecks';
 import { RollButton } from './RollButton';
-import { D20Icon } from './D20Icon';
 
 export function AdvantageRollActions({ advantage, name, character, skillDefs }: {
   advantage: ICharacterAdvantage; name: string;
@@ -30,16 +29,6 @@ export function AdvantageRollActions({ advantage, name, character, skillDefs }: 
   if (advantage.advantageId === 'improved_initiative' || advantage.advantageId === 'defensive_roll') return <DefensiveAdvantageRoll id={advantage.advantageId} name={name} />;
   if (advantage.advantageId === 'close_attack' || advantage.advantageId === 'ranged_attack') return <AttackAdvantageRoll id={advantage.advantageId} name={name} />;
   return <RollChoices choices={choices} name={name} />;
-}
-
-function RollChoices({ choices, name }: { choices: React.ComponentProps<typeof RollButton>[]; name: string }) {
-  const { t } = useTranslation();
-  const id = useId();
-  const listRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  if (!choices.length) return null;
-  if (choices.length === 1) return <RollButton {...choices[0]} />;
-  return <><button ref={triggerRef} type="button" className="roll-button" popoverTarget={id} aria-label={t('dice.choose', { name })} title={t('dice.choose', { name })}><D20Icon /></button><div ref={listRef} id={id} popover="auto" className="roll-choices-list" aria-label={t('dice.choose', { name })}><strong>{t('dice.choose', { name })}</strong>{choices.map((choice, index) => <RollButton key={index} {...choice} showLabel onRoll={() => { listRef.current?.hidePopover(); triggerRef.current?.focus(); }} />)}</div></>;
 }
 
 function DefensiveAdvantageRoll({ id, name }: { id: string; name: string }) {

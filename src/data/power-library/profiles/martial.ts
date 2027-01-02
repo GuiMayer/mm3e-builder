@@ -158,12 +158,12 @@ export default [
       "Martial"
     ],
     "audit": {
-      "formula": "Strength-based Damage, Penetrating, Limited to Objects, Activation (move action, –1 point) • 1",
+      "formula": "Strength-based Damage, Penetrating, Limited to Objects, Activation (move action, –1 point) • 1 point for rank 2, +1 point per additional rank",
       "fixed": 1,
       "perRank": 0
     },
     "activation": "move",
-    "sourceFormula": "Strength-based Damage, Penetrating, Limited to Objects, Activation (move action, –1 point)"
+    "sourceFormula": "Strength-based Damage, Penetrating, Limited to Objects, Activation (move action, –1 point) • 1 point for rank 2, +1 point per additional rank"
   },
   {
     "id": "martial-chi-strike",
