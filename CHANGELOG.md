@@ -10,6 +10,15 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.36.4] - 2027-01-01
+
+### Fixed
+
+- Excel now uses the same neutral sheet as both PDF exporters. Temporary modifiers, active power configurations and alternate equipment selections no longer change the exported values.
+- The summary preserves optional character details and separates personal powers, linked devices and equipment. PP and EP limits are independent, including in campaign mode.
+- Ability, defense, skill and advantage rows distinguish purchases from permanent grants. Powers and targeted effects identify alternate attacks, array costs, senses, trait targets and Variable reserves.
+- Localized identity, combat and cost labels are consistent. Text beyond Excel's cell limit continues on a separate sheet with the original cell address.
+
 ## [1.36.3] - 2027-01-01
 
 ### Fixed

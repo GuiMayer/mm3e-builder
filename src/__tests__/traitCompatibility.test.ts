@@ -91,7 +91,7 @@ describe('legacy and optional trait compatibility', () => {
     expect(() => validateImportedReferences([], [resource])).toThrow('errors.validationError');
     expect(() => validateImportedReferences([], [{ ...resource, power: generic }])).not.toThrow();
   });
-  it('exports effective values and readable modifier sources in Excel without double charging', async () => {
+  it('exports permanent sources without temporary check modifiers in Excel', async () => {
     const i18n = createInstance();
     await i18n.init({ lng: 'en', keySeparator: false, resources: { en: { translation: en } } });
     const character = createDefaultCharacter({ powers: [{ ...enhanced, components: [{ ...enhanced.components[0], enhancedTarget: { kind: 'ability', key: 'str' } }] }], traitModifiers: [{ id: 'circ', target: { kind: 'ability', key: 'str' }, value: 2, source: 'Tools', scope: 'check', active: true }] });
@@ -102,7 +102,7 @@ describe('legacy and optional trait compatibility', () => {
     await workbook.xlsx.load(await vi.mocked(downloadBlob).mock.calls.at(-1)![0].arrayBuffer());
     const rows = workbook.getWorksheet('Trait modifiers')!.getSheetValues();
     expect(JSON.stringify(rows)).toContain('Strength');
-    expect(JSON.stringify(rows)).toContain('Tools');
+    expect(JSON.stringify(rows)).not.toContain('Tools');
     expect(JSON.stringify(character)).toBe(original);
   });
 });

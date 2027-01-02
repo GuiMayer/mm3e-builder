@@ -5,7 +5,7 @@ import type { ICharacter, IResource } from '../entities/types';
  * recipient and no Variable grants. The equipment resolver picks the first
  * valid link of each set when none is marked active.
  */
-export function neutralPDFCharacter(character: ICharacter): ICharacter {
+export function neutralExportCharacter(character: ICharacter): ICharacter {
   if (!character.powerUsage && !character.traitModifiers && !character.resourceLinks?.some(link => link.alternateActive !== undefined)) {
     return character;
   }
@@ -21,10 +21,12 @@ export function neutralPDFCharacter(character: ICharacter): ICharacter {
 }
 
 /** Pin the source before lazy imports, customization or legacy confirmation. */
-export function createNeutralPDFSnapshot(character: ICharacter, resources: IResource[]) {
+export function createNeutralExportSnapshot(character: ICharacter, resources: IResource[]) {
   const linked = new Set(character.resourceLinks?.map(link => link.resourceId));
   return structuredClone({
-    character: neutralPDFCharacter(character),
+    character: neutralExportCharacter(character),
     resources: resources.filter(resource => linked.has(resource.id)),
   });
 }
+
+export { neutralExportCharacter as neutralPDFCharacter, createNeutralExportSnapshot as createNeutralPDFSnapshot };

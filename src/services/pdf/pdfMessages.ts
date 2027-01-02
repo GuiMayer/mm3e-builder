@@ -2,6 +2,13 @@ import type { IPowerEffect, IModifierDef } from '../../entities/types';
 export type PDFLabels = (label: string) => string;
 export const englishPDFLabels: PDFLabels = label => label;
 const portuguese: Record<string, string> = {
+  'Continuation': 'Continuação',
+  'Cell': 'Célula',
+  'Granted': 'Concedido',
+  'Purchased': 'Comprado',
+  'Derived stats': 'Valores derivados',
+  'effects': 'efeitos',
+  'Unlimited EP': 'EP ilimitados',
   'Devices': 'Dispositivos',
   'Unlimited PP': 'PP ilimitados',
   'Resistance': 'Resistência',

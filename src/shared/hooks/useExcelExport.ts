@@ -1,3 +1,5 @@
+import { useAppStore } from '../../store/appStore';
+import { createNeutralExportSnapshot } from '../../services/pdfSnapshot';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useActiveCharacter } from './useActiveCharacter';
@@ -30,12 +32,14 @@ export function useExcelExport() {
     setExcelError(null);
 
     try {
+      const snapshot = createNeutralExportSnapshot(character, resources);
+      snapshot.character.validationRules ??= { ...useAppStore.getState().validationRules };
       const labels = buildExcelLabels(t);
       const gameData = buildExcelGameDataRefs();
       const lang = i18n.language;
 
       const { generateExcel } = await import('../../services/excelGenerator');
-      await generateExcel(character, labels, gameData, lang, resources);
+      await generateExcel(snapshot.character, labels, gameData, lang, snapshot.resources);
     } catch (err) {
       console.error('Excel export failed:', err);
       const errorMsg = t('errors.exportError');

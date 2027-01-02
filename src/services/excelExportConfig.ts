@@ -27,7 +27,7 @@ export function buildExcelLabels(t: TFunction): ExportLabels {
     heroName: t('header.heroName'),
     player: t('header.player'),
     identity: t('header.identity'),
-    identityTypeLabel: t('header.identityType.secret').split(' ')[0],
+    identityTypes: { secret: t('header.identityType.secret'), public: t('header.identityType.public') },
     base: t('header.base'),
     powerLevel: t('header.powerLevel'),
     heroPoints: t('header.heroPoints'),
