@@ -86,7 +86,7 @@ describe('optional structured Affliction', () => {
     const blob = vi.mocked(downloadBlob).mock.calls.at(-1)![0];
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(await blob.arrayBuffer());
-    const values = workbook.getWorksheet(i18n.t('excel.sheetPowers'))!.getRow(2).values;
+    const values = workbook.getWorksheet(i18n.t('excel.sheetPowers'))!.getSheetValues();
     expect(JSON.stringify(values)).toContain('Degree 1: Dazed');
     expect(JSON.stringify(values)).toContain('Alternate notes');
     expect(JSON.stringify(character)).toBe(original);

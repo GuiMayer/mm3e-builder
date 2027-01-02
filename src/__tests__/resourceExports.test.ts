@@ -58,10 +58,12 @@ describe('Resource export agreement and roundtrip', () => {
     const wb = new ExcelJS.Workbook(); buildEquipmentSheet(wb, character, labels, resources, buildExcelGameDataRefs(), language);
     const restored = new ExcelJS.Workbook(); await restored.xlsx.load(await wb.xlsx.writeBuffer());
     const rows = restored.getWorksheet(labels.sheetEquipment)!.getSheetValues().flatMap(row => Array.isArray(row) ? [row] : []);
-    expect(rows.find(row => row[1] === 'Device')![2]).toBe('8 PP');
-    expect(rows.find(row => row[1] === 'Aircraft')![2]).toBe('18 EP');
-    expect(rows.find(row => row[1] === 'Alternate car')![2]).toBe(language === 'en' ? '1 EP (Alternate)' : '1 EP (Alternativo)');
-    expect(rows.find(row => row[1] === 'Base')![2]).toBe(language === 'en' ? '3 EP (Shared)' : '3 EP (Compartilhado)');
+    expect(rows.find(row => row[1] === 'Device')![2]).toBe(8);
+    expect(rows.find(row => row[1] === 'Aircraft')![2]).toBe(18);
+    expect(rows.find(row => row[1] === 'Alternate car')![2]).toBe(1);
+    expect(restored.getWorksheet(labels.sheetEquipment)!.getCell(rows.findIndex(row => row[1] === 'Alternate car') + 1, 2).numFmt).toContain(language === 'en' ? 'Alternate' : 'Alternativo');
+    expect(rows.find(row => row[1] === 'Base')![2]).toBe(3);
+    expect(restored.getWorksheet(labels.sheetEquipment)!.getCell(rows.findIndex(row => row[1] === 'Base') + 1, 2).numFmt).toContain(language === 'en' ? 'Shared' : 'Compartilhado');
     expect(rows.find(row => row[1] === 'Aircraft')![3]).toContain('Keep seat');
     expect(rows.find(row => row[1] === 'Base')![3]).toContain(language === 'en' ? 'PL 12' : 'NP 12');
     expect(JSON.stringify({ character, resources })).toBe(before);

@@ -10,6 +10,14 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.37.0] - 2027-01-01
+
+### Changed
+
+- Excel exports open on a linked character summary with PP shares, independent equipment limits and neutral defenses.
+- Powers use collapsible groups with separate component costs and array charges. Targeted effects separate attack rolls from other checks and show resistance DCs in their own column.
+- Worksheets use consistent headings, numeric formats, frozen rows, filters on simple lists, wrapped text and A4 print settings.
+
 ## [1.36.4] - 2027-01-01
 
 ### Fixed

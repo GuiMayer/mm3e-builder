@@ -121,10 +121,10 @@ describe('Power use, validation and exports', () => {
     const wb = new ExcelJS.Workbook();
     const summary = calculateCharacterPointSummary(hero, [], POWER_DEFS, MODIFIER_DEFS);
     buildPowersSheet(wb, hero, buildExcelLabels((await english()).t), buildExcelGameDataRefs(), 'en', summary);
-    const row = wb.worksheets[0].getRow(2);
-    expect(row.getCell(2).text).toContain(option);
-    expect(row.getCell(3).value).toBe(80);
-    expect(row.getCell(7).value).toBe(80);
+    const row = wb.worksheets[0].getRow(6);
+    expect(row.getCell(3).text).toContain(option);
+    expect(row.getCell(2).text).toContain('80');
+    expect(row.getCell(5).value).toBe(80);
     expect(JSON.stringify(hero)).toBe(before);
   });
 
@@ -139,8 +139,8 @@ describe('Power use, validation and exports', () => {
     expect(calculateCharacterPointSummary(hero, [], POWER_DEFS, MODIFIER_DEFS).advantagesCost).toBe(0);
     const wb = new ExcelJS.Workbook();
     buildDefensesSheet(wb, hero, buildExcelLabels((await english()).t), buildExcelGameDataRefs(), []);
-    const row = wb.worksheets[0].getRow(10);
-    expect([2, 3, 4].map(column => row.getCell(column).value)).toEqual(['AGL 2', 12, '+14']);
+    const row = wb.worksheets[0].getRow(14);
+    expect([2, 3, 4].map(column => row.getCell(column).value)).toEqual(['AGL 2', 12, 14]);
   });
 });
 

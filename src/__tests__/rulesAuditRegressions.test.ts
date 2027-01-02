@@ -243,9 +243,10 @@ describe('rules audit regressions', () => {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(await blob.arrayBuffer());
     const defenses = workbook.getWorksheet('sheetDefenses')!;
-    expect(defenses.getCell('D9').value).toBe(7);
-    expect(defenses.getCell('D10').value).toBe('+11');
-    expect(workbook.getWorksheet('sheetEquipment')!.getCell('B3').value).toBe(15);
+    expect(defenses.getCell('D13').value).toBe(7);
+    expect(defenses.getCell('D14').value).toBe(11);
+    expect(defenses.getCell('D14').numFmt).toBe('+0;-0;0');
+    expect(workbook.getWorksheet('sheetEquipment')!.getCell('B6').value).toBe(15);
   });
 
   it('exports corrected combat skill totals and opposed Nullify checks without changing the sheet', async () => {
@@ -260,7 +261,7 @@ describe('rules audit regressions', () => {
     await generateExcel(character, labels, context, 'pt-BR');
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(await vi.mocked(downloadBlob).mock.calls.at(-1)![0].arrayBuffer());
-    expect(workbook.getWorksheet('sheetSkills')!.getCell('E2').value).toBe(9);
+    expect(workbook.getWorksheet('sheetSkills')!.getCell('F8').value).toBe(9);
     const rows = JSON.stringify(workbook.getWorksheet('sheetOffense')!.getSheetValues());
     expect(rows).toContain('Teste oposto');
     expect(rows).toContain('Vontade');

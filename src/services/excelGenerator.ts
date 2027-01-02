@@ -1,6 +1,7 @@
+import { band, line, link, metrics, page, paragraphs, pp, signed, table, warn, chunks } from './excelLayout';
 import { displayRanks } from '../shared/lib/componentRanks';
 import { neutralExportCharacter } from './pdfSnapshot';
-import { circumstanceBonus, effectiveTraitCharacter, resolveTraitState } from '../shared/lib/traitValues';
+import { effectiveTraitCharacter, resolveTraitState } from '../shared/lib/traitValues';
 import { formatComponentDetails } from './pdf/components/powerDetails';
 /**
  * Excel Generator — Exports character sheet as a styled .xlsx workbook.
@@ -121,50 +122,6 @@ export interface GameDataRefs {
   skillDefs: ISkillDef[];
 }
 
-// ── Theme Colors ──
-
-const COLORS = {
-  headerFill: '6C63FF',
-  headerFont: 'FFFFFF',
-  accentFill: 'E8E5FF',
-  borderColor: 'D0CCF0',
-  costPositive: '22C55E',
-  costNegative: 'EF4444',
-  altRowFill: 'F5F3FF',
-};
-
-// ── Helper: style a header row ──
-
-function styleHeaderRow(row: ExcelJS.Row, colCount: number) {
-  for (let i = 1; i <= colCount; i++) {
-    const cell = row.getCell(i);
-    cell.font = { bold: true, color: { argb: COLORS.headerFont }, size: 11 };
-    cell.fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: COLORS.headerFill },
-    };
-    cell.alignment = { horizontal: 'center', vertical: 'middle' };
-    cell.border = {
-      bottom: { style: 'thin', color: { argb: COLORS.borderColor } },
-    };
-  }
-  row.height = 24;
-}
-
-function autoWidth(ws: ExcelJS.Worksheet, minWidth = 12, maxWidth = 50) {
-  ws.columns.forEach((col) => {
-    let max = minWidth;
-    col.eachCell?.({ includeEmpty: false }, (cell) => {
-      const len = cell.value ? String(cell.value).length + 2 : 0;
-      if (len > max) max = len;
-    });
-    col.width = Math.min(max, maxWidth);
-  });
-}
-
-// ── Resolve localized name from game data with i18n field ──
-
 function locName(item: { name: string; i18n?: Record<string, { name?: string }> }, lang: string): string {
   return item.i18n?.[lang]?.name ?? item.name;
 }
@@ -205,33 +162,24 @@ export async function generateExcel(
 
   const effective = effectiveTraitCharacter(character, resources);
 
-  // ── 1. SUMMARY SHEET ──
-  buildSummarySheet(wb, character, labels, pointSummary, l);
+  buildSummarySheet(wb, character, labels, pointSummary, l, deriveCharacterDefenses(character, gameData.powerDefs, resources));
 
-  // ── 2. ABILITIES SHEET ──
   buildAbilitiesSheet(wb, character, labels, effective, l);
 
-  // ── 3. DEFENSES SHEET ──
   buildDefensesSheet(wb, character, labels, gameData, resources, l);
 
-  // ── 4. SKILLS SHEET ──
   buildSkillsSheet(wb, character, labels, gameData, language, effective);
 
-  // ── 5. ADVANTAGES SHEET ──
   buildAdvantagesSheet(wb, character, labels, gameData, language, effective);
 
-  // ── 6. POWERS SHEET ──
   buildPowersSheet(wb, character, labels, gameData, language, pointSummary, resources);
 
-  // ── 7. COMPLICATIONS SHEET ──
   buildComplicationsSheet(wb, character, labels, l);
 
-  // ??? 8. EQUIPMENT SHEET ???
   if ((character.equipment && character.equipment.length > 0) || character.equipmentNotes?.trim() || (character.resourceLinks?.length ?? 0) > 0) {
     buildEquipmentSheet(wb, character, labels, resources, gameData, language, pointSummary);
   }
 
-  // ?? 9. TARGETED EFFECTS SHEET ??
   const targetedProfiles = buildTargetedEffectProfiles(
     character,
     gameData.powerDefs,
@@ -241,28 +189,26 @@ export async function generateExcel(
     undefined,
     resources
   );
-  buildOffenseSheet(wb, targetedProfiles, labels, language, gameData);
+  buildOffenseSheet(wb, character, targetedProfiles, labels, language, gameData);
 
-  // ?? 10. NOTES SHEET ??
   if (character.notes?.trim()) {
     buildNotesSheet(wb, character, labels);
   }
 
-  // ── 9. PP LOG SHEET (Campaign Mode only) ──
   if (character.campaignMode || character.campaign || character.ppLog?.length) {
     buildCampaignSheet(wb, character, labels, pointSummary, l);
   }
 
   const traits = resolveTraitState(character, resources);
   if (traits.contributions.length) {
-    const sheet = wb.addWorksheet(createPDFLabels(language)('Trait modifiers'));
-    sheet.addRow([labels.colName, labels.colRanks, labels.colDescription]);
-    for (const item of traits.contributions) sheet.addRow([excelTraitName(item.target, gameData, language), item.ranks, item.name]);
-    autoWidth(sheet);
+    const sheet = page(wb, l('Trait modifiers'), [42, 18, 48], character, labels, 4);
+    table(sheet, 4, [labels.colName, labels.colRanks, labels.colDescription], traits.contributions.length);
+    traits.contributions.forEach((item, i) => line(sheet, 5 + i, [
+      excelTraitName(item.target, gameData, language), item.ranks, item.name,
+    ]));
   }
 
-  // ── Download ──
-  preserveLongText(wb, l);
+  preserveLongText(wb, character, labels, l);
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -275,739 +221,346 @@ export async function generateExcel(
 //  SHEET BUILDERS
 // ══════════════════════════════════════════════════════
 
-// Excel caps cell text at 32,767 UTF-16 units. Keep overflow in order without
-// adding rows inside a table or splitting a surrogate pair across cells.
-function preserveLongText(wb: ExcelJS.Workbook, l: PDFLabels) {
+// Keep oversized descriptions printable and preserve every character in order.
+function preserveLongText(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, l: PDFLabels) {
   let extra: ExcelJS.Worksheet | undefined;
-  for (const sheet of wb.worksheets) {
-    sheet.eachRow(row => row.eachCell(cell => {
-      if (cell.master !== cell || typeof cell.value !== 'string' || cell.value.length <= 32767) return;
+  for (const ws of wb.worksheets) {
+    ws.eachRow(row => row.eachCell(cell => {
+      if (cell.master !== cell || typeof cell.value !== 'string' || row.height < 390) return;
+      const parts = chunks(cell.value, Math.max(5, Math.floor(((ws.getColumn(cell.col).width ?? 10) - 4) * .7)));
+      if (parts.length < 2) return;
       if (!extra) {
-        extra = wb.addWorksheet(l('Continuation'));
-        styleHeaderRow(extra.addRow([l('Cell'), l('Continuation')]), 2);
-        extra.getColumn(1).width = 32;
-        extra.getColumn(2).width = 80;
+        extra = page(wb, l('Continuation'), [34, 78], char, labels, 4);
+        line(extra, 4, [l('Cell'), l('Continuation')], 'header');
       }
-      let remaining = cell.value;
-      for (let part = 0; remaining; part++) {
-        const size = /[\uD800-\uDBFF]/.test(remaining.charAt(32766)) ? 32766 : 32767;
-        const text = remaining.slice(0, size);
-        if (!part) cell.value = text;
-        else extra.addRow([`${sheet.name}!${cell.address}`, text]);
-        remaining = remaining.slice(size);
-      }
+      cell.value = parts[0];
+      cell.note = l('Continuation');
+      for (const text of parts.slice(1)) line(extra, extra.rowCount + 1, [ws.name + '!' + cell.address, text]);
     }));
   }
 }
 
-function buildSummarySheet(
-  wb: ExcelJS.Workbook,
-  char: ICharacter,
-  labels: ExportLabels,
-  pointSummary: CharacterPointSummary,
-  l: PDFLabels
-) {
-  const ws = wb.addWorksheet(labels.sheetSummary, { properties: { tabColor: { argb: '6C63FF' } } });
-
-  // Title row
-  ws.mergeCells('A1:C1');
-  const titleCell = ws.getCell('A1');
-  titleCell.value = `${char.header.name || 'Character'} — M&M 3e`;
-  titleCell.font = { bold: true, size: 16, color: { argb: COLORS.headerFill } };
-  titleCell.alignment = { horizontal: 'center' };
-  ws.getRow(1).height = 30;
-
-  // Character info
-  const identityTypeStr = char.header.identityType
-    ? ` (${labels.identityTypes[char.header.identityType]})`
-    : '';
-  const info: [string, string | number | undefined][] = [
-    [labels.heroName,        char.header.name],
-    [labels.player,          char.header.player],
-    [labels.identity,        char.header.identity + identityTypeStr],
-    [labels.base,            char.header.base],
-    [labels.powerLevel,      char.header.powerLevel],
-    [labels.heroPoints,      char.header.heroPoints],
-    // F-07: only emit rows when the field has a value
-    ...(char.header.gender           ? [[labels.gender,           char.header.gender          ]] as [string, string][] : []),
-    ...(char.header.age              ? [[labels.age,              char.header.age             ]] as [string, string][] : []),
-    ...(char.header.height           ? [[labels.height,           char.header.height          ]] as [string, string][] : []),
-    ...(char.header.weight           ? [[labels.weight,           char.header.weight          ]] as [string, string][] : []),
-    ...(char.header.eyes             ? [[labels.eyes,             char.header.eyes            ]] as [string, string][] : []),
-    ...(char.header.hair             ? [[labels.hair,             char.header.hair            ]] as [string, string][] : []),
-    ...(char.header.groupAffiliation ? [[labels.groupAffiliation, char.header.groupAffiliation]] as [string, string][] : []),
-    ...(char.header.series           ? [[labels.series,           char.header.series          ]] as [string, string][] : []),
-    ...(char.header.gameMaster       ? [[labels.gameMaster,       char.header.gameMaster      ]] as [string, string][] : []),
-  ];
-  info.forEach(([label, val], i) => {
-    const row = ws.getRow(i + 3);
-    row.getCell(1).value = label as string;
-    row.getCell(1).font = { bold: true, size: 10 };
-    row.getCell(2).value = val as string | number;
-  });
-
-  // PP Summary
-  const {
-    abilitiesCost: abCost,
-    defensesCost: defCost,
-    skillsCost: skCost,
-    advantagesCost: advCost,
-    powersCost: pwrCost,
-    totalSpent,
-    totalAvailable,
-  } = pointSummary;
-
-  const summaryStart = Math.max(11, info.length + 4);
-  const headerRow = ws.getRow(summaryStart);
-  headerRow.values = [labels.section, labels.colCost];
-  styleHeaderRow(headerRow, 2);
-
-  const sections = [
-    [labels.sheetAbilities, abCost],
-    [labels.sheetDefenses, defCost],
-    [labels.sheetSkills, skCost],
-    [labels.sheetAdvantages, advCost],
-    [labels.sheetPowers, pwrCost - pointSummary.resourcePPUsed],
-    ...(pointSummary.resourcePPUsed ? [[l('Devices'), pointSummary.resourcePPUsed]] : []),
-  ];
-
-  sections.forEach(([name, cost], i) => {
-    const row = ws.getRow(summaryStart + 1 + i);
-    row.getCell(1).value = name;
-    row.getCell(2).value = cost;
-    row.getCell(2).numFmt = '0 "PP"';
-    if (i % 2 === 1) {
-      row.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.altRowFill } };
-      row.getCell(2).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.altRowFill } };
-    }
-  });
-
-  // Totals
-  const totalRow = ws.getRow(summaryStart + 1 + sections.length);
-  totalRow.getCell(1).value = labels.totalSpent;
-  totalRow.getCell(1).font = { bold: true };
-  totalRow.getCell(2).value = totalSpent;
-  totalRow.getCell(2).font = { bold: true };
-  totalRow.getCell(2).numFmt = '0 "PP"';
-
-  const remRow = ws.getRow(summaryStart + 2 + sections.length);
-  if (char.validationRules?.enforcePPBudget === false) {
-    remRow.getCell(1).value = l('Unlimited PP');
-    remRow.getCell(2).value = '∞';
-  } else {
-    remRow.getCell(1).value = `${labels.remaining} / ${totalAvailable} PP`;
-    remRow.getCell(2).value = pointSummary.remaining;
-    remRow.getCell(2).font = {
-      bold: true,
-      color: { argb: pointSummary.remaining >= 0 ? COLORS.costPositive : COLORS.costNegative },
-    };
-    if (Number.isInteger(pointSummary.remaining)) remRow.getCell(2).numFmt = '0 "PP"';
+function buildSummarySheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels,
+  s: CharacterPointSummary, l: PDFLabels, defenses: ReturnType<typeof deriveCharacterDefenses>) {
+  const ws = page(wb, labels.sheetSummary, [21, 15, 12, 10, 3, 14, 13, 14, 12, 16], char, labels, 2, true);
+  const pt = l('Cost') === 'Custo';
+  const unlimited = char.validationRules?.enforcePPBudget === false;
+  const freeEP = char.validationRules?.enforceEquipmentPPLimit === false;
+  const h = char.header;
+  metrics(ws, [
+    [2, pt ? 'Pontos de poder' : labels.powerPoints, { formula: 'D15', result: s.totalSpent }],
+    [4, unlimited ? (pt ? 'Orçamento' : 'Budget') : labels.remaining, unlimited ? '∞' : s.remaining],
+    [7, labels.sheetEquipment, s.totalEPUsed],
+    [10, labels.heroPoints, h.heroPoints],
+  ]);
+  ws.getCell('A5').numFmt = unlimited ? pp : '0 "/ ' + s.totalAvailable + ' PP"';
+  ws.getCell('E5').numFmt = freeEP ? '0 "EP / ∞"' : '0 "/ ' + s.equipmentEPLimit + ' EP"';
+  if (!unlimited) {
+    if (Number.isInteger(s.remaining)) ws.getCell('C5').numFmt = pp;
+    warn(ws, 'C5', 'C5<0');
   }
-  addEquipmentBudget(ws, remRow.number + 2, char, labels, pointSummary, l);
-  autoWidth(ws);
-}
-
-function addEquipmentBudget(ws: ExcelJS.Worksheet, index: number, char: ICharacter, labels: ExportLabels,
-  summary: CharacterPointSummary, l: PDFLabels) {
-  const limit = char.validationRules?.enforceEquipmentPPLimit === false
-    ? l('Unlimited EP') : `${summary.equipmentEPLimit} EP`;
-  const row = ws.getRow(index);
-  row.values = [`${labels.sheetEquipment} / ${limit}`, summary.totalEPUsed];
-  row.getCell(2).numFmt = '0 "EP"';
+  if (!freeEP) warn(ws, 'E5', 'E5>' + s.equipmentEPLimit);
+  band(ws, 7, 1, 4, pt ? 'Distribuição dos PP' : 'Power point breakdown', 'section');
+  band(ws, 7, 6, 10, pt ? 'Dados do personagem' : 'Character details', 'section');
+  line(ws, 8, [labels.section, pt ? 'Proporção' : 'Share', '%', 'PP'], 'header');
+  const costs: [string, number, string?][] = [
+    [labels.sheetAbilities, s.abilitiesCost], [labels.sheetDefenses, s.defensesCost],
+    [labels.sheetSkills, s.skillsCost], [labels.sheetAdvantages, s.advantagesCost],
+    [labels.sheetPowers, s.powersCost - s.resourcePPUsed], [l('Devices'), s.resourcePPUsed, labels.sheetEquipment],
+  ];
+  costs.forEach(([name, value, dest], index) => {
+    const r = 9 + index;
+    const share = s.totalSpent > 0 ? value / s.totalSpent : 0;
+    const jump = dest && !char.resourceLinks?.length && !char.equipment?.length && !char.equipmentNotes?.trim() ? name : link(dest ?? name, name);
+    line(ws, r, [jump, { formula: 'C' + r, result: share },
+      { formula: 'IF($D$15>0,D' + r + '/$D$15,0)', result: share }, value]);
+    ws.getCell(r, 2).numFmt = ';;;';
+    ws.getCell(r, 3).numFmt = '0.0%;-0.0%;"–"';
+    if (typeof jump !== 'string') ws.getCell(r, 1).font = { ...ws.getCell(r, 1).font, color: { argb: 'FF20578A' }, underline: true };
+  });
+  const bars: ExcelJS.DataBarRuleType & {color: Partial<ExcelJS.Color>} = {
+    type: 'dataBar', priority: 3, showValue: false, gradient: false,
+    cfvo: [{ type: 'num', value: 0 }, { type: 'num', value: 1 }], color: { argb: 'FF3D76AF' },
+  };
+  ws.addConditionalFormatting({ ref: 'B9:B14', rules: [bars] });
+  line(ws, 15, [l('Total'), '', { formula: 'SUM(C9:C14)', result: s.totalSpent > 0 ? 1 : 0 },
+    { formula: 'SUM(D9:D14)', result: s.totalSpent }], 'total');
+  ws.getCell('C15').numFmt = '0%;"–";"–"';
+  const fields = [
+    [labels.player, h.player], [labels.identity, [h.identity, h.identityType && '(' + labels.identityTypes[h.identityType] + ')'].filter(Boolean).join(' ')],
+    [labels.base, h.base], [labels.groupAffiliation, h.groupAffiliation], [labels.gender, h.gender],
+    [labels.age, h.age], [labels.height, h.height], [labels.weight, h.weight], [labels.eyes, h.eyes],
+    [labels.hair, h.hair], [labels.series, h.series], [labels.gameMaster, h.gameMaster],
+  ];
+  let r = 8;
+  for (const [key, value] of fields) {
+    if (!value) continue;
+    band(ws, r, 6, 7, key, 'label');
+    band(ws, r, 8, 10, value, r % 2 ? 'odd' : 'even');
+    r++;
+  }
+  r = Math.max(13, r + 1);
+  band(ws, r, 6, 10, labels.sheetDefenses, 'section');
+  const keys = ['dodge', 'parry', 'fortitude', 'will', 'toughness'] as const;
+  keys.forEach((k, i) => {
+    band(ws, r + 1, i + 6, i + 6, labels.defenseNames[k] ?? l('Toughness'), 'header');
+    band(ws, r + 2, i + 6, i + 6, defenses[`${k}Total`] ?? '—', 'even');
+  });
 }
 
 function buildAbilitiesSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, effective: ICharacter, l: PDFLabels) {
-  const ws = wb.addWorksheet(labels.sheetAbilities);
-
-  const header = ws.getRow(1);
-  header.values = ['', labels.colName, labels.colTotal, labels.colCost, l('Base'), l('Granted')];
-  styleHeaderRow(header, 6);
-
-  const KEYS = ['str', 'sta', 'agl', 'dex', 'fgt', 'int', 'awe', 'pre'] as const;
-  KEYS.forEach((key, i) => {
-    const row = ws.getRow(i + 2);
-    const isAbsent = char.absentAbilities.includes(key);
-    row.getCell(1).value = key.toUpperCase();
-    row.getCell(1).font = { bold: true, size: 10 };
-    row.getCell(2).value = labels.abilityNames[key] || key;
-    row.getCell(3).value = isAbsent ? labels.absent : effective.abilities[key];
-    if (!isAbsent) {
-      row.getCell(5).value = char.abilities[key];
-      row.getCell(6).value = effective.abilities[key] - char.abilities[key];
-    }
-    row.getCell(4).value = isAbsent ? -10 : char.abilities[key] * 2;
-    row.getCell(4).numFmt = '0 "PP"';
-    if (i % 2 === 1) {
-      for (let c = 1; c <= 6; c++) {
-        row.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.altRowFill } };
-      }
-    }
+  const ws = page(wb, labels.sheetAbilities, [13, 26, 16, 19, 16, 21], char, labels, 4);
+  table(ws, 4, ['ID', labels.colName, l('Base'), l('Granted'), labels.colTotal, labels.colCost], 8);
+  const keys = ['str', 'sta', 'agl', 'dex', 'fgt', 'int', 'awe', 'pre'] as const;
+  keys.forEach((key, i) => {
+    const absent = char.absentAbilities.includes(key);
+    const base = char.abilities[key], total = effective.abilities[key];
+    line(ws, 5 + i, [key.toUpperCase(), labels.abilityNames[key] || key, absent ? null : base,
+      absent ? null : total - base, absent ? labels.absent : total, absent ? -10 : base * 2]).getCell(6).numFmt = pp;
   });
-
-  // Total row
-  const totalRow = ws.getRow(KEYS.length + 2);
-  totalRow.getCell(2).value = 'Total';
-  totalRow.getCell(2).font = { bold: true };
-  totalRow.getCell(4).value = calculateAbilitiesCost(char.abilities, char.absentAbilities);
-  totalRow.getCell(4).font = { bold: true };
-  totalRow.getCell(4).numFmt = '0 "PP"';
-
-  autoWidth(ws);
+  line(ws, 13, [l('Total'), '', '', '', '', { formula: 'SUM(F5:F12)', result: calculateAbilitiesCost(char.abilities, char.absentAbilities) }], 'total').getCell(6).numFmt = pp;
 }
 
-export function buildDefensesSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, gameData: GameDataRefs, resources: IResource[], l = createPDFLabels('en')) {
+export function buildDefensesSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, gameData: GameDataRefs,
+  resources: IResource[], l = createPDFLabels('en')) {
   const effective = effectiveTraitCharacter(char, resources);
   const values = deriveCharacterDefenses(char, gameData.powerDefs, resources);
-  const ws = wb.addWorksheet(labels.sheetDefenses);
-
-  const header = ws.getRow(1);
-  header.values = [labels.colName, labels.colAbility, l('Purchased'), labels.colTotal, labels.colCost, l('Granted')];
-  styleHeaderRow(header, 6);
-
-  const defs = [
-    { key: 'dodge', ability: 'agl', abilityVal: getEffectiveAbilityRank(effective.abilities, effective.absentAbilities, 'agl'), bought: char.defenses.dodge },
-    { key: 'parry', ability: 'fgt', abilityVal: getEffectiveAbilityRank(effective.abilities, effective.absentAbilities, 'fgt'), bought: char.defenses.parry },
-    { key: 'fortitude', ability: 'sta', abilityVal: getEffectiveAbilityRank(effective.abilities, effective.absentAbilities, 'sta'), bought: char.defenses.fortitude },
-    { key: 'will', ability: 'awe', abilityVal: getEffectiveAbilityRank(effective.abilities, effective.absentAbilities, 'awe'), bought: char.defenses.will },
-  ] as const;
-
-  defs.forEach((d, i) => {
-    const row = ws.getRow(i + 2);
-    row.getCell(1).value = labels.defenseNames[d.key] || d.key;
-    row.getCell(1).font = { bold: true };
-    row.getCell(2).value = `${d.ability.toUpperCase()} ${d.abilityVal}`;
-    row.getCell(3).value = d.bought;
-    row.getCell(4).value = values[`${d.key}Total` as 'dodgeTotal' | 'parryTotal' | 'fortitudeTotal' | 'willTotal'] ?? '—';
-    row.getCell(4).font = { bold: true };
-    row.getCell(6).value = effective.defenses[d.key] - d.bought;
-    row.getCell(5).value = d.bought;
-    row.getCell(5).numFmt = '0 "PP"';
-    if (i % 2 === 1) {
-      for (let c = 1; c <= 6; c++) {
-        row.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.altRowFill } };
-      }
-    }
+  const ws = page(wb, labels.sheetDefenses, [22, 19, 19, 17, 15, 20], char, labels, 4);
+  line(ws, 4, [labels.colName, labels.colAbility, l('Purchased'), l('Granted'), labels.colTotal, labels.colCost], 'header');
+  const ability = (key: keyof ICharacter['abilities']) => char.absentAbilities.includes(key) ? '—' :
+    key.toUpperCase() + ' ' + getEffectiveAbilityRank(effective.abilities, effective.absentAbilities, key);
+  const defs = [['dodge','agl'], ['parry','fgt'], ['fortitude','sta'], ['will','awe']] as const;
+  defs.forEach(([key, stat], i) => {
+    const paid = char.defenses[key];
+    line(ws, 5 + i, [labels.defenseNames[key] || key, ability(stat), paid, effective.defenses[key] - paid,
+      values[`${key}Total`] ?? '—', paid]).getCell(6).numFmt = pp;
   });
-
-  const totalRow = ws.getRow(6);
-  totalRow.getCell(1).value = 'Total';
-  totalRow.getCell(1).font = { bold: true };
-  totalRow.getCell(5).value = calculateDefensesCost(char.defenses);
-  totalRow.getCell(5).font = { bold: true };
-  totalRow.getCell(5).numFmt = '0 "PP"';
-
-  // Add derived stats section
-  const derivedHeaderRow = ws.getRow(8);
-  derivedHeaderRow.getCell(1).value = l('Derived stats');
-  derivedHeaderRow.getCell(3).value = labels.colBonus;
-  derivedHeaderRow.getCell(1).font = { bold: true, size: 12 };
-  
-
-  const toughnessRow = ws.getRow(9);
-  const staAbsent = char.absentAbilities.includes('sta');
-  const toughness = values.toughnessTotal;
-  toughnessRow.getCell(1).value = l('Toughness');
-  toughnessRow.getCell(3).value = values.toughnessBonus;
-  toughnessRow.getCell(1).font = { bold: true };
-  toughnessRow.getCell(2).value = staAbsent ? '–' : `STA ${effective.abilities.sta}`;
-  toughnessRow.getCell(4).value = toughness;
-  toughnessRow.getCell(4).font = { bold: true };
-  
-  // Show the effective base and any additional initiative bonus separately.
-  const initiativeRow = ws.getRow(10);
-  const aglAbsent = char.absentAbilities.includes('agl');
-  const initiative = values.initiativeTotal;
-  initiativeRow.getCell(1).value = l('Initiative');
-  initiativeRow.getCell(1).font = { bold: true };
-  initiativeRow.getCell(2).value = aglAbsent ? '–' : `AGL ${effective.abilities.agl}`;
-  if (!aglAbsent) initiativeRow.getCell(3).value = initiative - effective.abilities.agl;
-  initiativeRow.getCell(4).value = initiative > 0 ? `+${initiative}` : String(initiative);
-  initiativeRow.getCell(4).font = { bold: true };
-
-  autoWidth(ws);
+  line(ws, 9, [l('Total'), '', '', '', '', { formula: 'SUM(F5:F8)', result: calculateDefensesCost(char.defenses) }], 'total').getCell(6).numFmt = pp;
+  band(ws, 11, 1, 6, l('Derived stats'), 'section');
+  line(ws, 12, [labels.colName, labels.colAbility, labels.colBonus, labels.colTotal, '', ''], 'header');
+  line(ws, 13, [l('Toughness'), ability('sta'), values.toughnessBonus, values.toughnessTotal, '', '']);
+  line(ws, 14, [l('Initiative'), ability('agl'), values.initiativeTotal - getEffectiveAbilityRank(effective.abilities, effective.absentAbilities, 'agl'),
+    values.initiativeTotal, '', '']).getCell(4).numFmt = signed;
 }
 
-function buildSkillsSheet(
-  wb: ExcelJS.Workbook,
-  char: ICharacter,
-  labels: ExportLabels,
-  gameData: GameDataRefs,
-  lang: string,
-  effective: ICharacter,
-) {
-  const ws = wb.addWorksheet(labels.sheetSkills);
-
+function buildSkillsSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, data: GameDataRefs, lang: string, effective: ICharacter) {
+  const ws = page(wb, labels.sheetSkills, [36, 19, 20, 18, 15, 16], char, labels, 7, true);
   const l = createPDFLabels(lang);
-  const skillHeader = ws.getRow(1);
-  skillHeader.values = [labels.colName, labels.colAbility, l('Purchased'), l('Other'), labels.colTotal, l('Granted')];
-  styleHeaderRow(skillHeader, 6);
-
+  const total = char.skills.reduce((n, sk) => n + sk.ranks, 0);
+  const granted = effective.skills.reduce((n, sk) => n + sk.ranks, 0) - total;
+  const count = effective.skills.length;
+  const sum = (col: string, result: number) => count ? { formula: 'SUM(' + col + '8:' + col + (7 + count) + ')', result } : 0;
+  metrics(ws, [[2, l('Purchased'), sum('C', total)], [4, l('Granted'), sum('D', granted)], [6, l('Cost'), calculateSkillsCost(total)]]);
+  ws.getCell('E5').numFmt = pp;
+  table(ws, 7, [labels.colName, labels.colAbility, l('Purchased'), l('Granted'), l('Other'), lang.startsWith('pt') ? 'Teste' : 'Check'], count);
   effective.skills.forEach((sk, i) => {
-    const def = gameData.skillDefs.find((d) => d.id === sk.skillId);
-    const row = ws.getRow(i + 2);
-    let name = def ? locName(def, lang) : sk.skillId;
-    if (sk.subtype) name += `: ${sk.subtype}`;
-    const check = def ? calculateSkillCheck(effective, sk, def) : undefined;
-    const abilityVal = check?.ability ?? 0;
-    const other = (check?.other ?? sk.otherBonus ?? 0) + (check?.advantage ?? 0) + (check?.circumstance ?? circumstanceBonus(char, { kind: 'skill', skillId: sk.skillId, subtype: sk.subtype }));
-
-    row.getCell(1).value = name;
-    row.getCell(2).value = def ? `${def.baseAbility.toUpperCase()} ${abilityVal}` : '';
-    // The trait projection keeps original rows in order and appends granted entries.
+    const def = data.skillDefs.find(d => d.id === sk.skillId);
+    const name = [def ? locName(def, lang) : sk.skillId, sk.subtype].filter(Boolean).join(': ');
+    const check = def && calculateSkillCheck(effective, sk, def);
+    const other = (check?.other ?? sk.otherBonus ?? 0) + (check?.advantage ?? 0) + (check?.circumstance ?? 0);
+    // The projection preserves purchased order and appends new granted entries.
     const purchased = char.skills[i]?.ranks ?? 0;
-    row.getCell(3).value = purchased;
-    row.getCell(6).value = sk.ranks - purchased;
-    row.getCell(4).value = other !== 0 ? other : null;
-    row.getCell(5).value = check?.unavailable ? '—' : check?.total ?? sk.ranks + other;
-    row.getCell(5).font = { bold: true };
-    if (i % 2 === 1) {
-      for (let c = 1; c <= 6; c++) {
-        row.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.altRowFill } };
-      }
-    }
+    const row = line(ws, i + 8, [name, def ? def.baseAbility.toUpperCase() + ' ' + check?.ability : '—',
+      purchased, sk.ranks - purchased, other, check?.unavailable ? '—' : check?.total ?? sk.ranks + other]);
+    row.getCell(6).numFmt = signed;
+    row.getCell(6).font = { ...row.getCell(6).font, bold: true, color: { argb: 'FF00665D' } };
   });
-
-  const totalRanks = char.skills.reduce((s, sk) => s + sk.ranks, 0);
-  const totalRow = ws.getRow(effective.skills.length + 2);
-  totalRow.getCell(1).value = 'Total';
-  totalRow.getCell(1).font = { bold: true };
-  totalRow.getCell(3).value = totalRanks;
-  totalRow.getCell(5).value = `${calculateSkillsCost(totalRanks)} PP`;
-  totalRow.getCell(5).font = { bold: true };
-
-  autoWidth(ws);
+  band(ws, 9 + count, 1, 6, lang.startsWith('pt') ? 'Cada duas graduações compradas custam 1 PP. O arredondamento é feito sobre o total.'
+    : 'Every two purchased ranks cost 1 PP. Round up once for the entire sheet.', 'even');
 }
 
-function buildAdvantagesSheet(
-  wb: ExcelJS.Workbook,
-  char: ICharacter,
-  labels: ExportLabels,
-  gameData: GameDataRefs,
-  lang: string,
-  effective: ICharacter
-) {
+function buildAdvantagesSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, data: GameDataRefs, lang: string, effective: ICharacter) {
   const l = createPDFLabels(lang);
-  const ws = wb.addWorksheet(labels.sheetAdvantages);
-
-  const header = ws.getRow(1);
-  header.values = [labels.colName, labels.colRanks, labels.colDescription, l('Purchased'), l('Granted')];
-  styleHeaderRow(header, 5);
-
+  const ws = page(wb, labels.sheetAdvantages, [29, 19, 17, 14, 59], char, labels, 4, true);
+  table(ws, 4, [labels.colName, l('Purchased'), l('Granted'), labels.colTotal, labels.colDescription], effective.advantages.length);
   effective.advantages.forEach((adv, i) => {
-    const def = gameData.advantageDefs.find((d) => d.id === adv.advantageId);
-    const row = ws.getRow(i + 2);
-    const baseName = def ? locName(def, lang) : adv.advantageId;
-    const displayName = adv.subtype ? `${baseName} (${adv.subtype})` : baseName;
-    row.getCell(1).value = displayName;
-    const purchased = char.advantages[i]?.ranks ?? 0;
-    row.getCell(2).value = adv.ranks;
-    row.getCell(4).value = purchased;
-    row.getCell(5).value = adv.ranks - purchased;
-    row.getCell(3).value = def ? locDesc(def, lang) : '';
-    row.getCell(3).alignment = { wrapText: true };
-    if (i % 2 === 1) {
-      for (let c = 1; c <= 5; c++) {
-        row.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.altRowFill } };
-      }
-    }
+    const def = data.advantageDefs.find(d => d.id === adv.advantageId);
+    const name = (def ? locName(def, lang) : adv.advantageId) + (adv.subtype ? ' (' + adv.subtype + ')' : '');
+    const paid = char.advantages[i]?.ranks ?? 0;
+    line(ws, i + 5, [name, paid, adv.ranks - paid, adv.ranks, def ? locDesc(def, lang) : '']);
   });
-
-  const totalRow = ws.getRow(effective.advantages.length + 2);
-  totalRow.getCell(1).value = 'Total';
-  totalRow.getCell(1).font = { bold: true };
-  totalRow.getCell(2).value = `${calculateAdvantagesCost(char.advantages)} PP`;
-  totalRow.getCell(2).font = { bold: true };
-
-  autoWidth(ws);
+  const n = effective.advantages.length;
+  const cost = calculateAdvantagesCost(char.advantages);
+  line(ws, n + 5, [l('Total'), n ? { formula: 'SUM(B5:B' + (4 + n) + ')', result: cost } : cost, '', '', ''], 'total').getCell(2).numFmt = pp;
 }
 
-export function buildPowersSheet(
-  wb: ExcelJS.Workbook,
-  char: ICharacter,
-  labels: ExportLabels,
-  gameData: GameDataRefs,
-  lang: string,
-  pointSummary: CharacterPointSummary,
-  resources: IResource[] = []
-) {
-  const ws = wb.addWorksheet(labels.sheetPowers, { properties: { tabColor: { argb: 'FF2D6B' } } });
-
-  const header = ws.getRow(1);
-  header.values = [
-    labels.colName,
-    labels.colEffect,
-    labels.colRanks,
-    labels.colModifiers,
-    labels.colAlternateEffects,
-    labels.colNotes,
-    labels.colCost,
-  ];
-  styleHeaderRow(header, 7);
-
-  let rowIdx = 2;
-
-  char.powers.forEach((power, powerIndex) => {
-    const totalCost = pointSummary.powerPricing[powerIndex]?.total ?? 0;
-
-    // Build effect display from all components
-    const effectNames = power.components
-      .map((c) => {
-        const def = gameData.powerDefs.find((d) => d.id === c.effectId);
-        if (!def) return null;
-        
-        const option = c.variableCostOption ? ` [${c.variableCostOption}]` : '';
-        return `${locName(def, lang)} ${displayRanks(c, def)}${option}`;
-      })
-      .filter(Boolean)
-      .join(' + ');
-
-    // Handle field values if present (from effect options)
-    const pdfLabels = createPDFLabels(lang);
-    const localizedModifiers = localizePDFModifiers(gameData.modifierDefs, lang);
-    const localizedPowers = localizePDFPowers(gameData.powerDefs, lang);
-    const fieldValuesText = power.components
-      .filter(component => component.enhancedTarget || component.senseTraits?.length || Object.keys(component.fieldValues ?? {}).length)
-      .map(component => [
-        formatComponentDetails(component, localizedPowers, localizedModifiers, pdfLabels, lang),
-        component.enhancedTarget && excelTraitName(component.enhancedTarget, gameData, lang),
-      ].filter(Boolean).join(' · '))
-      .join('\n');
-
-    // Format power name with activation and removable tags
-    let powerName = power.name || '—';
-    const powerTags: string[] = [];
-    if (power.baseDynamic) powerTags.push(`${pdfLabels('Dynamic base effect')} +1 PP`);
+export function buildPowersSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, gameData: GameDataRefs,
+  lang: string, summary: CharacterPointSummary, resources: IResource[] = []) {
+  const ws = page(wb, labels.sheetPowers, [28, 24, 55, 15, 16], char, labels, 2, true);
+  const l = createPDFLabels(lang), pt = lang.startsWith('pt');
+  const defs = localizePDFPowers(gameData.powerDefs, lang);
+  const mods = localizePDFModifiers(gameData.modifierDefs, lang);
+  let r = 4;
+  char.powers.forEach((power, index) => {
+    const price = summary.powerPricing[index];
+    const tags = [...(power.descriptors ?? [])];
     if (power.activation === 'move' || power.activation === 'standard') {
-      const activationDef = localizedModifiers.find(def => def.id === 'activation');
-      powerTags.push(
-        formatPowerLevelModifierBadge(
-          'activation',
-          power.activation,
-          activationDef?.name ?? pdfLabels('Activation'),
-          pdfLabels
-        )
-      );
+      tags.push(formatPowerLevelModifierBadge('activation', power.activation, mods.find(m => m.id === 'activation')?.name ?? l('Activation'), l));
     }
-    if (power.removable === 'removable') powerTags.push(labels.removable);
-    else if (power.removable === 'easily_removable') powerTags.push(labels.easilyRemovable);
-    if (powerTags.length > 0) {
-      powerName += ` (${powerTags.join(', ')})`;
+    if (power.removable === 'removable') tags.push(labels.removable);
+    if (power.removable === 'easily_removable') tags.push(labels.easilyRemovable);
+    band(ws, r, 1, 2, power.name || '—', 'section');
+    band(ws, r, 3, 4, tags.join(' · '), 'section');
+    band(ws, r++, 5, 5, price.total, 'section', 'right').numFmt = pp;
+    const first = r;
+    line(ws, r++, [pt ? 'Componente' : 'Component', labels.colEffect, pt ? 'Detalhes' : 'Details',
+      pt ? 'PP integral' : 'Full PP', pt ? 'PP pagos' : 'Paid PP'], 'header');
+    function componentRow(name: string, c: ICharacterPower['components'][number], full: number, paid: number | null, relation = '') {
+      const def = defs.find(d => d.id === c.effectId);
+      const effect = (def?.name ?? c.effectId) + ' ' + displayRanks(c, def);
+      const formatted = formatComponentDetails({ ...c, modifiers: [] }, defs, mods, l, lang);
+      const modifiers = formatComponentModifiers(c, def, mods, lang, l);
+      const details = [relation, formatted.startsWith(effect) ? formatted.slice(effect.length).trim() : formatted,
+        c.enhancedTarget && excelTraitName(c.enhancedTarget, gameData, lang),
+        modifiers === '—' ? '' : modifiers].filter(Boolean).join(' · ');
+      const row = line(ws, r++, [name, effect, details || '—', full, paid]);
+      if (relation) row.getCell(5).numFmt = signed;
     }
-
-    // Format notes with descriptors and field values
-    let notes = power.notes || '';
-    if (power.descriptors && power.descriptors.length > 0) {
-      const descriptorsText = `${labels.descriptors}: [${power.descriptors.join(', ')}]`;
-      notes = notes ? `${descriptorsText}\n\n${notes}` : descriptorsText;
-    }
-    if (fieldValuesText) {
-      notes = notes ? `${fieldValuesText}\n\n${notes}` : fieldValuesText;
-    }
-
-    const row = ws.getRow(rowIdx);
-    row.getCell(1).value = powerName;
-    row.getCell(1).font = { bold: true };
-    row.getCell(2).value = effectNames || '—';
-    const first = power.components[0];
-    row.getCell(3).value = power.components.length > 1
-      ? `${power.components.length} ${pdfLabels('effects')}`
-      : first ? displayRanks(first, gameData.powerDefs.find(def => def.id === first.effectId)) : 0;
-    row.getCell(4).value = formatPowerModifiers(power, gameData, lang);
-    row.getCell(4).alignment = { wrapText: true };
-    row.getCell(5).value = formatAlternates(power, gameData, lang, labels, pointSummary.powerPricing[powerIndex]);
-    row.getCell(5).alignment = { wrapText: true };
-    row.getCell(6).value = notes;
-    row.getCell(6).alignment = { wrapText: true };
-    row.getCell(7).value = totalCost;
-    row.getCell(7).numFmt = '0 "PP"';
-    row.getCell(7).font = { bold: true };
-
-    rowIdx++;
-  });
-
-  // Total
-  const totalRow = ws.getRow(rowIdx);
-  totalRow.getCell(1).value = 'Total';
-  totalRow.getCell(1).font = { bold: true, size: 11 };
-  totalRow.getCell(7).value = pointSummary.powersCost - pointSummary.resourcePPUsed;
-  totalRow.getCell(7).font = { bold: true, size: 11 };
-  totalRow.getCell(7).numFmt = '0 "PP"';
-
-  const allocationLabels = createPDFLabels(lang);
-  const allocations = describePDFReserves(char, resources, allocationLabels);
-  if (allocations.length) {
-    const section = ws.getRow(rowIdx + 2);
-    section.getCell(1).value = allocationLabels('Variable reserves');
-    section.getCell(1).font = { bold: true };
-    allocations.forEach((item, index) => {
-      ws.getRow(rowIdx + 3 + index).values = [item];
+    power.components.forEach((c, i) => {
+      const cost = price.components[i].total;
+      componentRow(i ? (pt ? 'Vinculado' : 'Linked') : l('Base'), c, cost, cost);
     });
+    if (power.baseDynamic) line(ws, r++, [l('Dynamic base effect'), '', '', null, 1]);
+    power.alternateEffects.forEach((alt, i) => {
+      const branch = price.alternateEffects[i];
+      const fee = calculateArrayCost(0, 1, alt.dynamic ? 1 : 0);
+      const relation = l(alt.dynamic ? 'Dynamic Alternate Effect' : 'Alternate Effect');
+      const name = alt.name || relation;
+      if (alt.components.length === 1) componentRow(name, alt.components[0], branch.total, fee, relation);
+      else {
+        line(ws, r++, [name, '', relation, branch.total, fee]).getCell(5).numFmt = signed;
+        alt.components.forEach((c, j) => componentRow('    ' + name, c, branch.components[j].total, null, pt ? 'Vinculado' : 'Linked'));
+      }
+      if (alt.notes) r = paragraphs(ws, r, 5, alt.notes);
+    });
+    if (price.adjustedArrayCost !== price.arrayCost) {
+      line(ws, r++, [price.activationDiscount ? l('Activation') : l('Cost'), '', '', null, price.adjustedArrayCost - price.arrayCost]);
+    }
+    if (price.total !== price.adjustedArrayCost) {
+      line(ws, r++, [power.removable === 'removable' ? labels.removable : labels.easilyRemovable, '', '', null, price.total - price.adjustedArrayCost]);
+    }
+    if (power.notes) r = paragraphs(ws, r, 5, power.notes);
+    for (let i = first; i < r; i++) ws.getRow(i).outlineLevel = 1;
+    ws.getRow(r++).height = 10;
+  });
+  ws.properties.outlineLevelRow = 1;
+  band(ws, r, 1, 4, l('Total'), 'total');
+  band(ws, r++, 5, 5, summary.powersCost - summary.resourcePPUsed, 'total', 'right').numFmt = pp;
+  band(ws, r++, 1, 5, pt ? 'PP integral indica o custo isolado. Apenas os PP pagos entram no total.'
+    : 'Full PP shows the standalone cost. Only paid PP counts toward the total.', 'even');
+  const reserves = describePDFReserves(char, resources, l);
+  if (reserves.length) {
+    band(ws, ++r, 1, 5, l('Variable reserves'), 'section');
+    for (const item of reserves) band(ws, ++r, 1, 5, item, 'even');
   }
-
-  autoWidth(ws, 14, 40);
 }
 
 function buildComplicationsSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, l: PDFLabels) {
-  const ws = wb.addWorksheet(labels.sheetComplications);
-
-  const header = ws.getRow(1);
-  header.values = [labels.colType, labels.colTitle, labels.colDescription];
-  styleHeaderRow(header, 3);
-
-  char.complications.forEach((comp, i) => {
-    const row = ws.getRow(i + 2);
-    row.getCell(1).value = comp.type ? l(comp.type.replace('_', ' ').replace(/^./, c => c.toUpperCase())) : '';
-    row.getCell(2).value = comp.title;
-    row.getCell(2).font = { bold: true };
-    row.getCell(3).value = comp.description;
-    row.getCell(3).alignment = { wrapText: true };
-    if (i % 2 === 1) {
-      for (let c = 1; c <= 3; c++) {
-        row.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.altRowFill } };
-      }
-    }
-  });
-
-  autoWidth(ws, 20, 60);
+  const ws = page(wb, labels.sheetComplications, [23, 29, 64], char, labels, 4);
+  table(ws, 4, [labels.colType, labels.colTitle, labels.colDescription], char.complications.length);
+  char.complications.forEach((c, i) => line(ws, i + 5, [
+    c.type ? l(c.type.replace('_', ' ').replace(/^./, key => key.toUpperCase())) : '', c.title, c.description,
+  ]));
 }
 
-function buildOffenseSheet(wb: ExcelJS.Workbook, profiles: IOffenseEntry[], labels: ExportLabels, lang: string, gameData: GameDataRefs) {
-  const l = createPDFLabels(lang);
-  const ws = wb.addWorksheet(labels.sheetOffense);
-
-  // Title row
-  ws.mergeCells('A1:E1');
-  const titleCell = ws.getCell('A1');
-  titleCell.value = labels.sheetOffense;
-  titleCell.font = { bold: true, size: 13, color: { argb: COLORS.headerFill } };
-  ws.getRow(1).height = 22;
-
-  // Header row
-  const headerRow = ws.getRow(2);
-  headerRow.values = [labels.colName, labels.colBonus, labels.colRange, labels.colEffect, labels.colNotes];
-  headerRow.eachCell((cell) => {
-    cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    cell.fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: COLORS.headerFill },
-    };
-    cell.alignment = { horizontal: 'center', vertical: 'middle' };
-    cell.border = {
-      bottom: { style: 'thin', color: { argb: COLORS.borderColor } },
-    };
-  });
-  headerRow.height = 20;
-
-  // Data rows
-  let currentRow = 3;
-  profiles.forEach((profile) => {
-    const row = ws.getRow(currentRow);
-    const source = profile.sourceType === 'unarmed' ? l('Unarmed') : profile.sourceName || profile.name;
-    const relation = profile.relationship === 'dynamic-alternate' ? labels.dynamic : '';
-    const name = profile.isAE ? `${source} ↳ ${profile.name} ${relation}`.trim() : source;
-    const def = !profile.isManual && gameData.powerDefs.find(item => profile.effect.startsWith(`${item.name} `));
-    const notes = [
-      profile.tags.map(l).join(', '),
-      profile.resistance ? formatResistanceDescription(profile.resistance, l) : undefined,
-      profile.heldObjectOnly ? l('Roll only for an object held or worn by another character.') : '',
-      profile.notes,
-    ].filter(Boolean).join(' · ');
-    row.values = [
-      name,
-      profile.requiresAttackCheck ? profile.bonus : '—',
-      l(profile.range),
-      def ? locName(def, lang) + profile.effect.slice(def.name.length) : profile.effect,
-      notes,
-    ];
-
-    const borderConfig: Partial<ExcelJS.Borders> = {
-      bottom: { style: 'thin', color: { argb: COLORS.borderColor } }
-    };
-    row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-      if (colNumber <= 5) {
-        cell.border = borderConfig;
-      }
-    });
-
-    currentRow++;
-  });
-
-  autoWidth(ws, 15, 60);
-  ws.getColumn(1).width = 30; // Attack Name
-  ws.getColumn(2).width = 15; // Bonus
-  ws.getColumn(3).width = 15; // Range
-  ws.getColumn(4).width = 30; // Effect
-  ws.getColumn(5).width = 40; // Notes
+function buildOffenseSheet(wb: ExcelJS.Workbook, char: ICharacter, profiles: IOffenseEntry[], labels: ExportLabels, lang: string, data: GameDataRefs) {
+  const ws = page(wb, labels.sheetOffense, [30, 14, 18, 24, 23, 10, 30], char, labels, 2, true);
+  const l = createPDFLabels(lang), pt = lang.startsWith('pt');
+  let r = 4;
+  for (const attack of [true, false]) {
+    const rows = profiles.filter(p => p.requiresAttackCheck === attack);
+    if (!rows.length) continue;
+    const title = attack ? (pt ? 'Testes de ataque' : 'Attack checks') : (pt ? 'Sem teste de ataque' : 'No attack check');
+    band(ws, r++, 1, 7, title, 'section');
+    line(ws, r++, [labels.colName, l('Attack'), labels.colRange, labels.colEffect, l('Resistance'), l('DC'), labels.colNotes], 'header');
+    for (const p of rows) {
+      const source = p.sourceType === 'unarmed' ? l('Unarmed') : p.sourceName || p.name;
+      const name = p.isAE ? source + ' ↳ ' + p.name + (p.relationship === 'dynamic-alternate' ? ' ' + labels.dynamic : '') : source;
+      const def = !p.isManual && data.powerDefs.find(item => p.effect.startsWith(item.name + ' '));
+      const effect = def ? locName(def, lang) + p.effect.slice(def.name.length) : p.effect;
+      const match = p.resistance?.match(/^(.+?) DC (-?\d+)$/);
+      const notes = [p.tags.map(l).join(', '), p.heldObjectOnly && l('Roll only for an object held or worn by another character.'), p.notes].filter(Boolean);
+      line(ws, r++, [name, attack ? p.bonusValue ?? p.bonus : '—', l(p.range), effect,
+        match ? l(match[1]) : formatResistanceDescription(p.resistance, l), match ? Number(match[2]) : '—', notes.join(' · ')]).getCell(2).numFmt = signed;
+    }
+    r++;
+  }
 }
 
 function buildNotesSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels) {
-  const ws = wb.addWorksheet(labels.sheetNotes);
-
-  // Title row
-  ws.mergeCells('A1:A1');
-  const titleCell = ws.getCell('A1');
-  titleCell.value = labels.sheetNotes;
-  titleCell.font = { bold: true, size: 13, color: { argb: COLORS.headerFill } };
-  ws.getRow(1).height = 22;
-
-  // Notes content in a large merged cell
-  ws.mergeCells('A2:H20');
-  const notesCell = ws.getCell('A2');
-  notesCell.value = char.notes;
-  notesCell.alignment = { wrapText: true, vertical: 'top', horizontal: 'left' };
-  notesCell.font = { size: 11 };
+  const ws = page(wb, labels.sheetNotes, [72, 28], char, labels);
+  paragraphs(ws, 4, 2, char.notes ?? '', 72);
 }
 
-export function buildEquipmentSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, resources: IResource[], gameData: GameDataRefs, language: string,
-  summary = calculateCharacterPointSummary(char, resources, gameData.powerDefs, gameData.modifierDefs)) {
+export function buildEquipmentSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, resources: IResource[],
+  gameData: GameDataRefs, language: string, summary = calculateCharacterPointSummary(char, resources, gameData.powerDefs, gameData.modifierDefs)) {
+  const ws = page(wb, labels.sheetEquipment, [33, 25, 75], char, labels, 2, true);
   const l = createPDFLabels(language);
-  const ws = wb.addWorksheet(labels.sheetEquipment);
-
-  // Title row
-  ws.mergeCells('A1:C1');
-  const titleCell = ws.getCell('A1');
-  titleCell.value = labels.sheetEquipment;
-  titleCell.font = { bold: true, size: 13, color: { argb: COLORS.headerFill } };
-  ws.getRow(1).height = 22;
-
-  let currentRow = 2;
-
-  if (char.equipment && Array.isArray(char.equipment) && char.equipment.length > 0) {
-    const headerRow = ws.getRow(currentRow);
-    headerRow.values = [labels.colName, `${l('Cost')} (EP)`, labels.colNotes];
-    headerRow.eachCell((cell) => {
-      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      cell.fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: COLORS.headerFill },
-      };
-      cell.alignment = { horizontal: 'center', vertical: 'middle' };
-      cell.border = {
-        bottom: { style: 'thin', color: { argb: COLORS.borderColor } },
-      };
+  const powers = localizePDFPowers(gameData.powerDefs, language), modifiers = localizePDFModifiers(gameData.modifierDefs, language);
+  const charges = getLinkedResourceCharges(char, resources, gameData.powerDefs, gameData.modifierDefs);
+  let r = 4;
+  for (const unit of ['EP', 'PP']) {
+    const items = charges.filter(item => item.unit === unit);
+    if (unit === 'PP' && !items.length) continue;
+    band(ws, r, 1, 2, unit === 'EP' ? labels.sheetEquipment : l('Devices'), 'section');
+    const limit = char.validationRules?.enforceEquipmentPPLimit === false ? '∞' : summary.equipmentEPLimit;
+    const value = unit === 'EP' ? summary.totalEPUsed : summary.resourcePPUsed;
+    const total = band(ws, r++, 3, 3, value, 'section', 'right');
+    total.numFmt = unit === 'EP' ? '0 "/ ' + limit + ' EP"' : pp;
+    if (unit === 'EP' && limit !== '∞') warn(ws, total.address, total.address + '>' + limit);
+    line(ws, r++, [labels.colName, l('Cost') + ' (' + unit + ')', labels.colNotes], 'header');
+    if (unit === 'EP') char.equipment?.forEach((eq, i) => {
+      line(ws, r++, [eq.name, summary.equipmentPricing[i].equipmentTotal, eq.notes ?? '']).getCell(2).numFmt = '0 "EP"';
     });
-    headerRow.height = 20;
-    currentRow++;
-
-    char.equipment.forEach((eq, index) => {
-      const row = ws.getRow(currentRow);
-      row.values = [eq.name, summary.equipmentPricing[index].equipmentTotal, eq.notes];
-      row.getCell(2).numFmt = '0 "EP"';
-      row.getCell(1).font = { bold: true };
-      row.getCell(2).alignment = { horizontal: 'center' };
-      row.getCell(3).alignment = { wrapText: true };
-      row.getCell(3).font = { size: 10 };
-      
-      const borderConfig: Partial<ExcelJS.Borders> = {
-        bottom: { style: 'thin', color: { argb: COLORS.borderColor } }
-      };
-      row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-        if (colNumber <= 3) {
-          cell.border = borderConfig;
-        }
-      });
-      currentRow++;
-    });
-    
-    currentRow++; // Empty row
-  }
-
-  const linkedResources = getLinkedResourceCharges(char, resources, gameData.powerDefs, gameData.modifierDefs);
-  if (linkedResources.length > 0) {
-    const powers = localizePDFPowers(gameData.powerDefs, language), modifiers = localizePDFModifiers(gameData.modifierDefs, language);
-    const headerRow = ws.getRow(currentRow++);
-    headerRow.values = [labels.colName, l('Cost'), labels.colNotes];
-    headerRow.eachCell((cell) => { cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.headerFill } }; });
-    for (const { resource, link, charged, unit, alternate, total } of linkedResources) {
+    for (const { resource, link: association, charged, alternate, total: full } of items) {
       const detail = describeResource(resource, powers, modifiers, l).join(' · ');
-      const ownership = link.isFree ? l('Free') : alternate ? l('Alternate') : unit === 'EP' && link.contributionEP !== undefined ? l('Shared') : '';
-      const row = ws.getRow(currentRow++);
-      row.values = [resource.name || l('Unnamed Resource'), `${charged} ${unit}${ownership ? ` (${ownership})` : ''}`, [`${l('Total')}: ${total} ${unit}`, detail, resource.notes].filter(Boolean).join('\n')];
-      row.getCell(1).font = { bold: true }; row.getCell(2).alignment = { horizontal: 'center' }; row.getCell(3).alignment = { wrapText: true };
+      const ownership = association.isFree ? l('Free') : alternate ? l('Alternate') : unit === 'EP' && association.contributionEP !== undefined ? l('Shared') : '';
+      const note = [l('Total') + ': ' + full + ' ' + unit, detail, resource.notes].filter(Boolean).join('\n');
+      line(ws, r++, [resource.name || l('Unnamed Resource'), charged, note]).getCell(2).numFmt =
+        '0 "' + unit + (ownership ? ' (' + ownership + ')' : '') + '"';
     }
-    currentRow++;
-  }
-
-  addEquipmentBudget(ws, currentRow++, char, labels, summary, l);
-  if (summary.resourcePPUsed) {
-    const devices = ws.getRow(currentRow++);
-    devices.values = [l('Devices'), summary.resourcePPUsed];
-    devices.getCell(2).numFmt = '0 "PP"';
+    r++;
   }
   if (char.equipmentNotes?.trim()) {
-    // Title for legacy notes
-    ws.mergeCells(`A${currentRow}:C${currentRow}`);
-    const legacyTitleCell = ws.getCell(`A${currentRow}`);
-    legacyTitleCell.value = labels.colNotes;
-    legacyTitleCell.font = { bold: true, size: 12, color: { argb: COLORS.headerFill } };
-    ws.getRow(currentRow).height = 20;
-    currentRow++;
-
-    // Notes in a merged tall cell
-    ws.mergeCells(`A${currentRow}:C${currentRow}`);
-    const notesCell = ws.getCell(`A${currentRow}`);
-    notesCell.value = char.equipmentNotes;
-    notesCell.alignment = { wrapText: true, vertical: 'top' };
-    notesCell.font = { size: 10 };
-    ws.getRow(currentRow).height = 120;
+    band(ws, r++, 1, 3, labels.colNotes, 'section');
+    paragraphs(ws, r, 3, char.equipmentNotes);
   }
-
-  autoWidth(ws, 15, 60);
-  ws.getColumn(1).width = 30; // Name
-  ws.getColumn(2).width = 15; // Cost
-  ws.getColumn(3).width = 60; // Description/Notes
 }
 
 export function buildCampaignSheet(wb: ExcelJS.Workbook, char: ICharacter, labels: ExportLabels, summary: CharacterPointSummary, translate = createPDFLabels('en')) {
   const unlimited = char.validationRules?.enforcePPBudget === false;
   const l = labels.campaign ?? { sheet: 'Campaign', initialPP: 'Starting PP', initialPL: 'Starting PL', active: 'Campaign active', date: 'Date', session: 'Session', type: 'Type', award: 'Award', adjustment: 'Adjustment', amount: 'Amount', running: 'Campaign budget after entry', available: 'Available PP' };
-  const ws = wb.addWorksheet(l.sheet);
-  ws.addRow([l.active, char.campaignMode ? labels.yes : labels.no]);
-  ws.addRow([l.initialPL, char.campaign?.initialPowerLevel ?? char.header.powerLevel]);
-  ws.addRow([labels.powerLevel, char.header.powerLevel]);
-  ws.addRow([l.initialPP, campaignInitialPP(char)]);
-  ws.addRow([l.available, unlimited ? translate('Unlimited PP') : summary.totalAvailable]);
-  ws.addRow([labels.totalSpent, summary.totalSpent]);
-  ws.addRow([labels.remaining, unlimited ? '∞' : summary.remaining]);
-  ws.addRow([]);
-  const header = ws.addRow([l.date, l.session, l.type, labels.colNotes, l.amount, l.running]);
-  styleHeaderRow(header, 6);
+  const ws = page(wb, l.sheet, [18, 18, 21, 44, 19, 25], char, labels, 9, true);
+  const rows = [
+    [l.active, char.campaignMode ? labels.yes : labels.no, l.initialPP, campaignInitialPP(char)],
+    [l.initialPL, char.campaign?.initialPowerLevel ?? char.header.powerLevel, l.available, unlimited ? translate('Unlimited PP') : summary.totalAvailable],
+    [labels.powerLevel, char.header.powerLevel, labels.totalSpent, summary.totalSpent],
+    ['', '', labels.remaining, unlimited ? '∞' : summary.remaining],
+  ];
+  rows.forEach(([key, value, name, amount], i) => {
+    band(ws, 4 + i, 1, 2, key, 'label');
+    band(ws, 4 + i, 3, 3, value, 'even');
+    band(ws, 4 + i, 4, 4, name, 'label');
+    band(ws, 4 + i, 5, 6, amount, 'even', 'right');
+  });
+  if (!unlimited) warn(ws, 'E7', 'E7<0');
+  line(ws, 9, [l.date, l.session, l.type, labels.colNotes, l.amount, l.running], 'header');
   let running = campaignInitialPP(char);
   for (const entry of char.ppLog ?? []) {
     running += entry.amount;
-    const row = ws.addRow([entry.date, entry.session ?? '', entry.kind ? l[entry.kind] : '', entry.note, entry.amount, running]);
-    // General formatting preserves historical fractions without rounding display.
-    row.getCell(5).numFmt = 'General';
-    row.getCell(5).font = { bold: true, color: { argb: entry.amount < 0 ? COLORS.costNegative : COLORS.costPositive } };
-    row.getCell(4).alignment = { wrapText: true, vertical: 'top' };
+    line(ws, ws.rowCount + 1, [entry.date, entry.session ?? '', entry.kind ? l[entry.kind] : '', entry.note, entry.amount, running]);
   }
-  ws.views = [{ state: 'frozen', ySplit: header.number }];
-  autoWidth(ws);
-  ws.getColumn(4).width = 50;
 }
 
-// ── Helper: format modifier list as text ──
-
-function formatPowerModifiers(power: ICharacterPower, gameData: GameDataRefs, lang: string): string {
-  const pdfLabels = createPDFLabels(lang);
-  const localizedModifiers = localizePDFModifiers(gameData.modifierDefs, lang);
-  const localizedPowers = localizePDFPowers(gameData.powerDefs, lang);
-  const modifiers = power.components.flatMap((component) => {
-    const effectDef = localizedPowers.find(
-      (definition) => definition.id === component.effectId
-    );
-    return component.modifiers.map((applied) => ({ applied, effectDef, component }));
-  });
-  if (modifiers.length === 0) return '—';
-  return modifiers
-    .map(({ applied, effectDef, component }) => {
+function formatComponentModifiers(component: ICharacterPower['components'][number], effectDef: IPowerEffect | undefined,
+  localizedModifiers: IModifierDef[], lang: string, pdfLabels: PDFLabels): string {
+  if (!component.modifiers.length) return '—';
+  return component.modifiers
+    .map(applied => {
       const def = effectDef
         ? resolveModifierDefinition(applied, effectDef, localizedModifiers).definition
         : undefined;
-      const prefix = power.components.length > 1 ? `${effectDef?.name ?? component.effectId}: ` : '';
-      const badge = prefix + formatAppliedModifierBadge(applied, def, lang, pdfLabels);
+      const badge = formatAppliedModifierBadge(applied, def, lang, pdfLabels);
       if (!def) return badge;
       const costValue = def.costType === 'per_rank'
         ? getPerRankModifierCost(applied, def, effectDef && componentBaseAction(effectDef, component))
@@ -1019,41 +572,4 @@ function formatPowerModifiers(power: ICharacterPower, gameData: GameDataRefs, la
       return `${badge} (${costStr})`;
     })
     .join(', ');
-}
-
-// ── Helper: format alternate effects as text ──
-
-function formatAlternates(
-  power: ICharacterPower,
-  gameData: GameDataRefs,
-  lang: string,
-  labels: ExportLabels,
-  pricing: CharacterPointSummary['powerPricing'][number]
-): string {
-  if (power.alternateEffects.length === 0) return '—';
-  const l = createPDFLabels(lang);
-  const localizedPowers = localizePDFPowers(gameData.powerDefs, lang);
-  const localizedModifiers = localizePDFModifiers(gameData.modifierDefs, lang);
-  return power.alternateEffects
-      .map((alt) => {
-        // v2 format: components[]
-        const effectNames = alt.components
-          .map((comp) => {
-            const eDef = gameData.powerDefs.find((d) => d.id === comp.effectId);
-            if (!eDef) return comp.effectId;
-            return [
-              formatComponentDetails(comp, localizedPowers, localizedModifiers, l, lang),
-              comp.enhancedTarget && excelTraitName(comp.enhancedTarget, gameData, lang),
-            ].filter(Boolean).join(' · ');
-          })
-          .filter(Boolean)
-          .join(' + ');
-        const name = alt.name || effectNames || '—';
-        const cost = pricing.alternateEffects.find(item => item.alternateEffectId === alt.id)?.total ?? 0;
-        const dyn = alt.dynamic ? ` [${labels.dynamic}]` : '';
-        const notesStr = alt.notes ? `\n  ${alt.notes}` : '';
-        const increment = calculateArrayCost(0, 1, alt.dynamic ? 1 : 0);
-        return `${name}: ${effectNames} [${l('Cost')}: ${cost} PP · +${increment} PP]${dyn}${notesStr}`;
-      })
-    .join('\n');
 }

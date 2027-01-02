@@ -39,9 +39,9 @@ describe('Campaign exports', () => {
       const reloaded = new ExcelJS.Workbook();
       await reloaded.xlsx.load(await wb.xlsx.writeBuffer());
       const sheet = reloaded.getWorksheet('Campanha')!;
-      expect(sheet.getCell('B1').value).toBe(active ? labels.yes : labels.no);
-      expect(sheet.getCell('B4').value).toBe(150);
-      expect(sheet.getCell('B5').value).toBe(active ? 149.5 : 240);
+      expect(sheet.getCell('C4').value).toBe(active ? labels.yes : labels.no);
+      expect(sheet.getCell('E4').value).toBe(150);
+      expect(sheet.getCell('E5').value).toBe(active ? 149.5 : 240);
       expect(sheet.getCell('D10').value).toBe(character.ppLog![0].note);
       expect(sheet.getCell('E10').value).toBe(1.5);
       expect(sheet.getCell('F10').value).toBe(151.5);
