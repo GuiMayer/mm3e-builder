@@ -10,6 +10,15 @@ while fixes and small convenience improvements use patch versions.
 
 ## [Unreleased]
 
+## [1.37.2] - 2027-01-01
+
+### Fixed
+
+- The sheet audit and Power Builder now check Deflect against Toughness for self-defense.
+- Targeted Effects shows Grab when relevant. Elongation raises the resistance DC, Fast Grab reuses the unarmed hit and the optional Extra Limbs bonus stays outside power level limits.
+- Shared vehicles show declared and charged contributions separately and explain how alternate equipment discounts apply.
+- Vehicle Defense costs distinguish removing the size penalty from buying additional Defense. Both vehicle reminders follow the equipment budget setting. Saved values and charges are unchanged.
+
 ## [1.37.1] - 2027-01-01
 
 ### Fixed

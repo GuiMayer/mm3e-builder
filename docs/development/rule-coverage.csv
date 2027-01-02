@@ -145,8 +145,8 @@ W9.2,H:11953-11956; S:311,Required ability absent,"No STR, Athletics 7, physical
 W9.3,H:2329-2335; A:519-522,Untrained skill cap,"PL 10 INT 21 with Jack-of-all-trades, no skill rows",Warn above +20 even with no purchased skill,"Warns at +21 with Jack-of-all-trades and no purchases, clears at +20.",Verified,,rulesWaves7to10.test.ts
 W9.4,P:881; S:361-368,Enhanced combat specialization visibility,"Enhanced Close Combat Touch 4, no purchased Touch, Death Touch",Offer Touch as a selectable specialization,Effective Touch appears in the rendered selector and grants +4.,Verified,,combatSpecialization.test.ts
 W9.5,A:519-522,Enhanced training exemption,"Enhanced Jack-of-all-trades, Technology 0, training warnings on",No training warning,Effective advantage prevents the incorrect warning.,Verified,,rulesWaves7to10.test.ts
-W7-DEF-PL,P:817,Deflect PL limit,Deflect 21 at PL 10,Establish exact trade-off treatment before implementing,No check in audit,Review,,usePLValidation.ts
-W7-GRAB,P:878-880,Elongation grab bonus,Grab checks while elongated,Check bonus and PL handling,No end-to-end roll test yet,Review,,Offense
+W7-DEF-PL,"P:813-824, H:2341-2343,2393-2395",Deflect PL limit,Deflect 21 at PL 10 with Toughness 8,Self-defense plus Toughness at most twice PL,Builder and auditor warn at 29 versus 20,Verified,P1,rules1372.test.ts
+W7-GRAB,"P:878-880,1063-1066, H:26411-26432",Elongation grab bonus,Attack 8 and STR 8 with Elongation 4 at PL 10,Increase resistance DC without raising accuracy,Attack +8 and DC 22. Rank 5 triggers PL warning,Verified,P1,rules1372.test.ts
 W8-RECALL,A:308-317,Eidetic Memory knowledge checks,Expertise without training for information only,"Information without training, +5 only to recall or resist memory alteration",Practical checks retain warning. Roll choices apply the circumstance once,Verified,,rules1371.test.ts
 W10-RANGE-MIND,M:1188; P:2006,Mind Reading generic range reduction,Reduced Range and Close at rank 6 in both orders,"Close attack, 3 PP","Close attack, 3 PP",Verified,,rulesWaves7to10.test.ts
 W10-RANGE-HEAL,M:584; P:1333,Healing generic range increase,Increased Range and Perception at rank 6 in both orders,"Perception, 24 PP","Perception, 24 PP",Verified,,rulesWaves7to10.test.ts
@@ -167,8 +167,8 @@ W11.4,M:926-936,Inactive device,Turn off a move-activated Removable Damage 10 de
 W11.5,H:24154-24163,Alternate vehicles,Select the second vehicle,Only selected vehicle currently in use,"Unselected vehicle marked inactive, selected vehicle ready",Verified,,offenseSummary.ts:578-644 / resourceRules11.test.ts
 W11.6,H:24579-24586,HQ personal effects,Variable and Insubstantial with respective Affects Others modifiers,Recognize effect-specific extra,Both effect-specific extras recognized,Verified,,resourceWarnings.ts / resourceRules11.test.ts
 W11.7,H:24579-24586,HQ personal effects,Protection 2 with only others or one rank of coverage,Warn about incomplete coverage for both recipients,Both cases warned,Verified,,resourceWarnings.ts / resourceRules11.test.ts
-W11.8,H:24009-24016,Vehicle defense,Huge base -2 plus five ranks,Check whether buying past zero is allowed,Defense +3 and 7 EP with size,Review,P2,Vehicle cost probe
-W11.9,H:24146-24163,Shared vehicles,Two contributions of 2 EP in one alternate set,Clarify shared and alternate stacking,Charged 2 + 1 EP,Review,P2,Contribution probe
+W11.8,"H:24009-24016,24100-24106",Vehicle defense,Huge base -2 plus five ranks,Allow positive Defense with GM reminder,2 EP recovery and 3 EP extra plus 2 EP size,Interpretation,P2,rules1372.test.ts
+W11.9,H:24146-24163,Shared vehicles,Two contributions of 2 EP in one alternate set,Personal discount with GM reminder,Declared 2 + 2 EP and charged 2 + 1 EP,Interpretation,P2,rules1372.test.ts
 W11.9a,H:24146-24163,Zero vehicle contribution,Alternate set with 0 + 0 or 0 + 2 EP in either order,Preserve access and charge only positive shares,"0 and 2 EP respectively, including contribution totals",Verified,,rules1371.test.ts
 W11.10,H:24092-24109,Vehicle size,Medium through Awesome,STR 0/4/8/12/16/20 and TGH 5/7/9/11/13/15 and DEF 0/-1/-2/-4/-8/-12,Matched all six with size costs 0 through 5 EP,Verified,,Vehicle probe
 W11.11,H:24092-24109,Vehicle upgrades,"Speed 3 and one each of STR, TGH and feature",Add 6 EP,Added 6 for every size,Verified,,Vehicle probe

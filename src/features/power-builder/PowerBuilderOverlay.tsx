@@ -455,7 +455,9 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
     onSelect={(id, parent) => { selectComponent(id, parent); closeDrawer(); }}
     onAdd={() => { addComponent(); closeDrawer(); }}
     onAddAlternate={() => { addAlternateEffect(); closeDrawer(); }} dynamicControl={dynamicControl} />;
-  const hasWarnings = saveError || resourceWarnings.length || plViolation || semanticWarnings.length
+  const showDeflectHint = validationRules.enforcePLLimits && [power, ...power.alternateEffects]
+    .some(branch => branch.components.some(c => c.effectId === 'deflect'));
+  const hasWarnings = showDeflectHint || saveError || resourceWarnings.length || plViolation || semanticWarnings.length
     || pricingDiagnostics.length || aeValidations.some(item => !item.valid);
   const modifierEditor = { allModDefs, genericModifierDefs: modifierDefs, modifierIncompatibilities, onEditComponent: editComponent, costUnit: (costUnit === 'EP' ? 'EP' : 'PP') as 'PP' | 'EP' };
   return (
@@ -624,10 +626,11 @@ export function PowerBuilderOverlay({ existingPower, initialComponentId, isNewPo
             <Info size={13} /><span>{t('resources.builder.context', { name: resourceContext.resource.name || t('resources.unnamed'), strength: getCharacterStrength(character), level: powerLevel })}{resourceContext.resource.type === 'headquarters' ? ` · ${t('resources.hq.effectCost', { cost: equipmentEPCost, limit: powerLevel * 2 })}` : ''}</span>
           </div>}
           {resourceWarnings.map((warning) => <div className="pl-violation-banner" key={warning.key}><AlertTriangle size={13} /><span>{t(warning.key, warning.values)}</span></div>)}
+          {showDeflectHint && <p className="field-description">{t('validation.deflectTarget')}</p>}
           {plViolation && (
             <div className="pl-violation-banner">
               <AlertTriangle size={13} />
-              <span>{t('validation.attackDamage')} — {plViolation.formula} (max {plViolation.limit})</span>
+              <span>{t(plViolation.rule === 'validation.deflectToughness' ? plViolation.rule : 'validation.attackDamage')} — {plViolation.formula} (max {plViolation.limit})</span>
             </div>
           )}
           {semanticWarnings.map((warning) => (

@@ -30,6 +30,8 @@ export function groupAuditWarningsByCategory(items: AuditWarning[]): Map<AuditWa
 }
 
 export function checkLabel(check: LimitCheck, t: TFunction) {
+  if (check.rule === 'validation.deflectToughness') return [check.label, t(check.rule)].filter(Boolean).join(' · ');
+  if (check.warningId === '__grab__') return t('grab.name');
   return check.target === 'offense-__unarmed__' ? t('offense.unarmed') : check.label || t(check.rule);
 }
 

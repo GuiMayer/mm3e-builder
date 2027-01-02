@@ -30,6 +30,7 @@ export function useOffenseSummary(): IOffenseEntry[] {
       {
         unarmed: t('offense.unarmed'),
         damage: t('offense.damage'),
+        grabText: key => t(`grab.${key}`),
       },
       resources
     ),

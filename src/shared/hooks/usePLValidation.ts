@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useActiveCharacter } from './useActiveCharacter';
 import { useValidationRules } from './useValidationRules';
 import { ADVANTAGE_DEFS, POWER_DEFS, SKILL_DEFS, MODIFIER_DEFS } from '../../entities/gameDataLoaders';
+import { deflectLimits } from '../lib/deflectLimits';
 import { deriveCharacterDefenses } from '../lib/derivedDefenses';
 import { buildTargetedEffectProfiles } from '../lib/offenseSummary';
 import {
@@ -93,6 +94,11 @@ export function collectSheetAudit(
     'STA ' + getEffectiveAbilityRank(character.abilities, character.absentAbilities, 'sta'),
     ...toughnessBreakdown,
   ].join(' · ');
+  for (const result of deflectLimits(original, resources)) {
+    checks.push({ group: 'defenses', target: result.target, warningId: result.id,
+      rule: 'validation.deflectToughness', label: result.name, terms: result.terms,
+      limit: result.limit, violation: result.violation, origin: 'Deflect + Toughness' });
+  }
   const dodgeCheck = validateDefenseCap(dodgeTotal, toughnessTotal, pl, 'validation.dodgeToughness', ['Dodge', 'Toughness']);
   if (dodgeCheck) {
     checks.push({
@@ -170,7 +176,7 @@ export function collectSheetAudit(
         : null;
     checks.push({
       group: 'targeted',
-      target: 'offense-' + profile.id,
+      target: 'offense-' + (profile.id === '__fast_grab__' ? '__grab__' : profile.id),
       // The final slice boundary varies with ranks; it is not a new warning.
       warningId: profile.sourceType === 'manual' ? profile.id : profile.id.replace(/:\d+$/, ''),
       label: displayName,

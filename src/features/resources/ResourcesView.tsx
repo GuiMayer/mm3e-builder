@@ -14,7 +14,7 @@ import { useAppStore } from '../../store/appStore';
 import { useCharactersStore } from '../../store/charactersStore';
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { useAppDialog } from '../../shared/ui/appDialogContext';
-import { getResourceCost, getResourceCostDetails, getVehicleBaseTraits, changeVehicleSize, isDeviceResource } from '../../shared/lib/resourceCalculations';
+import { vehicleAdvisories, getResourceCost, getResourceCostDetails, getVehicleBaseTraits, changeVehicleSize, isDeviceResource } from '../../shared/lib/resourceCalculations';
 import { getResourcePowerWarnings } from '../../shared/lib/resourceWarnings';
 import { needsResourceReview } from '../../shared/lib/resourceReview';
 import { Button } from '../../shared/ui/Button';
@@ -249,6 +249,8 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
           {cost.total} {cost.unit} <ChevronDown size={16}/>
         </button>
       </header>
+      {vehicleAdvisories(resource, getActiveValidationRules(validationRules).enforceEquipmentPPLimit)
+        .map(key => <p className="resource-warning" key={key}>{t(key)}</p>)}
       {priceId === resource.id && <div className="resource-card__cost-details"><dl>{getResourceCostDetails(resource, pricingStrength).map((part, index) => <div key={index}><dt>{part.key ? t(part.key) : part.name || t('resources.unnamedEffect')}</dt><dd>{part.cost} {cost.unit}</dd></div>)}</dl></div>}
       {needsResourceReview(resource) && <p className="resource-warning">{t('resources.review.required')}</p>}
       {resource.notes && <p>{resource.notes}</p>}
@@ -343,6 +345,8 @@ export function ResourcesView({ initialEditTarget, initialCreateType }: {
 }
 export function ResourceEditor({ resource, isNew, character, resources, onClose, onSave }: { resource: IResource; isNew: boolean; character: ICharacter; resources: IResource[]; onClose: () => void; onSave: (resource: IResource) => void }) {
   const { t } = useTranslation();
+  const defaults = useAppStore(state => state.validationRules);
+  const equipmentEnabled = getActiveValidationRules(character.validationRules ?? defaults).enforceEquipmentPPLimit;
   const [draft, setDraft] = useState(resource);
   const requestClose = useResourceDismiss(draft, onClose);
   const saveError = useResourcesStore((state) => state.storageError);
@@ -353,7 +357,7 @@ export function ResourceEditor({ resource, isNew, character, resources, onClose,
     {isNew && <p>{t('resources.createLinkHint')}</p>}
     <label>{t('resources.name')}<input autoFocus value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })}/></label>
     <label>{t('resources.notes')}<textarea rows={3} value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })}/></label>
-    {draft.type === 'vehicle' && base && <fieldset><legend>{t('resources.vehicleTraits')}</legend><label>{t('resources.size')}<select value={draft.size} onChange={(event) => setDraft(changeVehicleSize(draft, event.target.value as IVehicleResource['size']))}>{VEHICLE_SIZES.map((size) => <option value={size} key={size}>{t(`resources.size.${size}`)}</option>)}</select></label><p className="field-description">{t('resources.sizeChangeHint')}</p><div className="resource-fields__numbers">{(['strength', 'defense', 'toughness'] as const).map((key) => <label key={key}>{t(key === 'strength' ? 'resources.strengthShort' : `resources.${key}`)}<NumberInput value={draft[key]} min={base[key]} variant="compact" onChange={(value) => setDraft({ ...draft, [key]: value })}/></label>)}</div><p className="field-description">{t('resources.movement.builderHint')}</p><FeatureEditor features={draft.features} onChange={(features) => setDraft({ ...draft, features })}/></fieldset>}
+    {draft.type === 'vehicle' && base && <fieldset><legend>{t('resources.vehicleTraits')}</legend><label>{t('resources.size')}<select value={draft.size} onChange={(event) => setDraft(changeVehicleSize(draft, event.target.value as IVehicleResource['size']))}>{VEHICLE_SIZES.map((size) => <option value={size} key={size}>{t(`resources.size.${size}`)}</option>)}</select></label><p className="field-description">{t('resources.sizeChangeHint')}</p><div className="resource-fields__numbers">{(['strength', 'defense', 'toughness'] as const).map((key) => <label key={key}>{t(key === 'strength' ? 'resources.strengthShort' : `resources.${key}`)}<NumberInput value={draft[key]} min={base[key]} variant="compact" onChange={(value) => setDraft({ ...draft, [key]: value })}/></label>)}</div>{vehicleAdvisories(draft, equipmentEnabled).map(key => <p className="resource-warning" key={key}>{t(key)}</p>)}<p className="field-description">{t('resources.movement.builderHint')}</p><FeatureEditor features={draft.features} onChange={(features) => setDraft({ ...draft, features })}/></fieldset>}
     {draft.type === 'headquarters' && <fieldset><legend>{t('resources.headquartersTraits')}</legend><label>{t('resources.size')}<select value={draft.size} onChange={(event) => setDraft({ ...draft, size: event.target.value as IHeadquartersResource['size'] })}>{HQ_SIZES.map((size) => <option value={size} key={size}>{t(`resources.size.${size}`)}</option>)}</select></label><label>{t('resources.toughness')}<NumberInput value={draft.toughness} min={6} variant="compact" onChange={(toughness) => setDraft({ ...draft, toughness })}/></label><label>{t('resources.hq.level')}<NumberInput value={draft.powerLevel ?? 10} min={1} max={100} onChange={(powerLevel) => setDraft({ ...draft, powerLevel })}/></label><p>{t('resources.hq.levelHint')}</p><FeatureEditor features={draft.features} onChange={(features) => setDraft({ ...draft, features })}/></fieldset>}
     {draft.type !== 'vehicle' && draft.type !== 'headquarters' && <><label>{t('resources.costMode')}<select value={draft.costMode ?? 'equipment'} onChange={(event) => setDraft({ ...draft, costMode: event.target.value as 'equipment' | 'device', costReviewRequired: false, power: event.target.value === 'device' && !draft.power.removable ? { ...draft.power, removable: 'removable' } : draft.power })}><option value="equipment">{t('resources.costMode.equipment')}</option><option value="device">{t('resources.costMode.device')}</option></select></label><p>{t('resources.costMode.hint')}</p>{isDeviceResource(draft) && <label>{t('resources.removable')}<select value={draft.power.removable ?? 'none'} onChange={(event) => setDraft({ ...draft, power: { ...draft.power, removable: event.target.value as 'none' | 'removable' | 'easily_removable' } })}>{['none', 'removable', 'easily_removable'].map((value) => <option value={value} key={value}>{t(`resources.removable.${value}`)}</option>)}</select></label>}</>}
     <p className="resource-editor__cost">{t('resources.totalCost')}: <strong>{cost.total} {cost.unit}</strong></p>

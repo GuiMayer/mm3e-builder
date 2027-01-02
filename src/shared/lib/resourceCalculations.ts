@@ -208,12 +208,21 @@ export function changeVehicleSize(resource: IVehicleResource, size: IVehicleReso
     defense: after.defense + resource.defense - before.defense };
 }
 
+export function vehicleAdvisories(resource: IResource, equipmentEnabled: boolean, sharedAlternate = false) {
+  if (resource.type !== 'vehicle' || !equipmentEnabled) return [];
+  const notes = [];
+  if (resource.defense > 0) notes.push('resources.positiveDefense');
+  if (sharedAlternate) notes.push('resources.sharedAlternate');
+  return notes;
+}
+
 export function getResourceCostDetails(resource: IResource, strength: PricingStrength = 0): Array<{ key?: string; name?: string; cost: number }> {
   if (resource.type === 'vehicle') {
     const base = getVehicleBaseTraits(resource.size);
     return [{ key: 'resources.size', cost: base.size },
       { key: 'resources.strengthShort', cost: Math.max(0, resource.strength - base.strength) },
-      { key: 'resources.defense', cost: Math.max(0, resource.defense - base.defense) },
+      { key: 'resources.defenseRecovery', cost: Math.max(0, Math.min(0, resource.defense) - base.defense) },
+      ...(resource.defense > 0 ? [{ key: 'resources.defenseExtra', cost: resource.defense }] : []),
       { key: 'resources.toughness', cost: Math.max(0, resource.toughness - base.toughness) },
       { key: 'resources.movement', cost: resource.movement ? powerCost(resource.movement, undefined, undefined, resource.strength) : resource.speed },
       ...resource.features.map((feature) => ({ name: feature.name, cost: feature.ranks ?? 1 })),

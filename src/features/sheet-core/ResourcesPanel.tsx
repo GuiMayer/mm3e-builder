@@ -9,7 +9,7 @@ import type { ICharacterResourceLink, ResourceType } from '../../entities/types'
 import { useActiveCharacter } from '../../shared/hooks/useActiveCharacter';
 import { useCharacterActions } from '../../shared/hooks/useCharacterActions';
 import { useCalculatedPP } from '../../shared/hooks/useCalculatedPP';
-import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets, getLinkedResourceCharges, getLocalContributionTotals, isDeviceResource } from '../../shared/lib/resourceCalculations';
+import { vehicleAdvisories, getActiveAlternateEquipmentLink, getAlternateEquipmentSets, getLinkedResourceCharges, getLocalContributionTotals, isDeviceResource } from '../../shared/lib/resourceCalculations';
 import { createId } from '../../shared/lib/identity';
 import { Button } from '../../shared/ui/Button';
 import { NumberInput } from '../../shared/ui/NumberInput';
@@ -148,9 +148,11 @@ export function ResourcesPanel({ onEditResource, onCreateResource }: {
               })}</div>
               <details className="resources-panel__ownership"><summary>{t('resources.ownership')}</summary>
                 <p>{t('resources.fullCost', { cost: charge.total, unit: charge.unit })}{charge.alternate ? ` · ${t('resources.alternatePrice')}` : ''}</p>
+                {vehicleAdvisories(resource, isEquipmentEnforced, !!hasAlternateSelection && (link.contributionEP ?? 0) > 0)
+                  .map(key => <p className="resource-warning" key={key}>{t(key)}</p>)}
                 {!isDeviceResource(resource) && <>
                   <label><input type="checkbox" className="app-checkbox" checked={link.contributionEP !== undefined} onChange={(event) => updateLink(link.id, { contributionEP: event.target.checked ? charge.total : undefined, ...(resource.type === 'headquarters' && event.target.checked ? { alternateSetId: undefined } : {}) })}/> {t('resources.shared')}</label>
-                  {link.contributionEP !== undefined && <><label>{t('resources.contribution')}<NumberInput aria-label={t('resources.contribution')} value={link.contributionEP} min={0} variant="compact" onChange={(contributionEP) => updateLink(link.id, { contributionEP })}/></label><p>{t('resources.localContributions', { paid: localPaid, cost: charge.total })}</p></>}
+                  {link.contributionEP !== undefined && <><label>{t('resources.contribution')}<NumberInput aria-label={t('resources.contribution')} value={link.contributionEP} min={0} variant="compact" onChange={(contributionEP) => updateLink(link.id, { contributionEP })}/></label><p>{t('resources.contributionCharge', { declared: link.contributionEP, charged: charge.charged })}</p><p>{t('resources.localContributions', { paid: localPaid, cost: charge.total })}</p></>}
                   {!(resource.type === 'headquarters' && link.contributionEP !== undefined) && <><label>{t('resources.alternateGroup')}<input type="text" value={link.alternateSetId ?? ''} placeholder={t('resources.alternateGroupPlaceholder')} onChange={(event) => updateLink(link.id, { alternateSetId: event.target.value || undefined, alternateActive: undefined })}/></label><p>{t('resources.alternateGroupHint')}</p></>}
                   {(resource.type === 'vehicle' || resource.type === 'headquarters') && <p>{t('resources.sharedHint')}</p>}
                 </>}

@@ -1,10 +1,14 @@
 # Rule coverage
 
-The baseline covers waves 7–9 on `v1.35.15` (`253fe0f`). The v1.35.18 update adds selected wave 10 combinations and regression checks for the fixes in 1.35.16–18. Waves 11–13 were audited on the unchanged v1.35.18 build (1e91223). As of v1.37.1 the matrix contains 200 scenarios. Of these, 196 are verified and four need review. The 17 recorded mismatches and the Extended Hearing gap were retested.
+The baseline covers waves 7–9 on `v1.35.15` (`253fe0f`). The v1.35.18 update adds selected wave 10 combinations and regression checks for the fixes in 1.35.16–18. Waves 11–13 were audited on the unchanged v1.35.18 build (1e91223). As of v1.37.2 the matrix contains 200 scenarios. Of these, 198 are verified and two document interpretations. No rows remain under review. The 17 recorded mismatches and the Extended Hearing gap were retested.
 
 The main regression files are [rulesWaves7to10.test.ts](../../src/__tests__/rulesWaves7to10.test.ts) and [combatSpecialization.test.ts](../../src/__tests__/combatSpecialization.test.ts). Run `npm test -- --run` for the complete suite.
 
-Open scenarios cover the Deflect PL trade-off, Elongation grab rolls, positive vehicle defenses and combining paid vehicle shares with alternate equipment. [Vehicle and memory tests](../../src/__tests__/rules1371.test.ts) cover zero contributions and contextual Eidetic Memory checks. With automatic conditions enabled, W8.5 gives +4 during play for STA 4 and Defensive Roll 3 under Vulnerable or Defenseless. Purchased defense totals still apply to PL checks.
+[Deflect, Grab and vehicle tests](../../src/__tests__/rules1372.test.ts) cover the four scenarios reviewed in v1.37.2. Deflect substitutes for an active defense when protecting yourself. For allies, check the target's Toughness at the table. Elongation increases the resistance DC once. The optional all-limbs circumstance is outside the PL calculation.
+
+The vehicle text permits buying off a size penalty while the price table gives a per-point cost without an explicit ceiling. Positive Defense remains available at that price. Shared alternate discounts apply to each character's contribution because the rules give no order for combining the two mechanisms. Both cases retain existing charges and show a GM reminder when equipment validation is enabled.
+
+ [Vehicle and memory tests](../../src/__tests__/rules1371.test.ts) cover zero contributions and contextual Eidetic Memory checks. With automatic conditions enabled, W8.5 gives +4 during play for STA 4 and Defensive Roll 3 under Vulnerable or Defenseless. Purchased defense totals still apply to PL checks.
 
 [Rule matrix](rule-coverage.csv) · [Individual modifier probes](modifier-probes.csv) · [Power Profiles probes](power-profile-probes.csv)
 
@@ -15,6 +19,7 @@ Each row records a specific observation. For instance, a verified ranked flag fo
 - **Verified** means the stated scenario agreed with the source. These include metadata checks, manual comparisons and temporary engine probes. They do not imply permanent regression tests.
 - **Mismatch** means a calculation, option or diagnostic differed from the expected behavior in the stated case.
 - **Gap** means the interface does not currently track a choice or apply a situational rule. Confirm product scope before automating it.
+- **Interpretation** records a tested application policy where the source leaves a choice to the table.
 - **Review** needs a ruling or an additional end-to-end check.
 - **P1** affects a roll, legal action, cost, power level check or effective purchase limit. **P2** covers narrower prerequisites, misleading messages and missing context.
 
@@ -28,7 +33,7 @@ References are one-based lines in the local Markdown extracts in `docs/sources`.
 | 8 | Compare 74 ranked flags with advantage headings. Check basic rank pricing, selected caps, subtypes and projected advantages. | Review individual benefits and situational uses, including maneuvers and GM choices. |
 | 9 | Compare the 16 skill headers and check each base roll and training warning. Exercise skill and defense limits around PL 10, absent abilities and enhanced skills. | Check each skill usage and conditional exception. Extend tests to rolls, exports and old saves. |
 | 10 | Combine generic and specific range steps in both orders, compare partial prerequisite coverage, change Dynamic Array allocations with Variable and switch a linked, removable device. | Expand interaction coverage across modifiers, multiple arrays and conditional actions. |
-| 11 | Vehicle sizes, movement, shared purchases, alternates, HQ caps, device activation and Equipment grants. | Resolve vehicle Defense limits and shared alternate pricing. Check grant provenance before allowing equipment to fund itself. |
+| 11 | Vehicle sizes, movement, shared purchases, alternates, HQ caps, device activation and Equipment grants. | Check grant provenance before allowing equipment to fund itself. |
 | 12 | Character switch, overlapping conditions, effective defenses, check penalties and maneuver references. | Agree on manual versus automatic situational adjustments. Preserve purchased values for validation. |
 | 13 | Power Profiles catalog pricing and schema, normalized source lookup, selected resistance checks and copied variants. | Check remaining effects against source semantics. |
 

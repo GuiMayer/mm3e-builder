@@ -13,6 +13,7 @@ import {
   type ComponentCostBreakdown,
   validateAECost,
 } from '../../../shared/lib/mathEngine';
+import { deflectLimits } from '../../../shared/lib/deflectLimits';
 import { validateAttackEffect } from '../../../shared/lib/validation';
 import { getActiveValidationRules } from '../../../shared/lib/validationRules';
 import { buildTargetedEffectProfiles } from '../../../shared/lib/offenseSummary';
@@ -126,8 +127,13 @@ export function getPowerPLViolation(draft: DraftContext) {
   return checkPowerPL(draft, draftProfiles(draft));
 }
 
-function checkPowerPL({ validationRules, powerLevel }: DraftContext, profiles: ReturnType<typeof draftProfiles>) {
-  if (!getActiveValidationRules(validationRules).enforcePLLimits) return null;
+function checkPowerPL({ validationRules, powerLevel, character, power, resources }: DraftContext, profiles: ReturnType<typeof draftProfiles>) {
+  if (!getActiveValidationRules(validationRules ?? character.validationRules).enforcePLLimits) return null;
+  if ([power, ...power.alternateEffects].some(branch => branch.components.some(c => c.effectId === 'deflect'))) {
+    const preview = { ...character, powers: [...character.powers.filter(p => p.id !== power.id), power] };
+    const exceeded = deflectLimits(preview, resources, powerLevel, power.id).find(item => item.violation);
+    if (exceeded) return exceeded.violation;
+  }
   for (const profile of profiles) {
     if (!profile.causesResistance) continue;
     const rank = profile.effectRank;

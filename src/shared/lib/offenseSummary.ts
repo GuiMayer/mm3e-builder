@@ -23,7 +23,7 @@ import { MODIFIER_DEFS } from '../../entities/gameDataLoaders';
 import { componentBaseAction, isAffectsOthersModifier, isAttackModifier, resolveModifierDefinition } from './rulesCatalog';
 import { getActiveAlternateEquipmentLink, getAlternateEquipmentSets } from './resourceCalculations';
 import { equipmentPowerUsageKey, resourcePowerUsageKey } from './powerUsageKeys';
-import { getActiveVariableAllocations, getPowerSources, powerBranches, resolveBasePowerUsage } from './powerUsage';
+import { getActiveVariableAllocations, getPowerSources, powerBranches, resolveBasePowerUsage, resolvePowerUsage } from './powerUsage';
 
 /**
  * A single row in the Offense panel table.
@@ -498,7 +498,7 @@ export function buildTargetedEffectProfiles(
   skillDefs: ISkillDef[],
   _advantageDefs: IAdvantageDef[],
   modifierDefs: IModifierDef[] = [],
-  translations?: { unarmed: string; damage: string },
+  translations?: { unarmed: string; damage: string; grabText?: (key: string) => string },
   resources: IResource[] = [],
   includeCircumstances = true,
   includePurchasedProfiles = false,
@@ -564,6 +564,52 @@ export function buildTargetedEffectProfiles(
 
   // A purchased branch and the actual mix of dynamic effects can have different PL limits.
   const sources = new Map(getPowerSources(original, resources).map(source => [source.key, source]));
+  const unarmed = entries[0];
+  if (unarmed) {
+    const active = [...sources.values()].flatMap(source => {
+      const state = original.powerUsage?.[source.key];
+      if (!state?.variable && !powerBranches(source.power).some(branch =>
+        branch.components.some(c => c.effectId === 'elongation' || c.effectId === 'extra-limbs'))) return [];
+      const usage = resolvePowerUsage(source, state);
+      return usage.personal ? usage.components : [];
+    });
+    const ranks = (id: string) => Math.max(0, ...active.filter(c => c.effectId === id).map(c => c.ranks));
+    const elongation = ranks('elongation');
+    const limbs = Math.min(5, ranks('extra-limbs'));
+    const has = (id: string) => character.advantages.some(a => a.advantageId === id && a.ranks > 0);
+    const finesse = has('grabbing_finesse');
+    const skill = skills.find(s => s.skillId === 'close_combat' && ['grab', 'grapple', 'agarrar', 'agarrão'].includes(attackNameKey(s.subtype)));
+    if (elongation || limbs || skill || finesse || has('fast_grab') || has('improved_grab') || has('improved_hold')) {
+      const text = (key: string, fallback: string) => translations?.grabText?.(key) ?? fallback;
+      const dex = finesse && abilities.dex > abilities.str;
+      const rank = (dex ? abilities.dex : abilities.str) + elongation;
+      const close = character.advantages.find(a => a.advantageId === 'close_attack')?.ranks ?? 0;
+      const training = skill ? skill.ranks + (skill.otherBonus ?? 0) + circumstanceBonus(character, {
+        kind: 'skill', skillId: skill.skillId, subtype: skill.subtype,
+      }) : 0;
+      const bonus = abilities.fgt + close + training;
+      const name = text('name', 'Grab');
+      const notes = [
+        (dex ? 'DEX ' + abilities.dex : 'STR ' + abilities.str) + (elongation ? ' + ' + text('reach', 'Elongation') + ' ' + elongation : ''),
+        limbs && text('limbs', 'All limbs') + ' +' + limbs + ' (DC ' + (10 + rank + limbs) + ')',
+        (finesse || has('improved_grab')) && text('safe', 'Not vulnerable while grabbing'),
+        has('improved_hold') && text('escape', 'Escape −5'),
+        has('fast_grab') && text('fast', 'Fast Grab uses the unarmed hit'),
+      ].filter(Boolean).join(' · ');
+      const grab = {
+        ...unarmed, id: '__grab__', name, componentName: undefined, effect: name + ' ' + rank,
+        bonus: (bonus >= 0 ? '+' : '') + bonus, bonusValue: bonus, attackSkillEntry: skill,
+        bonusBreakdown: ['FGT ' + abilities.fgt, close && 'Close Attack ' + close, training && name + ' ' + training].filter(Boolean).join(' + '),
+        resistance: text('resist', 'Better of STR or Dodge') + ' DC ' + (10 + rank), effectRank: rank, notes,
+      };
+      entries.push(grab);
+      // Fast Grab reuses the original hit. Only the auditor needs the second accuracy path.
+      if (includePurchasedProfiles && has('fast_grab') && unarmed.bonusValue !== bonus) {
+        entries.push({ ...grab, id: '__fast_grab__', name: 'Fast Grab', bonus: unarmed.bonus,
+          bonusValue: unarmed.bonusValue, bonusBreakdown: unarmed.bonusBreakdown, attackSkillEntry: unarmed.attackSkillEntry });
+      }
+    }
+  }
   const appendSourceProfiles = (
     sourcePowers: ICharacter['powers'],
     sourceType: SourceType,
